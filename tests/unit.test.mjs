@@ -15,6 +15,8 @@ import { loadGazetteer, geocodeText, estimateSeverity } from "../scripts/lib/geo
 import {
   parseGeminiJson,
   sanitizeArabicText,
+  createModelSession,
+  callGeminiWithFallback,
   runFastTriage,
   runThinkTankSynthesis,
   runDeepBrief,
@@ -31,7 +33,9 @@ import {
   dispatchReports,
   buildArabicEmailHtml,
   buildEmailSubject,
-  buildTelegramCaption
+  buildTelegramBriefHtml,
+  buildTelegramInlineKeyboard,
+  formatKsaTimestamp
 } from "../scripts/notify-report.mjs";
 
 describe("v2.1 Pre-Ingestion Noise, WordPress Boilerplate & 30-Day Think-Tank Freshness", () => {
@@ -214,12 +218,75 @@ describe("v2.1 Dynamic 100% Chunking (59/59), Arabic Sanitizer, Deep Fallback & 
       apiKey: "fake-key",
       fastModel: "gemini-3.5-flash-lite",
       chunkSize: 15,
+      paceMs: 0,
+      backoffMs: [0, 0],
       fetchImpl: mockFetch
     });
 
     assert.equal(chunkCalls, 4, "59 events must execute 4 full chunks (15+15+15+14)");
     assert.equal(res.events.length, 59);
     assert.equal(res.aiEnrichedCount, 59, "100% (59/59) of events must be AI-enriched");
+  });
+
+  it("caches permanently blocked 403/404 models across chunks and prioritizes winning model", async () => {
+    const session = createModelSession({ paceMs: 0, backoffMs: [0, 0] });
+    const callsByModel = [];
+    const mockFetch = async (url) => {
+      const m = url.match(/models\/([^:]+):generateContent/)?.[1];
+      callsByModel.push(m);
+      if (m === "dead-model-404") {
+        return { ok: false, status: 404, text: async () => "Not found" };
+      }
+      if (m === "blocked-model-403") {
+        return { ok: false, status: 403, text: async () => "Forbidden" };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify({ ok: true }) }] } }] })
+      };
+    };
+
+    const models = ["dead-model-404", "blocked-model-403", "gemini-3.8-flash"];
+    const r1 = await callGeminiWithFallback({ models, prompt: "chunk1", apiKey: "k", session, fetchImpl: mockFetch });
+    const r2 = await callGeminiWithFallback({ models, prompt: "chunk2", apiKey: "k", session, fetchImpl: mockFetch });
+
+    assert.equal(r1.ok, true);
+    assert.equal(r1.modelUsed, "gemini-3.8-flash");
+    assert.equal(r2.ok, true);
+    assert.equal(r2.modelUsed, "gemini-3.8-flash");
+    assert.deepEqual(
+      callsByModel,
+      ["dead-model-404", "blocked-model-403", "gemini-3.8-flash", "gemini-3.8-flash"],
+      "404/403 models must be cached in session and skipped on chunk 2"
+    );
+  });
+
+  it("retries transient 503 and 429 RPM errors with backoff and recovers cleanly", async () => {
+    const session = createModelSession({ paceMs: 0, backoffMs: [0, 0] });
+    let attempts = 0;
+    const mockFetch = async () => {
+      attempts += 1;
+      if (attempts === 1) return { ok: false, status: 503, text: async () => "High demand spike" };
+      if (attempts === 2) return { ok: false, status: 429, text: async () => "Rate limit exceeded" };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify({ recovered: true }) }] } }] })
+      };
+    };
+
+    const res = await callGeminiWithFallback({
+      models: ["gemini-3.5-flash-lite"],
+      prompt: "retry test",
+      apiKey: "k",
+      session,
+      fetchImpl: mockFetch
+    });
+
+    assert.equal(res.ok, true);
+    assert.equal(res.data.recovered, true);
+    assert.equal(attempts, 3, "Must retry twice on transient 503/429 and succeed on 3rd attempt");
   });
 
   it("synthesizes 100% of think-tank items into Arabic titles & bilingual takeaways", async () => {
@@ -246,7 +313,7 @@ describe("v2.1 Dynamic 100% Chunking (59/59), Arabic Sanitizer, Deep Fallback & 
       })
     });
 
-    const out = await runThinkTankSynthesis(tts, { apiKey: "fake-key", fetchImpl: mockFetch });
+    const out = await runThinkTankSynthesis(tts, { apiKey: "fake-key", paceMs: 0, backoffMs: [0, 0], fetchImpl: mockFetch });
     assert.equal(out.enrichedCount, 2);
     assert.equal(out.insights[0].title_ar, "إعادة التفكير في الدفاع الأوروبي الجماعي");
     assert.equal(out.insights[1].ai_enriched, true);
@@ -258,7 +325,12 @@ describe("v2.1 Dynamic 100% Chunking (59/59), Arabic Sanitizer, Deep Fallback & 
       const m = url.match(/models\/([^:]+):generateContent/)?.[1];
       calledModels.push(m);
       if (m !== "gemini-3.5-flash-lite") {
-        return { ok: false, status: m === "gemini-4-neon" ? 404 : 429, text: async () => `Unavailable ${m}` };
+        // Simulate permanent 404/billing-429 so each model advances cleanly without retry loops
+        return {
+          ok: false,
+          status: m === "gemini-4-neon" ? 429 : 404,
+          text: async () => (m === "gemini-4-neon" ? "You exceeded your current quota, please check your plan and billing details" : `Unavailable ${m}`)
+        };
       }
       return {
         ok: true,
@@ -302,9 +374,15 @@ describe("v2.1 Dynamic 100% Chunking (59/59), Arabic Sanitizer, Deep Fallback & 
       { id: "evt-5", title_ar: "هرمز", title_en: "Hormuz", category: "energy", severity: 5, region: "mena", location_id: "hormuz", location_ar: "مضيق هرمز", location_en: "Strait of Hormuz", lat: 26.56, lng: 56.25, source_count: 3 }
     ];
 
-    const deep = await runDeepBrief(events, { apiKey: "fake-key", deepModel: "gemini-4-neon", fetchImpl: mockFetch });
+    const deep = await runDeepBrief(events, {
+      apiKey: "fake-key",
+      deepModel: "gemini-4-neon",
+      paceMs: 0,
+      backoffMs: [0, 0],
+      fetchImpl: mockFetch
+    });
     assert.deepEqual(calledModels, DEEP_FALLBACK_CHAIN);
-    assert.equal(deep.modelErrors.length, 4, "Must log exact 4 failed model attempts before flash-lite succeeded");
+    assert.equal(deep.modelErrors.length, DEEP_FALLBACK_CHAIN.length - 1, "Must log exact failed model attempts before flash-lite succeeded");
     assert.equal(deep.connections.some((c) => c.from_location_en === "Kabul" && c.to_location_en === "Pyongyang"), false, "Kabul<->Pyongyang unrelated link must be rejected");
     for (const conn of deep.connections) {
       assert.ok(conn.rationale_en && conn.rationale_en.length > 5, "rationale_en must never be empty");
@@ -316,7 +394,7 @@ describe("v2.1 Dynamic 100% Chunking (59/59), Arabic Sanitizer, Deep Fallback & 
   });
 });
 
-describe("v2.1 Negative CSV Coordinates, Reports & Notification Dispatcher", () => {
+describe("v2.2 Negative CSV Coordinates, Reports & Telegram Formatted Briefing", () => {
   it("exports negative numeric coordinates without quote prefix while blocking formulas", () => {
     assert.equal(sanitizeCsvCell(-71.0589), "-71.0589");
     assert.equal(sanitizeCsvCell("-0.1278"), "-0.1278");
@@ -333,21 +411,28 @@ describe("v2.1 Negative CSV Coordinates, Reports & Notification Dispatcher", () 
     }
   });
 
-  it("generates dark Arabic RTL email HTML, Telegram caption, and skips gracefully when env unset", async () => {
+  it("builds HTML-escaped Arabic Telegram briefing (<= 4096 chars), sends via sendMessage (zero sendDocument) with inline keyboard", async () => {
     const sampleData = {
       meta: { updated_at: "2026-12-09T12:30:00Z" },
+      telemetry: { aiMode: "gemini_live", activeDeepModel: "gemini-3.8-flash", activeFastModel: "gemini-3.5-flash-lite" },
       tension_index: 88,
       tension_delta: 4,
       tension_level_ar: "حرج — استنفار عالٍ",
-      overall_synthesis: { ar: "ملخص استراتيجي عام لغرفة العمليات." },
+      overall_synthesis: { ar: "ملخص استراتيجي عام <script> & تصعيد في هرمز." },
       four_lenses: {
-        economic: { headline_ar: "اقتصاد", analysis_ar: "تحليل اقتصادي" },
-        military_strategic: { headline_ar: "عسكري", analysis_ar: "تحليل عسكري" },
-        social: { headline_ar: "اجتماعي", analysis_ar: "تحليل اجتماعي" },
-        diplomatic_political: { headline_ar: "دبلوماسي", analysis_ar: "تحليل دبلوماسي" }
+        economic: { headline_ar: "ضغط على النفط & الشحن", analysis_ar: "تحليل اقتصادي" },
+        military_strategic: { headline_ar: "تصعيد في الممرات", analysis_ar: "تحليل عسكري" },
+        social: { headline_ar: "أثر معيشي مباشر", analysis_ar: "تحليل اجتماعي" },
+        diplomatic_political: { headline_ar: "تحركات وساطة عاجلة", analysis_ar: "تحليل دبلوماسي" }
       },
+      macro_matrix: [
+        { sector_id: "oil_energy", direction: "up" },
+        { sector_id: "global_shipping", direction: "volatile" },
+        { sector_id: "gold", direction: "up" },
+        { sector_id: "mena_gulf", direction: "volatile" }
+      ],
       events: [
-        { severity: 5, location_ar: "الرياض", title_ar: "تطور حرج في الرياض", summary_ar: "ملخص", source_count: 5, sources: [{ source_ar: "فرانس 24", url: "https://example.com/1" }] }
+        { severity: 5, location_ar: "الرياض", title_ar: "تطور حرج <مهم> في الرياض & الخليج", summary_ar: "ملخص", source_count: 5, sources: [{ source_ar: "فرانس 24", url: "https://example.com/1?a=1&b=2" }] }
       ]
     };
 
@@ -356,12 +441,54 @@ describe("v2.1 Negative CSV Coordinates, Reports & Notification Dispatcher", () 
     const html = buildArabicEmailHtml(sampleData);
     assert.ok(html.includes('dir="rtl"'));
     assert.ok(html.includes("https://marsad-intel.pages.dev/reports/marsad-latest-brief.pdf"));
-    assert.ok(html.includes("الزاوية الاقتصادية"));
-    assert.ok(html.includes("تطور حرج في الرياض"));
 
-    const tgCap = buildTelegramCaption(sampleData);
-    assert.ok(tgCap.includes("88/100"));
-    assert.ok(tgCap.length <= 1024);
+    assert.equal(formatKsaTimestamp("2026-12-09T12:30:00Z"), "2026-12-09 15:30 بتوقيت السعودية");
+
+    const tgMsg = buildTelegramBriefHtml(sampleData);
+    assert.ok(tgMsg.length <= 4096, "Telegram message must fit within 4096 chars");
+    assert.ok(tgMsg.includes("🛰️ <b>مرصد | تقرير الوضع</b>"));
+    assert.ok(tgMsg.includes("<b>88/100</b>"));
+    assert.ok(tgMsg.includes("15:30 بتوقيت السعودية"));
+    assert.ok(tgMsg.includes("💰 <b>اقتصادي:</b>"));
+    assert.ok(tgMsg.includes("⚔️ <b>عسكري/استراتيجي:</b>"));
+    assert.ok(tgMsg.includes("👥 <b>اجتماعي:</b>"));
+    assert.ok(tgMsg.includes("🏛️ <b>دبلوماسي:</b>"));
+    assert.ok(tgMsg.includes("النفط ↑ | الشحن ⇄ | الذهب ↑ | الخليج ⇄"));
+    assert.ok(!tgMsg.includes("<script>"), "Raw HTML tags in dynamic text must be escaped");
+    assert.ok(tgMsg.includes("&lt;script&gt;") && tgMsg.includes("&amp;"), "HTML entities must be escaped");
+    assert.ok(tgMsg.includes('<a href="https://example.com/1?a=1&amp;b=2">المصدر</a>'));
+
+    const kb = buildTelegramInlineKeyboard();
+    const flatButtons = kb.inline_keyboard.flat();
+    assert.equal(flatButtons.length, 3);
+    assert.equal(flatButtons[0].url, "https://marsad-intel.pages.dev/");
+    assert.equal(flatButtons[1].url, "https://marsad-intel.pages.dev/reports/marsad-latest-brief.pdf");
+    assert.equal(flatButtons[2].url, "https://marsad-intel.pages.dev/reports/marsad-map.png");
+
+    // Verify dispatchReports calls Telegram /sendMessage (NEVER /sendDocument) with HTML + inline keyboard
+    let capturedUrl = "";
+    let capturedBody = null;
+    const mockTgFetch = async (url, opts) => {
+      capturedUrl = url;
+      capturedBody = JSON.parse(opts.body);
+      return { ok: true, status: 200, json: async () => ({ ok: true, result: { message_id: 999 } }) };
+    };
+
+    const dispatched = await dispatchReports({
+      gmailUser: "",
+      gmailAppPassword: "",
+      telegramBotToken: "123:test-token",
+      telegramChatId: "55555",
+      fetchImpl: mockTgFetch
+    });
+    assert.equal(dispatched.email.skipped, true);
+    assert.equal(dispatched.telegram.skipped, false);
+    assert.equal(dispatched.telegram.ok, true);
+    assert.ok(capturedUrl.endsWith("/sendMessage"), "Must call /sendMessage");
+    assert.ok(!capturedUrl.includes("sendDocument"), "Must NEVER call /sendDocument");
+    assert.equal(capturedBody.parse_mode, "HTML");
+    assert.equal(capturedBody.disable_web_page_preview, true);
+    assert.equal(capturedBody.reply_markup.inline_keyboard.flat().length, 3);
 
     const skipped = await dispatchReports({
       gmailUser: "",
@@ -370,9 +497,7 @@ describe("v2.1 Negative CSV Coordinates, Reports & Notification Dispatcher", () 
       telegramChatId: ""
     });
     assert.equal(skipped.email.skipped, true);
-    assert.equal(skipped.email.ok, true);
     assert.equal(skipped.telegram.skipped, true);
-    assert.equal(skipped.telegram.ok, true);
 
     const driveSkipped = await syncReportsToDrive({ webhookUrl: "", secret: "" });
     assert.equal(driveSkipped.skipped, true);

@@ -56,9 +56,10 @@ Whenever `marsad-latest-brief.pdf` is generated (every 6 hours, on Severity 5 sh
   1. Open https://myaccount.google.com/apppasswords (requires 2-Step Verification).
   2. Create an App Password named `Marsad Intel` and copy the 16-character code.
   3. Add `GMAIL_USER` (your Gmail) and `GMAIL_APP_PASSWORD` (the 16-char code) to GitHub Repository Secrets (and optionally `REPORT_TO_EMAIL`).
-- **Telegram Bot (native PDF document upload):**
+- **Telegram Bot (structured Arabic HTML briefing + on-demand PDF/Map buttons):**
   1. Message `@BotFather` → `/newbot` → copy the bot token into `TELEGRAM_BOT_TOKEN`.
   2. Message your bot once, open `https://api.telegram.org/bot<TOKEN>/getUpdates` to copy your numeric `chat.id`, and save it in `TELEGRAM_CHAT_ID`.
+  3. Marsad sends a scannable Arabic HTML briefing message with on-demand inline buttons (Live Dashboard, PDF Report, Map PNG) so no automatic PDF files clutter phone storage.
 
 ### Optional 60-Second Personal Google Drive Auto-Archive Setup
 Your `Marsad Intel` Google Drive folder and live `=IMPORTDATA` Google Sheet work immediately without any webhook. To also auto-archive timestamped PDF/XLSX/PNG snapshots into `Marsad Intel/Archive/` every 6 hours under your personal Drive quota:

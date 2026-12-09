@@ -75,7 +75,7 @@ jobs:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps
         run: node scripts/generate-reports.mjs
 
-      - name: Dispatch PDF Situation Report (Email / Telegram)
+      - name: Dispatch Situation Report (Telegram Briefing / Optional Email)
         if: steps.ingest.outputs.should_report == 'true'
         env:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps

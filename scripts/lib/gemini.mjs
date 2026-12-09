@@ -4,21 +4,23 @@ const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models
 
 export const DEFAULT_FAST_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_DEEP_MODEL = "gemini-4-neon";
-export const DEEP_FALLBACK_CHAIN = [
-  "gemini-4-neon",
-  "gemini-2.5-pro",
-  "gemini-4-hydrogen",
-  "gemini-2.5-flash",
-  "gemini-3.5-flash-lite"
-];
 export const FAST_FALLBACK_CHAIN = [
   "gemini-3.5-flash-lite",
-  "gemini-2.5-flash"
+  "gemini-3.8-flash",
+  "gemini-4-hydrogen"
+];
+export const DEEP_FALLBACK_CHAIN = [
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite"
 ];
 export const TIER1_CHUNK_SIZE = 15;
 export const MEMORY_MAX_CYCLES = 14;
+export const DEFAULT_PACE_MS = 3000;
+export const DEFAULT_BACKOFF_MS = [5000, 12000];
+export const MAX_GEMINI_OPERATIONS_PER_RUN = 6;
 
-// Stray non-Arabic scripts that occasionally leak from multilingual LLMs into Arabic strings
 const FOREIGN_SCRIPT_RE = /[\u0590-\u05FF\u0400-\u04FF\u0370-\u03FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]+/g;
 
 const ARABIC_SPELLING_FIXES = [
@@ -27,12 +29,28 @@ const ARABIC_SPELLING_FIXES = [
   [/ناطعة/g, "ناقلة"]
 ];
 
-/**
- * Post-response Arabic script & language sanitizer:
- * - Strips stray non-Arabic scripts (Hebrew, Cyrillic, CJK, Greek, etc.) inside _ar fields
- * - Fixes known Arabic spelling slips (e.g. ناطعات -> ناقلات)
- * - Detects English sentence leakage inside _ar fields and falls back cleanly when provided
- */
+export function createModelSession({
+  paceMs = DEFAULT_PACE_MS,
+  backoffMs = DEFAULT_BACKOFF_MS,
+  maxOperations = MAX_GEMINI_OPERATIONS_PER_RUN
+} = {}) {
+  return {
+    blockedModels: new Set(),
+    winningFastModel: null,
+    winningDeepModel: null,
+    operationsCount: 0,
+    lastRequestAt: 0,
+    paceMs,
+    backoffMs,
+    maxOperations
+  };
+}
+
+function sleep(ms) {
+  if (!ms || ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export function sanitizeArabicText(text, fallbackAr = "") {
   if (!text || typeof text !== "string") return fallbackAr || "";
   let cleaned = stripLeadingBracketPrefix(text)
@@ -48,7 +66,6 @@ export function sanitizeArabicText(text, fallbackAr = "") {
   const latinChars = (cleaned.match(/[A-Za-z]/g) || []).length;
   const totalLetters = arabicChars + latinChars;
 
-  // Reject English sentence leakage inside Arabic-only fields (e.g., >55% Latin letters on a sentence)
   if (totalLetters >= 20 && (latinChars / totalLetters > 0.55 || arabicChars < 6)) {
     if (fallbackAr && (fallbackAr.match(/[\u0600-\u06FF]/g) || []).length >= 6) {
       return fallbackAr;
@@ -58,10 +75,11 @@ export function sanitizeArabicText(text, fallbackAr = "") {
   return cleaned || fallbackAr || "";
 }
 
-export function buildModelChain(preferred, defaults) {
+export function buildModelChain(preferred, defaults, winningModel = null) {
   const seen = new Set();
   const chain = [];
-  for (const m of [preferred, ...defaults]) {
+  // Prioritize the already-proven winning model in this run so subsequent chunks skip failing models immediately
+  for (const m of [winningModel, preferred, ...defaults]) {
     const clean = (m || "").trim();
     if (clean && !seen.has(clean)) {
       seen.add(clean);
@@ -115,6 +133,15 @@ function summarizeErrorBody(rawBody) {
   return String(rawBody).replace(/\s+/g, " ").trim().slice(0, 140);
 }
 
+function isHardQuotaOrAuthBlock(status, errSnippet) {
+  if (status === 401 || status === 403 || status === 404) return true;
+  // Free-tier 0-quota billing error on premium models (e.g. gemini-4-neon) should be cached immediately
+  if (status === 429 && /(plan and billing|billing details|quota.*0|limit:\s*0)/i.test(errSnippet || "")) {
+    return true;
+  }
+  return false;
+}
+
 export async function callGeminiWithFallback({
   models,
   prompt,
@@ -124,8 +151,18 @@ export async function callGeminiWithFallback({
   temperature = 0.2,
   maxOutputTokens = 8192,
   timeoutMs = 55000,
+  session = null,
+  paceMs = undefined,
+  backoffMs = undefined,
   fetchImpl = fetch
 }) {
+  const activeSession = session || createModelSession({
+    paceMs: paceMs ?? DEFAULT_PACE_MS,
+    backoffMs: backoffMs ?? DEFAULT_BACKOFF_MS
+  });
+  const effectivePaceMs = paceMs ?? activeSession.paceMs ?? DEFAULT_PACE_MS;
+  const effectiveBackoffMs = backoffMs ?? activeSession.backoffMs ?? DEFAULT_BACKOFF_MS;
+
   const attempts = [];
   const modelErrors = [];
 
@@ -141,7 +178,21 @@ export async function callGeminiWithFallback({
     };
   }
 
+  // Enforce clean per-run pacing between sequential Gemini operations
+  if (activeSession.lastRequestAt > 0 && effectivePaceMs > 0) {
+    const elapsed = Date.now() - activeSession.lastRequestAt;
+    if (elapsed < effectivePaceMs) {
+      await sleep(effectivePaceMs - elapsed);
+    }
+  }
+  activeSession.operationsCount += 1;
+
   for (const model of models) {
+    // Skip models already known to be permanently blocked (403/404/billing-429) in this run
+    if (activeSession.blockedModels.has(model)) {
+      continue;
+    }
+
     const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const body = {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
@@ -155,58 +206,79 @@ export async function callGeminiWithFallback({
       body.systemInstruction = { parts: [{ text: systemInstruction }] };
     }
 
-    try {
-      const res = await fetchImpl(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(timeoutMs)
-      });
+    const maxTries = 1 + effectiveBackoffMs.length;
+    for (let tryIdx = 0; tryIdx < maxTries; tryIdx++) {
+      activeSession.lastRequestAt = Date.now();
+      try {
+        const res = await fetchImpl(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(timeoutMs)
+        });
 
-      if (!res.ok) {
-        const status = res.status;
-        let errSnippet = "";
-        try {
-          errSnippet = summarizeErrorBody(await res.text());
-        } catch {}
-        const record = { tier, model, status, reason: `HTTP ${status}${errSnippet ? `: ${errSnippet}` : ""}` };
+        if (!res.ok) {
+          const status = res.status;
+          let errSnippet = "";
+          try {
+            errSnippet = summarizeErrorBody(await res.text());
+          } catch {}
+          const record = { tier, model, status, reason: `HTTP ${status}${errSnippet ? `: ${errSnippet}` : ""}` };
+          attempts.push(record);
+          modelErrors.push(record);
+
+          if (isHardQuotaOrAuthBlock(status, errSnippet)) {
+            activeSession.blockedModels.add(model);
+            break; // Immediately move to next model in fallback chain
+          }
+
+          // Transient 429 RPM or 503 high demand -> exponential backoff retry (5s -> 12s)
+          if ((status === 429 || status === 503 || status === 500) && tryIdx < effectiveBackoffMs.length) {
+            await sleep(effectiveBackoffMs[tryIdx]);
+            continue;
+          }
+          break; // Exhausted retries on this model -> move to next model in chain
+        }
+
+        const payload = await res.json();
+        const rawText = payload?.candidates?.[0]?.content?.parts
+          ?.map((p) => p?.text || "")
+          .join("")
+          .trim();
+
+        if (!rawText) {
+          const record = { tier, model, status: res.status, reason: "Empty candidate content" };
+          attempts.push(record);
+          modelErrors.push(record);
+          break;
+        }
+
+        const parsed = parseGeminiJson(rawText);
+        attempts.push({ tier, model, status: res.status, reason: "ok" });
+        return {
+          ok: true,
+          modelUsed: model,
+          mode: "gemini_live",
+          data: parsed,
+          attempts,
+          modelErrors
+        };
+      } catch (err) {
+        const isTimeout = err?.name === "TimeoutError";
+        const record = {
+          tier,
+          model,
+          status: 0,
+          reason: isTimeout ? "Timeout" : (err?.message || "Network error").slice(0, 140)
+        };
         attempts.push(record);
         modelErrors.push(record);
-        continue;
+        if (tryIdx < effectiveBackoffMs.length) {
+          await sleep(effectiveBackoffMs[tryIdx]);
+          continue;
+        }
+        break;
       }
-
-      const payload = await res.json();
-      const rawText = payload?.candidates?.[0]?.content?.parts
-        ?.map((p) => p?.text || "")
-        .join("")
-        .trim();
-
-      if (!rawText) {
-        const record = { tier, model, status: res.status, reason: "Empty candidate content" };
-        attempts.push(record);
-        modelErrors.push(record);
-        continue;
-      }
-
-      const parsed = parseGeminiJson(rawText);
-      attempts.push({ tier, model, status: res.status, reason: "ok" });
-      return {
-        ok: true,
-        modelUsed: model,
-        mode: "gemini_live",
-        data: parsed,
-        attempts,
-        modelErrors
-      };
-    } catch (err) {
-      const record = {
-        tier,
-        model,
-        status: 0,
-        reason: err?.name === "TimeoutError" ? "Timeout" : (err?.message || "Network error").slice(0, 140)
-      };
-      attempts.push(record);
-      modelErrors.push(record);
     }
   }
 
@@ -463,7 +535,7 @@ Process EVERY single cluster below (${batch.length} items) and return STRICT JSO
 Strict Rules:
 - Return an item for EVERY SINGLE input id (${batch.length} items). Never skip tail items.
 - Every *_ar field MUST be 100% fluent Arabic (use "ناقلات" for tankers). NEVER mix English sentences or Hebrew/Cyrillic characters into *_ar fields.
-- Set "drop": true for sports, entertainment, local traffic/crime, celebrity news, and minor university HR personnel stories (e.g. university staffer fired).
+- Set "drop": true for sports, entertainment, local traffic/crime, celebrity news, and minor university HR personnel stories.
 - Corporate earnings/profits (e.g. Trafigura profits) MUST be capped at severity 3-4 and located at company HQ/market hub (geneva, london, or hormuz — NEVER tehran S5).
 - US tech mergers (Tesla/SpaceX/xAI/OpenAI) MUST be located in san-francisco or washington (NEVER beijing).
 - Calibrate severity strictly: 5=Active military strike/chokepoint disruption/sovereign or central-bank shock, 4=Major geopolitical/energy/market move, 3=Significant regional/sector signal, 2=Routine update, 1=Low impact.
@@ -473,19 +545,26 @@ ${JSON.stringify(compactInput)}`;
 }
 
 /**
- * Tier-1 Fast Triage (v2.1):
- * Loops dynamically over ALL Math.ceil(clusters.length / chunkSize) chunks (NO 3-chunk cap!),
- * retries any missed items in smaller sub-chunks so 100% of kept events are AI-enriched,
- * and sanitizes all Arabic fields against foreign script & English leakage.
+ * Tier-1 Fast Triage (v2.2):
+ * Processes up to 60 events in <= 4 paced chunks of 15, caches the winning working model
+ * across chunks, skips permanently blocked 403/404 models, and retries transient 429/503
+ * with exponential backoff (5s -> 12s).
  */
 export async function runFastTriage(clusters, {
   apiKey = process.env.GEMINI_API_KEY,
   fastModel = process.env.GEMINI_FAST_MODEL || DEFAULT_FAST_MODEL,
   chunkSize = TIER1_CHUNK_SIZE,
+  session = null,
+  paceMs = undefined,
+  backoffMs = undefined,
   fetchImpl = fetch
 } = {}) {
   const capped = clusters.slice(0, 60);
   const baseline = capped.map(buildHeuristicTriageEvent);
+  const activeSession = session || createModelSession({
+    paceMs: paceMs ?? DEFAULT_PACE_MS,
+    backoffMs: backoffMs ?? DEFAULT_BACKOFF_MS
+  });
 
   if (!apiKey || !capped.length) {
     return {
@@ -500,7 +579,6 @@ export async function runFastTriage(clusters, {
     };
   }
 
-  const models = buildModelChain(fastModel, FAST_FALLBACK_CHAIN);
   const enrichedById = new Map();
   let resolvedModel = "heuristic";
   let anyLiveSuccess = false;
@@ -508,15 +586,18 @@ export async function runFastTriage(clusters, {
   const allAttempts = [];
   const allModelErrors = [];
 
-  // Pass 1: Dynamic full loop over ALL Math.ceil(capped.length / chunkSize) chunks
   const totalChunks = Math.ceil(capped.length / chunkSize);
   for (let chunkIdx = 0; chunkIdx < totalChunks; chunkIdx++) {
     const batch = capped.slice(chunkIdx * chunkSize, (chunkIdx + 1) * chunkSize);
+    const models = buildModelChain(fastModel, FAST_FALLBACK_CHAIN, activeSession.winningFastModel);
     const result = await callGeminiWithFallback({
       models,
       tier: `tier1_chunk_${chunkIdx + 1}`,
       prompt: buildFastTriagePrompt(batch),
       apiKey,
+      session: activeSession,
+      paceMs,
+      backoffMs,
       fetchImpl,
       temperature: 0.15,
       maxOutputTokens: 8192
@@ -527,39 +608,39 @@ export async function runFastTriage(clusters, {
     if (result.ok && Array.isArray(result.data?.items)) {
       anyLiveSuccess = true;
       resolvedModel = result.modelUsed;
+      activeSession.winningFastModel = result.modelUsed;
       chunksProcessed += 1;
       for (const item of result.data.items) {
         if (item?.id) enrichedById.set(item.id, item);
       }
-    } else if (chunkIdx === 0 && result.attempts.every((a) => a.status === 401 || a.status === 403)) {
-      // Hard auth error on first chunk -> stop early
+    } else if (chunkIdx === 0 && models.every((m) => activeSession.blockedModels.has(m))) {
       break;
     }
   }
 
-  // Pass 2: Automatic recovery retry for ANY missed/tail clusters in smaller sub-chunks of 8
+  // Single clean recovery pass ONLY if a few items were omitted and we remain within operation budget
   if (anyLiveSuccess) {
     const missingClusters = capped.filter((c) => !enrichedById.has(c.cluster_id));
-    if (missingClusters.length > 0) {
-      const retryChunkSize = Math.min(8, chunkSize);
-      for (let i = 0; i < missingClusters.length; i += retryChunkSize) {
-        const subBatch = missingClusters.slice(i, i + retryChunkSize);
-        const retryRes = await callGeminiWithFallback({
-          models,
-          tier: "tier1_retry",
-          prompt: buildFastTriagePrompt(subBatch),
-          apiKey,
-          fetchImpl,
-          temperature: 0.15,
-          maxOutputTokens: 8192
-        });
-        allAttempts.push(...retryRes.attempts);
-        allModelErrors.push(...retryRes.modelErrors);
-        if (retryRes.ok && Array.isArray(retryRes.data?.items)) {
-          chunksProcessed += 1;
-          for (const item of retryRes.data.items) {
-            if (item?.id) enrichedById.set(item.id, item);
-          }
+    if (missingClusters.length > 0 && activeSession.operationsCount < activeSession.maxOperations) {
+      const models = buildModelChain(fastModel, FAST_FALLBACK_CHAIN, activeSession.winningFastModel);
+      const retryRes = await callGeminiWithFallback({
+        models,
+        tier: "tier1_retry",
+        prompt: buildFastTriagePrompt(missingClusters.slice(0, 15)),
+        apiKey,
+        session: activeSession,
+        paceMs,
+        backoffMs,
+        fetchImpl,
+        temperature: 0.15,
+        maxOutputTokens: 8192
+      });
+      allAttempts.push(...retryRes.attempts);
+      allModelErrors.push(...retryRes.modelErrors);
+      if (retryRes.ok && Array.isArray(retryRes.data?.items)) {
+        chunksProcessed += 1;
+        for (const item of retryRes.data.items) {
+          if (item?.id) enrichedById.set(item.id, item);
         }
       }
     }
@@ -585,7 +666,6 @@ export async function runFastTriage(clusters, {
     const sev = Number(ai.severity);
     let calibratedSev = Number.isInteger(sev) && sev >= 1 && sev <= 5 ? sev : ev.severity;
 
-    // Enforce severity cap on corporate earnings & university HR even after AI
     const combinedEn = `${ai.title_en || ev.title_en} ${ai.summary_en || ev.summary_en}`.toLowerCase();
     if (/(trafigura|record profit|quarterly earnings|profits jump|profits surge)/i.test(combinedEn)) {
       calibratedSev = Math.min(calibratedSev, 4);
@@ -594,9 +674,7 @@ export async function runFastTriage(clusters, {
       calibratedSev = Math.min(calibratedSev, 2);
     }
 
-    // Resolve verified location_id if Gemini returned a valid gazetteer id
     let targetLocId = ai.location_id ? String(ai.location_id).trim() : ev.location_id;
-    // Prevent corporate earnings / US tech mis-pinning
     if (/trafigura/i.test(combinedEn) && targetLocId === "tehran") {
       targetLocId = /hormuz/i.test(combinedEn) ? "hormuz" : "geneva";
     }
@@ -683,14 +761,12 @@ export async function runFastTriage(clusters, {
   };
 }
 
-/**
- * Dedicated Think-Tank Bilingual Synthesis (v2.1):
- * Translates & synthesizes 100% of kept think-tank items (18-24 pieces) into clean Arabic title_ar
- * and bilingual takeaway_ar / takeaway_en.
- */
 export async function runThinkTankSynthesis(thinkTankInsights, {
   apiKey = process.env.GEMINI_API_KEY,
   fastModel = process.env.GEMINI_FAST_MODEL || DEFAULT_FAST_MODEL,
+  session = null,
+  paceMs = undefined,
+  backoffMs = undefined,
   fetchImpl = fetch
 } = {}) {
   if (!apiKey || !thinkTankInsights?.length) {
@@ -701,7 +777,11 @@ export async function runThinkTankSynthesis(thinkTankInsights, {
     };
   }
 
-  const models = buildModelChain(fastModel, FAST_FALLBACK_CHAIN);
+  const activeSession = session || createModelSession({
+    paceMs: paceMs ?? DEFAULT_PACE_MS,
+    backoffMs: backoffMs ?? DEFAULT_BACKOFF_MS
+  });
+  const models = buildModelChain(fastModel, FAST_FALLBACK_CHAIN, activeSession.winningFastModel);
   const input = thinkTankInsights.map((tt) => ({
     id: tt.id,
     center: tt.center_en,
@@ -734,6 +814,9 @@ ${JSON.stringify(input)}`;
     tier: "think_tanks",
     prompt,
     apiKey,
+    session: activeSession,
+    paceMs,
+    backoffMs,
     fetchImpl,
     temperature: 0.15,
     maxOutputTokens: 8192
@@ -747,6 +830,7 @@ ${JSON.stringify(input)}`;
     };
   }
 
+  activeSession.winningFastModel = res.modelUsed;
   const byId = new Map(res.data.items.filter((x) => x?.id).map((x) => [x.id, x]));
   let enrichedCount = 0;
 
@@ -776,7 +860,6 @@ function coordDistance(a, b) {
   return Math.sqrt(dLat * dLat + dLng * dLng);
 }
 
-// Disconnected regional theaters that must NOT be linked with forced/hallucinated causal arcs
 const UNRELATED_THEATER_PAIRS = [
   ["kabul", "pyongyang"],
   ["islamabad", "pyongyang"],
@@ -1211,19 +1294,26 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
 }
 
 /**
- * Tier-2 Deep Reasoning (v2.1):
- * Priority fallback: gemini-4-neon -> gemini-2.5-pro -> gemini-4-hydrogen -> gemini-2.5-flash -> gemini-3.5-flash-lite -> heuristic.
- * Guarantees non-empty bilingual rationales, Arabic script sanitization, and forbids weak unrelated-theater links.
+ * Tier-2 Deep Reasoning (v2.2):
+ * Active fallback chain: gemini-4-neon -> gemini-4-hydrogen -> gemini-3.8-flash -> gemini-3.5-flash-lite -> heuristic.
+ * Shares per-run model session for blocked-model caching & 503/429 exponential backoff.
  */
 export async function runDeepBrief(events, {
   thinkTankInsights = [],
   previousMemory = null,
   apiKey = process.env.GEMINI_API_KEY,
   deepModel = process.env.GEMINI_DEEP_MODEL || DEFAULT_DEEP_MODEL,
+  session = null,
+  paceMs = undefined,
+  backoffMs = undefined,
   fetchImpl = fetch
 } = {}) {
   const heuristic = buildHeuristicDeepBrief(events, thinkTankInsights, previousMemory);
-  const models = buildModelChain(deepModel, DEEP_FALLBACK_CHAIN);
+  const activeSession = session || createModelSession({
+    paceMs: paceMs ?? DEFAULT_PACE_MS,
+    backoffMs: backoffMs ?? DEFAULT_BACKOFF_MS
+  });
+  const models = buildModelChain(deepModel, DEEP_FALLBACK_CHAIN, activeSession.winningDeepModel);
 
   if (!apiKey || !events.length) {
     return {
@@ -1340,7 +1430,7 @@ Synthesize the active global events, Western & Arab think-tank analyses, and pri
 CRITICAL RULES:
 - EVERY *_ar field must be 100% pure Modern Standard Arabic (zero Hebrew/foreign scripts, zero English sentences).
 - EVERY connection MUST have BOTH non-empty rationale_ar AND non-empty rationale_en.
-- NEVER invent weak/forced links between unrelated theaters (e.g. DO NOT link Kabul/Pakistan to Pyongyang or local African unrest to unrelated Asian events). Only link events with genuine geopolitical, energy, shipping, or market causality.
+- NEVER invent weak/forced links between unrelated theaters (e.g. DO NOT link Kabul/Pakistan to Pyongyang). Only link events with genuine geopolitical, energy, shipping, or market causality.
 - EVERY macro_matrix sector MUST have BOTH non-empty rationale_ar AND non-empty rationale_en reflecting today's events.
 
 Previous Memory Cycle:
@@ -1357,6 +1447,9 @@ ${JSON.stringify(topEvents)}`;
     tier: "tier2_deep",
     prompt,
     apiKey,
+    session: activeSession,
+    paceMs,
+    backoffMs,
     fetchImpl,
     temperature: 0.25,
     maxOutputTokens: 8192,
@@ -1373,6 +1466,7 @@ ${JSON.stringify(topEvents)}`;
     };
   }
 
+  activeSession.winningDeepModel = result.modelUsed;
   const d = result.data;
   const eventById = new Map(events.map((e) => [e.id, e]));
   const validDirections = new Set(["up", "down", "volatile", "neutral"]);
@@ -1453,7 +1547,6 @@ ${JSON.stringify(topEvents)}`;
         }))
     : [];
 
-  // Validate connections: reject unrelated-theater pairs AND guarantee non-empty bilingual rationales
   const aiConnections = Array.isArray(d.connections)
     ? d.connections
         .map((c, idx) => {
@@ -1552,7 +1645,7 @@ export function updateMemory(previousMemory, deepResult, events = [], timestamp 
   const nextCycles = [...prevCycles, newEntry].slice(-MEMORY_MAX_CYCLES);
 
   return {
-    schema_version: "2.1.0",
+    schema_version: "2.2.0",
     updated_at: timestamp,
     max_cycles: MEMORY_MAX_CYCLES,
     cycles_count: nextCycles.length,

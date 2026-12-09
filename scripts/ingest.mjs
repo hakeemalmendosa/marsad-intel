@@ -13,6 +13,7 @@ import { loadGazetteer, geocodeText, classifyCategory, estimateSeverity } from "
 import {
   DEFAULT_FAST_MODEL,
   DEFAULT_DEEP_MODEL,
+  createModelSession,
   runFastTriage,
   runThinkTankSynthesis,
   runDeepBrief,
@@ -258,9 +259,10 @@ export async function runIngestion({
     `[Marsad v2.1] Think Tanks: kept ${curatedThinkTanks.length} fresh pieces (dropped ${staleThinkTanksDropped} items > ${MAX_THINK_TANK_AGE_DAYS}d old).`
   );
 
-  // Step 5: Tier-1 100% Dynamic Chunked Fast Triage + Dedicated Think-Tank Arabic Synthesis
-  const fastResult = await runFastTriage(scoredClusters, { apiKey, fastModel });
-  const ttResult = await runThinkTankSynthesis(curatedThinkTanks, { apiKey, fastModel });
+  // Step 5: Tier-1 100% Dynamic Chunked Fast Triage + Dedicated Think-Tank Arabic Synthesis (shared model session)
+  const modelSession = createModelSession();
+  const fastResult = await runFastTriage(scoredClusters, { apiKey, fastModel, session: modelSession });
+  const ttResult = await runThinkTankSynthesis(curatedThinkTanks, { apiKey, fastModel, session: modelSession });
   const finalThinkTanks = ttResult.insights;
 
   // Step 6: Post-AI Semantic Deduplication + stray source pruning
@@ -268,7 +270,7 @@ export async function runIngestion({
   const positionedEvents = deconflictCoordinates(dedupedEvents);
 
   console.log(
-    `[Marsad v2.1] Post-AI dedupe: ${fastResult.events.length} -> ${positionedEvents.length} unified events | AI events: ${fastResult.aiEnrichedCount}/${fastResult.events.length} | AI think tanks: ${ttResult.enrichedCount}/${finalThinkTanks.length}`
+    `[Marsad v2.2] Post-AI dedupe: ${fastResult.events.length} -> ${positionedEvents.length} unified events | AI events: ${fastResult.aiEnrichedCount}/${fastResult.events.length} | AI think tanks: ${ttResult.enrichedCount}/${finalThinkTanks.length} | Gemini ops: ${modelSession.operationsCount}`
   );
 
   // Step 7: Tier-2 Deep Reasoning (4-Lens + Think Tanks + Self-Calibrating Memory)
@@ -288,7 +290,8 @@ export async function runIngestion({
       thinkTankInsights: finalThinkTanks,
       previousMemory,
       apiKey,
-      deepModel
+      deepModel,
+      session: modelSession
     });
     nextMemory = updateMemory(previousMemory, deepResult, positionedEvents, startedAt.toISOString());
   } else {
@@ -344,7 +347,7 @@ export async function runIngestion({
 
   const payload = {
     meta: {
-      schema_version: "2.1.0",
+      schema_version: "2.2.0",
       project: "Marsad Intel (مرصد)",
       updated_at: startedAt.toISOString(),
       window_hours: 48,
@@ -369,10 +372,11 @@ export async function runIngestion({
       configuredFastModel: fastModel,
       configuredDeepModel: deepModel,
       aiMode,
-      aiEnrichedCount: fastResult.aiEnrichedCount,
+      aiEnrichedCount: finalEvents.filter((e) => e.ai_enriched).length,
       aiThinkTanksEnriched: ttResult.enrichedCount,
       aiDroppedCount: fastResult.aiDroppedCount,
       chunksProcessed: fastResult.chunksProcessed,
+      geminiOperations: modelSession.operationsCount,
       deepTriggerReason: deepDecision.reason,
       ranDeepThisCycle: deepDecision.run || !existingLatest?.four_lenses,
       deepUpdatedAt: (deepDecision.run || !existingLatest?.four_lenses)
