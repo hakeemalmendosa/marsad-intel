@@ -6,6 +6,8 @@ export const DEFAULT_FAST_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_DEEP_MODEL = "gemini-4-neon";
 export const FAST_FALLBACK_CHAIN = [
   "gemini-3.5-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-3.7-flash",
   "gemini-3.8-flash",
   "gemini-4-hydrogen"
 ];
@@ -13,9 +15,11 @@ export const DEEP_FALLBACK_CHAIN = [
   "gemini-4-neon",
   "gemini-4-hydrogen",
   "gemini-3.8-flash",
+  "gemini-3.7-flash",
+  "gemini-3.6-flash",
   "gemini-3.5-flash-lite"
 ];
-export const TIER1_CHUNK_SIZE = 15;
+export const TIER1_CHUNK_SIZE = 20;
 export const MEMORY_MAX_CYCLES = 14;
 export const DEFAULT_PACE_MS = 3000;
 export const DEFAULT_BACKOFF_MS = [5000, 12000];
@@ -36,6 +40,8 @@ export function createModelSession({
 } = {}) {
   return {
     blockedModels: new Set(),
+    degradedModels: new Set(),
+    succeededModels: new Set(),
     winningFastModel: null,
     winningDeepModel: null,
     operationsCount: 0,
@@ -151,7 +157,7 @@ export async function callGeminiWithFallback({
   temperature = 0.2,
   maxOutputTokens = 8192,
   thinkingLevel = "LOW",
-  timeoutMs = 45000,
+  timeoutMs = 70000,
   session = null,
   paceMs = undefined,
   backoffMs = undefined,
@@ -188,11 +194,16 @@ export async function callGeminiWithFallback({
   }
   activeSession.operationsCount += 1;
 
-  for (const model of models) {
-    // Skip models already known to be permanently blocked (403/404/billing-429) in this run
-    if (activeSession.blockedModels.has(model)) {
-      continue;
-    }
+  // Try healthy models first; demote models that previously hit 503/timeout to the end of this chunk's queue
+  const eligible = models.filter((m) => !activeSession.blockedModels.has(m));
+  const orderedModels = [
+    ...eligible.filter((m) => !activeSession.degradedModels?.has(m)),
+    ...eligible.filter((m) => activeSession.degradedModels?.has(m))
+  ];
+
+  for (let mIdx = 0; mIdx < orderedModels.length; mIdx++) {
+    const model = orderedModels[mIdx];
+    const hasHealthyAlternatives = mIdx < orderedModels.length - 1;
 
     const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const generationConfig = {
@@ -211,7 +222,9 @@ export async function callGeminiWithFallback({
       body.systemInstruction = { parts: [{ text: systemInstruction }] };
     }
 
-    const maxTries = 1 + effectiveBackoffMs.length;
+    // Full retry ladder (5s -> 12s) when single/last model; fast 1-retry (5s) when fresh healthy models are waiting
+    const retriesForModel = hasHealthyAlternatives ? Math.min(1, effectiveBackoffMs.length) : effectiveBackoffMs.length;
+    const maxTries = 1 + retriesForModel;
     for (let tryIdx = 0; tryIdx < maxTries; tryIdx++) {
       const reqStart = Date.now();
       activeSession.lastRequestAt = reqStart;
@@ -235,15 +248,25 @@ export async function callGeminiWithFallback({
           modelErrors.push(record);
           console.log(`[Marsad Gemini] ${tier} -> ${model} (try ${tryIdx + 1}): ${record.reason} (${elapsedMs}ms)`);
 
-          if (isHardQuotaOrAuthBlock(status, errSnippet)) {
+          const previouslySucceeded = activeSession.succeededModels?.has(model);
+          if (status === 401 || status === 403 || status === 404 || (!previouslySucceeded && isHardQuotaOrAuthBlock(status, errSnippet))) {
             activeSession.blockedModels.add(model);
             break; // Immediately move to next model in fallback chain
           }
 
+          // If a previously working model hits 429 RPM and alternatives exist, switch to another model's fresh RPM bucket
+          if (status === 429 && previouslySucceeded && hasHealthyAlternatives) {
+            activeSession.degradedModels?.add(model);
+            break;
+          }
+
           // Transient 429 RPM or 503 high demand -> exponential backoff retry (5s -> 12s)
-          if ((status === 429 || status === 503 || status === 500) && tryIdx < effectiveBackoffMs.length) {
+          if ((status === 429 || status === 503 || status === 500) && tryIdx < retriesForModel) {
             await sleep(effectiveBackoffMs[tryIdx]);
             continue;
+          }
+          if (status === 503 || status === 429) {
+            activeSession.degradedModels?.add(model);
           }
           break; // Exhausted retries on this model -> move to next model in chain
         }
@@ -264,6 +287,8 @@ export async function callGeminiWithFallback({
         }
 
         const parsed = parseGeminiJson(rawText);
+        activeSession.succeededModels?.add(model);
+        activeSession.degradedModels?.delete(model);
         attempts.push({ tier, model, status: res.status, reason: "ok" });
         console.log(`[Marsad Gemini] ${tier} -> ${model}: OK (${elapsedMs}ms)`);
         return {
@@ -286,11 +311,11 @@ export async function callGeminiWithFallback({
         attempts.push(record);
         modelErrors.push(record);
         console.log(`[Marsad Gemini] ${tier} -> ${model} (try ${tryIdx + 1}): ${record.reason} (${elapsedMs}ms)`);
-        // Never burn 3x timeout waiting on the exact same slow model — advance immediately to next model in chain
         if (isTimeout) {
+          activeSession.degradedModels?.add(model);
           break;
         }
-        if (tryIdx < effectiveBackoffMs.length) {
+        if (tryIdx < retriesForModel) {
           await sleep(effectiveBackoffMs[tryIdx]);
           continue;
         }
@@ -535,23 +560,14 @@ Process EVERY single cluster below (${batch.length} items) and return STRICT JSO
       "lat": 24.7136,
       "lng": 46.6753,
       "framing_consensus_ar": "1-sentence pure Arabic synthesis comparing regional perspectives",
-      "framing_consensus_en": "1-sentence English synthesis comparing regional perspectives",
-      "lenses_micro": {
-        "economic_ar": "1-line pure Arabic economic angle (for severity >= 4, else empty)",
-        "economic_en": "1-line English economic angle",
-        "military_ar": "1-line pure Arabic military/strategic angle",
-        "military_en": "1-line English military/strategic angle",
-        "social_ar": "1-line pure Arabic social/public impact angle",
-        "social_en": "1-line English social/public impact angle",
-        "diplomatic_ar": "1-line pure Arabic diplomatic/political angle",
-        "diplomatic_en": "1-line English diplomatic/political angle"
-      }
+      "framing_consensus_en": "1-sentence English synthesis comparing regional perspectives"
     }
   ]
 }
 Strict Rules:
 - Return an item for EVERY SINGLE input id (${batch.length} items). Never skip tail items.
 - Every *_ar field MUST be 100% fluent Arabic (use "ناقلات" for tankers). NEVER mix English sentences or Hebrew/Cyrillic characters into *_ar fields.
+- Keep summaries crisp (<= 160 chars) so output stays fast and complete.
 - Set "drop": true for sports, entertainment, local traffic/crime, celebrity news, and minor university HR personnel stories.
 - Corporate earnings/profits (e.g. Trafigura profits) MUST be capped at severity 3-4 and located at company HQ/market hub (geneva, london, or hormuz — NEVER tehran S5).
 - US tech mergers (Tesla/SpaceX/xAI/OpenAI) MUST be located in san-francisco or washington (NEVER beijing).
