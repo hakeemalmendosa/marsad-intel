@@ -2,22 +2,22 @@
   "meta": {
     "schema_version": "2.1.0",
     "project": "Marsad Intel (مرصد)",
-    "updated_at": "2026-12-09T13:02:41.548Z",
+    "updated_at": "2026-12-09T13:39:26.277Z",
     "window_hours": 48,
     "events_count": 57,
-    "raw_items_count": 580,
+    "raw_items_count": 583,
     "noise_dropped_count": 49,
-    "pre_dedupe_count": 531,
-    "post_dedupe_count": 443,
+    "pre_dedupe_count": 534,
+    "post_dedupe_count": 450,
     "post_ai_dedupe_count": 57,
     "sources_total": 32,
-    "sources_healthy": 30,
+    "sources_healthy": 31,
     "rss_total": 18,
     "rss_healthy": 18,
     "think_tanks_total": 13,
-    "think_tanks_healthy": 12,
+    "think_tanks_healthy": 13,
     "think_tank_insights_count": 24,
-    "stale_think_tanks_dropped": 90
+    "stale_think_tanks_dropped": 99
   },
   "telemetry": {
     "activeFastModel": "heuristic",
@@ -29,32 +29,110 @@
     "aiThinkTanksEnriched": 0,
     "aiDroppedCount": 0,
     "chunksProcessed": 0,
-    "deepTriggerReason": "severity_5_shock",
+    "deepTriggerReason": "force_deep_brief",
     "ranDeepThisCycle": true,
-    "deepUpdatedAt": "2026-12-09T13:02:41.548Z",
-    "memoryCycles": 5,
+    "deepUpdatedAt": "2026-12-09T13:39:26.277Z",
+    "memoryCycles": 6,
     "modelErrors": [
       {
-        "tier": "tier1_fast",
+        "tier": "tier1_chunk_1",
         "model": "gemini-3.5-flash-lite",
-        "status": 0,
-        "reason": "GEMINI_API_KEY not configured"
+        "status": 503,
+        "reason": "HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+      },
+      {
+        "tier": "tier1_chunk_1",
+        "model": "gemini-2.5-flash",
+        "status": 404,
+        "reason": "HTTP 404: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
+      },
+      {
+        "tier": "tier1_chunk_2",
+        "model": "gemini-3.5-flash-lite",
+        "status": 503,
+        "reason": "HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+      },
+      {
+        "tier": "tier1_chunk_2",
+        "model": "gemini-2.5-flash",
+        "status": 404,
+        "reason": "HTTP 404: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
+      },
+      {
+        "tier": "tier1_chunk_3",
+        "model": "gemini-3.5-flash-lite",
+        "status": 503,
+        "reason": "HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+      },
+      {
+        "tier": "tier1_chunk_3",
+        "model": "gemini-2.5-flash",
+        "status": 404,
+        "reason": "HTTP 404: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
+      },
+      {
+        "tier": "tier1_chunk_4",
+        "model": "gemini-3.5-flash-lite",
+        "status": 503,
+        "reason": "HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+      },
+      {
+        "tier": "tier1_chunk_4",
+        "model": "gemini-2.5-flash",
+        "status": 404,
+        "reason": "HTTP 404: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
+      },
+      {
+        "tier": "think_tanks",
+        "model": "gemini-3.5-flash-lite",
+        "status": 503,
+        "reason": "HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+      },
+      {
+        "tier": "think_tanks",
+        "model": "gemini-2.5-flash",
+        "status": 404,
+        "reason": "HTTP 404: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
       },
       {
         "tier": "tier2_deep",
         "model": "gemini-4-neon",
-        "status": 0,
-        "reason": "GEMINI_API_KEY not configured"
+        "status": 429,
+        "reason": "HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.g"
+      },
+      {
+        "tier": "tier2_deep",
+        "model": "gemini-2.5-pro",
+        "status": 404,
+        "reason": "HTTP 404: This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest "
+      },
+      {
+        "tier": "tier2_deep",
+        "model": "gemini-4-hydrogen",
+        "status": 503,
+        "reason": "HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+      },
+      {
+        "tier": "tier2_deep",
+        "model": "gemini-2.5-flash",
+        "status": 404,
+        "reason": "HTTP 404: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the "
+      },
+      {
+        "tier": "tier2_deep",
+        "model": "gemini-3.5-flash-lite",
+        "status": 503,
+        "reason": "HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
       }
     ]
   },
-  "tension_index": 83,
-  "tension_delta": 11,
+  "tension_index": 82,
+  "tension_delta": -1,
   "tension_level_ar": "حرج — استنفار عالٍ",
   "tension_level_en": "Critical Alert",
   "overall_synthesis": {
-    "ar": "يرصد مرصد حالياً 57 تطوراً استراتيجياً نشطاً (2 بؤر حرجة و31 أحداث عالية الخطورة) مع تسجيل مؤشر التوتر عند 83/100 (حرج — استنفار عالٍ). يتصدر المشهد تطور الرياض (استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق العالمية في جنيف، وبإسناد تحليلي من 24 قراءات بحثية لمراكز دراسات غربية وعربية.",
-    "en": "Marsad Intel is currently tracking 57 high-signal developments (2 critical shocks and 31 high-severity alerts), placing the Global & Gulf Tension Index at 83/100 (Critical Alert). The cycle is anchored by Riyadh (Houthis strike iconic Saudi skyscraper, second hit in less than a week), intersecting with energy corridor sensitivity around Strait of Hormuz, global market repricing in Geneva, and 24 Western & Arab think-tank assessments."
+    "ar": "يرصد مرصد حالياً 57 تطوراً استراتيجياً نشطاً (2 بؤر حرجة و35 أحداث عالية الخطورة) مع تسجيل مؤشر التوتر عند 82/100 (حرج — استنفار عالٍ). يتصدر المشهد تطور الرياض (استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق العالمية في سيدني، وبإسناد تحليلي من 24 قراءات بحثية لمراكز دراسات غربية وعربية.",
+    "en": "Marsad Intel is currently tracking 57 high-signal developments (2 critical shocks and 35 high-severity alerts), placing the Global & Gulf Tension Index at 82/100 (Critical Alert). The cycle is anchored by Riyadh (Houthis strike iconic Saudi skyscraper, second hit in less than a week), intersecting with energy corridor sensitivity around Strait of Hormuz, global market repricing in Sydney, and 24 Western & Arab think-tank assessments."
   },
   "four_lenses": {
     "economic": {
@@ -63,15 +141,15 @@
       "risk_level": "high",
       "headline_ar": "تسعير علاوة الطاقة والشحن يتصدر معادلة الأسواق قرب مضيق هرمز",
       "headline_en": "Energy and freight risk premiums lead macro pricing near Strait of Hormuz",
-      "analysis_ar": "تسجل غرفة العمليات 9 إشارات طاقة وشحن و10 تطورات مالية. تستمر حساسية أسعار النفط الخام وتأمين الناقلات تجاه التوترات الإقليمية، مع انعكاس مباشر على الموازنات الخليجية، تكاليف التجارة الدولية، وتوقعات الفائدة في البنوك المركزية الكبرى.",
-      "analysis_en": "Tracking 9 energy/shipping signals and 10 market catalysts. Crude benchmarks and maritime war-risk insurance remain highly sensitive to regional escalation, feeding directly into Gulf fiscal cushions, trade costs, and central-bank inflation paths.",
+      "analysis_ar": "تسجل غرفة العمليات 12 إشارات طاقة وشحن و6 تطورات مالية. تستمر حساسية أسعار النفط الخام وتأمين الناقلات تجاه التوترات الإقليمية، مع انعكاس مباشر على الموازنات الخليجية، تكاليف التجارة الدولية، وتوقعات الفائدة في البنوك المركزية الكبرى.",
+      "analysis_en": "Tracking 12 energy/shipping signals and 6 market catalysts. Crude benchmarks and maritime war-risk insurance remain highly sensitive to regional escalation, feeding directly into Gulf fiscal cushions, trade costs, and central-bank inflation paths.",
       "signals_ar": [
-        "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-        "جنيف: ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%"
+        "مضيق هرمز: الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا",
+        "سيدني: Australia hits TikTok with first penalty under teen social media ban"
       ],
       "signals_en": [
-        "Strait of Hormuz: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-        "Geneva: Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping"
+        "Strait of Hormuz: Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+        "Sydney: Australia hits TikTok with first penalty under teen social media ban"
       ]
     },
     "military_strategic": {
@@ -80,15 +158,15 @@
       "risk_level": "critical",
       "headline_ar": "تصعيد ميداني واختبار لمعادلات الردع في الرياض والممرات الحيوية",
       "headline_en": "Escalation dynamics and deterrence tested around Riyadh and key corridors",
-      "analysis_ar": "تبرز 2 نقاط ساخنة من الدرجة الخامسة ضمن 27 ملفات أمنية وجيوسياسية. يتركز الثقل العسكري على أمن البنية التحتية الحيوية والممرات البحرية (هرمز وباب المندب والسويس وتايوان)، مع تحولات في الانتشار الدفاعي والردع غير المتماثل.",
-      "analysis_en": "2 Severity-5 flashpoints stand out across 27 security developments. Operational focus centers on critical infrastructure defense and maritime chokepoint security (Hormuz, Bab el-Mandeb, Suez, Taiwan Strait), testing asymmetric deterrence thresholds.",
+      "analysis_ar": "تبرز 2 نقاط ساخنة من الدرجة الخامسة ضمن 29 ملفات أمنية وجيوسياسية. يتركز الثقل العسكري على أمن البنية التحتية الحيوية والممرات البحرية (هرمز وباب المندب والسويس وتايوان)، مع تحولات في الانتشار الدفاعي والردع غير المتماثل.",
+      "analysis_en": "2 Severity-5 flashpoints stand out across 29 security developments. Operational focus centers on critical infrastructure defense and maritime chokepoint security (Hormuz, Bab el-Mandeb, Suez, Taiwan Strait), testing asymmetric deterrence thresholds.",
       "signals_ar": [
-        "الرياض: استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً",
-        "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran"
+        "الرياض: استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
+        "مضيق هرمز: الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا"
       ],
       "signals_en": [
         "Riyadh: Houthis strike iconic Saudi skyscraper, second hit in less than a week",
-        "Strait of Hormuz: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran"
+        "Strait of Hormuz: Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping"
       ]
     },
     "social": {
@@ -127,16 +205,16 @@
     }
   },
   "calibration_review": {
-    "summary_ar": "مقارنة بالدورة السابقة (2026-12-09 12:28 UTC)، تحرك مؤشر التوتر بمقدار +11 نقطة ليصل إلى 83/100، مع استمرار زخم المسارح الإقليمية الرئيسية وتحديث نقاط المراقبة.",
-    "summary_en": "Compared with the prior cycle (2026-12-09 12:28 UTC), the Tension Index moved +11 points to 83/100, with core regional storylines persisting and updated watchpoints calibrated.",
+    "summary_ar": "مقارنة بالدورة السابقة (2026-12-09 13:02 UTC)، تحرك مؤشر التوتر بمقدار -1 نقطة ليصل إلى 82/100، مع استمرار زخم المسارح الإقليمية الرئيسية وتحديث نقاط المراقبة.",
+    "summary_en": "Compared with the prior cycle (2026-12-09 13:02 UTC), the Tension Index moved -1 points to 82/100, with core regional storylines persisting and updated watchpoints calibrated.",
     "confirmed": [
       {
-        "ar": "تأكد استمرار مسار المراقبة: مراقبة استقرار تدفقات الشحن البحري وأسعار النفط عبر مضيق هرمز خلال الأيام المقبلة.",
-        "en": "Confirmed active watchpoint: Monitor the stability of maritime shipping flows and crude pricing through the Strait of Hormuz over coming days."
+        "ar": "تأكد استمرار مسار المراقبة: مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+        "en": "Confirmed active watchpoint: Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
       },
       {
-        "ar": "تأكد استمرار مسار المراقبة: تتبع مسار التطورات السياسية والأمنية في الرياض وطهران وبيروت.",
-        "en": "Confirmed active watchpoint: Track the trajectory of political and security developments across Riyadh, Tehran, and Beirut."
+        "ar": "تأكد استمرار مسار المراقبة: مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+        "en": "Confirmed active watchpoint: Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
       }
     ],
     "shifted": [
@@ -156,8 +234,8 @@
         "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
       },
       {
-        "ar": "مراقبة تطورات طهران (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-        "en": "Monitor Tehran (geopolitics) trajectory over the next 24 hours."
+        "ar": "مراقبة تطورات برلين (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+        "en": "Monitor Berlin (geopolitics) trajectory over the next 24 hours."
       }
     ],
     "open_hypotheses": [
@@ -183,7 +261,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 25,
-      "latency_ms": 378
+      "latency_ms": 301
     },
     {
       "id": "skynews-ar",
@@ -193,8 +271,8 @@
       "is_analysis": false,
       "status": "ok",
       "http_status": 200,
-      "items_count": 91,
-      "latency_ms": 226
+      "items_count": 94,
+      "latency_ms": 195
     },
     {
       "id": "bbc-ar",
@@ -205,7 +283,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 24,
-      "latency_ms": 324
+      "latency_ms": 311
     },
     {
       "id": "cnn-ar",
@@ -216,7 +294,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 20,
-      "latency_ms": 379
+      "latency_ms": 277
     },
     {
       "id": "france24-ar",
@@ -227,7 +305,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 24,
-      "latency_ms": 316
+      "latency_ms": 497
     },
     {
       "id": "arabnews",
@@ -238,7 +316,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 50,
-      "latency_ms": 432
+      "latency_ms": 301
     },
     {
       "id": "bbc-world",
@@ -249,7 +327,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 37,
-      "latency_ms": 275
+      "latency_ms": 474
     },
     {
       "id": "guardian-world",
@@ -260,7 +338,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 45,
-      "latency_ms": 457
+      "latency_ms": 353
     },
     {
       "id": "france24-en",
@@ -271,7 +349,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 24,
-      "latency_ms": 323
+      "latency_ms": 496
     },
     {
       "id": "dw-en",
@@ -282,7 +360,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 13,
-      "latency_ms": 371
+      "latency_ms": 869
     },
     {
       "id": "cnbc-markets",
@@ -293,7 +371,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 30,
-      "latency_ms": 412
+      "latency_ms": 686
     },
     {
       "id": "cnbc-energy",
@@ -304,7 +382,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 30,
-      "latency_ms": 402
+      "latency_ms": 757
     },
     {
       "id": "oilprice",
@@ -315,7 +393,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 15,
-      "latency_ms": 607
+      "latency_ms": 782
     },
     {
       "id": "gcaptain",
@@ -326,7 +404,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 12,
-      "latency_ms": 432
+      "latency_ms": 595
     },
     {
       "id": "nikkei-asia",
@@ -337,7 +415,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 50,
-      "latency_ms": 394
+      "latency_ms": 591
     },
     {
       "id": "cna-asia",
@@ -348,7 +426,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 20,
-      "latency_ms": 432
+      "latency_ms": 886
     },
     {
       "id": "scmp-world",
@@ -359,7 +437,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 50,
-      "latency_ms": 1581
+      "latency_ms": 1659
     },
     {
       "id": "ars-technica",
@@ -370,7 +448,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 20,
-      "latency_ms": 387
+      "latency_ms": 877
     },
     {
       "id": "gdelt-global",
@@ -381,7 +459,7 @@
       "status": "error",
       "http_status": 0,
       "items_count": 0,
-      "latency_ms": 10000,
+      "latency_ms": 10001,
       "error": "Timeout"
     },
     {
@@ -393,7 +471,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 10,
-      "latency_ms": 472
+      "latency_ms": 894
     },
     {
       "id": "tt-atlantic-council",
@@ -404,7 +482,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 100,
-      "latency_ms": 586
+      "latency_ms": 1240
     },
     {
       "id": "tt-war-on-the-rocks",
@@ -415,7 +493,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 100,
-      "latency_ms": 538
+      "latency_ms": 1002
     },
     {
       "id": "tt-rand",
@@ -426,7 +504,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 20,
-      "latency_ms": 540
+      "latency_ms": 1096
     },
     {
       "id": "tt-ecfr",
@@ -437,7 +515,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 25,
-      "latency_ms": 803
+      "latency_ms": 1165
     },
     {
       "id": "tt-crisisgroup",
@@ -448,7 +526,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 10,
-      "latency_ms": 1534
+      "latency_ms": 2087
     },
     {
       "id": "tt-stimson",
@@ -459,7 +537,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 12,
-      "latency_ms": 715
+      "latency_ms": 1189
     },
     {
       "id": "tt-lowy",
@@ -470,7 +548,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 50,
-      "latency_ms": 814
+      "latency_ms": 1371
     },
     {
       "id": "tt-arab-center-dc",
@@ -481,7 +559,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 10,
-      "latency_ms": 822
+      "latency_ms": 1510
     },
     {
       "id": "tt-gulfif",
@@ -489,10 +567,10 @@
       "name_en": "Gulf International Forum",
       "region_bias": "arabic_mena",
       "is_analysis": true,
-      "status": "empty",
-      "http_status": 202,
-      "items_count": 0,
-      "latency_ms": 799
+      "status": "ok",
+      "http_status": 200,
+      "items_count": 10,
+      "latency_ms": 1427
     },
     {
       "id": "tt-sanaacenter",
@@ -503,7 +581,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 20,
-      "latency_ms": 1547
+      "latency_ms": 1570
     },
     {
       "id": "tt-dawnmena",
@@ -514,7 +592,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 9,
-      "latency_ms": 1565
+      "latency_ms": 1762
     },
     {
       "id": "tt-arab-reform-ar",
@@ -525,7 +603,7 @@
       "status": "ok",
       "http_status": 200,
       "items_count": 1,
-      "latency_ms": 1736
+      "latency_ms": 3437
     }
   ],
   "chokepoints": [
@@ -538,7 +616,7 @@
       "region": "mena",
       "strategic_flow_ar": "~20% من تجارة النفط والغاز المسال عالمياً",
       "strategic_flow_en": "~20% of global petroleum and LNG transit",
-      "active_events_count": 2,
+      "active_events_count": 3,
       "alert_level": "elevated"
     },
     {
@@ -562,7 +640,7 @@
       "region": "mena",
       "strategic_flow_ar": "~12–15% من التجارة البحرية و~30% من شحن الحاويات عالمياً",
       "strategic_flow_en": "~12–15% of maritime trade and ~30% of container volume",
-      "active_events_count": 2,
+      "active_events_count": 3,
       "alert_level": "elevated"
     },
     {
@@ -655,29 +733,29 @@
       "tag_ar": "الأولوية القصوى",
       "tag_en": "Top Priority",
       "severity": 5,
-      "ar": "أعلى بؤرة تصعيد حالياً في الرياض: استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً",
+      "ar": "أعلى بؤرة تصعيد حالياً في الرياض: استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
       "en": "Highest-priority flashpoint in Riyadh: Houthis strike iconic Saudi skyscraper, second hit in less than a week"
     },
     {
       "tag_ar": "الخليج والشرق الأوسط",
       "tag_en": "Gulf & MENA",
       "severity": 5,
-      "ar": "رصد 19 حدثاً نشطاً في الشرق الأوسط والخليج، أبرزها في الرياض: استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً",
-      "en": "19 active MENA/Gulf signals tracked; lead development in Riyadh: Houthis strike iconic Saudi skyscraper, second hit in less than a week"
+      "ar": "رصد 21 حدثاً نشطاً في الشرق الأوسط والخليج، أبرزها في الرياض: استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
+      "en": "21 active MENA/Gulf signals tracked; lead development in Riyadh: Houthis strike iconic Saudi skyscraper, second hit in less than a week"
     },
     {
       "tag_ar": "الطاقة والممرات البحرية",
       "tag_en": "Energy & Maritime",
       "severity": 5,
-      "ar": "قطاع الطاقة والشحن (9 إشارات) يتفاعل مع تطورات مضيق هرمز: مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-      "en": "Energy & shipping desk (9 signals) reacting to Strait of Hormuz: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran"
+      "ar": "قطاع الطاقة والشحن (12 إشارات) يتفاعل مع تطورات مضيق هرمز: الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا",
+      "en": "Energy & shipping desk (12 signals) reacting to Strait of Hormuz: Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping"
     },
     {
       "tag_ar": "الأسواق العالمية",
       "tag_en": "Global Markets",
-      "severity": 4,
-      "ar": "الأسواق والمؤشرات المالية (10 تقارير) تركز على جنيف: ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
-      "en": "Global markets (10 reports) pricing developments in Geneva: Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping"
+      "severity": 3,
+      "ar": "الأسواق والمؤشرات المالية (6 تقارير) تركز على سيدني: سيدني: Australia hits TikTok with first penalty under teen social media ban",
+      "en": "Global markets (6 reports) pricing developments in Sydney: Australia hits TikTok with first penalty under teen social media ban"
     },
     {
       "tag_ar": "التقنية الاستراتيجية",
@@ -733,73 +811,91 @@
     {
       "id": "link-1",
       "from_event_id": "evt-1",
-      "to_event_id": "evt-3",
+      "to_event_id": "evt-29",
       "from_lat": 24.7136,
       "from_lng": 46.6753,
-      "to_lat": 46.2044,
-      "to_lng": 6.1432,
+      "to_lat": -33.8688,
+      "to_lng": 151.2093,
       "from_location_ar": "الرياض",
       "from_location_en": "Riyadh",
-      "to_location_ar": "جنيف",
-      "to_location_en": "Geneva",
+      "to_location_ar": "سيدني",
+      "to_location_en": "Sydney",
       "label_ar": "أثر المخاطر الإقليمية على الأسواق",
       "label_en": "Regional Risk -> Market Pricing",
-      "rationale_ar": "تطورات الرياض تؤثر مباشرة على علاوة المخاطر وتسعير الأصول في جنيف.",
-      "rationale_en": "Developments in Riyadh directly feed risk premiums and asset pricing in Geneva.",
+      "rationale_ar": "تطورات الرياض تؤثر مباشرة على علاوة المخاطر وتسعير الأصول في سيدني.",
+      "rationale_en": "Developments in Riyadh directly feed risk premiums and asset pricing in Sydney.",
       "confidence": "medium"
     },
     {
       "id": "link-2",
-      "from_event_id": "evt-4",
+      "from_event_id": "evt-2",
       "to_event_id": "evt-3",
       "from_lat": 26.5667,
       "from_lng": 56.25,
-      "to_lat": 46.2044,
-      "to_lng": 6.1432,
+      "to_lat": 52.52,
+      "to_lng": 13.405,
       "from_location_ar": "مضيق هرمز",
       "from_location_en": "Strait of Hormuz",
-      "to_location_ar": "جنيف",
-      "to_location_en": "Geneva",
+      "to_location_ar": "برلين",
+      "to_location_en": "Berlin",
       "label_ar": "سلاسل إمداد الطاقة والشحن",
       "label_en": "Energy & Maritime Supply Chain",
-      "rationale_ar": "حركة الطاقة والشحن المرتبطة بـمضيق هرمز تنعكس على تكاليف الاستيراد والصناعة في جنيف.",
-      "rationale_en": "Energy and maritime flows tied to Strait of Hormuz impact import costs and industrial margins in Geneva.",
+      "rationale_ar": "حركة الطاقة والشحن المرتبطة بـمضيق هرمز تنعكس على تكاليف الاستيراد والصناعة في برلين.",
+      "rationale_en": "Energy and maritime flows tied to Strait of Hormuz impact import costs and industrial margins in Berlin.",
       "confidence": "medium"
     },
     {
       "id": "link-3",
-      "from_event_id": "evt-31",
-      "to_event_id": "evt-5",
+      "from_event_id": "evt-34",
+      "to_event_id": "evt-10",
       "from_lat": 38.9072,
       "from_lng": -77.0369,
-      "to_lat": 39.0392,
-      "to_lng": 125.7625,
+      "to_lat": 19.7633,
+      "to_lng": 96.0785,
       "from_location_ar": "واشنطن",
       "from_location_en": "Washington, D.C.",
-      "to_location_ar": "بيونغ يانغ",
-      "to_location_en": "Pyongyang",
+      "to_location_ar": "ميانمار",
+      "to_location_en": "Myanmar",
       "label_ar": "السياسة التجارية والتقنية",
       "label_en": "Trade & Strategic Tech Spillover",
-      "rationale_ar": "إشارات السياسة والأسواق في واشنطن تتقاطع مع سلاسل الإمداد والأسواق الآسيوية في بيونغ يانغ.",
-      "rationale_en": "Policy and market signals in Washington, D.C. intersect directly with Asian trade and tech chains in Pyongyang.",
+      "rationale_ar": "إشارات السياسة والأسواق في واشنطن تتقاطع مع سلاسل الإمداد والأسواق الآسيوية في ميانمار.",
+      "rationale_en": "Policy and market signals in Washington, D.C. intersect directly with Asian trade and tech chains in Myanmar.",
       "confidence": "medium"
     },
     {
       "id": "link-4",
-      "from_event_id": "evt-34",
-      "to_event_id": "evt-3",
+      "from_event_id": "evt-3",
+      "to_event_id": "evt-1",
+      "from_lat": 52.52,
+      "from_lng": 13.405,
+      "to_lat": 24.7136,
+      "to_lng": 46.6753,
+      "from_location_ar": "برلين",
+      "from_location_en": "Berlin",
+      "to_location_ar": "الرياض",
+      "to_location_en": "Riyadh",
+      "label_ar": "تقاطع الأمن الأوروبي والشرق أوسطي",
+      "label_en": "Euro-MENA Security & Energy Axis",
+      "rationale_ar": "التحركات الدبلوماسية والأمنية في برلين ترتبط بملفات الطاقة والاستقرار في الرياض.",
+      "rationale_en": "Diplomatic and security shifts in Berlin link to energy security and stability in Riyadh.",
+      "confidence": "medium"
+    },
+    {
+      "id": "link-5",
+      "from_event_id": "evt-37",
+      "to_event_id": "evt-29",
       "from_lat": 37.7749,
       "from_lng": -122.4194,
-      "to_lat": 46.2044,
-      "to_lng": 6.1432,
+      "to_lat": -33.8688,
+      "to_lng": 151.2093,
       "from_location_ar": "سان فرانسيسكو",
       "from_location_en": "San Francisco",
-      "to_location_ar": "جنيف",
-      "to_location_en": "Geneva",
+      "to_location_ar": "سيدني",
+      "to_location_en": "Sydney",
       "label_ar": "أسهم التقنية وسلاسل الرقائق",
       "label_en": "Tech & Semiconductor Valuation Link",
-      "rationale_ar": "التطورات التقنية في سان فرانسيسكو تعيد تسعير توقعات النمو والاستثمار في جنيف.",
-      "rationale_en": "Tech catalysts in San Francisco reprice growth and capex expectations in Geneva.",
+      "rationale_ar": "التطورات التقنية في سان فرانسيسكو تعيد تسعير توقعات النمو والاستثمار في سيدني.",
+      "rationale_en": "Tech catalysts in San Francisco reprice growth and capex expectations in Sydney.",
       "confidence": "medium"
     }
   ],
@@ -902,18 +998,18 @@
     },
     {
       "id": "tt-7",
-      "center_id": "tt-sanaacenter",
-      "center_ar": "مركز صنعاء للدراسات الاستراتيجية",
-      "center_en": "Sana'a Center for Strategic Studies",
+      "center_id": "tt-gulfif",
+      "center_ar": "منتدى الخليج الدولي (GIF)",
+      "center_en": "Gulf International Forum",
       "region_bias": "arabic_mena",
       "lang": "en",
-      "title_ar": "مركز صنعاء للدراسات الاستراتيجية: Yemen’s Judicial Authority: Division and the Struggle for Independence",
-      "title_en": "Yemen’s Judicial Authority: Division and the Struggle for Independence",
+      "title_ar": "منتدى الخليج الدولي (GIF): The Mecca Pact: Who it Involves and What it Entails",
+      "title_en": "The Mecca Pact: Who it Involves and What it Entails",
       "snippet": "",
-      "takeaway_ar": "قراءة من مركز صنعاء للدراسات الاستراتيجية: Yemen’s Judicial Authority: Division and the Struggle for Independence",
-      "takeaway_en": "Yemen’s Judicial Authority: Division and the Struggle for Independence",
-      "url": "https://sanaacenter.org/publications/policy-research/28783",
-      "published_at": "2026-11-16T13:35:14.000Z",
+      "takeaway_ar": "قراءة من منتدى الخليج الدولي (GIF): The Mecca Pact: Who it Involves and What it Entails",
+      "takeaway_en": "The Mecca Pact: Who it Involves and What it Entails",
+      "url": "https://gulfif.org/the-mecca-pact-who-it-involves-and-what-it-entails/?utm_source=rss&utm_medium=rss&utm_campaign=the-mecca-pact-who-it-involves-and-what-it-entails",
+      "published_at": "2026-11-19T18:24:34.000Z",
       "ai_enriched": false
     },
     {
@@ -939,13 +1035,13 @@
       "center_en": "Sana'a Center for Strategic Studies",
       "region_bias": "arabic_mena",
       "lang": "en",
-      "title_ar": "مركز صنعاء للدراسات الاستراتيجية: Teaching a New Generation to Fear the Other: Conspiratorial Rhetoric in Houthi Education",
-      "title_en": "Teaching a New Generation to Fear the Other: Conspiratorial Rhetoric in Houthi Education",
+      "title_ar": "مركز صنعاء للدراسات الاستراتيجية: Yemen’s Judicial Authority: Division and the Struggle for Independence",
+      "title_en": "Yemen’s Judicial Authority: Division and the Struggle for Independence",
       "snippet": "",
-      "takeaway_ar": "قراءة من مركز صنعاء للدراسات الاستراتيجية: Teaching a New Generation to Fear the Other: Conspiratorial Rhetoric in Houthi Education",
-      "takeaway_en": "Teaching a New Generation to Fear the Other: Conspiratorial Rhetoric in Houthi Education",
-      "url": "https://sanaacenter.org/publications/policy-research/28738",
-      "published_at": "2026-11-13T09:38:52.000Z",
+      "takeaway_ar": "قراءة من مركز صنعاء للدراسات الاستراتيجية: Yemen’s Judicial Authority: Division and the Struggle for Independence",
+      "takeaway_en": "Yemen’s Judicial Authority: Division and the Struggle for Independence",
+      "url": "https://sanaacenter.org/publications/policy-research/28783",
+      "published_at": "2026-11-16T13:35:14.000Z",
       "ai_enriched": false
     },
     {
@@ -966,6 +1062,38 @@
     },
     {
       "id": "tt-11",
+      "center_id": "tt-sanaacenter",
+      "center_ar": "مركز صنعاء للدراسات الاستراتيجية",
+      "center_en": "Sana'a Center for Strategic Studies",
+      "region_bias": "arabic_mena",
+      "lang": "en",
+      "title_ar": "مركز صنعاء للدراسات الاستراتيجية: Teaching a New Generation to Fear the Other: Conspiratorial Rhetoric in Houthi Education",
+      "title_en": "Teaching a New Generation to Fear the Other: Conspiratorial Rhetoric in Houthi Education",
+      "snippet": "",
+      "takeaway_ar": "قراءة من مركز صنعاء للدراسات الاستراتيجية: Teaching a New Generation to Fear the Other: Conspiratorial Rhetoric in Houthi Education",
+      "takeaway_en": "Teaching a New Generation to Fear the Other: Conspiratorial Rhetoric in Houthi Education",
+      "url": "https://sanaacenter.org/publications/policy-research/28738",
+      "published_at": "2026-11-13T09:38:52.000Z",
+      "ai_enriched": false
+    },
+    {
+      "id": "tt-12",
+      "center_id": "tt-stimson",
+      "center_ar": "مركز ستيمسون (Stimson Center)",
+      "center_en": "Stimson Center",
+      "region_bias": "western",
+      "lang": "en",
+      "title_ar": "مركز ستيمسون (Stimson Center): After the Outages: Rethinking Cyber Deterrence in an Era of Network Fragility",
+      "title_en": "After the Outages: Rethinking Cyber Deterrence in an Era of Network Fragility",
+      "snippet": "Allison Pytlak and James Siebens discuss the need for a more credible cyber deterrence strategy in an era of network fragility.",
+      "takeaway_ar": "قراءة من مركز ستيمسون (Stimson Center): Allison Pytlak and James Siebens discuss the need for a more credible cyber deterrence strategy in an era of network fragility.",
+      "takeaway_en": "Allison Pytlak and James Siebens discuss the need for a more credible cyber deterrence strategy in an era of network fragility.",
+      "url": "https://www.stimson.org/2026/after-the-outages-rethinking-cyber-deterrence-in-an-era-of-network-fragility/",
+      "published_at": "2026-12-08T20:38:25.000Z",
+      "ai_enriched": false
+    },
+    {
+      "id": "tt-13",
       "center_id": "tt-atlantic-council",
       "center_ar": "المجلس الأطلسي (Atlantic Council)",
       "center_en": "Atlantic Council",
@@ -981,7 +1109,7 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-12",
+      "id": "tt-14",
       "center_id": "tt-war-on-the-rocks",
       "center_ar": "وار أون ذا روكس (War on the Rocks)",
       "center_en": "War on the Rocks",
@@ -997,7 +1125,7 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-13",
+      "id": "tt-15",
       "center_id": "tt-atlantic-council",
       "center_ar": "المجلس الأطلسي (Atlantic Council)",
       "center_en": "Atlantic Council",
@@ -1013,7 +1141,7 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-14",
+      "id": "tt-16",
       "center_id": "tt-ecfr",
       "center_ar": "المجلس الأوروبي للعلاقات الخارجية (ECFR)",
       "center_en": "ECFR",
@@ -1029,7 +1157,7 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-15",
+      "id": "tt-17",
       "center_id": "tt-ecfr",
       "center_ar": "المجلس الأوروبي للعلاقات الخارجية (ECFR)",
       "center_en": "ECFR",
@@ -1045,7 +1173,39 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-16",
+      "id": "tt-18",
+      "center_id": "tt-stimson",
+      "center_ar": "مركز ستيمسون (Stimson Center)",
+      "center_en": "Stimson Center",
+      "region_bias": "western",
+      "lang": "en",
+      "title_ar": "مركز ستيمسون (Stimson Center): The Costs and Benefits of Explosive Nuclear Testing",
+      "title_en": "The Costs and Benefits of Explosive Nuclear Testing",
+      "snippet": "President Trump’s call to potentially resume testing nuclear weapons threatens to recreate the worst tensions of the Cold War.",
+      "takeaway_ar": "قراءة من مركز ستيمسون (Stimson Center): President Trump’s call to potentially resume testing nuclear weapons threatens to recreate the worst tensions of the Cold War.",
+      "takeaway_en": "President Trump’s call to potentially resume testing nuclear weapons threatens to recreate the worst tensions of the Cold War.",
+      "url": "https://www.stimson.org/2026/the-costs-and-benefits-of-explosive-nuclear-testing/",
+      "published_at": "2026-12-08T15:25:03.000Z",
+      "ai_enriched": false
+    },
+    {
+      "id": "tt-19",
+      "center_id": "tt-stimson",
+      "center_ar": "مركز ستيمسون (Stimson Center)",
+      "center_en": "Stimson Center",
+      "region_bias": "western",
+      "lang": "en",
+      "title_ar": "مركز ستيمسون (Stimson Center): The Iran War and US-China Strategic Competition",
+      "title_en": "The Iran War and US-China Strategic Competition",
+      "snippet": "Assessing the extent to which great power rivalry influences the U.S. war with Iran and China’s reaction to the conflict",
+      "takeaway_ar": "قراءة من مركز ستيمسون (Stimson Center): Assessing the extent to which great power rivalry influences the U.S. war with Iran and China’s reaction to the conflict",
+      "takeaway_en": "Assessing the extent to which great power rivalry influences the U.S. war with Iran and China’s reaction to the conflict",
+      "url": "https://www.stimson.org/2026/the-iran-war-and-us-china-strategic-competition/",
+      "published_at": "2026-12-08T14:46:54.000Z",
+      "ai_enriched": false
+    },
+    {
+      "id": "tt-20",
       "center_id": "tt-ecfr",
       "center_ar": "المجلس الأوروبي للعلاقات الخارجية (ECFR)",
       "center_en": "ECFR",
@@ -1061,7 +1221,7 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-17",
+      "id": "tt-21",
       "center_id": "tt-war-on-the-rocks",
       "center_ar": "وار أون ذا روكس (War on the Rocks)",
       "center_en": "War on the Rocks",
@@ -1077,7 +1237,7 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-18",
+      "id": "tt-22",
       "center_id": "tt-rand",
       "center_ar": "مؤسسة راند (RAND)",
       "center_en": "RAND Corporation",
@@ -1093,7 +1253,7 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-19",
+      "id": "tt-23",
       "center_id": "tt-crisisgroup",
       "center_ar": "مجموعة الأزمات الدولية (Crisis Group)",
       "center_en": "International Crisis Group",
@@ -1109,7 +1269,7 @@
       "ai_enriched": false
     },
     {
-      "id": "tt-20",
+      "id": "tt-24",
       "center_id": "tt-rand",
       "center_ar": "مؤسسة راند (RAND)",
       "center_en": "RAND Corporation",
@@ -1123,76 +1283,12 @@
       "url": "https://www.rand.org/pubs/rgs_dissertations/RGSDA5509-1.html",
       "published_at": "2026-12-07T08:30:00.000Z",
       "ai_enriched": false
-    },
-    {
-      "id": "tt-21",
-      "center_id": "tt-rand",
-      "center_ar": "مؤسسة راند (RAND)",
-      "center_en": "RAND Corporation",
-      "region_bias": "western",
-      "lang": "en",
-      "title_ar": "مؤسسة راند (RAND): Beyond OUD",
-      "title_en": "Beyond OUD",
-      "snippet": "This study examined trends in the dispensing of buprenorphine formulated for opioid use disorder to adults without an OUD diagnosis, and the patient characteristics associated with it, using 2017-202…",
-      "takeaway_ar": "قراءة من مؤسسة راند (RAND): This study examined trends in the dispensing of buprenorphine formulated for opioid use disorder to adults without an OUD diagnosis, and the patient characteristics associated with i",
-      "takeaway_en": "This study examined trends in the dispensing of buprenorphine formulated for opioid use disorder to adults without an OUD diagnosis, and the patient characteristics associated with it, using 2017-202…",
-      "url": "https://www.rand.org/pubs/external_publications/EP71567.html",
-      "published_at": "2026-12-07T08:30:00.000Z",
-      "ai_enriched": false
-    },
-    {
-      "id": "tt-22",
-      "center_id": "tt-stimson",
-      "center_ar": "مركز ستيمسون (Stimson Center)",
-      "center_en": "Stimson Center",
-      "region_bias": "western",
-      "lang": "en",
-      "title_ar": "مركز ستيمسون (Stimson Center): Expectations for Gender-Responsive Leadership in UN Peacekeeping",
-      "title_en": "Expectations for Gender-Responsive Leadership in UN Peacekeeping",
-      "snippet": "Gender Affairs Officer Lauren McAlister offers insights on how mission leaders and personnel can enable gender-responsive peacekeeping",
-      "takeaway_ar": "قراءة من مركز ستيمسون (Stimson Center): Gender Affairs Officer Lauren McAlister offers insights on how mission leaders and personnel can enable gender-responsive peacekeeping",
-      "takeaway_en": "Gender Affairs Officer Lauren McAlister offers insights on how mission leaders and personnel can enable gender-responsive peacekeeping",
-      "url": "https://www.stimson.org/2026/expectations-for-gender-responsive-leadership-in-un-peacekeeping-2/",
-      "published_at": "2026-12-04T15:42:09.000Z",
-      "ai_enriched": false
-    },
-    {
-      "id": "tt-23",
-      "center_id": "tt-crisisgroup",
-      "center_ar": "مجموعة الأزمات الدولية (Crisis Group)",
-      "center_en": "International Crisis Group",
-      "region_bias": "western",
-      "lang": "en",
-      "title_ar": "مجموعة الأزمات الدولية (Crisis Group): The U.S. Backpedals in Somalia",
-      "title_en": "The U.S. Backpedals in Somalia",
-      "snippet": "The U.S. Backpedals in Somalia hschaub Fri, 12/04/2026 - 12:37 Latest Updates Africa Asia-Pacific Europe Latin America & Caribbean Middle East & North Africa United States Global Issues & Institution…",
-      "takeaway_ar": "قراءة من مجموعة الأزمات الدولية (Crisis Group): The U.S. Backpedals in Somalia hschaub Fri, 12/04/2026 - 12:37 Latest Updates Africa Asia-Pacific Europe Latin America & Caribbean Middle East & North Africa Unit",
-      "takeaway_en": "The U.S. Backpedals in Somalia hschaub Fri, 12/04/2026 - 12:37 Latest Updates Africa Asia-Pacific Europe Latin America & Caribbean Middle East & North Africa United States Global Issues & Institution…",
-      "url": "https://www.crisisgroup.org/pod/africa/somalia/us-backpedals-somalia",
-      "published_at": "2026-12-04T11:37:08.000Z",
-      "ai_enriched": false
-    },
-    {
-      "id": "tt-24",
-      "center_id": "tt-crisisgroup",
-      "center_ar": "مجموعة الأزمات الدولية (Crisis Group)",
-      "center_en": "International Crisis Group",
-      "region_bias": "western",
-      "lang": "en",
-      "title_ar": "مجموعة الأزمات الدولية (Crisis Group): On Our Radar",
-      "title_en": "On Our Radar",
-      "snippet": "On Our Radar eschelhaas Fri, 12/04/2026 - 00:00 Latest Updates Africa Asia-Pacific Europe Latin America & Caribbean Middle East & North Africa United States Global Issues & Institutions My Reading Li…",
-      "takeaway_ar": "قراءة من مجموعة الأزمات الدولية (Crisis Group): On Our Radar eschelhaas Fri, 12/04/2026 - 00:00 Latest Updates Africa Asia-Pacific Europe Latin America & Caribbean Middle East & North Africa United States Globa",
-      "takeaway_en": "On Our Radar eschelhaas Fri, 12/04/2026 - 00:00 Latest Updates Africa Asia-Pacific Europe Latin America & Caribbean Middle East & North Africa United States Global Issues & Institutions My Reading Li…",
-      "url": "https://www.crisisgroup.org/sco/global/our-radar",
-      "published_at": "2026-12-03T23:00:00.000Z",
-      "ai_enriched": false
     }
   ],
   "events": [
     {
       "id": "evt-1",
-      "title_ar": "استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً",
+      "title_ar": "استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
       "title_en": "Houthis strike iconic Saudi skyscraper, second hit in less than a week",
       "summary_ar": "أصيب البرج المؤلف من 99 طابقاً والواقع في وسط الرياض ليل الثلاثاء الأربعاء، بمقذوف، بينما سُمع دوي انفجارين ضخمين في أرجاء العاصمة السعودية",
       "summary_en": "An aerial attack struck one of Riyadh’s most prominent skyscrapers early Wednesday, injuring at least 13 people, according to authorities and the building’s owner. Saudi Arabia officials blamed the s…",
@@ -1230,8 +1326,8 @@
             "region_bias": "arabic_mena",
             "source_ar": "بي بي سي عربي",
             "source_en": "BBC Arabic",
-            "angle_ar": "تغطية عربية وإقليمية: استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً",
-            "angle_en": "Arabic / MENA Desk: استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً",
+            "angle_ar": "تغطية عربية وإقليمية: استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
+            "angle_en": "Arabic / MENA Desk: استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
             "url": "https://www.bbc.com/arabic/articles/cmewvpnzyw28o?at_medium=RSS&at_campaign=rss"
           },
           {
@@ -1268,7 +1364,7 @@
           "source_en": "BBC Arabic",
           "region_bias": "arabic_mena",
           "lang": "ar",
-          "title": "استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً",
+          "title": "استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
           "snippet": "أصيب البرج المؤلف من 99 طابقاً والواقع في وسط الرياض ليل الثلاثاء الأربعاء، بمقذوف، بينما سُمع دوي انفجارين ضخمين في أرجاء العاصمة السعودية",
           "url": "https://www.bbc.com/arabic/articles/cmewvpnzyw28o?at_medium=RSS&at_campaign=rss",
           "published_at": "2026-12-09T12:32:17.000Z"
@@ -1359,157 +1455,44 @@
         }
       },
       "connection_ids": [
-        "link-1"
+        "link-1",
+        "link-4"
       ]
     },
     {
       "id": "evt-2",
-      "title_ar": "طهران: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-      "title_en": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-      "summary_ar": "تطور مرصود في طهران (جيوسياسة وأمن) وفق ذا غارديان: President ridiculed for sleeping in his clothes to set an example as one-day shutdown exposes lack of refining capability People in Iran: how are you affected by soarin",
-      "summary_en": "President ridiculed for sleeping in his clothes to set an example as one-day shutdown exposes lack of refining capability People in Iran: how are you affected by soaring costs? Iran has ordered the t…",
-      "category": "geopolitics",
-      "severity": 4,
-      "region": "mena",
-      "location_id": "tehran",
-      "location_ar": "طهران",
-      "location_en": "Tehran",
-      "lat": 35.6892,
-      "lng": 51.389,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T12:32:30.000Z",
-      "source_count": 3,
-      "perspectives": [
-        "western",
-        "asian_global"
-      ],
-      "impact_tags": [
-        {
-          "ar": "الخليج والشرق الأوسط",
-          "en": "Gulf & MENA"
-        },
-        {
-          "ar": "المخاطر الجيوسياسية",
-          "en": "Geopolitical Risk"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "ترصد 3 مصادر متقاطعة (تغطية غربية دولية وتغطية آسيوية وعالمية) هذا التطور بزوايا متكاملة بين الأبعاد الميدانية وتداعيات الأسواق.",
-        "consensus_en": "Cross-verified across 3 outlets (Western International Desk & Asian / Global Desk), highlighting both operational developments and market spillover.",
-        "perspectives": [
-          {
-            "region_bias": "western",
-            "source_ar": "ذا غارديان",
-            "source_en": "The Guardian World",
-            "angle_ar": "تغطية غربية دولية: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-            "angle_en": "Western International Desk: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-            "url": "https://www.theguardian.com/world/2026/dec/09/iran-shuts-government-offices-businesses-to-conserve-fuel-as-us-israel-war-strains-energy-supplies"
-          },
-          {
-            "region_bias": "asian_global",
-            "source_ar": "ساوث تشاينا مورنينغ بوست",
-            "source_en": "SCMP World",
-            "angle_ar": "تغطية آسيوية وعالمية: Iran shuts government to conserve fuel as war strains energy supplies",
-            "angle_en": "Asian / Global Desk: Iran shuts government to conserve fuel as war strains energy supplies",
-            "url": "https://www.scmp.com/news/world/middle-east/article/3377465/iran-shuts-government-conserve-fuel-war-strains-energy-supplies"
-          },
-          {
-            "region_bias": "asian_global",
-            "source_ar": "تشانيل نيوز آسيا",
-            "source_en": "Channel NewsAsia",
-            "angle_ar": "تغطية آسيوية وعالمية: Iran shuts government to conserve fuel as war strains energy supplies",
-            "angle_en": "Asian / Global Desk: Iran shuts government to conserve fuel as war strains energy supplies",
-            "url": "https://www.channelnewsasia.com/world/iran-government-shuts-down-conserve-fuel-6652096"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "guardian-world",
-          "source_ar": "ذا غارديان",
-          "source_en": "The Guardian World",
-          "region_bias": "western",
-          "lang": "en",
-          "title": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-          "snippet": "President ridiculed for sleeping in his clothes to set an example as one-day shutdown exposes lack of refining capability People in Iran: how are you affected by soaring costs? Iran has ordered the t…",
-          "url": "https://www.theguardian.com/world/2026/dec/09/iran-shuts-government-offices-businesses-to-conserve-fuel-as-us-israel-war-strains-energy-supplies",
-          "published_at": "2026-12-09T12:32:30.000Z"
-        },
-        {
-          "source_id": "scmp-world",
-          "source_ar": "ساوث تشاينا مورنينغ بوست",
-          "source_en": "SCMP World",
-          "region_bias": "asian_global",
-          "lang": "en",
-          "title": "Iran shuts government to conserve fuel as war strains energy supplies",
-          "snippet": "Iran declared a one-day government shutdown on Wednesday to conserve fuel as the Middle East war strains energy supplies, with US officials claiming Tehran had been brought “to the brink” by American…",
-          "url": "https://www.scmp.com/news/world/middle-east/article/3377465/iran-shuts-government-conserve-fuel-war-strains-energy-supplies",
-          "published_at": "2026-12-09T12:31:40.000Z"
-        },
-        {
-          "source_id": "cna-asia",
-          "source_ar": "تشانيل نيوز آسيا",
-          "source_en": "Channel NewsAsia",
-          "region_bias": "asian_global",
-          "lang": "en",
-          "title": "Iran shuts government to conserve fuel as war strains energy supplies",
-          "snippet": "Government offices and public facilities were shuttered across Iran on Wednesday (Dec 9) while schools and universities switched to online learning for the day.",
-          "url": "https://www.channelnewsasia.com/world/iran-government-shuts-down-conserve-fuel-6652096",
-          "published_at": "2026-12-09T10:52:00.000Z"
-        }
-      ],
-      "lenses_micro": {
-        "economic": {
-          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـطهران.",
-          "en": "Spillover risk to regional asset pricing and capital flows around Tehran."
-        },
-        "military_strategic": {
-          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط طهران.",
-          "en": "Strategic development raising force posture vigilance around Tehran."
-        },
-        "social": {
-          "ar": "انعكاسات محتملة على معنويات الشارع وتكاليف المعيشة والأمن المدني في طهران.",
-          "en": "Potential impact on public sentiment, civilian safety, and living costs in Tehran."
-        },
-        "diplomatic_political": {
-          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
-          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
-        }
-      },
-      "connection_ids": []
-    },
-    {
-      "id": "evt-3",
-      "title_ar": "ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
+      "title_ar": "الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا",
       "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
-      "summary_ar": "حققت مجموعة ترافيغورا (Trafigura)، التي تُعد من أكبر شركات تجارة السلع الأولية والخدمات اللوجستية في العالم، أرباحاً قياسية بلغت 8.3 مليار دولار خلال السنة المالية المنتهية في سبتمبر، بزيادة قدرها 21…",
+      "summary_ar": "قالت القيادة المركزية الأميركية \"سنتكوم\"، الأربعاء، إن نحو 4500 سفينة تجارية عبرت مضيق هرمز تحت حماية الجيش الأميركي خلال الأشهر الأخيرة، بينها ناقلات حملت أكثر من ملياري برميل من النفط الخام من دول…",
       "summary_en": "Global commodities trading giant Trafigura reported record annual earnings on Tuesday, as the war with Iran and unprecedented disruption to global energy supply chains drove demand for its trading, s…",
-      "category": "markets",
-      "severity": 4,
-      "region": "europe",
-      "location_id": "geneva",
-      "location_ar": "جنيف",
-      "location_en": "Geneva",
-      "lat": 46.2044,
-      "lng": 6.1432,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T07:14:03.000Z",
-      "source_count": 3,
+      "category": "energy",
+      "severity": 5,
+      "region": "mena",
+      "location_id": "hormuz",
+      "location_ar": "مضيق هرمز",
+      "location_en": "Strait of Hormuz",
+      "lat": 26.5667,
+      "lng": 56.25,
+      "is_chokepoint": true,
+      "chokepoint_id": "hormuz",
+      "published_at": "2026-12-09T13:07:49.000Z",
+      "source_count": 4,
       "perspectives": [
         "arabic_mena",
         "markets_energy"
       ],
       "impact_tags": [
         {
-          "ar": "الأسواق العالمية",
-          "en": "Global Markets"
+          "ar": "النفط والطاقة",
+          "en": "Oil & Energy"
         },
         {
-          "ar": "السياسة النقدية",
-          "en": "Monetary Policy"
+          "ar": "الشحن البحري",
+          "en": "Global Shipping"
+        },
+        {
+          "ar": "الخليج والشرق الأوسط",
+          "en": "Gulf & MENA"
         }
       ],
       "framing": {
@@ -1520,9 +1503,9 @@
             "region_bias": "arabic_mena",
             "source_ar": "سكاي نيوز عربية",
             "source_en": "Sky News Arabia",
-            "angle_ar": "تغطية عربية وإقليمية: ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
-            "angle_en": "Arabic / MENA Desk: ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
-            "url": "https://www.skynewsarabia.com/business/1910009-%D8%AA%D8%B1%D8%A7%D9%81%D9%8A%D8%BA%D9%88%D8%B1%D8%A7-%D8%AA%D8%AD%D8%B5%D8%AF-%D9%85%D9%84%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA-%D8%AD%D8%B1%D8%A8-%D8%A5%D9%8A%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%A7%D8%AD-%D8%AA%D9%82%D9%81%D8%B2-213"
+            "angle_ar": "تغطية عربية وإقليمية: الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا",
+            "angle_en": "Arabic / MENA Desk: الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا",
+            "url": "https://www.skynewsarabia.com/world/1910139-%D8%A7%D9%84%D8%AC%D9%8A%D8%B4-%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%D9%83%D9%8A-4500-%D8%B3%D9%81%D9%8A%D9%86%D8%A9-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D8%B9%D8%A8%D8%B1%D8%AA-%D9%87%D8%B1%D9%85%D8%B2-%D8%A8%D8%AD%D9%85%D8%A7%D9%8A%D8%AA%D9%86%D8%A7"
           },
           {
             "region_bias": "markets_energy",
@@ -1550,10 +1533,10 @@
           "source_en": "Sky News Arabia",
           "region_bias": "arabic_mena",
           "lang": "ar",
-          "title": "ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
-          "snippet": "حققت مجموعة ترافيغورا (Trafigura)، التي تُعد من أكبر شركات تجارة السلع الأولية والخدمات اللوجستية في العالم، أرباحاً قياسية بلغت 8.3 مليار دولار خلال السنة المالية المنتهية في سبتمبر، بزيادة قدرها 21…",
-          "url": "https://www.skynewsarabia.com/business/1910009-%D8%AA%D8%B1%D8%A7%D9%81%D9%8A%D8%BA%D9%88%D8%B1%D8%A7-%D8%AA%D8%AD%D8%B5%D8%AF-%D9%85%D9%84%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA-%D8%AD%D8%B1%D8%A8-%D8%A5%D9%8A%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%A7%D8%AD-%D8%AA%D9%82%D9%81%D8%B2-213",
-          "published_at": "2026-12-09T07:14:03.000Z"
+          "title": "الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا",
+          "snippet": "قالت القيادة المركزية الأميركية \"سنتكوم\"، الأربعاء، إن نحو 4500 سفينة تجارية عبرت مضيق هرمز تحت حماية الجيش الأميركي خلال الأشهر الأخيرة، بينها ناقلات حملت أكثر من ملياري برميل من النفط الخام من دول…",
+          "url": "https://www.skynewsarabia.com/world/1910139-%D8%A7%D9%84%D8%AC%D9%8A%D8%B4-%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%D9%83%D9%8A-4500-%D8%B3%D9%81%D9%8A%D9%86%D8%A9-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A%D8%A9-%D8%B9%D8%A8%D8%B1%D8%AA-%D9%87%D8%B1%D9%85%D8%B2-%D8%A8%D8%AD%D9%85%D8%A7%D9%8A%D8%AA%D9%86%D8%A7",
+          "published_at": "2026-12-09T13:07:49.000Z"
         },
         {
           "source_id": "gcaptain",
@@ -1576,94 +1559,6 @@
           "snippet": "The Swiss commodities trader declared $8.05 billion in dividends, with most of the payout expected to go to top traders and senior executives.",
           "url": "https://www.cnbc.com/2026/12/08/trafigura-earnings-oil-iran-war.html",
           "published_at": "2026-12-08T15:27:32.000Z"
-        }
-      ],
-      "lenses_micro": {
-        "economic": {
-          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـجنيف.",
-          "en": "Spillover risk to regional asset pricing and capital flows around Geneva."
-        },
-        "military_strategic": {
-          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط جنيف.",
-          "en": "Strategic development raising force posture vigilance around Geneva."
-        },
-        "social": {
-          "ar": "أثر تدريجي على الاستقرار المجتمعي وتوقعات التضخم والمعيشة محلياً.",
-          "en": "Secondary pressure on public sentiment, stability, and cost-of-living expectations."
-        },
-        "diplomatic_political": {
-          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
-          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
-        }
-      },
-      "connection_ids": [
-        "link-1",
-        "link-2",
-        "link-4"
-      ]
-    },
-    {
-      "id": "evt-4",
-      "title_ar": "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-      "title_en": "LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-      "summary_ar": "تطور مرصود في مضيق هرمز (طاقة وشحن بحري) وفق سي إن بي سي طاقة: Any escalation of military action in the Strait of Hormuz would lead to a decline in oil flows and put pressure on rates while boosting risk premia on vessel",
-      "summary_en": "Any escalation of military action in the Strait of Hormuz would lead to a decline in oil flows and put pressure on rates while boosting risk premia on vessels.",
-      "category": "energy",
-      "severity": 5,
-      "region": "mena",
-      "location_id": "hormuz",
-      "location_ar": "مضيق هرمز",
-      "location_en": "Strait of Hormuz",
-      "lat": 26.5667,
-      "lng": 56.25,
-      "is_chokepoint": true,
-      "chokepoint_id": "hormuz",
-      "published_at": "2026-12-09T07:03:54.000Z",
-      "source_count": 3,
-      "perspectives": [
-        "markets_energy",
-        "arabic_mena"
-      ],
-      "impact_tags": [
-        {
-          "ar": "النفط والطاقة",
-          "en": "Oil & Energy"
-        },
-        {
-          "ar": "الشحن البحري",
-          "en": "Global Shipping"
-        },
-        {
-          "ar": "الخليج والشرق الأوسط",
-          "en": "Gulf & MENA"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "تغطية أولية عبر سي إن بي سي طاقة ضمن نطاق أسواق الطاقة والمال.",
-        "consensus_en": "Initial reporting via CNBC Energy under Markets & Energy Desk.",
-        "perspectives": [
-          {
-            "region_bias": "markets_energy",
-            "source_ar": "سي إن بي سي طاقة",
-            "source_en": "CNBC Energy",
-            "angle_ar": "أسواق الطاقة والمال: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-            "angle_en": "Markets & Energy Desk: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-            "url": "https://www.cnbc.com/2026/12/08/trump-iran-war-hormuz-oil.html"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "cnbc-energy",
-          "source_ar": "سي إن بي سي طاقة",
-          "source_en": "CNBC Energy",
-          "region_bias": "markets_energy",
-          "lang": "en",
-          "title": "LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-          "snippet": "Any escalation of military action in the Strait of Hormuz would lead to a decline in oil flows and put pressure on rates while boosting risk premia on vessels.",
-          "url": "https://www.cnbc.com/2026/12/08/trump-iran-war-hormuz-oil.html",
-          "published_at": "2026-12-08T07:53:49.000Z"
         },
         {
           "source_id": "arabnews",
@@ -1675,17 +1570,6 @@
           "snippet": "RIYADH: Oil prices crawled higher on Wednesday, adding to gains in the previous session, as investors weighed continued shipping risks through the Strait of Hormuz against industry data showing bigge…",
           "url": "https://www.arabnews.com/energy/oil-prices-inch-up-amid-shipping-risks-even-as-us-crude-stocks-rise-3015746",
           "published_at": "2026-12-09T07:03:54.000Z"
-        },
-        {
-          "source_id": "oilprice",
-          "source_ar": "أويل برايس",
-          "source_en": "OilPrice.com",
-          "region_bias": "markets_energy",
-          "lang": "en",
-          "title": "Goldman Sachs Sees Gulf Oil Exports Recovering Despite Tanker Attacks",
-          "snippet": "Companies involved in shipping oil from the Persian Gulf have adapted to frequent Iranian attacks on tankers, Goldman Sachs has suggested, estimating that Gulf oil exports in November reached 88% of…",
-          "url": "https://oilprice.com/Latest-Energy-News/World-News/Goldman-Sachs-Sees-Gulf-Oil-Exports-Recovering-Despite-Tanker-Attacks.html",
-          "published_at": "2026-12-09T07:00:00.000Z"
         }
       ],
       "lenses_micro": {
@@ -1694,8 +1578,8 @@
           "en": "Direct upward sensitivity on energy risk premiums and freight tied to Strait of Hormuz."
         },
         "military_strategic": {
-          "ar": "مؤشر تصعيد عالي الخطورة يختبر معادلات الردع وأمن الممرات الحيوية قرب مضيق هرمز.",
-          "en": "High-intensity escalation testing deterrence and critical corridor security near Strait of Hormuz."
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط مضيق هرمز.",
+          "en": "Strategic development raising force posture vigilance around Strait of Hormuz."
         },
         "social": {
           "ar": "انعكاسات محتملة على معنويات الشارع وتكاليف المعيشة والأمن المدني في مضيق هرمز.",
@@ -1711,108 +1595,11 @@
       ]
     },
     {
-      "id": "evt-5",
-      "title_ar": "بيونغ يانغ: North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
-      "title_en": "North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
-      "summary_ar": "تطور مرصود في بيونغ يانغ (جيوسياسة وأمن) وفق ساوث تشاينا مورنينغ بوست: North Korea fired multiple short-range ballistic missiles towards the sea on Wednesday, Seoul’s military said, days after the nuclear-armed country’s",
-      "summary_en": "North Korea fired multiple short-range ballistic missiles towards the sea on Wednesday, Seoul’s military said, days after the nuclear-armed country’s leader wrapped up his first full-fledged state vi…",
-      "category": "geopolitics",
-      "severity": 4,
-      "region": "asia",
-      "location_id": "pyongyang",
-      "location_ar": "بيونغ يانغ",
-      "location_en": "Pyongyang",
-      "lat": 39.0392,
-      "lng": 125.7625,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T09:57:41.000Z",
-      "source_count": 2,
-      "perspectives": [
-        "asian_global",
-        "western"
-      ],
-      "impact_tags": [
-        {
-          "ar": "المخاطر الجيوسياسية",
-          "en": "Geopolitical Risk"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "ترصد 2 مصادر متقاطعة (تغطية آسيوية وعالمية وتغطية غربية دولية) هذا التطور بزوايا متكاملة بين الأبعاد الميدانية وتداعيات الأسواق.",
-        "consensus_en": "Cross-verified across 2 outlets (Asian / Global Desk & Western International Desk), highlighting both operational developments and market spillover.",
-        "perspectives": [
-          {
-            "region_bias": "asian_global",
-            "source_ar": "ساوث تشاينا مورنينغ بوست",
-            "source_en": "SCMP World",
-            "angle_ar": "تغطية آسيوية وعالمية: North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
-            "angle_en": "Asian / Global Desk: North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
-            "url": "https://www.scmp.com/news/asia/east-asia/article/3377444/north-korea-fires-multiple-ballistic-missiles-towards-east-sea-seoul-says"
-          },
-          {
-            "region_bias": "western",
-            "source_ar": "فرانس 24",
-            "source_en": "France 24",
-            "angle_ar": "تغطية غربية دولية: North Korea launches ballistic missiles towards sea, Seoul's military says",
-            "angle_en": "Western International Desk: North Korea launches ballistic missiles towards sea, Seoul's military says",
-            "url": "https://www.france24.com/en/asia-pacific/20261209-north-korea-launches-suspected-missile-towards-sea-seoul-military-says"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "scmp-world",
-          "source_ar": "ساوث تشاينا مورنينغ بوست",
-          "source_en": "SCMP World",
-          "region_bias": "asian_global",
-          "lang": "en",
-          "title": "North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
-          "snippet": "North Korea fired multiple short-range ballistic missiles towards the sea on Wednesday, Seoul’s military said, days after the nuclear-armed country’s leader wrapped up his first full-fledged state vi…",
-          "url": "https://www.scmp.com/news/asia/east-asia/article/3377444/north-korea-fires-multiple-ballistic-missiles-towards-east-sea-seoul-says",
-          "published_at": "2026-12-09T09:57:41.000Z"
-        },
-        {
-          "source_id": "france24-en",
-          "source_ar": "فرانس 24",
-          "source_en": "France 24",
-          "region_bias": "western",
-          "lang": "en",
-          "title": "North Korea launches ballistic missiles towards sea, Seoul's military says",
-          "snippet": "North Korea fired multiple ballistic missiles towards the sea, South Korea's military said Wednesday, just days after Pyongyang's leader Kim Jong-un made his first state visit to China. Japan's Prime…",
-          "url": "https://www.france24.com/en/asia-pacific/20261209-north-korea-launches-suspected-missile-towards-sea-seoul-military-says",
-          "published_at": "2026-12-09T08:18:58.000Z"
-        }
-      ],
-      "lenses_micro": {
-        "economic": {
-          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـبيونغ يانغ.",
-          "en": "Spillover risk to regional asset pricing and capital flows around Pyongyang."
-        },
-        "military_strategic": {
-          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط بيونغ يانغ.",
-          "en": "Strategic development raising force posture vigilance around Pyongyang."
-        },
-        "social": {
-          "ar": "أثر تدريجي على الاستقرار المجتمعي وتوقعات التضخم والمعيشة محلياً.",
-          "en": "Secondary pressure on public sentiment, stability, and cost-of-living expectations."
-        },
-        "diplomatic_political": {
-          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
-          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
-        }
-      },
-      "connection_ids": [
-        "link-3"
-      ]
-    },
-    {
-      "id": "evt-6",
-      "title_ar": "برلين: Far right takes power in German state for first time since World War Two",
-      "title_en": "Far right takes power in German state for first time since World War Two",
-      "summary_ar": "تطور مرصود في برلين (جيوسياسة وأمن) وفق بي بي سي عالمي: Germany's chancellor warns of a \"profound turning-point\" after the AfD's Ulrich Siegmund becomes leader of Saxony-Anhalt.",
-      "summary_en": "Germany's chancellor warns of a \"profound turning-point\" after the AfD's Ulrich Siegmund becomes leader of Saxony-Anhalt.",
+      "id": "evt-3",
+      "title_ar": "برلين: Thousands rally across Germany after far right takes power in Saxony-Anhalt",
+      "title_en": "Thousands rally across Germany after far right takes power in Saxony-Anhalt",
+      "summary_ar": "تطور مرصود في برلين (جيوسياسة وأمن) وفق فرانس 24: In Germany, for the first time since World War Two, a far-right government has come to power in the state of Saxony-Anhalt. The AfD says it is not associated with Neo-Naz",
+      "summary_en": "In Germany, for the first time since World War Two, a far-right government has come to power in the state of Saxony-Anhalt. The AfD says it is not associated with Neo-Nazism, although some eastern br…",
       "category": "geopolitics",
       "severity": 4,
       "region": "europe",
@@ -1823,8 +1610,8 @@
       "lng": 13.405,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-08T16:56:50.000Z",
-      "source_count": 2,
+      "published_at": "2026-12-09T13:00:33.000Z",
+      "source_count": 3,
       "perspectives": [
         "western"
       ],
@@ -1835,9 +1622,17 @@
         }
       ],
       "framing": {
-        "consensus_ar": "تغطية أولية عبر بي بي سي عالمي ضمن نطاق تغطية غربية دولية.",
-        "consensus_en": "Initial reporting via BBC World under Western International Desk.",
+        "consensus_ar": "تغطية أولية عبر فرانس 24 ضمن نطاق تغطية غربية دولية.",
+        "consensus_en": "Initial reporting via France 24 under Western International Desk.",
         "perspectives": [
+          {
+            "region_bias": "western",
+            "source_ar": "فرانس 24",
+            "source_en": "France 24",
+            "angle_ar": "تغطية غربية دولية: Thousands rally across Germany after far right takes power in Saxony-Anhalt",
+            "angle_en": "Western International Desk: Thousands rally across Germany after far right takes power in Saxony-Anhalt",
+            "url": "https://www.france24.com/en/video/20261209-thousands-rally-across-germany-after-far-right-takes-power-in-saxony-anhalt"
+          },
           {
             "region_bias": "western",
             "source_ar": "بي بي سي عالمي",
@@ -1858,6 +1653,17 @@
       },
       "ai_enriched": false,
       "sources": [
+        {
+          "source_id": "france24-en",
+          "source_ar": "فرانس 24",
+          "source_en": "France 24",
+          "region_bias": "western",
+          "lang": "en",
+          "title": "Thousands rally across Germany after far right takes power in Saxony-Anhalt",
+          "snippet": "In Germany, for the first time since World War Two, a far-right government has come to power in the state of Saxony-Anhalt. The AfD says it is not associated with Neo-Nazism, although some eastern br…",
+          "url": "https://www.france24.com/en/video/20261209-thousands-rally-across-germany-after-far-right-takes-power-in-saxony-anhalt",
+          "published_at": "2026-12-09T13:00:33.000Z"
+        },
         {
           "source_id": "bbc-world",
           "source_ar": "بي بي سي عالمي",
@@ -1899,10 +1705,503 @@
           "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
         }
       },
+      "connection_ids": [
+        "link-2",
+        "link-4"
+      ]
+    },
+    {
+      "id": "evt-4",
+      "title_ar": "طهران: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+      "title_en": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+      "summary_ar": "تطور مرصود في طهران (جيوسياسة وأمن) وفق ذا غارديان: President ridiculed for sleeping in his clothes to set an example as one-day shutdown exposes lack of refining capability People in Iran: how are you affected by soarin",
+      "summary_en": "President ridiculed for sleeping in his clothes to set an example as one-day shutdown exposes lack of refining capability People in Iran: how are you affected by soaring costs? Iran has ordered the t…",
+      "category": "geopolitics",
+      "severity": 4,
+      "region": "mena",
+      "location_id": "tehran",
+      "location_ar": "طهران",
+      "location_en": "Tehran",
+      "lat": 35.6892,
+      "lng": 51.389,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T12:32:30.000Z",
+      "source_count": 2,
+      "perspectives": [
+        "western",
+        "asian_global"
+      ],
+      "impact_tags": [
+        {
+          "ar": "الخليج والشرق الأوسط",
+          "en": "Gulf & MENA"
+        },
+        {
+          "ar": "المخاطر الجيوسياسية",
+          "en": "Geopolitical Risk"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "ترصد 2 مصادر متقاطعة (تغطية غربية دولية وتغطية آسيوية وعالمية) هذا التطور بزوايا متكاملة بين الأبعاد الميدانية وتداعيات الأسواق.",
+        "consensus_en": "Cross-verified across 2 outlets (Western International Desk & Asian / Global Desk), highlighting both operational developments and market spillover.",
+        "perspectives": [
+          {
+            "region_bias": "western",
+            "source_ar": "ذا غارديان",
+            "source_en": "The Guardian World",
+            "angle_ar": "تغطية غربية دولية: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+            "angle_en": "Western International Desk: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+            "url": "https://www.theguardian.com/world/2026/dec/09/iran-shuts-government-offices-businesses-to-conserve-fuel-as-us-israel-war-strains-energy-supplies"
+          },
+          {
+            "region_bias": "asian_global",
+            "source_ar": "ساوث تشاينا مورنينغ بوست",
+            "source_en": "SCMP World",
+            "angle_ar": "تغطية آسيوية وعالمية: Iran shuts government to conserve fuel as war strains energy supplies",
+            "angle_en": "Asian / Global Desk: Iran shuts government to conserve fuel as war strains energy supplies",
+            "url": "https://www.scmp.com/news/world/middle-east/article/3377465/iran-shuts-government-conserve-fuel-war-strains-energy-supplies"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "guardian-world",
+          "source_ar": "ذا غارديان",
+          "source_en": "The Guardian World",
+          "region_bias": "western",
+          "lang": "en",
+          "title": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+          "snippet": "President ridiculed for sleeping in his clothes to set an example as one-day shutdown exposes lack of refining capability People in Iran: how are you affected by soaring costs? Iran has ordered the t…",
+          "url": "https://www.theguardian.com/world/2026/dec/09/iran-shuts-government-offices-businesses-to-conserve-fuel-as-us-israel-war-strains-energy-supplies",
+          "published_at": "2026-12-09T12:32:30.000Z"
+        },
+        {
+          "source_id": "scmp-world",
+          "source_ar": "ساوث تشاينا مورنينغ بوست",
+          "source_en": "SCMP World",
+          "region_bias": "asian_global",
+          "lang": "en",
+          "title": "Iran shuts government to conserve fuel as war strains energy supplies",
+          "snippet": "Iran declared a one-day government shutdown on Wednesday to conserve fuel as the Middle East war strains energy supplies, with US officials claiming Tehran had been brought “to the brink” by American…",
+          "url": "https://www.scmp.com/news/world/middle-east/article/3377465/iran-shuts-government-conserve-fuel-war-strains-energy-supplies",
+          "published_at": "2026-12-09T12:31:40.000Z"
+        }
+      ],
+      "lenses_micro": {
+        "economic": {
+          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـطهران.",
+          "en": "Spillover risk to regional asset pricing and capital flows around Tehran."
+        },
+        "military_strategic": {
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط طهران.",
+          "en": "Strategic development raising force posture vigilance around Tehran."
+        },
+        "social": {
+          "ar": "انعكاسات محتملة على معنويات الشارع وتكاليف المعيشة والأمن المدني في طهران.",
+          "en": "Potential impact on public sentiment, civilian safety, and living costs in Tehran."
+        },
+        "diplomatic_political": {
+          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
+          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
+        }
+      },
+      "connection_ids": []
+    },
+    {
+      "id": "evt-5",
+      "title_ar": "باريس: Macron announces eight more French nuclear reactors",
+      "title_en": "Macron announces eight more French nuclear reactors",
+      "summary_ar": "تطور مرصود في باريس (جيوسياسة وأمن) وفق فرانس 24: French President Emmanuel Macron on Tuesday announced plans for eight new nuclear reactors to go into operation from 2050, setting the country on course for decades of co",
+      "summary_en": "French President Emmanuel Macron on Tuesday announced plans for eight new nuclear reactors to go into operation from 2050, setting the country on course for decades of costly construction to shore up…",
+      "category": "geopolitics",
+      "severity": 4,
+      "region": "europe",
+      "location_id": "paris",
+      "location_ar": "باريس",
+      "location_en": "Paris",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T13:29:59.000Z",
+      "source_count": 1,
+      "perspectives": [
+        "western"
+      ],
+      "impact_tags": [
+        {
+          "ar": "المخاطر الجيوسياسية",
+          "en": "Geopolitical Risk"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر فرانس 24 ضمن نطاق تغطية غربية دولية.",
+        "consensus_en": "Initial reporting via France 24 under Western International Desk.",
+        "perspectives": [
+          {
+            "region_bias": "western",
+            "source_ar": "فرانس 24",
+            "source_en": "France 24",
+            "angle_ar": "تغطية غربية دولية: Macron announces eight more French nuclear reactors",
+            "angle_en": "Western International Desk: Macron announces eight more French nuclear reactors",
+            "url": "https://www.france24.com/en/video/20261209-macron-announces-eight-more-french-nuclear-reactors"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "france24-en",
+          "source_ar": "فرانس 24",
+          "source_en": "France 24",
+          "region_bias": "western",
+          "lang": "en",
+          "title": "Macron announces eight more French nuclear reactors",
+          "snippet": "French President Emmanuel Macron on Tuesday announced plans for eight new nuclear reactors to go into operation from 2050, setting the country on course for decades of costly construction to shore up…",
+          "url": "https://www.france24.com/en/video/20261209-macron-announces-eight-more-french-nuclear-reactors",
+          "published_at": "2026-12-09T13:29:59.000Z"
+        }
+      ],
+      "lenses_micro": {
+        "economic": {
+          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـباريس.",
+          "en": "Spillover risk to regional asset pricing and capital flows around Paris."
+        },
+        "military_strategic": {
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط باريس.",
+          "en": "Strategic development raising force posture vigilance around Paris."
+        },
+        "social": {
+          "ar": "أثر تدريجي على الاستقرار المجتمعي وتوقعات التضخم والمعيشة محلياً.",
+          "en": "Secondary pressure on public sentiment, stability, and cost-of-living expectations."
+        },
+        "diplomatic_political": {
+          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
+          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
+        }
+      },
+      "connection_ids": []
+    },
+    {
+      "id": "evt-6",
+      "title_ar": "تل أبيب: Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
+      "title_en": "Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
+      "summary_ar": "تطور مرصود في تل أبيب (جيوسياسة وأمن) وفق ساوث تشاينا مورنينغ بوست: Israeli opposition leader Gadi Eisenkot struck a deal with an ultra-Orthodox party that significantly increases the odds that his bid to become prime mi",
+      "summary_en": "Israeli opposition leader Gadi Eisenkot struck a deal with an ultra-Orthodox party that significantly increases the odds that his bid to become prime minister succeeds. Eisenkot plans to ask the coun…",
+      "category": "geopolitics",
+      "severity": 4,
+      "region": "mena",
+      "location_id": "tel-aviv",
+      "location_ar": "تل أبيب",
+      "location_en": "Tel Aviv",
+      "lat": 32.0853,
+      "lng": 34.7818,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T13:27:36.000Z",
+      "source_count": 1,
+      "perspectives": [
+        "asian_global"
+      ],
+      "impact_tags": [
+        {
+          "ar": "الخليج والشرق الأوسط",
+          "en": "Gulf & MENA"
+        },
+        {
+          "ar": "المخاطر الجيوسياسية",
+          "en": "Geopolitical Risk"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر ساوث تشاينا مورنينغ بوست ضمن نطاق تغطية آسيوية وعالمية.",
+        "consensus_en": "Initial reporting via SCMP World under Asian / Global Desk.",
+        "perspectives": [
+          {
+            "region_bias": "asian_global",
+            "source_ar": "ساوث تشاينا مورنينغ بوست",
+            "source_en": "SCMP World",
+            "angle_ar": "تغطية آسيوية وعالمية: Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
+            "angle_en": "Asian / Global Desk: Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
+            "url": "https://www.scmp.com/news/world/middle-east/article/3377471/israels-eisenkot-strikes-deal-ultra-orthodox-party-boosting-pm-bid"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "scmp-world",
+          "source_ar": "ساوث تشاينا مورنينغ بوست",
+          "source_en": "SCMP World",
+          "region_bias": "asian_global",
+          "lang": "en",
+          "title": "Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
+          "snippet": "Israeli opposition leader Gadi Eisenkot struck a deal with an ultra-Orthodox party that significantly increases the odds that his bid to become prime minister succeeds. Eisenkot plans to ask the coun…",
+          "url": "https://www.scmp.com/news/world/middle-east/article/3377471/israels-eisenkot-strikes-deal-ultra-orthodox-party-boosting-pm-bid",
+          "published_at": "2026-12-09T13:27:36.000Z"
+        }
+      ],
+      "lenses_micro": {
+        "economic": {
+          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـتل أبيب.",
+          "en": "Spillover risk to regional asset pricing and capital flows around Tel Aviv."
+        },
+        "military_strategic": {
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط تل أبيب.",
+          "en": "Strategic development raising force posture vigilance around Tel Aviv."
+        },
+        "social": {
+          "ar": "انعكاسات محتملة على معنويات الشارع وتكاليف المعيشة والأمن المدني في تل أبيب.",
+          "en": "Potential impact on public sentiment, civilian safety, and living costs in Tel Aviv."
+        },
+        "diplomatic_political": {
+          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
+          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
+        }
+      },
       "connection_ids": []
     },
     {
       "id": "evt-7",
+      "title_ar": "كييف: White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
+      "title_en": "White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
+      "summary_ar": "تطور مرصود في كييف (جيوسياسة وأمن) وفق ذا غارديان: Comments from Ukrainian president are latest sign of hardening language towards Trump administration Zelenskyy urges US to keep troops in Europe after Trump threat We ar",
+      "summary_en": "Comments from Ukrainian president are latest sign of hardening language towards Trump administration Zelenskyy urges US to keep troops in Europe after Trump threat We are just getting a line that Ukr…",
+      "category": "geopolitics",
+      "severity": 4,
+      "region": "europe",
+      "location_id": "kyiv",
+      "location_ar": "كييف",
+      "location_en": "Kyiv",
+      "lat": 50.4501,
+      "lng": 30.5234,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T13:13:30.000Z",
+      "source_count": 1,
+      "perspectives": [
+        "western"
+      ],
+      "impact_tags": [
+        {
+          "ar": "المخاطر الجيوسياسية",
+          "en": "Geopolitical Risk"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر ذا غارديان ضمن نطاق تغطية غربية دولية.",
+        "consensus_en": "Initial reporting via The Guardian World under Western International Desk.",
+        "perspectives": [
+          {
+            "region_bias": "western",
+            "source_ar": "ذا غارديان",
+            "source_en": "The Guardian World",
+            "angle_ar": "تغطية غربية دولية: White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
+            "angle_en": "Western International Desk: White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
+            "url": "https://www.theguardian.com/world/live/2026/dec/09/europe-ukraine-russia-trump-zelenskyy-us-germany-merz-afd-sweden-latest-news-updates"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "guardian-world",
+          "source_ar": "ذا غارديان",
+          "source_en": "The Guardian World",
+          "region_bias": "western",
+          "lang": "en",
+          "title": "White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
+          "snippet": "Comments from Ukrainian president are latest sign of hardening language towards Trump administration Zelenskyy urges US to keep troops in Europe after Trump threat We are just getting a line that Ukr…",
+          "url": "https://www.theguardian.com/world/live/2026/dec/09/europe-ukraine-russia-trump-zelenskyy-us-germany-merz-afd-sweden-latest-news-updates",
+          "published_at": "2026-12-09T13:13:30.000Z"
+        }
+      ],
+      "lenses_micro": {
+        "economic": {
+          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـكييف.",
+          "en": "Spillover risk to regional asset pricing and capital flows around Kyiv."
+        },
+        "military_strategic": {
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط كييف.",
+          "en": "Strategic development raising force posture vigilance around Kyiv."
+        },
+        "social": {
+          "ar": "أثر تدريجي على الاستقرار المجتمعي وتوقعات التضخم والمعيشة محلياً.",
+          "en": "Secondary pressure on public sentiment, stability, and cost-of-living expectations."
+        },
+        "diplomatic_political": {
+          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
+          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
+        }
+      },
+      "connection_ids": []
+    },
+    {
+      "id": "evt-8",
+      "title_ar": "طهران: Iran declares public holiday, govt shutdown amid energy shortages",
+      "title_en": "Iran declares public holiday, govt shutdown amid energy shortages",
+      "summary_ar": "تطور مرصود في طهران (طاقة وشحن بحري) وفق فرانس 24: Iran declared a one-day government shutdown and a public holiday on Wednesday to conserve fuel as the Middle East war strains energy supplies, prompting US officials to ",
+      "summary_en": "Iran declared a one-day government shutdown and a public holiday on Wednesday to conserve fuel as the Middle East war strains energy supplies, prompting US officials to claim Tehran had been brought…",
+      "category": "energy",
+      "severity": 4,
+      "region": "mena",
+      "location_id": "tehran",
+      "location_ar": "طهران",
+      "location_en": "Tehran",
+      "lat": 35.7635,
+      "lng": 51.3079,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T12:58:40.000Z",
+      "source_count": 1,
+      "perspectives": [
+        "western"
+      ],
+      "impact_tags": [
+        {
+          "ar": "النفط والطاقة",
+          "en": "Oil & Energy"
+        },
+        {
+          "ar": "الشحن البحري",
+          "en": "Global Shipping"
+        },
+        {
+          "ar": "الخليج والشرق الأوسط",
+          "en": "Gulf & MENA"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر فرانس 24 ضمن نطاق تغطية غربية دولية.",
+        "consensus_en": "Initial reporting via France 24 under Western International Desk.",
+        "perspectives": [
+          {
+            "region_bias": "western",
+            "source_ar": "فرانس 24",
+            "source_en": "France 24",
+            "angle_ar": "تغطية غربية دولية: Iran declares public holiday, govt shutdown amid energy shortages",
+            "angle_en": "Western International Desk: Iran declares public holiday, govt shutdown amid energy shortages",
+            "url": "https://www.france24.com/en/video/20261209-iran-declares-public-holiday-govt-shutdown-amid-energy-shortages"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "france24-en",
+          "source_ar": "فرانس 24",
+          "source_en": "France 24",
+          "region_bias": "western",
+          "lang": "en",
+          "title": "Iran declares public holiday, govt shutdown amid energy shortages",
+          "snippet": "Iran declared a one-day government shutdown and a public holiday on Wednesday to conserve fuel as the Middle East war strains energy supplies, prompting US officials to claim Tehran had been brought…",
+          "url": "https://www.france24.com/en/video/20261209-iran-declares-public-holiday-govt-shutdown-amid-energy-shortages",
+          "published_at": "2026-12-09T12:58:40.000Z"
+        }
+      ],
+      "lenses_micro": {
+        "economic": {
+          "ar": "ضغط مباشر على علاوة مخاطر الطاقة وتكاليف الشحن المرتبطة بـطهران.",
+          "en": "Direct upward sensitivity on energy risk premiums and freight tied to Tehran."
+        },
+        "military_strategic": {
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط طهران.",
+          "en": "Strategic development raising force posture vigilance around Tehran."
+        },
+        "social": {
+          "ar": "انعكاسات محتملة على معنويات الشارع وتكاليف المعيشة والأمن المدني في طهران.",
+          "en": "Potential impact on public sentiment, civilian safety, and living costs in Tehran."
+        },
+        "diplomatic_political": {
+          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
+          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
+        }
+      },
+      "connection_ids": []
+    },
+    {
+      "id": "evt-9",
+      "title_ar": "الرياض: Houthis 'sending very powerful message' with strike on landmark Saudi tower",
+      "title_en": "Houthis 'sending very powerful message' with strike on landmark Saudi tower",
+      "summary_ar": "تطور مرصود في الرياض (جيوسياسة وأمن) وفق فرانس 24: Yemen's Houthis struck one of the Saudi capital's tallest skyscrapers on Wednesday, wounding 13 people and inflicting serious damage to the structure that houses a luxur",
+      "summary_en": "Yemen's Houthis struck one of the Saudi capital's tallest skyscrapers on Wednesday, wounding 13 people and inflicting serious damage to the structure that houses a luxury hotel and high-profile offic…",
+      "category": "geopolitics",
+      "severity": 4,
+      "region": "mena",
+      "location_id": "riyadh",
+      "location_ar": "الرياض",
+      "location_en": "Riyadh",
+      "lat": 24.7879,
+      "lng": 46.5942,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T12:56:27.000Z",
+      "source_count": 1,
+      "perspectives": [
+        "western"
+      ],
+      "impact_tags": [
+        {
+          "ar": "الخليج والشرق الأوسط",
+          "en": "Gulf & MENA"
+        },
+        {
+          "ar": "المخاطر الجيوسياسية",
+          "en": "Geopolitical Risk"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر فرانس 24 ضمن نطاق تغطية غربية دولية.",
+        "consensus_en": "Initial reporting via France 24 under Western International Desk.",
+        "perspectives": [
+          {
+            "region_bias": "western",
+            "source_ar": "فرانس 24",
+            "source_en": "France 24",
+            "angle_ar": "تغطية غربية دولية: Houthis 'sending very powerful message' with strike on landmark Saudi tower",
+            "angle_en": "Western International Desk: Houthis 'sending very powerful message' with strike on landmark Saudi tower",
+            "url": "https://www.france24.com/en/video/20261209-houthis-sending-very-powerful-message-with-strike-on-landmark-saudi-tower"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "france24-en",
+          "source_ar": "فرانس 24",
+          "source_en": "France 24",
+          "region_bias": "western",
+          "lang": "en",
+          "title": "Houthis 'sending very powerful message' with strike on landmark Saudi tower",
+          "snippet": "Yemen's Houthis struck one of the Saudi capital's tallest skyscrapers on Wednesday, wounding 13 people and inflicting serious damage to the structure that houses a luxury hotel and high-profile offic…",
+          "url": "https://www.france24.com/en/video/20261209-houthis-sending-very-powerful-message-with-strike-on-landmark-saudi-tower",
+          "published_at": "2026-12-09T12:56:27.000Z"
+        }
+      ],
+      "lenses_micro": {
+        "economic": {
+          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـالرياض.",
+          "en": "Spillover risk to regional asset pricing and capital flows around Riyadh."
+        },
+        "military_strategic": {
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط الرياض.",
+          "en": "Strategic development raising force posture vigilance around Riyadh."
+        },
+        "social": {
+          "ar": "انعكاسات محتملة على معنويات الشارع وتكاليف المعيشة والأمن المدني في الرياض.",
+          "en": "Potential impact on public sentiment, civilian safety, and living costs in Riyadh."
+        },
+        "diplomatic_political": {
+          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
+          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
+        }
+      },
+      "connection_ids": []
+    },
+    {
+      "id": "evt-10",
       "title_ar": "ميانمار: India’s Myanmar trade route solves strategic headache but faces commercial test",
       "title_en": "India’s Myanmar trade route solves strategic headache but faces commercial test",
       "summary_ar": "تطور مرصود في ميانمار (جيوسياسة وأمن) وفق ساوث تشاينا مورنينغ بوست: India could open a long-delayed trade route through war-torn Myanmar as early as 2027, reducing its northeastern states’ reliance on a narrow strip of l",
@@ -1974,25 +2273,27 @@
           "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
         }
       },
-      "connection_ids": []
+      "connection_ids": [
+        "link-3"
+      ]
     },
     {
-      "id": "evt-8",
-      "title_ar": "كييف: White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
-      "title_en": "White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
-      "summary_ar": "تطور مرصود في كييف (جيوسياسة وأمن) وفق ذا غارديان: Comments from Ukrainian president are latest sign of hardening language towards Trump administration Zelenskyy urges US to keep troops in Europe after Trump threat We ar",
-      "summary_en": "Comments from Ukrainian president are latest sign of hardening language towards Trump administration Zelenskyy urges US to keep troops in Europe after Trump threat We are just getting a line that Ukr…",
+      "id": "evt-11",
+      "title_ar": "موسكو: JCB boss faces questioning by MPs over Russian war equipment claims",
+      "title_en": "JCB boss faces questioning by MPs over Russian war equipment claims",
+      "summary_ar": "تطور مرصود في موسكو (جيوسياسة وأمن) وفق ذا غارديان: Chief executive called to give evidence after allegations Moscow distributor continued to receive products JCB’s chief executive has been called to parliament to answer",
+      "summary_en": "Chief executive called to give evidence after allegations Moscow distributor continued to receive products JCB’s chief executive has been called to parliament to answer questions about the alleged sh…",
       "category": "geopolitics",
       "severity": 4,
       "region": "europe",
-      "location_id": "kyiv",
-      "location_ar": "كييف",
-      "location_en": "Kyiv",
-      "lat": 50.4501,
-      "lng": 30.5234,
+      "location_id": "moscow",
+      "location_ar": "موسكو",
+      "location_en": "Moscow",
+      "lat": 55.7558,
+      "lng": 37.6173,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T12:30:56.000Z",
+      "published_at": "2026-12-09T12:13:40.000Z",
       "source_count": 1,
       "perspectives": [
         "western"
@@ -2011,9 +2312,9 @@
             "region_bias": "western",
             "source_ar": "ذا غارديان",
             "source_en": "The Guardian World",
-            "angle_ar": "تغطية غربية دولية: White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
-            "angle_en": "Western International Desk: White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
-            "url": "https://www.theguardian.com/world/live/2026/dec/09/europe-ukraine-russia-trump-zelenskyy-us-germany-merz-afd-sweden-latest-news-updates"
+            "angle_ar": "تغطية غربية دولية: JCB boss faces questioning by MPs over Russian war equipment claims",
+            "angle_en": "Western International Desk: JCB boss faces questioning by MPs over Russian war equipment claims",
+            "url": "https://www.theguardian.com/business/2026/dec/09/jcb-boss-faces-questioning-mps-russian-war-equipment-claims"
           }
         ]
       },
@@ -2025,20 +2326,20 @@
           "source_en": "The Guardian World",
           "region_bias": "western",
           "lang": "en",
-          "title": "White House does not want Ukraine to win war, suggests Zelenskyy – Europe live",
-          "snippet": "Comments from Ukrainian president are latest sign of hardening language towards Trump administration Zelenskyy urges US to keep troops in Europe after Trump threat We are just getting a line that Ukr…",
-          "url": "https://www.theguardian.com/world/live/2026/dec/09/europe-ukraine-russia-trump-zelenskyy-us-germany-merz-afd-sweden-latest-news-updates",
-          "published_at": "2026-12-09T12:30:56.000Z"
+          "title": "JCB boss faces questioning by MPs over Russian war equipment claims",
+          "snippet": "Chief executive called to give evidence after allegations Moscow distributor continued to receive products JCB’s chief executive has been called to parliament to answer questions about the alleged sh…",
+          "url": "https://www.theguardian.com/business/2026/dec/09/jcb-boss-faces-questioning-mps-russian-war-equipment-claims",
+          "published_at": "2026-12-09T12:13:40.000Z"
         }
       ],
       "lenses_micro": {
         "economic": {
-          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـكييف.",
-          "en": "Spillover risk to regional asset pricing and capital flows around Kyiv."
+          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـموسكو.",
+          "en": "Spillover risk to regional asset pricing and capital flows around Moscow."
         },
         "military_strategic": {
-          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط كييف.",
-          "en": "Strategic development raising force posture vigilance around Kyiv."
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط موسكو.",
+          "en": "Strategic development raising force posture vigilance around Moscow."
         },
         "social": {
           "ar": "أثر تدريجي على الاستقرار المجتمعي وتوقعات التضخم والمعيشة محلياً.",
@@ -2052,7 +2353,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-9",
+      "id": "evt-12",
       "title_ar": "الرياض: Westinghouse Electric Co. to bid for Saudi Arabia’s first nuclear power plant",
       "title_en": "Westinghouse Electric Co. to bid for Saudi Arabia’s first nuclear power plant",
       "summary_ar": "تطور مرصود في الرياض (جيوسياسة وأمن) وفق عرب نيوز: RIYADH: The board of US-based Westinghouse Electric Co. has approved submitting a preliminary bid to build two nuclear reactors in Saudi Arabia with a combined capacity ",
@@ -2063,8 +2364,8 @@
       "location_id": "riyadh",
       "location_ar": "الرياض",
       "location_en": "Riyadh",
-      "lat": 24.7879,
-      "lng": 46.5942,
+      "lat": 24.5586,
+      "lng": 46.6889,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T12:04:06.000Z",
@@ -2131,7 +2432,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-10",
+      "id": "evt-13",
       "title_ar": "مضيق هرمز: India Ramps Up Iraqi Oil Purchases as Hormuz Flows Recover",
       "title_en": "India Ramps Up Iraqi Oil Purchases as Hormuz Flows Recover",
       "summary_ar": "تطور مرصود في مضيق هرمز (طاقة وشحن بحري) وفق أويل برايس: India’s biggest state-owned refiner, Indian Oil Corporation (IOC), has purchased 2 million barrels of Iraq’s Basra Heavy crude for delivery between late December a",
@@ -2214,7 +2515,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-11",
+      "id": "evt-14",
       "title_ar": "لاغوس: Gunmen kill dozens in Nigeria's Plateau State",
       "title_en": "Gunmen kill dozens in Nigeria's Plateau State",
       "summary_ar": "تطور مرصود في لاغوس (جيوسياسة وأمن) وفق فرانس 24: Gunmen killed at least 72 people in simultaneous attacks on civilians in north-central Nigeria, Amnesty International Nigeria and a local organization said Saturday eveni",
@@ -2289,7 +2590,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-12",
+      "id": "evt-15",
       "title_ar": "الضفة الغربية: إغلاق مرتقب لمستشفى الأونروا في قلقيلية يثير المخاوف بشأن الخدمات الصحية",
       "title_en": "Jerusalem: الضفة الغربية: إغلاق مرتقب لمستشفى الأونروا في قلقيلية يثير المخاوف بشأن الخدمات الصحية",
       "summary_ar": "رفضت اللجنة الشعبية للاجئين في محافظة قلقيلية شمال الضفة الغربية ذرائع وكالة الغوث الدولية \"الأونروا\" حول أسباب عزمها إغلاق مستشفى قلقيلية التابع لها والمتمثلة بالأزمة المالية. تقرير مراسل فرانس 24 ف…",
@@ -2368,7 +2669,82 @@
       "connection_ids": []
     },
     {
-      "id": "evt-13",
+      "id": "evt-16",
+      "title_ar": "بيونغ يانغ: North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
+      "title_en": "North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
+      "summary_ar": "تطور مرصود في بيونغ يانغ (جيوسياسة وأمن) وفق ساوث تشاينا مورنينغ بوست: North Korea fired multiple short-range ballistic missiles towards the sea on Wednesday, Seoul’s military said, days after the nuclear-armed country’s",
+      "summary_en": "North Korea fired multiple short-range ballistic missiles towards the sea on Wednesday, Seoul’s military said, days after the nuclear-armed country’s leader wrapped up his first full-fledged state vi…",
+      "category": "geopolitics",
+      "severity": 4,
+      "region": "asia",
+      "location_id": "pyongyang",
+      "location_ar": "بيونغ يانغ",
+      "location_en": "Pyongyang",
+      "lat": 39.0392,
+      "lng": 125.7625,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T09:57:41.000Z",
+      "source_count": 1,
+      "perspectives": [
+        "asian_global"
+      ],
+      "impact_tags": [
+        {
+          "ar": "المخاطر الجيوسياسية",
+          "en": "Geopolitical Risk"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر ساوث تشاينا مورنينغ بوست ضمن نطاق تغطية آسيوية وعالمية.",
+        "consensus_en": "Initial reporting via SCMP World under Asian / Global Desk.",
+        "perspectives": [
+          {
+            "region_bias": "asian_global",
+            "source_ar": "ساوث تشاينا مورنينغ بوست",
+            "source_en": "SCMP World",
+            "angle_ar": "تغطية آسيوية وعالمية: North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
+            "angle_en": "Asian / Global Desk: North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
+            "url": "https://www.scmp.com/news/asia/east-asia/article/3377444/north-korea-fires-multiple-ballistic-missiles-towards-east-sea-seoul-says"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "scmp-world",
+          "source_ar": "ساوث تشاينا مورنينغ بوست",
+          "source_en": "SCMP World",
+          "region_bias": "asian_global",
+          "lang": "en",
+          "title": "North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
+          "snippet": "North Korea fired multiple short-range ballistic missiles towards the sea on Wednesday, Seoul’s military said, days after the nuclear-armed country’s leader wrapped up his first full-fledged state vi…",
+          "url": "https://www.scmp.com/news/asia/east-asia/article/3377444/north-korea-fires-multiple-ballistic-missiles-towards-east-sea-seoul-says",
+          "published_at": "2026-12-09T09:57:41.000Z"
+        }
+      ],
+      "lenses_micro": {
+        "economic": {
+          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـبيونغ يانغ.",
+          "en": "Spillover risk to regional asset pricing and capital flows around Pyongyang."
+        },
+        "military_strategic": {
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط بيونغ يانغ.",
+          "en": "Strategic development raising force posture vigilance around Pyongyang."
+        },
+        "social": {
+          "ar": "أثر تدريجي على الاستقرار المجتمعي وتوقعات التضخم والمعيشة محلياً.",
+          "en": "Secondary pressure on public sentiment, stability, and cost-of-living expectations."
+        },
+        "diplomatic_political": {
+          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
+          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
+        }
+      },
+      "connection_ids": []
+    },
+    {
+      "id": "evt-17",
       "title_ar": "تحرك أمريكي لإنهاء حرب السودان ومساع لحظر المسيّرات",
       "title_en": "Khartoum: تحرك أمريكي لإنهاء حرب السودان ومساع لحظر المسيّرات",
       "summary_ar": "اقترب الكونغرس الأمريكي من تمرير مشروع قانون يضع إستراتيجية خلال 120 يوما لإنهاء حرب السودان، بالتزامن مع تحركات أمريكية بمجلس الأمن لحظر المسيّرات وتمديد العقوبات.",
@@ -2443,86 +2819,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-14",
-      "title_ar": "بعد إغلاق استمر شهرا.. بغداد تعيد فتح منفذ مندلي الحدودي مع إيران",
-      "title_en": "Baghdad: بعد إغلاق استمر شهرا.. بغداد تعيد فتح منفذ مندلي الحدودي مع إيران",
-      "summary_ar": "أعادت السلطات العراقية، اليوم الأربعاء، افتتاح منفذ مندلي الحدودي مع إيران شرقي البلاد، بعد إغلاق استمر قرابة شهر لأعمال الصيانة واستكمال المتطلبات الفنية. وأعلنت استئناف الحركة التجارية بين البلدين.",
-      "summary_en": "Tracked in Baghdad (Geopolitics & Security) via Al Jazeera Arabic: أعادت السلطات العراقية، اليوم الأربعاء، افتتاح منفذ مندلي الحدودي مع إيران شرقي البلاد، بعد إغلاق استمر قرابة شهر لأعمال الصيانة واستكمال المتطلبات الفني",
-      "category": "geopolitics",
-      "severity": 4,
-      "region": "mena",
-      "location_id": "baghdad",
-      "location_ar": "بغداد",
-      "location_en": "Baghdad",
-      "lat": 33.3152,
-      "lng": 44.3661,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T08:00:47.000Z",
-      "source_count": 1,
-      "perspectives": [
-        "arabic_mena"
-      ],
-      "impact_tags": [
-        {
-          "ar": "الخليج والشرق الأوسط",
-          "en": "Gulf & MENA"
-        },
-        {
-          "ar": "المخاطر الجيوسياسية",
-          "en": "Geopolitical Risk"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "تغطية أولية عبر الجزيرة ضمن نطاق تغطية عربية وإقليمية.",
-        "consensus_en": "Initial reporting via Al Jazeera Arabic under Arabic / MENA Desk.",
-        "perspectives": [
-          {
-            "region_bias": "arabic_mena",
-            "source_ar": "الجزيرة",
-            "source_en": "Al Jazeera Arabic",
-            "angle_ar": "تغطية عربية وإقليمية: بعد إغلاق استمر شهرا.. بغداد تعيد فتح منفذ مندلي الحدودي مع إيران",
-            "angle_en": "Arabic / MENA Desk: بعد إغلاق استمر شهرا.. بغداد تعيد فتح منفذ مندلي الحدودي مع إيران",
-            "url": "https://www.aljazeera.net/news/2026/12/9/%d8%a8%d8%b9%d8%af-%d8%a5%d8%ba%d9%84%d8%a7%d9%82-%d8%a7%d8%b3%d8%aa%d9%85%d8%b1-%d8%b4%d9%87%d8%b1%d8%a7-%d8%a8%d8%ba%d8%af%d8%a7%d8%af-%d8%aa%d8%b9%d9%8a%d8%af-%d9%81%d8%aa%d8%ad?traffic_source=rss"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "aljazeera-ar",
-          "source_ar": "الجزيرة",
-          "source_en": "Al Jazeera Arabic",
-          "region_bias": "arabic_mena",
-          "lang": "ar",
-          "title": "بعد إغلاق استمر شهرا.. بغداد تعيد فتح منفذ مندلي الحدودي مع إيران",
-          "snippet": "أعادت السلطات العراقية، اليوم الأربعاء، افتتاح منفذ مندلي الحدودي مع إيران شرقي البلاد، بعد إغلاق استمر قرابة شهر لأعمال الصيانة واستكمال المتطلبات الفنية. وأعلنت استئناف الحركة التجارية بين البلدين.",
-          "url": "https://www.aljazeera.net/news/2026/12/9/%d8%a8%d8%b9%d8%af-%d8%a5%d8%ba%d9%84%d8%a7%d9%82-%d8%a7%d8%b3%d8%aa%d9%85%d8%b1-%d8%b4%d9%87%d8%b1%d8%a7-%d8%a8%d8%ba%d8%af%d8%a7%d8%af-%d8%aa%d8%b9%d9%8a%d8%af-%d9%81%d8%aa%d8%ad?traffic_source=rss",
-          "published_at": "2026-12-09T08:00:47.000Z"
-        }
-      ],
-      "lenses_micro": {
-        "economic": {
-          "ar": "تأثير محتمل على تسعير المخاطر وتدفقات رؤوس الأموال المرتبطة بـبغداد.",
-          "en": "Spillover risk to regional asset pricing and capital flows around Baghdad."
-        },
-        "military_strategic": {
-          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط بغداد.",
-          "en": "Strategic development raising force posture vigilance around Baghdad."
-        },
-        "social": {
-          "ar": "انعكاسات محتملة على معنويات الشارع وتكاليف المعيشة والأمن المدني في بغداد.",
-          "en": "Potential impact on public sentiment, civilian safety, and living costs in Baghdad."
-        },
-        "diplomatic_political": {
-          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
-          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
-        }
-      },
-      "connection_ids": []
-    },
-    {
-      "id": "evt-15",
+      "id": "evt-18",
       "title_ar": "طوكيو: Japan resists ‘unreasonable’ US demands to fund nuclear reactors, mineral projects",
       "title_en": "Japan resists ‘unreasonable’ US demands to fund nuclear reactors, mineral projects",
       "summary_ar": "تطور مرصود في طوكيو (جيوسياسة وأمن) وفق ساوث تشاينا مورنينغ بوست: Japan has ⁠protested against US demands to ⁠fund small modular nuclear reactors and critical mineral projects, citing unresolved nuclear accident liabilit",
@@ -2597,7 +2894,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-16",
+      "id": "evt-19",
       "title_ar": "العراق يسعى إلى إغلاق آخر 18 مخيما للنازحين في 2027",
       "title_en": "Baghdad: العراق يسعى إلى إغلاق آخر 18 مخيما للنازحين في 2027",
       "summary_ar": "بعد مرور أكثر من عقد على موجات النزوح الكبرى التي طالت ملايين العراقيين عقب اجتياح تنظيم \"داعش\" الإرهابي ثلث مساحة البلاد في منتصف عام 2014، تدخل الحكومة العراقية منعطفا حاسما في محاولة لإغلاق أحد أع…",
@@ -2608,8 +2905,8 @@
       "location_id": "baghdad",
       "location_ar": "بغداد",
       "location_en": "Baghdad",
-      "lat": 33.3895,
-      "lng": 44.285,
+      "lat": 33.3152,
+      "lng": 44.3661,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T07:31:21.000Z",
@@ -2676,7 +2973,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-17",
+      "id": "evt-20",
       "title_ar": "من ضهر البيدر إلى شوارع بيروت.. معركة الضغط على الدولة",
       "title_en": "Beirut: من ضهر البيدر إلى شوارع بيروت.. معركة الضغط على الدولة",
       "summary_ar": "دعا توم حرب، مدير التحالف الأميركي الشرق أوسطي للديمقراطية، قيادة الجيش اللبناني إلى منع انتقال المجموعات المشاركة في تحركات حزب الله من الضاحية الجنوبية إلى شوارع بيروت، محذرا من أن استمرار قطع الطر…",
@@ -2755,7 +3052,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-18",
+      "id": "evt-21",
       "title_ar": "الرياض: Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions",
       "title_en": "Houthi strike on Riyadh tower injures 13 as U.S. doubles down on Iran oil sanctions",
       "summary_ar": "تطور مرصود في الرياض (جيوسياسة وأمن) وفق سي إن بي سي طاقة: A Houthi projectile struck Riyadh's landmark Kingdom Centre tower in the latest escalation in their fight with Saudi Arabia.",
@@ -2766,8 +3063,8 @@
       "location_id": "riyadh",
       "location_ar": "الرياض",
       "location_en": "Riyadh",
-      "lat": 24.5586,
-      "lng": 46.6889,
+      "lat": 24.8648,
+      "lng": 46.7912,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T06:24:15.000Z",
@@ -2834,7 +3131,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-19",
+      "id": "evt-22",
       "title_ar": "لندن: Brent Climbs Back Above $90 as Middle East Tensions Rise",
       "title_en": "Brent Climbs Back Above $90 as Middle East Tensions Rise",
       "summary_ar": "تطور مرصود في لندن (طاقة وشحن بحري) وفق أويل برايس: Crude oil prices reversed a dip from earlier this week after more reports about tankers hitting mines in the Strait of Hormuz and one LNG tanker getting targeted with a",
@@ -2913,7 +3210,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-20",
+      "id": "evt-23",
       "title_ar": "طهران: Iran war airspace curbs forced airlines to fly extra 73.3 million kilometers, IATA says",
       "title_en": "Iran war airspace curbs forced airlines to fly extra 73.3 million kilometers, IATA says",
       "summary_ar": "تطور مرصود في طهران (جيوسياسة وأمن) وفق عرب نيوز: The Iran conflict has caused airlines to fly an additional 73.3 million kilometers, significantly increasing fuel consumption and carbon emissions, according to the Inter",
@@ -2924,8 +3221,8 @@
       "location_id": "tehran",
       "location_ar": "طهران",
       "location_en": "Tehran",
-      "lat": 35.7635,
-      "lng": 51.3079,
+      "lat": 35.5342,
+      "lng": 51.4026,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T04:31:58.000Z",
@@ -2992,7 +3289,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-21",
+      "id": "evt-24",
       "title_ar": "الرياض: Senate motion to block Trump from sharing nuclear technology with Saudi Arabia fails",
       "title_en": "Senate motion to block Trump from sharing nuclear technology with Saudi Arabia fails",
       "summary_ar": "تطور مرصود في الرياض (جيوسياسة وأمن) وفق ذا غارديان: Vote all but clears the way for deal with Mohammed bin Salman, who has said kingdom would match any Iranian bomb The US Senate on Tuesday all but cleared the way for D",
@@ -3003,8 +3300,8 @@
       "location_id": "riyadh",
       "location_ar": "الرياض",
       "location_en": "Riyadh",
-      "lat": 24.8648,
-      "lng": 46.7912,
+      "lat": 24.6753,
+      "lng": 46.4587,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T00:07:34.000Z",
@@ -3071,7 +3368,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-22",
+      "id": "evt-25",
       "title_ar": "طهران: Iran’s Expanding Tanker Attacks Threaten Gulf Oil and Gas Recovery",
       "title_en": "Iran’s Expanding Tanker Attacks Threaten Gulf Oil and Gas Recovery",
       "summary_ar": "تطور مرصود في طهران (طاقة وشحن بحري) وفق جي كابتن للشحن: Iran is mounting almost daily missile and drone attacks on shipping near the Strait of Hormuz, the sternest test yet of the recovery in Persian Gulf oil and gas fl",
@@ -3082,8 +3379,8 @@
       "location_id": "tehran",
       "location_ar": "طهران",
       "location_en": "Tehran",
-      "lat": 35.5342,
-      "lng": 51.4026,
+      "lat": 35.8404,
+      "lng": 51.5049,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-08T19:08:32.000Z",
@@ -3154,7 +3451,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-23",
+      "id": "evt-26",
       "title_ar": "بيروت: Chaotic Hezbollah protests in Beirut: Another Lebanese civil war?",
       "title_en": "Chaotic Hezbollah protests in Beirut: Another Lebanese civil war?",
       "summary_ar": "تطور مرصود في بيروت (جيوسياسة وأمن) وفق دويتشه فيله: The Lebanese group Hezbollah has been protesting for over a week now, blocking roads, burning tires and injuring security officers. How likely is it that protests coul",
@@ -3233,7 +3530,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-24",
+      "id": "evt-27",
       "title_ar": "موسكو: Senegal: Is Russia intentionally forging a political crisis in Dakar?",
       "title_en": "Senegal: Is Russia intentionally forging a political crisis in Dakar?",
       "summary_ar": "تطور مرصود في موسكو (جيوسياسة وأمن) وفق دويتشه فيله: A Russian social media channel has leaked documents on Senegal's military cooperation with France. This could further divide political rivals and deepen the domestic c",
@@ -3244,8 +3541,8 @@
       "location_id": "moscow",
       "location_ar": "موسكو",
       "location_en": "Moscow",
-      "lat": 55.7558,
-      "lng": 37.6173,
+      "lat": 55.8301,
+      "lng": 37.5362,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-08T16:18:00.000Z",
@@ -3308,7 +3605,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-25",
+      "id": "evt-28",
       "title_ar": "ببناء 20 مفاعل.. ماكرون يمهد لتوسع نووي كبير",
       "title_en": "Paris: ببناء 20 مفاعل.. ماكرون يمهد لتوسع نووي كبير",
       "summary_ar": "أعلن الرئيس الفرنسي إيمانويل ماكرون، الثلاثاء، إحراز تقدم في برنامج طموح لتوسيع قدرات بلاده في مجال الطاقة النووية، قد يشمل بناء ما يصل إلى 20 مفاعلا من الجيل الجديد، في إطار مساعي باريس لتعزيز استقل…",
@@ -3319,8 +3616,8 @@
       "location_id": "paris",
       "location_ar": "باريس",
       "location_en": "Paris",
-      "lat": 48.8566,
-      "lng": 2.3522,
+      "lat": 48.9309,
+      "lng": 2.2711,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-08T14:06:34.000Z",
@@ -3383,7 +3680,91 @@
       "connection_ids": []
     },
     {
-      "id": "evt-26",
+      "id": "evt-29",
+      "title_ar": "سيدني: Australia hits TikTok with first penalty under teen social media ban",
+      "title_en": "Australia hits TikTok with first penalty under teen social media ban",
+      "summary_ar": "تطور مرصود في سيدني (أسواق واقتصاد) وفق نيكي آسيا: Australia hits TikTok with first penalty under teen social media ban",
+      "summary_en": "Development tracked in Sydney (Markets & Economy) reported by Nikkei Asia.",
+      "category": "markets",
+      "severity": 3,
+      "region": "asia",
+      "location_id": "sydney",
+      "location_ar": "سيدني",
+      "location_en": "Sydney",
+      "lat": -33.8688,
+      "lng": 151.2093,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T13:39:26.931Z",
+      "source_count": 2,
+      "perspectives": [
+        "asian_global"
+      ],
+      "impact_tags": [
+        {
+          "ar": "الأسواق العالمية",
+          "en": "Global Markets"
+        },
+        {
+          "ar": "السياسة النقدية",
+          "en": "Monetary Policy"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر نيكي آسيا ضمن نطاق تغطية آسيوية وعالمية.",
+        "consensus_en": "Initial reporting via Nikkei Asia under Asian / Global Desk.",
+        "perspectives": [
+          {
+            "region_bias": "asian_global",
+            "source_ar": "نيكي آسيا",
+            "source_en": "Nikkei Asia",
+            "angle_ar": "تغطية آسيوية وعالمية: Australia hits TikTok with first penalty under teen social media ban",
+            "angle_en": "Asian / Global Desk: Australia hits TikTok with first penalty under teen social media ban",
+            "url": "https://asia.nikkei.com/business/technology/australia-hits-tiktok-with-first-penalty-under-teen-social-media-ban"
+          },
+          {
+            "region_bias": "asian_global",
+            "source_ar": "تشانيل نيوز آسيا",
+            "source_en": "Channel NewsAsia",
+            "angle_ar": "تغطية آسيوية وعالمية: Australia hits TikTok with first fine over social media ban",
+            "angle_en": "Asian / Global Desk: Australia hits TikTok with first fine over social media ban",
+            "url": "https://www.channelnewsasia.com/world/australia-fine-tiktok-social-media-ban-6653726"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "nikkei-asia",
+          "source_ar": "نيكي آسيا",
+          "source_en": "Nikkei Asia",
+          "region_bias": "asian_global",
+          "lang": "en",
+          "title": "Australia hits TikTok with first penalty under teen social media ban",
+          "snippet": "",
+          "url": "https://asia.nikkei.com/business/technology/australia-hits-tiktok-with-first-penalty-under-teen-social-media-ban",
+          "published_at": "2026-12-09T13:39:26.931Z"
+        },
+        {
+          "source_id": "cna-asia",
+          "source_ar": "تشانيل نيوز آسيا",
+          "source_en": "Channel NewsAsia",
+          "region_bias": "asian_global",
+          "lang": "en",
+          "title": "Australia hits TikTok with first fine over social media ban",
+          "snippet": "TikTok was fined A$364,000 (US$240,000) for failing to share documents detailing its adherence to Australia's teen social media ban.",
+          "url": "https://www.channelnewsasia.com/world/australia-fine-tiktok-social-media-ban-6653726",
+          "published_at": "2026-12-09T11:27:52.000Z"
+        }
+      ],
+      "lenses_micro": null,
+      "connection_ids": [
+        "link-1",
+        "link-5"
+      ]
+    },
+    {
+      "id": "evt-30",
       "title_ar": "برلين: AfD victory latest sign of Europe’s shift to the right",
       "title_en": "AfD victory latest sign of Europe’s shift to the right",
       "summary_ar": "تطور مرصود في برلين (جيوسياسة وأمن) وفق فرانس 24: Alternative for Germany’s (AfD) victory in state elections this week – ushering the first far-right state government in the country since World War Two - reflects a growi",
@@ -3458,88 +3839,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-27",
-      "title_ar": "سيدني: Australia hits TikTok with first penalty under teen social media ban",
-      "title_en": "Australia hits TikTok with first penalty under teen social media ban",
-      "summary_ar": "تطور مرصود في سيدني (أسواق واقتصاد) وفق نيكي آسيا: Australia hits TikTok with first penalty under teen social media ban",
-      "summary_en": "Development tracked in Sydney (Markets & Economy) reported by Nikkei Asia.",
-      "category": "markets",
-      "severity": 3,
-      "region": "asia",
-      "location_id": "sydney",
-      "location_ar": "سيدني",
-      "location_en": "Sydney",
-      "lat": -33.8688,
-      "lng": 151.2093,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.056Z",
-      "source_count": 2,
-      "perspectives": [
-        "asian_global"
-      ],
-      "impact_tags": [
-        {
-          "ar": "الأسواق العالمية",
-          "en": "Global Markets"
-        },
-        {
-          "ar": "السياسة النقدية",
-          "en": "Monetary Policy"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "تغطية أولية عبر نيكي آسيا ضمن نطاق تغطية آسيوية وعالمية.",
-        "consensus_en": "Initial reporting via Nikkei Asia under Asian / Global Desk.",
-        "perspectives": [
-          {
-            "region_bias": "asian_global",
-            "source_ar": "نيكي آسيا",
-            "source_en": "Nikkei Asia",
-            "angle_ar": "تغطية آسيوية وعالمية: Australia hits TikTok with first penalty under teen social media ban",
-            "angle_en": "Asian / Global Desk: Australia hits TikTok with first penalty under teen social media ban",
-            "url": "https://asia.nikkei.com/business/technology/australia-hits-tiktok-with-first-penalty-under-teen-social-media-ban"
-          },
-          {
-            "region_bias": "asian_global",
-            "source_ar": "تشانيل نيوز آسيا",
-            "source_en": "Channel NewsAsia",
-            "angle_ar": "تغطية آسيوية وعالمية: Australia hits TikTok with first fine over social media ban",
-            "angle_en": "Asian / Global Desk: Australia hits TikTok with first fine over social media ban",
-            "url": "https://www.channelnewsasia.com/world/australia-fine-tiktok-social-media-ban-6653726"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "nikkei-asia",
-          "source_ar": "نيكي آسيا",
-          "source_en": "Nikkei Asia",
-          "region_bias": "asian_global",
-          "lang": "en",
-          "title": "Australia hits TikTok with first penalty under teen social media ban",
-          "snippet": "",
-          "url": "https://asia.nikkei.com/business/technology/australia-hits-tiktok-with-first-penalty-under-teen-social-media-ban",
-          "published_at": "2026-12-09T13:02:42.056Z"
-        },
-        {
-          "source_id": "cna-asia",
-          "source_ar": "تشانيل نيوز آسيا",
-          "source_en": "Channel NewsAsia",
-          "region_bias": "asian_global",
-          "lang": "en",
-          "title": "Australia hits TikTok with first fine over social media ban",
-          "snippet": "TikTok was fined A$364,000 (US$240,000) for failing to share documents detailing its adherence to Australia's teen social media ban.",
-          "url": "https://www.channelnewsasia.com/world/australia-fine-tiktok-social-media-ban-6653726",
-          "published_at": "2026-12-09T11:27:52.000Z"
-        }
-      ],
-      "lenses_micro": null,
-      "connection_ids": []
-    },
-    {
-      "id": "evt-28",
+      "id": "evt-31",
       "title_ar": "السوري بسام الحسن في قبضة القضاء الفرنسي.. فهل تنكشف أسرار السارين في هجوم الغوطة؟",
       "title_en": "Beirut: السوري بسام الحسن في قبضة القضاء الفرنسي.. فهل تنكشف أسرار السارين في هجوم الغوطة؟",
       "summary_ar": "من بيروت، حيث ظلّ متواريا منذ سقوط النظام السوري، إلى باريس، حيث يواجه اتهامات خطيرة بارتكاب جرائم حرب وجرائم ضد الإنسانية. تطور قضائي قد يفتح الباب أمام كشف المزيد من أسرار الهجمات الكيميائية في سور…",
@@ -3618,7 +3918,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-29",
+      "id": "evt-32",
       "title_ar": "دونغ فينغ-17 الصيني.. \"ريح شرقية\" تربك منظومات الدفاع الجوي",
       "title_en": "Beijing: دونغ فينغ-17 الصيني.. \"ريح شرقية\" تربك منظومات الدفاع الجوي",
       "summary_ar": "صاروخ صيني باليستي، كُشف عنه عام 2019، مزود بمركبة انزلاقية فرط صوتية تتيح له المناورة وتغيير مساره، مما يصعّب على منظومات الدفاع الجوي التنبؤ بهدفه النهائي واعتراضه بفاعلية.",
@@ -3693,89 +3993,90 @@
       "connection_ids": []
     },
     {
-      "id": "evt-30",
-      "title_ar": "بيروت: Lebanese army reopens roads blocked by Hezbollah supporters",
-      "title_en": "Lebanese army reopens roads blocked by Hezbollah supporters",
-      "summary_ar": "تطور مرصود في بيروت (جيوسياسة وأمن) وفق فرانس 24: Lebanon's army and security forces reopened most roads in and around Beirut on Wednesday after Hezbollah supporters blocked them in protest against the authorities. Wedne",
-      "summary_en": "Lebanon's army and security forces reopened most roads in and around Beirut on Wednesday after Hezbollah supporters blocked them in protest against the authorities. Wednesday's road cutoffs were the…",
-      "category": "geopolitics",
-      "severity": 3,
+      "id": "evt-33",
+      "title_ar": "مضيق هرمز: Goldman Sachs Sees Gulf Oil Exports Recovering Despite Tanker Attacks",
+      "title_en": "Goldman Sachs Sees Gulf Oil Exports Recovering Despite Tanker Attacks",
+      "summary_ar": "تطور مرصود في مضيق هرمز (طاقة وشحن بحري) وفق أويل برايس: Companies involved in shipping oil from the Persian Gulf have adapted to frequent Iranian attacks on tankers, Goldman Sachs has suggested, estimating that Gulf oil",
+      "summary_en": "Companies involved in shipping oil from the Persian Gulf have adapted to frequent Iranian attacks on tankers, Goldman Sachs has suggested, estimating that Gulf oil exports in November reached 88% of…",
+      "category": "energy",
+      "severity": 4,
       "region": "mena",
-      "location_id": "beirut",
-      "location_ar": "بيروت",
-      "location_en": "Beirut",
-      "lat": 34.045,
-      "lng": 35.6177,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T09:50:24.000Z",
-      "source_count": 2,
+      "location_id": "hormuz",
+      "location_ar": "مضيق هرمز",
+      "location_en": "Strait of Hormuz",
+      "lat": 26.4117,
+      "lng": 56.2636,
+      "is_chokepoint": true,
+      "chokepoint_id": "hormuz",
+      "published_at": "2026-12-09T07:00:00.000Z",
+      "source_count": 1,
       "perspectives": [
-        "western",
-        "arabic_mena"
+        "markets_energy"
       ],
       "impact_tags": [
         {
-          "ar": "الخليج والشرق الأوسط",
-          "en": "Gulf & MENA"
+          "ar": "النفط والطاقة",
+          "en": "Oil & Energy"
         },
         {
-          "ar": "المخاطر الجيوسياسية",
-          "en": "Geopolitical Risk"
+          "ar": "الشحن البحري",
+          "en": "Global Shipping"
+        },
+        {
+          "ar": "الخليج والشرق الأوسط",
+          "en": "Gulf & MENA"
         }
       ],
       "framing": {
-        "consensus_ar": "ترصد 2 مصادر متقاطعة (تغطية غربية دولية وتغطية عربية وإقليمية) هذا التطور بزوايا متكاملة بين الأبعاد الميدانية وتداعيات الأسواق.",
-        "consensus_en": "Cross-verified across 2 outlets (Western International Desk & Arabic / MENA Desk), highlighting both operational developments and market spillover.",
+        "consensus_ar": "تغطية أولية عبر أويل برايس ضمن نطاق أسواق الطاقة والمال.",
+        "consensus_en": "Initial reporting via OilPrice.com under Markets & Energy Desk.",
         "perspectives": [
           {
-            "region_bias": "western",
-            "source_ar": "فرانس 24",
-            "source_en": "France 24",
-            "angle_ar": "تغطية غربية دولية: Lebanese army reopens roads blocked by Hezbollah supporters",
-            "angle_en": "Western International Desk: Lebanese army reopens roads blocked by Hezbollah supporters",
-            "url": "https://www.france24.com/en/video/20261209-lebanese-army-reopens-roads-blocked-by-hezbollah-supporters"
-          },
-          {
-            "region_bias": "arabic_mena",
-            "source_ar": "عرب نيوز",
-            "source_en": "Arab News",
-            "angle_ar": "تغطية عربية وإقليمية: Lebanese army reopens Beirut roads after Hezbollah supporters block them in protest",
-            "angle_en": "Arabic / MENA Desk: Lebanese army reopens Beirut roads after Hezbollah supporters block them in protest",
-            "url": "https://www.arabnews.com/middle-east/lebanese-army-reopens-beirut-roads-after-hezbollah-supporters-block-them-in-protest-3015736"
+            "region_bias": "markets_energy",
+            "source_ar": "أويل برايس",
+            "source_en": "OilPrice.com",
+            "angle_ar": "أسواق الطاقة والمال: Goldman Sachs Sees Gulf Oil Exports Recovering Despite Tanker Attacks",
+            "angle_en": "Markets & Energy Desk: Goldman Sachs Sees Gulf Oil Exports Recovering Despite Tanker Attacks",
+            "url": "https://oilprice.com/Latest-Energy-News/World-News/Goldman-Sachs-Sees-Gulf-Oil-Exports-Recovering-Despite-Tanker-Attacks.html"
           }
         ]
       },
       "ai_enriched": false,
       "sources": [
         {
-          "source_id": "france24-en",
-          "source_ar": "فرانس 24",
-          "source_en": "France 24",
-          "region_bias": "western",
+          "source_id": "oilprice",
+          "source_ar": "أويل برايس",
+          "source_en": "OilPrice.com",
+          "region_bias": "markets_energy",
           "lang": "en",
-          "title": "Lebanese army reopens roads blocked by Hezbollah supporters",
-          "snippet": "Lebanon's army and security forces reopened most roads in and around Beirut on Wednesday after Hezbollah supporters blocked them in protest against the authorities. Wednesday's road cutoffs were the…",
-          "url": "https://www.france24.com/en/video/20261209-lebanese-army-reopens-roads-blocked-by-hezbollah-supporters",
-          "published_at": "2026-12-09T09:50:24.000Z"
-        },
-        {
-          "source_id": "arabnews",
-          "source_ar": "عرب نيوز",
-          "source_en": "Arab News",
-          "region_bias": "arabic_mena",
-          "lang": "en",
-          "title": "Lebanese army reopens Beirut roads after Hezbollah supporters block them in protest",
-          "snippet": "Hezbollah supporters engaged in protests in Beirut following Lebanon’s president’s commitment to pursue a judicial explosives case. The situation escalated as tires were burned and clashes with polic…",
-          "url": "https://www.arabnews.com/middle-east/lebanese-army-reopens-beirut-roads-after-hezbollah-supporters-block-them-in-protest-3015736",
-          "published_at": "2026-12-09T04:14:21.000Z"
+          "title": "Goldman Sachs Sees Gulf Oil Exports Recovering Despite Tanker Attacks",
+          "snippet": "Companies involved in shipping oil from the Persian Gulf have adapted to frequent Iranian attacks on tankers, Goldman Sachs has suggested, estimating that Gulf oil exports in November reached 88% of…",
+          "url": "https://oilprice.com/Latest-Energy-News/World-News/Goldman-Sachs-Sees-Gulf-Oil-Exports-Recovering-Despite-Tanker-Attacks.html",
+          "published_at": "2026-12-09T07:00:00.000Z"
         }
       ],
-      "lenses_micro": null,
+      "lenses_micro": {
+        "economic": {
+          "ar": "ضغط مباشر على علاوة مخاطر الطاقة وتكاليف الشحن المرتبطة بـمضيق هرمز.",
+          "en": "Direct upward sensitivity on energy risk premiums and freight tied to Strait of Hormuz."
+        },
+        "military_strategic": {
+          "ar": "تحرك استراتيجي يرفع مستوى الجاهزية والمراقبة الميدانية في محيط مضيق هرمز.",
+          "en": "Strategic development raising force posture vigilance around Strait of Hormuz."
+        },
+        "social": {
+          "ar": "انعكاسات محتملة على معنويات الشارع وتكاليف المعيشة والأمن المدني في مضيق هرمز.",
+          "en": "Potential impact on public sentiment, civilian safety, and living costs in Strait of Hormuz."
+        },
+        "diplomatic_political": {
+          "ar": "يدفع نحو تحركات دبلوماسية عاجلة ومشاورات إقليمية ودولية لاحتواء التداعيات.",
+          "en": "Catalyzes urgent diplomatic consultations, mediation tracks, and alliance signaling."
+        }
+      },
       "connection_ids": []
     },
     {
-      "id": "evt-31",
+      "id": "evt-34",
       "title_ar": "واشنطن: Electrified Homes Could Cut Energy Bills by up to 76%, Study Finds",
       "title_en": "Electrified Homes Could Cut Energy Bills by up to 76%, Study Finds",
       "summary_ar": "تطور مرصود في واشنطن (طاقة وشحن بحري) وفق أويل برايس: Ten months after Iran initially shut down oil and gas trade through the Strait of Hormuz in response to a military offensive on the part of the United States and Isra",
@@ -3856,7 +4157,7 @@
       ]
     },
     {
-      "id": "evt-32",
+      "id": "evt-35",
       "title_ar": "نيويورك: Container Shipping Windfall Year Set to Give Way to Vessel Glut",
       "title_en": "Container Shipping Windfall Year Set to Give Way to Vessel Glut",
       "summary_ar": "تطور مرصود في نيويورك (طاقة وشحن بحري) وفق جي كابتن للشحن: Container shipping lines face a glut of new vessels next year that threatens to erode profits, ending a windfall year fueled by war-related disruption and port c",
@@ -3935,7 +4236,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-33",
+      "id": "evt-36",
       "title_ar": "نيويورك: Soaring Freight Costs Wipe Out Asian Refiners’ Profits",
       "title_en": "Soaring Freight Costs Wipe Out Asian Refiners’ Profits",
       "summary_ar": "تطور مرصود في نيويورك (طاقة وشحن بحري) وفق أويل برايس: Refiners have been among the few winners from the oil crunch caused by the latest war in the Middle East. Record-high margins resulting from supply shortages drove u",
@@ -4014,7 +4315,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-34",
+      "id": "evt-37",
       "title_ar": "سان فرانسيسكو: Musk's Tesla, SpaceX end merger talks as China, Terafab questions linger",
       "title_en": "Musk's Tesla, SpaceX end merger talks as China, Terafab questions linger",
       "summary_ar": "تطور مرصود في سان فرانسيسكو (تقنية واستراتيجية) وفق نيكي آسيا: Musk's Tesla, SpaceX end merger talks as China, Terafab questions linger",
@@ -4029,7 +4330,7 @@
       "lng": -122.4194,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.058Z",
+      "published_at": "2026-12-09T13:39:26.932Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4065,16 +4366,16 @@
           "title": "Musk's Tesla, SpaceX end merger talks as China, Terafab questions linger",
           "snippet": "",
           "url": "https://asia.nikkei.com/business/technology/musk-s-tesla-spacex-end-merger-talks-as-china-terafab-questions-linger",
-          "published_at": "2026-12-09T13:02:42.058Z"
+          "published_at": "2026-12-09T13:39:26.932Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": [
-        "link-4"
+        "link-5"
       ]
     },
     {
-      "id": "evt-35",
+      "id": "evt-38",
       "title_ar": "طوكيو: Chat app Line debuts AI agent as Meta's Muse arrives in Japan",
       "title_en": "Chat app Line debuts AI agent as Meta's Muse arrives in Japan",
       "summary_ar": "تطور مرصود في طوكيو (تقنية واستراتيجية) وفق نيكي آسيا: Chat app Line debuts AI agent as Meta's Muse arrives in Japan",
@@ -4089,7 +4390,7 @@
       "lng": 139.5692,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.058Z",
+      "published_at": "2026-12-09T13:39:26.932Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4125,14 +4426,14 @@
           "title": "Chat app Line debuts AI agent as Meta's Muse arrives in Japan",
           "snippet": "",
           "url": "https://asia.nikkei.com/business/technology/artificial-intelligence/chat-app-line-debuts-ai-agent-as-meta-s-muse-arrives-in-japan",
-          "published_at": "2026-12-09T13:02:42.058Z"
+          "published_at": "2026-12-09T13:39:26.932Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-36",
+      "id": "evt-39",
       "title_ar": "أمستردام: ICC to form negotiation framework to address US sanctions",
       "title_en": "ICC to form negotiation framework to address US sanctions",
       "summary_ar": "تطور مرصود في أمستردام (جيوسياسة وأمن) وفق نيكي آسيا: ICC to form negotiation framework to address US sanctions",
@@ -4147,7 +4448,7 @@
       "lng": 4.9041,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.058Z",
+      "published_at": "2026-12-09T13:39:26.932Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4183,14 +4484,72 @@
           "title": "ICC to form negotiation framework to address US sanctions",
           "snippet": "",
           "url": "https://asia.nikkei.com/politics/international-relations/icc-to-form-negotiation-framework-to-address-us-sanctions",
-          "published_at": "2026-12-09T13:02:42.058Z"
+          "published_at": "2026-12-09T13:39:26.932Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-37",
+      "id": "evt-40",
+      "title_ar": "سان فرانسيسكو: Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
+      "title_en": "Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
+      "summary_ar": "تطور مرصود في سان فرانسيسكو (تقنية واستراتيجية) وفق نيكي آسيا: Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
+      "summary_en": "Development tracked in San Francisco (Tech & Strategic) reported by Nikkei Asia.",
+      "category": "tech",
+      "severity": 3,
+      "region": "americas",
+      "location_id": "san-francisco",
+      "location_ar": "سان فرانسيسكو",
+      "location_en": "San Francisco",
+      "lat": 37.8492,
+      "lng": -122.5005,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T13:39:26.931Z",
+      "source_count": 1,
+      "perspectives": [
+        "asian_global"
+      ],
+      "impact_tags": [
+        {
+          "ar": "أشباه الموصلات والذكاء الاصطناعي",
+          "en": "AI & Chips"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر نيكي آسيا ضمن نطاق تغطية آسيوية وعالمية.",
+        "consensus_en": "Initial reporting via Nikkei Asia under Asian / Global Desk.",
+        "perspectives": [
+          {
+            "region_bias": "asian_global",
+            "source_ar": "نيكي آسيا",
+            "source_en": "Nikkei Asia",
+            "angle_ar": "تغطية آسيوية وعالمية: Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
+            "angle_en": "Asian / Global Desk: Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
+            "url": "https://asia.nikkei.com/business/energy/google-strikes-hydro-deal-with-tepco-sumitomo-for-japan-data-centers"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "nikkei-asia",
+          "source_ar": "نيكي آسيا",
+          "source_en": "Nikkei Asia",
+          "region_bias": "asian_global",
+          "lang": "en",
+          "title": "Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
+          "snippet": "",
+          "url": "https://asia.nikkei.com/business/energy/google-strikes-hydro-deal-with-tepco-sumitomo-for-japan-data-centers",
+          "published_at": "2026-12-09T13:39:26.931Z"
+        }
+      ],
+      "lenses_micro": null,
+      "connection_ids": []
+    },
+    {
+      "id": "evt-41",
       "title_ar": "كوالالمبور: Malaysia's US-backed AI cloud raises tech sovereignty concerns",
       "title_en": "Malaysia's US-backed AI cloud raises tech sovereignty concerns",
       "summary_ar": "تطور مرصود في كوالالمبور (تقنية واستراتيجية) وفق نيكي آسيا: Malaysia's US-backed AI cloud raises tech sovereignty concerns",
@@ -4205,7 +4564,7 @@
       "lng": 101.6869,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.057Z",
+      "published_at": "2026-12-09T13:39:26.931Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4241,14 +4600,14 @@
           "title": "Malaysia's US-backed AI cloud raises tech sovereignty concerns",
           "snippet": "",
           "url": "https://asia.nikkei.com/business/technology/artificial-intelligence/malaysia-s-us-backed-ai-cloud-raises-tech-sovereignty-concerns2",
-          "published_at": "2026-12-09T13:02:42.057Z"
+          "published_at": "2026-12-09T13:39:26.931Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-38",
+      "id": "evt-42",
       "title_ar": "سيول: Samsung makes its biggest AI bet with data center cooling deal",
       "title_en": "Samsung makes its biggest AI bet with data center cooling deal",
       "summary_ar": "تطور مرصود في سيول (تقنية واستراتيجية) وفق نيكي آسيا: Samsung makes its biggest AI bet with data center cooling deal",
@@ -4263,7 +4622,7 @@
       "lng": 126.978,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.057Z",
+      "published_at": "2026-12-09T13:39:26.931Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4299,14 +4658,14 @@
           "title": "Samsung makes its biggest AI bet with data center cooling deal",
           "snippet": "",
           "url": "https://asia.nikkei.com/business/business-deals/samsung-makes-its-biggest-ai-bet-with-data-center-cooling-deal",
-          "published_at": "2026-12-09T13:02:42.057Z"
+          "published_at": "2026-12-09T13:39:26.931Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-39",
+      "id": "evt-43",
       "title_ar": "نيودلهي: Indian schools, training companies rush to meet demand for AI skills",
       "title_en": "Indian schools, training companies rush to meet demand for AI skills",
       "summary_ar": "تطور مرصود في نيودلهي (تقنية واستراتيجية) وفق نيكي آسيا: Indian schools, training companies rush to meet demand for AI skills",
@@ -4321,7 +4680,7 @@
       "lng": 77.209,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.057Z",
+      "published_at": "2026-12-09T13:39:26.931Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4357,14 +4716,14 @@
           "title": "Indian schools, training companies rush to meet demand for AI skills",
           "snippet": "",
           "url": "https://asia.nikkei.com/business/technology/artificial-intelligence/indian-schools-training-companies-rush-to-meet-demand-for-ai-skills",
-          "published_at": "2026-12-09T13:02:42.057Z"
+          "published_at": "2026-12-09T13:39:26.931Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-40",
+      "id": "evt-44",
       "title_ar": "طوكيو: Japan IPO market slumps as 70% of listings trade below offer prices",
       "title_en": "Japan IPO market slumps as 70% of listings trade below offer prices",
       "summary_ar": "تطور مرصود في طوكيو (أسواق واقتصاد) وفق نيكي آسيا: Japan IPO market slumps as 70% of listings trade below offer prices",
@@ -4379,7 +4738,7 @@
       "lng": 139.6639,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.057Z",
+      "published_at": "2026-12-09T13:39:26.931Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4419,14 +4778,14 @@
           "title": "Japan IPO market slumps as 70% of listings trade below offer prices",
           "snippet": "",
           "url": "https://asia.nikkei.com/business/markets/japan-ipo-market-slumps-as-70-of-listings-trade-below-offer-prices",
-          "published_at": "2026-12-09T13:02:42.057Z"
+          "published_at": "2026-12-09T13:39:26.931Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-41",
+      "id": "evt-45",
       "title_ar": "سيول: Samsung, Panasonic expand AI server supply chains in Southeast Asia",
       "title_en": "Samsung, Panasonic expand AI server supply chains in Southeast Asia",
       "summary_ar": "تطور مرصود في سيول (تقنية واستراتيجية) وفق نيكي آسيا: Samsung, Panasonic expand AI server supply chains in Southeast Asia",
@@ -4441,7 +4800,7 @@
       "lng": 126.8969,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.057Z",
+      "published_at": "2026-12-09T13:39:26.931Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4477,14 +4836,14 @@
           "title": "Samsung, Panasonic expand AI server supply chains in Southeast Asia",
           "snippet": "",
           "url": "https://asia.nikkei.com/spotlight/supply-chain/samsung-panasonic-expand-ai-server-supply-chains-in-southeast-asia",
-          "published_at": "2026-12-09T13:02:42.057Z"
+          "published_at": "2026-12-09T13:39:26.931Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-42",
+      "id": "evt-46",
       "title_ar": "واشنطن: US trade deficit with Asia widens to record levels despite Trump's tariffs",
       "title_en": "US trade deficit with Asia widens to record levels despite Trump's tariffs",
       "summary_ar": "تطور مرصود في واشنطن (أسواق واقتصاد) وفق نيكي آسيا: US trade deficit with Asia widens to record levels despite Trump's tariffs",
@@ -4499,7 +4858,7 @@
       "lng": -77.118,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.057Z",
+      "published_at": "2026-12-09T13:39:26.931Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4539,14 +4898,14 @@
           "title": "US trade deficit with Asia widens to record levels despite Trump's tariffs",
           "snippet": "",
           "url": "https://asia.nikkei.com/economy/trade/us-trade-deficit-with-asia-widens-to-record-levels-despite-trump-s-tariffs",
-          "published_at": "2026-12-09T13:02:42.057Z"
+          "published_at": "2026-12-09T13:39:26.931Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-43",
+      "id": "evt-47",
       "title_ar": "بكين: China nears record trade surplus as exports power through headwinds",
       "title_en": "China nears record trade surplus as exports power through headwinds",
       "summary_ar": "تطور مرصود في بكين (أسواق واقتصاد) وفق نيكي آسيا: China nears record trade surplus as exports power through headwinds",
@@ -4561,7 +4920,7 @@
       "lng": 116.3263,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.057Z",
+      "published_at": "2026-12-09T13:39:26.931Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4601,14 +4960,14 @@
           "title": "China nears record trade surplus as exports power through headwinds",
           "snippet": "",
           "url": "https://asia.nikkei.com/economy/trade/china-nears-record-trade-surplus-as-exports-power-through-headwinds",
-          "published_at": "2026-12-09T13:02:42.057Z"
+          "published_at": "2026-12-09T13:39:26.931Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-44",
+      "id": "evt-48",
       "title_ar": "إسلام آباد: Deadly attack on Reko Diq copper-gold mine in Pakistan: 5 things to know",
       "title_en": "Deadly attack on Reko Diq copper-gold mine in Pakistan: 5 things to know",
       "summary_ar": "تطور مرصود في إسلام آباد (أسواق واقتصاد) وفق نيكي آسيا: Deadly attack on Reko Diq copper-gold mine in Pakistan: 5 things to know",
@@ -4623,7 +4982,7 @@
       "lng": 73.0479,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.057Z",
+      "published_at": "2026-12-09T13:39:26.931Z",
       "source_count": 1,
       "perspectives": [
         "asian_global"
@@ -4663,32 +5022,94 @@
           "title": "Deadly attack on Reko Diq copper-gold mine in Pakistan: 5 things to know",
           "snippet": "",
           "url": "https://asia.nikkei.com/business/materials/deadly-attack-on-reko-diq-copper-gold-mine-in-pakistan-5-things-to-know",
-          "published_at": "2026-12-09T13:02:42.057Z"
+          "published_at": "2026-12-09T13:39:26.931Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-45",
-      "title_ar": "سان فرانسيسكو: Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
-      "title_en": "Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
-      "summary_ar": "تطور مرصود في سان فرانسيسكو (تقنية واستراتيجية) وفق نيكي آسيا: Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
-      "summary_en": "Development tracked in San Francisco (Tech & Strategic) reported by Nikkei Asia.",
+      "id": "evt-49",
+      "title_ar": "أوسلو: Climate Groups to Sue Equinor Over Oil and Gas Expansion",
+      "title_en": "Climate Groups to Sue Equinor Over Oil and Gas Expansion",
+      "summary_ar": "تطور مرصود في أوسلو (طاقة وشحن بحري) وفق أويل برايس: Climate campaigners will sue Equinor in a Norwegian court in an attempt to halt the company’s oil and gas expansion plans which the groups claim breach human rights an",
+      "summary_en": "Climate campaigners will sue Equinor in a Norwegian court in an attempt to halt the company’s oil and gas expansion plans which the groups claim breach human rights and the duty of care under Norwegi…",
+      "category": "energy",
+      "severity": 3,
+      "region": "europe",
+      "location_id": "oslo",
+      "location_ar": "أوسلو",
+      "location_en": "Oslo",
+      "lat": 59.9139,
+      "lng": 10.7522,
+      "is_chokepoint": false,
+      "chokepoint_id": null,
+      "published_at": "2026-12-09T13:30:00.000Z",
+      "source_count": 1,
+      "perspectives": [
+        "markets_energy"
+      ],
+      "impact_tags": [
+        {
+          "ar": "النفط والطاقة",
+          "en": "Oil & Energy"
+        },
+        {
+          "ar": "الشحن البحري",
+          "en": "Global Shipping"
+        }
+      ],
+      "framing": {
+        "consensus_ar": "تغطية أولية عبر أويل برايس ضمن نطاق أسواق الطاقة والمال.",
+        "consensus_en": "Initial reporting via OilPrice.com under Markets & Energy Desk.",
+        "perspectives": [
+          {
+            "region_bias": "markets_energy",
+            "source_ar": "أويل برايس",
+            "source_en": "OilPrice.com",
+            "angle_ar": "أسواق الطاقة والمال: Climate Groups to Sue Equinor Over Oil and Gas Expansion",
+            "angle_en": "Markets & Energy Desk: Climate Groups to Sue Equinor Over Oil and Gas Expansion",
+            "url": "https://oilprice.com/Latest-Energy-News/World-News/Climate-Groups-to-Sue-Equinor-Over-Oil-and-Gas-Expansion.html"
+          }
+        ]
+      },
+      "ai_enriched": false,
+      "sources": [
+        {
+          "source_id": "oilprice",
+          "source_ar": "أويل برايس",
+          "source_en": "OilPrice.com",
+          "region_bias": "markets_energy",
+          "lang": "en",
+          "title": "Climate Groups to Sue Equinor Over Oil and Gas Expansion",
+          "snippet": "Climate campaigners will sue Equinor in a Norwegian court in an attempt to halt the company’s oil and gas expansion plans which the groups claim breach human rights and the duty of care under Norwegi…",
+          "url": "https://oilprice.com/Latest-Energy-News/World-News/Climate-Groups-to-Sue-Equinor-Over-Oil-and-Gas-Expansion.html",
+          "published_at": "2026-12-09T13:30:00.000Z"
+        }
+      ],
+      "lenses_micro": null,
+      "connection_ids": []
+    },
+    {
+      "id": "evt-50",
+      "title_ar": "سان فرانسيسكو: Anthropic tries to block Claude AI from being used to crack security systems",
+      "title_en": "Anthropic tries to block Claude AI from being used to crack security systems",
+      "summary_ar": "تطور مرصود في سان فرانسيسكو (تقنية واستراتيجية) وفق بي بي سي عالمي: Tech giants have urged organisations to beef up cyber-security measures over fears of AI attacks.",
+      "summary_en": "Tech giants have urged organisations to beef up cyber-security measures over fears of AI attacks.",
       "category": "tech",
       "severity": 3,
       "region": "americas",
       "location_id": "san-francisco",
       "location_ar": "سان فرانسيسكو",
       "location_en": "San Francisco",
-      "lat": 37.8492,
-      "lng": -122.5005,
+      "lat": 37.6199,
+      "lng": -122.4058,
       "is_chokepoint": false,
       "chokepoint_id": null,
-      "published_at": "2026-12-09T13:02:42.056Z",
+      "published_at": "2026-12-09T13:08:04.000Z",
       "source_count": 1,
       "perspectives": [
-        "asian_global"
+        "western"
       ],
       "impact_tags": [
         {
@@ -4697,38 +5118,38 @@
         }
       ],
       "framing": {
-        "consensus_ar": "تغطية أولية عبر نيكي آسيا ضمن نطاق تغطية آسيوية وعالمية.",
-        "consensus_en": "Initial reporting via Nikkei Asia under Asian / Global Desk.",
+        "consensus_ar": "تغطية أولية عبر بي بي سي عالمي ضمن نطاق تغطية غربية دولية.",
+        "consensus_en": "Initial reporting via BBC World under Western International Desk.",
         "perspectives": [
           {
-            "region_bias": "asian_global",
-            "source_ar": "نيكي آسيا",
-            "source_en": "Nikkei Asia",
-            "angle_ar": "تغطية آسيوية وعالمية: Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
-            "angle_en": "Asian / Global Desk: Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
-            "url": "https://asia.nikkei.com/business/energy/google-strikes-hydro-deal-with-tepco-sumitomo-for-japan-data-centers"
+            "region_bias": "western",
+            "source_ar": "بي بي سي عالمي",
+            "source_en": "BBC World",
+            "angle_ar": "تغطية غربية دولية: Anthropic tries to block Claude AI from being used to crack security systems",
+            "angle_en": "Western International Desk: Anthropic tries to block Claude AI from being used to crack security systems",
+            "url": "https://www.bbc.co.uk/news/articles/cmg46px4gee7o?at_medium=RSS&at_campaign=rss"
           }
         ]
       },
       "ai_enriched": false,
       "sources": [
         {
-          "source_id": "nikkei-asia",
-          "source_ar": "نيكي آسيا",
-          "source_en": "Nikkei Asia",
-          "region_bias": "asian_global",
+          "source_id": "bbc-world",
+          "source_ar": "بي بي سي عالمي",
+          "source_en": "BBC World",
+          "region_bias": "western",
           "lang": "en",
-          "title": "Google strikes hydro deal with TEPCO, Sumitomo for Japan data centers",
-          "snippet": "",
-          "url": "https://asia.nikkei.com/business/energy/google-strikes-hydro-deal-with-tepco-sumitomo-for-japan-data-centers",
-          "published_at": "2026-12-09T13:02:42.056Z"
+          "title": "Anthropic tries to block Claude AI from being used to crack security systems",
+          "snippet": "Tech giants have urged organisations to beef up cyber-security measures over fears of AI attacks.",
+          "url": "https://www.bbc.co.uk/news/articles/cmg46px4gee7o?at_medium=RSS&at_campaign=rss",
+          "published_at": "2026-12-09T13:08:04.000Z"
         }
       ],
       "lenses_micro": null,
       "connection_ids": []
     },
     {
-      "id": "evt-46",
+      "id": "evt-51",
       "title_ar": "تل أبيب: Israel’s Eisenkot seals coalition deal with Ultra-Orthodox party in major step toward ousting Netanyahu",
       "title_en": "Israel’s Eisenkot seals coalition deal with Ultra-Orthodox party in major step toward ousting Netanyahu",
       "summary_ar": "تطور مرصود في تل أبيب (جيوسياسة وأمن) وفق عرب نيوز: Gadi Eisenkot, Israel’s ex-military chief, secured a coalition agreement with an Ultra-Orthodox Jewish party, bolstering his bid to replace Prime Minister Benjamin Neta",
@@ -4739,8 +5160,8 @@
       "location_id": "tel-aviv",
       "location_ar": "تل أبيب",
       "location_en": "Tel Aviv",
-      "lat": 32.0853,
-      "lng": 34.7818,
+      "lat": 32.1596,
+      "lng": 34.7007,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T13:02:00.000Z",
@@ -4790,7 +5211,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-47",
+      "id": "evt-52",
       "title_ar": "الرياض: Riyadh municipality uses AI to improve flood response",
       "title_en": "Riyadh municipality uses AI to improve flood response",
       "summary_ar": "تطور مرصود في الرياض (تقنية واستراتيجية) وفق عرب نيوز: RIYADH: Riyadh municipality continues to implement its rainy season plan, combining strategic oversight with field operations led by qualified engineers, supervisors",
@@ -4801,8 +5222,8 @@
       "location_id": "riyadh",
       "location_ar": "الرياض",
       "location_en": "Riyadh",
-      "lat": 24.6753,
-      "lng": 46.4587,
+      "lat": 24.5816,
+      "lng": 46.8828,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T13:01:01.000Z",
@@ -4852,7 +5273,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-48",
+      "id": "evt-53",
       "title_ar": "موسكو: Sanctions-hit Russia looks to expand reach in China’s rescue helicopter market",
       "title_en": "Sanctions-hit Russia looks to expand reach in China’s rescue helicopter market",
       "summary_ar": "تطور مرصود في موسكو (جيوسياسة وأمن) وفق ساوث تشاينا مورنينغ بوست: Sanctions-hit Russia is hoping to make further inroads into China’s emergency rescue helicopter market while working to replace Western components with do",
@@ -4863,8 +5284,8 @@
       "location_id": "moscow",
       "location_ar": "موسكو",
       "location_en": "Moscow",
-      "lat": 55.8301,
-      "lng": 37.5362,
+      "lat": 55.6008,
+      "lng": 37.6309,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T13:00:11.000Z",
@@ -4910,7 +5331,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-49",
+      "id": "evt-54",
       "title_ar": "الرياض: Saudi Gold Refinery secures its first license in Egypt under a plan to invest $200m",
       "title_en": "Saudi Gold Refinery secures its first license in Egypt under a plan to invest $200m",
       "summary_ar": "تطور مرصود في الرياض (طاقة وشحن بحري) وفق عرب نيوز: RIYADH: Saudi Gold Refinery has secured its first licence to explore for gold and associated minerals in Egypt, marking its entry into the country’s mining sector as it",
@@ -4921,8 +5342,8 @@
       "location_id": "riyadh",
       "location_ar": "الرياض",
       "location_en": "Riyadh",
-      "lat": 24.5816,
-      "lng": 46.8828,
+      "lat": 24.9738,
+      "lng": 46.6054,
       "is_chokepoint": false,
       "chokepoint_id": null,
       "published_at": "2026-12-09T12:39:20.000Z",
@@ -4976,7 +5397,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-50",
+      "id": "evt-55",
       "title_ar": "بكين: Debt fixation misses China’s maturing role as a development partner",
       "title_en": "Debt fixation misses China’s maturing role as a development partner",
       "summary_ar": "تطور مرصود في بكين (أسواق واقتصاد) وفق ساوث تشاينا مورنينغ بوست: Developing-country debt featured prominently at the International Monetary Fund and World Bank annual meetings in October and will return to the agenda at ",
@@ -5038,7 +5459,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-51",
+      "id": "evt-56",
       "title_ar": "واشنطن: U.S.-Japan Row over $550 Billion Japanese Investment Escalates",
       "title_en": "U.S.-Japan Row over $550 Billion Japanese Investment Escalates",
       "summary_ar": "تطور مرصود في واشنطن (طاقة وشحن بحري) وفق أويل برايس: The U.S.-Japan trade relations have soured in recent weeks as the United States insists Japan pay in the coming days funds committed under the $550-billion investment",
@@ -5100,7 +5521,7 @@
       "connection_ids": []
     },
     {
-      "id": "evt-52",
+      "id": "evt-57",
       "title_ar": "واشنطن: Jamie Dimon, David Solomon to attend White House AI security meeting",
       "title_en": "Jamie Dimon, David Solomon to attend White House AI security meeting",
       "summary_ar": "تطور مرصود في واشنطن (تقنية واستراتيجية) وفق سي إن بي سي أسواق: CEOs from JPMorgan Chase, Goldman Sachs and IBM are set to join JD Vance and Jay Clayton at a White House AI security roundtable.",
@@ -5152,308 +5573,6 @@
           "snippet": "CEOs from JPMorgan Chase, Goldman Sachs and IBM are set to join JD Vance and Jay Clayton at a White House AI security roundtable.",
           "url": "https://www.cnbc.com/2026/12/09/white-house-ai-security-meeting.html",
           "published_at": "2026-12-09T12:26:13.000Z"
-        }
-      ],
-      "lenses_micro": null,
-      "connection_ids": []
-    },
-    {
-      "id": "evt-53",
-      "title_ar": "بكين: China expresses ‘serious concern’ over reports CIA is sharing intelligence with AI firms",
-      "title_en": "China expresses ‘serious concern’ over reports CIA is sharing intelligence with AI firms",
-      "summary_ar": "تطور مرصود في بكين (تقنية واستراتيجية) وفق ساوث تشاينا مورنينغ بوست: China has expressed concern over a report that the CIA is helping leading US artificial intelligence companies maintain their lead over their Chinese c",
-      "summary_en": "China has expressed concern over a report that the CIA is helping leading US artificial intelligence companies maintain their lead over their Chinese competitors by sharing briefings on their develop…",
-      "category": "tech",
-      "severity": 3,
-      "region": "asia",
-      "location_id": "beijing",
-      "location_ar": "بكين",
-      "location_en": "Beijing",
-      "lat": 40.0554,
-      "lng": 116.5233,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T11:30:05.000Z",
-      "source_count": 1,
-      "perspectives": [
-        "asian_global"
-      ],
-      "impact_tags": [
-        {
-          "ar": "أشباه الموصلات والذكاء الاصطناعي",
-          "en": "AI & Chips"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "تغطية أولية عبر ساوث تشاينا مورنينغ بوست ضمن نطاق تغطية آسيوية وعالمية.",
-        "consensus_en": "Initial reporting via SCMP World under Asian / Global Desk.",
-        "perspectives": [
-          {
-            "region_bias": "asian_global",
-            "source_ar": "ساوث تشاينا مورنينغ بوست",
-            "source_en": "SCMP World",
-            "angle_ar": "تغطية آسيوية وعالمية: China expresses ‘serious concern’ over reports CIA is sharing intelligence with AI firms",
-            "angle_en": "Asian / Global Desk: China expresses ‘serious concern’ over reports CIA is sharing intelligence with AI firms",
-            "url": "https://www.scmp.com/news/china/diplomacy/article/3377451/china-expresses-serious-concern-over-reports-cia-sharing-intelligence-ai-firms"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "scmp-world",
-          "source_ar": "ساوث تشاينا مورنينغ بوست",
-          "source_en": "SCMP World",
-          "region_bias": "asian_global",
-          "lang": "en",
-          "title": "China expresses ‘serious concern’ over reports CIA is sharing intelligence with AI firms",
-          "snippet": "China has expressed concern over a report that the CIA is helping leading US artificial intelligence companies maintain their lead over their Chinese competitors by sharing briefings on their develop…",
-          "url": "https://www.scmp.com/news/china/diplomacy/article/3377451/china-expresses-serious-concern-over-reports-cia-sharing-intelligence-ai-firms",
-          "published_at": "2026-12-09T11:30:05.000Z"
-        }
-      ],
-      "lenses_micro": null,
-      "connection_ids": []
-    },
-    {
-      "id": "evt-54",
-      "title_ar": "واشنطن: Fed poised to unveil rate hike, updated policymaker projections",
-      "title_en": "Fed poised to unveil rate hike, updated policymaker projections",
-      "summary_ar": "تطور مرصود في واشنطن (أسواق واقتصاد) وفق تشانيل نيوز آسيا: Fed poised to unveil rate hike, updated policymaker projections",
-      "summary_en": "Development tracked in Washington, D.C. (Markets & Economy) reported by Channel NewsAsia.",
-      "category": "markets",
-      "severity": 3,
-      "region": "americas",
-      "location_id": "washington",
-      "location_ar": "واشنطن",
-      "location_en": "Washington, D.C.",
-      "lat": 38.8689,
-      "lng": -77.2535,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T11:23:46.000Z",
-      "source_count": 1,
-      "perspectives": [
-        "asian_global"
-      ],
-      "impact_tags": [
-        {
-          "ar": "الأسواق العالمية",
-          "en": "Global Markets"
-        },
-        {
-          "ar": "السياسة النقدية",
-          "en": "Monetary Policy"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "تغطية أولية عبر تشانيل نيوز آسيا ضمن نطاق تغطية آسيوية وعالمية.",
-        "consensus_en": "Initial reporting via Channel NewsAsia under Asian / Global Desk.",
-        "perspectives": [
-          {
-            "region_bias": "asian_global",
-            "source_ar": "تشانيل نيوز آسيا",
-            "source_en": "Channel NewsAsia",
-            "angle_ar": "تغطية آسيوية وعالمية: Fed poised to unveil rate hike, updated policymaker projections",
-            "angle_en": "Asian / Global Desk: Fed poised to unveil rate hike, updated policymaker projections",
-            "url": "https://www.channelnewsasia.com/business/fed-poised-unveil-rate-hike-updated-policymaker-projections-6653891"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "cna-asia",
-          "source_ar": "تشانيل نيوز آسيا",
-          "source_en": "Channel NewsAsia",
-          "region_bias": "asian_global",
-          "lang": "en",
-          "title": "Fed poised to unveil rate hike, updated policymaker projections",
-          "snippet": "",
-          "url": "https://www.channelnewsasia.com/business/fed-poised-unveil-rate-hike-updated-policymaker-projections-6653891",
-          "published_at": "2026-12-09T11:23:46.000Z"
-        }
-      ],
-      "lenses_micro": null,
-      "connection_ids": []
-    },
-    {
-      "id": "evt-55",
-      "title_ar": "واشنطن: Trump administration seeks AI cybersecurity engineers to protect federal systems, Axios reports",
-      "title_en": "Trump administration seeks AI cybersecurity engineers to protect federal systems, Axios reports",
-      "summary_ar": "تطور مرصود في واشنطن (تقنية واستراتيجية) وفق تشانيل نيوز آسيا: Trump administration seeks AI cybersecurity engineers to protect federal systems, Axios reports",
-      "summary_en": "Development tracked in Washington, D.C. (Tech & Strategic) reported by Channel NewsAsia.",
-      "category": "tech",
-      "severity": 3,
-      "region": "americas",
-      "location_id": "washington",
-      "location_ar": "واشنطن",
-      "location_en": "Washington, D.C.",
-      "lat": 38.7752,
-      "lng": -76.8294,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T11:10:36.000Z",
-      "source_count": 1,
-      "perspectives": [
-        "asian_global"
-      ],
-      "impact_tags": [
-        {
-          "ar": "أشباه الموصلات والذكاء الاصطناعي",
-          "en": "AI & Chips"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "تغطية أولية عبر تشانيل نيوز آسيا ضمن نطاق تغطية آسيوية وعالمية.",
-        "consensus_en": "Initial reporting via Channel NewsAsia under Asian / Global Desk.",
-        "perspectives": [
-          {
-            "region_bias": "asian_global",
-            "source_ar": "تشانيل نيوز آسيا",
-            "source_en": "Channel NewsAsia",
-            "angle_ar": "تغطية آسيوية وعالمية: Trump administration seeks AI cybersecurity engineers to protect federal systems, Axios reports",
-            "angle_en": "Asian / Global Desk: Trump administration seeks AI cybersecurity engineers to protect federal systems, Axios reports",
-            "url": "https://www.channelnewsasia.com/business/trump-administration-seeks-ai-cybersecurity-engineers-protect-federal-systems-axios-reports-6652996"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "cna-asia",
-          "source_ar": "تشانيل نيوز آسيا",
-          "source_en": "Channel NewsAsia",
-          "region_bias": "asian_global",
-          "lang": "en",
-          "title": "Trump administration seeks AI cybersecurity engineers to protect federal systems, Axios reports",
-          "snippet": "",
-          "url": "https://www.channelnewsasia.com/business/trump-administration-seeks-ai-cybersecurity-engineers-protect-federal-systems-axios-reports-6652996",
-          "published_at": "2026-12-09T11:10:36.000Z"
-        }
-      ],
-      "lenses_micro": null,
-      "connection_ids": []
-    },
-    {
-      "id": "evt-56",
-      "title_ar": "واشنطن: Trump aide ‘emailed Fed officials urging them to cut interest rates’",
-      "title_en": "Trump aide ‘emailed Fed officials urging them to cut interest rates’",
-      "summary_ar": "تطور مرصود في واشنطن (أسواق واقتصاد) وفق ذا غارديان: Reports say Natalie Harp contacted members of central bank’s board days before vote that is expected to raise rates An aide to Donald Trump wrote to Federal Reserve of",
-      "summary_en": "Reports say Natalie Harp contacted members of central bank’s board days before vote that is expected to raise rates An aide to Donald Trump wrote to Federal Reserve officials urging them to cut inter…",
-      "category": "markets",
-      "severity": 3,
-      "region": "americas",
-      "location_id": "washington",
-      "location_ar": "واشنطن",
-      "location_en": "Washington, D.C.",
-      "lat": 39.1674,
-      "lng": -77.1068,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T11:06:49.000Z",
-      "source_count": 1,
-      "perspectives": [
-        "western"
-      ],
-      "impact_tags": [
-        {
-          "ar": "الأسواق العالمية",
-          "en": "Global Markets"
-        },
-        {
-          "ar": "السياسة النقدية",
-          "en": "Monetary Policy"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "تغطية أولية عبر ذا غارديان ضمن نطاق تغطية غربية دولية.",
-        "consensus_en": "Initial reporting via The Guardian World under Western International Desk.",
-        "perspectives": [
-          {
-            "region_bias": "western",
-            "source_ar": "ذا غارديان",
-            "source_en": "The Guardian World",
-            "angle_ar": "تغطية غربية دولية: Trump aide ‘emailed Fed officials urging them to cut interest rates’",
-            "angle_en": "Western International Desk: Trump aide ‘emailed Fed officials urging them to cut interest rates’",
-            "url": "https://www.theguardian.com/business/2026/dec/09/trump-aide-emailed-fed-officials-interest-rates-natalie-harp"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "guardian-world",
-          "source_ar": "ذا غارديان",
-          "source_en": "The Guardian World",
-          "region_bias": "western",
-          "lang": "en",
-          "title": "Trump aide ‘emailed Fed officials urging them to cut interest rates’",
-          "snippet": "Reports say Natalie Harp contacted members of central bank’s board days before vote that is expected to raise rates An aide to Donald Trump wrote to Federal Reserve officials urging them to cut inter…",
-          "url": "https://www.theguardian.com/business/2026/dec/09/trump-aide-emailed-fed-officials-interest-rates-natalie-harp",
-          "published_at": "2026-12-09T11:06:49.000Z"
-        }
-      ],
-      "lenses_micro": null,
-      "connection_ids": []
-    },
-    {
-      "id": "evt-57",
-      "title_ar": "واشنطن: US Federal Reserve rate-setting committee convenes under pressure from Trump",
-      "title_en": "US Federal Reserve rate-setting committee convenes under pressure from Trump",
-      "summary_ar": "تطور مرصود في واشنطن (أسواق واقتصاد) وفق فرانس 24: The US central bank's Federal Open Market Committee meets this Wednesday in Washington, and is widely expected to increase the federal funds rate by 25 basis points in a",
-      "summary_en": "The US central bank's Federal Open Market Committee meets this Wednesday in Washington, and is widely expected to increase the federal funds rate by 25 basis points in a context of high inflation. Ah…",
-      "category": "markets",
-      "severity": 3,
-      "region": "americas",
-      "location_id": "washington",
-      "location_ar": "واشنطن",
-      "location_en": "Washington, D.C.",
-      "lat": 38.6489,
-      "lng": -77.171,
-      "is_chokepoint": false,
-      "chokepoint_id": null,
-      "published_at": "2026-12-09T11:04:30.000Z",
-      "source_count": 1,
-      "perspectives": [
-        "western"
-      ],
-      "impact_tags": [
-        {
-          "ar": "الأسواق العالمية",
-          "en": "Global Markets"
-        },
-        {
-          "ar": "السياسة النقدية",
-          "en": "Monetary Policy"
-        }
-      ],
-      "framing": {
-        "consensus_ar": "تغطية أولية عبر فرانس 24 ضمن نطاق تغطية غربية دولية.",
-        "consensus_en": "Initial reporting via France 24 under Western International Desk.",
-        "perspectives": [
-          {
-            "region_bias": "western",
-            "source_ar": "فرانس 24",
-            "source_en": "France 24",
-            "angle_ar": "تغطية غربية دولية: US Federal Reserve rate-setting committee convenes under pressure from Trump",
-            "angle_en": "Western International Desk: US Federal Reserve rate-setting committee convenes under pressure from Trump",
-            "url": "https://www.france24.com/en/tv-shows/business/20261209-us-federal-reserve-rate-setting-committee-convenes-under-pressure-from-trump"
-          }
-        ]
-      },
-      "ai_enriched": false,
-      "sources": [
-        {
-          "source_id": "france24-en",
-          "source_ar": "فرانس 24",
-          "source_en": "France 24",
-          "region_bias": "western",
-          "lang": "en",
-          "title": "US Federal Reserve rate-setting committee convenes under pressure from Trump",
-          "snippet": "The US central bank's Federal Open Market Committee meets this Wednesday in Washington, and is widely expected to increase the federal funds rate by 25 basis points in a context of high inflation. Ah…",
-          "url": "https://www.france24.com/en/tv-shows/business/20261209-us-federal-reserve-rate-setting-committee-convenes-under-pressure-from-trump",
-          "published_at": "2026-12-09T11:04:30.000Z"
         }
       ],
       "lenses_micro": null,

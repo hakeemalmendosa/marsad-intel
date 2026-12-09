@@ -1,8 +1,8 @@
 {
   "schema_version": "2.1.0",
-  "updated_at": "2026-12-09T13:02:41.548Z",
+  "updated_at": "2026-12-09T13:39:26.277Z",
   "max_cycles": 14,
-  "cycles_count": 5,
+  "cycles_count": 6,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -355,6 +355,81 @@
         {
           "ar": "مراقبة تطورات طهران (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
           "en": "Monitor Tehran (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-09T13:39:26.277Z",
+      "tension_index": 82,
+      "tension_delta": -1,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis strike iconic Saudi skyscraper, second hit in less than a week",
+          "title_ar": "استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+          "title_ar": "الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا",
+          "severity": 5
+        },
+        {
+          "location_en": "Berlin",
+          "location_ar": "برلين",
+          "title_en": "Thousands rally across Germany after far right takes power in Saxony-Anhalt",
+          "title_ar": "برلين: Thousands rally across Germany after far right takes power in Saxony-Anhalt",
+          "severity": 4
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+          "title_ar": "طهران: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+          "severity": 4
+        },
+        {
+          "location_en": "Paris",
+          "location_ar": "باريس",
+          "title_en": "Macron announces eight more French nuclear reactors",
+          "title_ar": "باريس: Macron announces eight more French nuclear reactors",
+          "severity": 4
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
+          "title_ar": "تل أبيب: Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات برلين (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Berlin (geopolitics) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [
