@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "updated_at": "2026-12-09T12:05:34.907Z",
+  "updated_at": "2026-12-09T12:28:32.242Z",
   "max_cycles": 14,
-  "cycles_count": 3,
+  "cycles_count": 4,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -226,6 +226,72 @@
           "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
           "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
           "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-09T12:28:32.242Z",
+      "tension_index": 72,
+      "tension_delta": -25,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthi strike hits iconic skyscraper in Saudi capital",
+          "title_ar": "هجوم حوثي يستهدف برج المملكة في العاصمة السعودية",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Trafigura posts record profits driven by Hormuz shipping crisis",
+          "title_ar": "أرباح قياسية لشركة ترافيغورا بفضل اضطرابات البحر الأحمر وهرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthi projectile hits Riyadh skyscraper injuring 13",
+          "title_ar": "إصابة 13 شخصاً إثر قصف حوثي استهدف ناطحة سحاب بالرياض",
+          "severity": 5
+        },
+        {
+          "location_en": "Kabul",
+          "location_ar": "كابل",
+          "title_en": "Afghanistan reports casualties in retaliatory strikes on Pakistan",
+          "title_ar": "أفغانستان تعلن مقتل وجرح العشرات في ضربات انتقامية ضد باكستان",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "LNG tanker attacked in Strait of Hormuz amid rising tensions",
+          "title_ar": "هجوم على ناقلة غاز طبيعي مسال في مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "US disables commercial tanker attempting to breach Iran blockade",
+          "title_ar": "الواشنطن تعترض وتتعطل ناقلة حاولت كسر الحصار المفروض على إيران",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة استقرار تدفقات الشحن البحري وأسعار النفط عبر مضيق هرمز خلال الأيام المقبلة.",
+          "en": "Monitor the stability of maritime shipping flows and crude pricing through the Strait of Hormuz over coming days."
+        },
+        {
+          "ar": "تتبع مسار التطورات السياسية والأمنية في الرياض وطهران وبيروت.",
+          "en": "Track the trajectory of political and security developments across Riyadh, Tehran, and Beirut."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "احتمالية لجوء الأطراف الإقليمية إلى تهدئة مشروطة لتجنب حرب شاملة واسعة النطاق.",
+          "en": "Probability that regional actors may pursue conditional de-escalation to avert full-scale regional conflict.",
+          "confidence": 75
         }
       ]
     }
