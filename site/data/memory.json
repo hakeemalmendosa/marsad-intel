@@ -1,8 +1,8 @@
 {
-  "schema_version": "2.1.0",
-  "updated_at": "2026-12-09T13:39:26.277Z",
+  "schema_version": "2.2.0",
+  "updated_at": "2026-12-09T15:30:58.000Z",
   "max_cycles": 14,
-  "cycles_count": 6,
+  "cycles_count": 7,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -442,6 +442,77 @@
           "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
           "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
           "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-09T15:30:58.000Z",
+      "tension_index": 81,
+      "tension_delta": -1,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthi Projectile Strikes Riyadh Skyscraper, Prompting Gulf Trust Calls",
+          "title_ar": "استهداف برج المملكة في الرياض بمقذوف والدعوة لتعزيز الثقة الخليجية",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "US Military Escorts 4,500 Ships via Hormuz as Trafigura Gains Record Profits",
+          "title_ar": "الجيش الأمريكي يحمي 4500 سفينة تجارية عبرت مضيق هرمز ومبيعات قياسية لترافيجورا",
+          "severity": 5
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Israeli Airstrike Kills Two in Gaza Amid Severe Weather Conditions",
+          "title_ar": "مقتل فلسطينيين في غارة إسرائيلية على غزة وسط تفاقم الأزمة الإنسانية",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "US Disables Commercial Tanker Attempting to Breach Iranian Blockade",
+          "title_ar": "القوات الأمريكية تعطيل ناقلة تجارية حاولت إختراق الحظر على إيران",
+          "severity": 5
+        },
+        {
+          "location_en": "London",
+          "location_ar": "لندن",
+          "title_en": "Brent Crude Exceeds $90 Following Tanker Attacks Near Strait of Hormuz",
+          "title_ar": "خام برنت يتجاوز 90 دولاراً بعد استهداف ناقلات في مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Expanding Iranian Tanker Attacks Threaten Persian Gulf Energy Flows",
+          "title_ar": "تزايد الهجمات الإيرانية على الناقلات يهدد تدفقات النفط في الخليج",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تأثير قفزة أسعار النفط فوق 90 دولاراً على معدلات التضخم وسياسات البنوك المركزية.",
+          "en": "Monitor the inflationary impact of Brent crude exceeding $90 on global central bank policies."
+        },
+        {
+          "ar": "متابعة تصويت الثقة ومسار التفاهمات الائتلافية لإعادة تشكيل الحكومة الإسرائيلية.",
+          "en": "Track coalition negotiations and confidence vote outcomes within the Israeli Knesset."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "استمرار لجوء إيران لإغلاق المؤسسات لترشيد الطاقة قد يولد احتجاجات شعبية ضاغطة على النظام.",
+          "en": "Prolonged energy rationing and government shutdowns in Iran could trigger expanding domestic labor protests.",
+          "confidence": 74
+        },
+        {
+          "ar": "حصول السعودية على التكنولوجيا النووية السلمية يعزز أمن الطاقة الإقليمي ويقلل الاعتماد على الوقود الأحفوري.",
+          "en": "Saudi acquisition of civil nuclear technology will accelerate regional energy diversification.",
+          "confidence": 78
         }
       ]
     }
