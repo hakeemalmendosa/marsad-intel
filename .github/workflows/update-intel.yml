@@ -1,0 +1,66 @@
+name: Update Marsad Intel Feed
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+    inputs:
+      force_deep_brief:
+        description: "Force Tier-2 Deep Executive Brief & Cross-Event Analysis"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: marsad-intel-update
+  cancel-in-progress: false
+
+jobs:
+  ingest-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Marsad Intel ingestion & 2-tier Gemini pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FAST_MODEL: ${{ secrets.GEMINI_FAST_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_DEEP_MODEL: ${{ secrets.GEMINI_DEEP_MODEL || 'gemini-4-neon' }}
+          FORCE_DEEP_BRIEF: ${{ github.event.inputs.force_deep_brief || 'false' }}
+        run: node scripts/ingest.mjs
+
+      - name: Commit updated intelligence data
+        run: |
+          git config user.name "marsad-intel-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore(intel): update hourly intelligence feed [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
+
+      - name: Deploy to Cloudflare Pages (if credentials configured)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@3 pages deploy site \
+            --project-name=marsad-intel \
+            --branch=main \
+            --commit-dirty=true

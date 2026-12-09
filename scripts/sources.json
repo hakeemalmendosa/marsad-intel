@@ -1,0 +1,176 @@
+{
+  "userAgent": "MarsadIntelBot/1.0 (+https://github.com/hakeemalmendosa/marsad-intel)",
+  "timeoutMs": 10000,
+  "gdelt": {
+    "id": "gdelt-global",
+    "name_ar": "مؤشر GDELT العالمي",
+    "name_en": "GDELT 2.0 Global",
+    "region_bias": "asian_global",
+    "lang": "en",
+    "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=(oil%20OR%20shipping%20OR%20sanctions%20OR%20conflict%20OR%20gulf%20OR%20opec%20OR%20strait)%20sourcelang:eng&mode=artlist&format=json&maxrecords=30&timespan=4h"
+  },
+  "feeds": [
+    {
+      "id": "aljazeera-ar",
+      "name_ar": "الجزيرة",
+      "name_en": "Al Jazeera Arabic",
+      "region_bias": "arabic_mena",
+      "lang": "ar",
+      "default_lens": "geopolitics",
+      "url": "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9"
+    },
+    {
+      "id": "skynews-ar",
+      "name_ar": "سكاي نيوز عربية",
+      "name_en": "Sky News Arabia",
+      "region_bias": "arabic_mena",
+      "lang": "ar",
+      "default_lens": "geopolitics",
+      "url": "https://www.skynewsarabia.com/rss"
+    },
+    {
+      "id": "bbc-ar",
+      "name_ar": "بي بي سي عربي",
+      "name_en": "BBC Arabic",
+      "region_bias": "arabic_mena",
+      "lang": "ar",
+      "default_lens": "geopolitics",
+      "url": "https://feeds.bbci.co.uk/arabic/rss.xml"
+    },
+    {
+      "id": "cnn-ar",
+      "name_ar": "سي إن إن عربية",
+      "name_en": "CNN Arabic",
+      "region_bias": "arabic_mena",
+      "lang": "ar",
+      "default_lens": "geopolitics",
+      "url": "https://arabic.cnn.com/api/v1/rss/rss.xml"
+    },
+    {
+      "id": "france24-ar",
+      "name_ar": "فرانس 24 عربي",
+      "name_en": "France 24 Arabic",
+      "region_bias": "arabic_mena",
+      "lang": "ar",
+      "default_lens": "geopolitics",
+      "url": "https://www.france24.com/ar/rss"
+    },
+    {
+      "id": "arabnews",
+      "name_ar": "عرب نيوز",
+      "name_en": "Arab News",
+      "region_bias": "arabic_mena",
+      "lang": "en",
+      "default_lens": "geopolitics",
+      "url": "https://www.arabnews.com/rss.xml"
+    },
+    {
+      "id": "bbc-world",
+      "name_ar": "بي بي سي عالمي",
+      "name_en": "BBC World",
+      "region_bias": "western",
+      "lang": "en",
+      "default_lens": "geopolitics",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+    },
+    {
+      "id": "guardian-world",
+      "name_ar": "ذا غارديان",
+      "name_en": "The Guardian World",
+      "region_bias": "western",
+      "lang": "en",
+      "default_lens": "geopolitics",
+      "url": "https://www.theguardian.com/world/rss"
+    },
+    {
+      "id": "france24-en",
+      "name_ar": "فرانس 24",
+      "name_en": "France 24",
+      "region_bias": "western",
+      "lang": "en",
+      "default_lens": "geopolitics",
+      "url": "https://www.france24.com/en/rss"
+    },
+    {
+      "id": "dw-en",
+      "name_ar": "دويتشه فيله",
+      "name_en": "DW World",
+      "region_bias": "western",
+      "lang": "en",
+      "default_lens": "geopolitics",
+      "url": "https://rss.dw.com/rdf/rss-en-world"
+    },
+    {
+      "id": "cnbc-markets",
+      "name_ar": "سي إن بي سي أسواق",
+      "name_en": "CNBC Markets",
+      "region_bias": "markets_energy",
+      "lang": "en",
+      "default_lens": "markets",
+      "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"
+    },
+    {
+      "id": "cnbc-energy",
+      "name_ar": "سي إن بي سي طاقة",
+      "name_en": "CNBC Energy",
+      "region_bias": "markets_energy",
+      "lang": "en",
+      "default_lens": "energy",
+      "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19836768"
+    },
+    {
+      "id": "oilprice",
+      "name_ar": "أويل برايس",
+      "name_en": "OilPrice.com",
+      "region_bias": "markets_energy",
+      "lang": "en",
+      "default_lens": "energy",
+      "url": "https://oilprice.com/rss/main"
+    },
+    {
+      "id": "gcaptain",
+      "name_ar": "جي كابتن للشحن",
+      "name_en": "gCaptain Maritime",
+      "region_bias": "markets_energy",
+      "lang": "en",
+      "default_lens": "energy",
+      "url": "https://gcaptain.com/feed/"
+    },
+    {
+      "id": "nikkei-asia",
+      "name_ar": "نيكي آسيا",
+      "name_en": "Nikkei Asia",
+      "region_bias": "asian_global",
+      "lang": "en",
+      "default_lens": "markets",
+      "url": "https://asia.nikkei.com/rss/feed/nar"
+    },
+    {
+      "id": "cna-asia",
+      "name_ar": "تشانيل نيوز آسيا",
+      "name_en": "Channel NewsAsia",
+      "region_bias": "asian_global",
+      "lang": "en",
+      "default_lens": "geopolitics",
+      "url": "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml"
+    },
+    {
+      "id": "scmp-world",
+      "name_ar": "ساوث تشاينا مورنينغ بوست",
+      "name_en": "SCMP World",
+      "region_bias": "asian_global",
+      "lang": "en",
+      "default_lens": "geopolitics",
+      "url": "https://www.scmp.com/rss/91/feed"
+    },
+    {
+      "id": "ars-technica",
+      "name_ar": "آرس تكنيكا",
+      "name_en": "Ars Technica",
+      "region_bias": "asian_global",
+      "lang": "en",
+      "default_lens": "tech",
+      "url": "https://feeds.arstechnica.com/arstechnica/index"
+    }
+  ]
+}

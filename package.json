@@ -1,0 +1,15 @@
+{
+  "name": "marsad-intel",
+  "version": "1.0.0",
+  "description": "Marsad Intel (مرصد) — Zero-cost, Arabic-first Global Intelligence & Markets Situation Room",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "ingest": "node scripts/ingest.mjs",
+    "test": "node --test tests/unit.test.mjs",
+    "serve": "npx --yes serve site -l 4173"
+  }
+}
