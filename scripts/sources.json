@@ -1,5 +1,5 @@
 {
-  "userAgent": "MarsadIntelBot/1.0 (+https://github.com/hakeemalmendosa/marsad-intel)",
+  "userAgent": "MarsadIntelBot/2.0 (+https://github.com/hakeemalmendosa/marsad-intel)",
   "timeoutMs": 10000,
   "gdelt": {
     "id": "gdelt-global",
@@ -171,6 +171,125 @@
       "lang": "en",
       "default_lens": "tech",
       "url": "https://feeds.arstechnica.com/arstechnica/index"
+    }
+  ],
+  "think_tanks": [
+    {
+      "id": "tt-csis",
+      "name_ar": "مركز الدراسات الاستراتيجية والدولية (CSIS)",
+      "name_en": "CSIS",
+      "region_bias": "western",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://www.csis.org/rss.xml"
+    },
+    {
+      "id": "tt-atlantic-council",
+      "name_ar": "المجلس الأطلسي (Atlantic Council)",
+      "name_en": "Atlantic Council",
+      "region_bias": "western",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://www.atlanticcouncil.org/feed/"
+    },
+    {
+      "id": "tt-war-on-the-rocks",
+      "name_ar": "وار أون ذا روكس (War on the Rocks)",
+      "name_en": "War on the Rocks",
+      "region_bias": "western",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://warontherocks.com/feed/"
+    },
+    {
+      "id": "tt-rand",
+      "name_ar": "مؤسسة راند (RAND)",
+      "name_en": "RAND Corporation",
+      "region_bias": "western",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://www.rand.org/pubs/new.xml"
+    },
+    {
+      "id": "tt-ecfr",
+      "name_ar": "المجلس الأوروبي للعلاقات الخارجية (ECFR)",
+      "name_en": "ECFR",
+      "region_bias": "western",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://ecfr.eu/feed/"
+    },
+    {
+      "id": "tt-crisisgroup",
+      "name_ar": "مجموعة الأزمات الدولية (Crisis Group)",
+      "name_en": "International Crisis Group",
+      "region_bias": "western",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://www.crisisgroup.org/rss.xml"
+    },
+    {
+      "id": "tt-stimson",
+      "name_ar": "مركز ستيمسون (Stimson Center)",
+      "name_en": "Stimson Center",
+      "region_bias": "western",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://www.stimson.org/feed/"
+    },
+    {
+      "id": "tt-lowy",
+      "name_ar": "معهد لوي للدراسات الدولية (Lowy)",
+      "name_en": "Lowy Institute",
+      "region_bias": "western",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://www.lowyinstitute.org/the-interpreter/rss.xml"
+    },
+    {
+      "id": "tt-arab-center-dc",
+      "name_ar": "المركز العربي واشنطن (ACW)",
+      "name_en": "Arab Center Washington DC",
+      "region_bias": "arabic_mena",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://arabcenterdc.org/feed/"
+    },
+    {
+      "id": "tt-gulfif",
+      "name_ar": "منتدى الخليج الدولي (GIF)",
+      "name_en": "Gulf International Forum",
+      "region_bias": "arabic_mena",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://gulfif.org/feed/"
+    },
+    {
+      "id": "tt-sanaacenter",
+      "name_ar": "مركز صنعاء للدراسات الاستراتيجية",
+      "name_en": "Sana'a Center for Strategic Studies",
+      "region_bias": "arabic_mena",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://sanaacenter.org/feed"
+    },
+    {
+      "id": "tt-dawnmena",
+      "name_ar": "دون لدراسات الشرق الأوسط (DAWN)",
+      "name_en": "DAWN MENA",
+      "region_bias": "arabic_mena",
+      "lang": "en",
+      "is_analysis": true,
+      "url": "https://dawnmena.org/feed/"
+    },
+    {
+      "id": "tt-arab-reform-ar",
+      "name_ar": "مبادرة الإصلاح العربي",
+      "name_en": "Arab Reform Initiative",
+      "region_bias": "arabic_mena",
+      "lang": "ar",
+      "is_analysis": true,
+      "url": "https://www.arab-reform.net/ar/feed/"
     }
   ]
 }

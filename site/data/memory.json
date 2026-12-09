@@ -1,0 +1,233 @@
+{
+  "schema_version": "2.0.0",
+  "updated_at": "2026-12-09T12:05:34.907Z",
+  "max_cycles": 14,
+  "cycles_count": 3,
+  "cycles": [
+    {
+      "timestamp": "2026-12-09T11:48:08.171Z",
+      "tension_index": 94,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthis strike Riyadh's iconic Kingdom Tower",
+          "title_ar": "استهداف برج المملكة في الرياض، وتسجيل 13 إصابة",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+          "title_ar": "ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
+          "title_ar": "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+          "title_ar": "الرياض: Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+          "severity": 5
+        },
+        {
+          "location_en": "Islamabad",
+          "location_ar": "إسلام آباد",
+          "title_en": "Afghanistan launches strikes on Pakistan as conflict intensifies",
+          "title_ar": "إسلام آباد: Afghanistan launches strikes on Pakistan as conflict intensifies",
+          "severity": 5
+        },
+        {
+          "location_en": "Kabul",
+          "location_ar": "كابل",
+          "title_en": "Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
+          "title_ar": "كابل: Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "نقطة مراقبة: تطورات صنعاء وتداعياتها على الأسواق والممرات.",
+          "en": "Watchpoint: Sanaa developments and market/corridor spillover."
+        },
+        {
+          "ar": "نقطة مراقبة: تطورات طهران وتداعياتها على الأسواق والممرات.",
+          "en": "Watchpoint: Tehran developments and market/corridor spillover."
+        },
+        {
+          "ar": "نقطة مراقبة: تطورات مضيق هرمز وتداعياتها على الأسواق والممرات.",
+          "en": "Watchpoint: Strait of Hormuz developments and market/corridor spillover."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "استمرار ارتباط تسعير النفط والشحن بمستوى التوتر في هرمز وباب المندب.",
+          "en": "Crude and shipping freight remain tightly coupled to Hormuz and Bab el-Mandeb tension levels.",
+          "confidence": 78
+        },
+        {
+          "ar": "تصاعد التنافس التكنولوجي والتجاري بين واشنطن وبكين ينعكس على سلاسل أشباه الموصلات.",
+          "en": "US-China strategic tech and trade friction continues to reshape semiconductor supply chains.",
+          "confidence": 72
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-09T11:54:27.117Z",
+      "tension_index": 97,
+      "tension_delta": 3,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis strike Riyadh's iconic Kingdom Tower",
+          "title_ar": "استهداف برج المملكة في الرياض، وتسجيل 13 إصابة",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+          "title_ar": "ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
+          "title_ar": "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+          "title_ar": "الرياض: Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+          "severity": 5
+        },
+        {
+          "location_en": "Islamabad",
+          "location_ar": "إسلام آباد",
+          "title_en": "Afghanistan launches strikes on Pakistan as conflict intensifies",
+          "title_ar": "إسلام آباد: Afghanistan launches strikes on Pakistan as conflict intensifies",
+          "severity": 5
+        },
+        {
+          "location_en": "Kabul",
+          "location_ar": "كابل",
+          "title_en": "Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
+          "title_ar": "كابل: Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات طهران (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Tehran (markets) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-09T12:05:34.907Z",
+      "tension_index": 97,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis strike Riyadh's iconic Kingdom Tower",
+          "title_ar": "استهداف برج المملكة في الرياض، وتسجيل 13 إصابة",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+          "title_ar": "ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
+          "title_ar": "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+          "title_ar": "الرياض: Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+          "severity": 5
+        },
+        {
+          "location_en": "Kabul",
+          "location_ar": "كابل",
+          "title_en": "Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
+          "title_ar": "كابل: Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+          "title_ar": "طهران: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات طهران (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Tehran (markets) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    }
+  ]
+}

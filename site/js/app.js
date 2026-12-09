@@ -3,6 +3,7 @@ import {
   CATEGORY_LABELS,
   BIAS_LABELS,
   DIRECTION_META,
+  LENS_STYLE_META,
   formatRelativeAge,
   formatModelBadge
 } from "./i18n.js";
@@ -15,6 +16,8 @@ const state = {
   data: null,
   filteredEvents: [],
   selectedEventId: null,
+  sidebarTab: "events",
+  thinkTankBias: "all",
   filters: {
     lens: "all",
     region: "all",
@@ -31,6 +34,8 @@ const state = {
 
 const el = {
   html: document.documentElement,
+  tensionBadge: document.getElementById("tensionBadge"),
+  tensionBadgeText: document.getElementById("tensionBadgeText"),
   liveAgeText: document.getElementById("liveAgeText"),
   modelBadge: document.getElementById("modelBadge"),
   modelBadgeText: document.getElementById("modelBadgeText"),
@@ -38,6 +43,9 @@ const el = {
   feedHealthDot: document.getElementById("feedHealthDot"),
   feedHealthText: document.getElementById("feedHealthText"),
   openBriefBtn: document.getElementById("openBriefBtn"),
+  reportsDropdown: document.getElementById("reportsDropdown"),
+  reportsMenuBtn: document.getElementById("reportsMenuBtn"),
+  reportsMenu: document.getElementById("reportsMenu"),
   exportCsvBtn: document.getElementById("exportCsvBtn"),
   exportJsonBtn: document.getElementById("exportJsonBtn"),
   langToggleBtn: document.getElementById("langToggleBtn"),
@@ -50,9 +58,14 @@ const el = {
   tickerToggleBtn: document.getElementById("tickerToggleBtn"),
   tickerToggleIcon: document.getElementById("tickerToggleIcon"),
   workspace: document.getElementById("workspace"),
-  mobileTabMap: document.getElementById("mobileTabMap"),
-  mobileTabStream: document.getElementById("mobileTabStream"),
-  mobileStreamCount: document.getElementById("mobileStreamCount"),
+  sidebarTabEvents: document.getElementById("sidebarTabEvents"),
+  sidebarTabThinkTanks: document.getElementById("sidebarTabThinkTanks"),
+  eventsTabCount: document.getElementById("eventsTabCount"),
+  thinkTanksTabCount: document.getElementById("thinkTanksTabCount"),
+  eventsPane: document.getElementById("eventsPane"),
+  thinkTanksPane: document.getElementById("thinkTanksPane"),
+  thinkTankFilters: document.getElementById("thinkTankFilters"),
+  thinkTankList: document.getElementById("thinkTankList"),
   regionPills: document.getElementById("regionPills"),
   toggleLinksBtn: document.getElementById("toggleLinksBtn"),
   toggleChokepointsBtn: document.getElementById("toggleChokepointsBtn"),
@@ -70,7 +83,9 @@ const el = {
   footerSyncUtc: document.getElementById("footerSyncUtc"),
   briefModal: document.getElementById("briefModal"),
   briefModalMeta: document.getElementById("briefModalMeta"),
-  briefBulletsList: document.getElementById("briefBulletsList"),
+  overallSynthesisCard: document.getElementById("overallSynthesisCard"),
+  fourLensesGrid: document.getElementById("fourLensesGrid"),
+  calibrationCard: document.getElementById("calibrationCard"),
   macroMatrixGrid: document.getElementById("macroMatrixGrid"),
   modalConnectionsGrid: document.getElementById("modalConnectionsGrid"),
   healthModal: document.getElementById("healthModal"),
@@ -113,8 +128,8 @@ function applyLanguage() {
   });
 
   document.title = state.lang === "ar"
-    ? "مرصد | Marsad Intel — غرفة العمليات العالمية والأسواق"
-    : "Marsad Intel (مرصد) — Global Intelligence & Markets Situation Room";
+    ? "مرصد | Marsad Intel v2.0 — غرفة العمليات العالمية والأسواق"
+    : "Marsad Intel v2.0 (مرصد) — Global Intelligence & Markets Situation Room";
 
   renderAll();
 }
@@ -164,6 +179,18 @@ function renderHeaderTelemetry() {
   const t = DICT[state.lang];
   const { meta, telemetry } = state.data;
 
+  // Tension Index Pill
+  const tension = Number(state.data.tension_index) || 50;
+  const delta = Number(state.data.tension_delta) || 0;
+  el.tensionBadgeText.textContent = t.tensionLabel(tension, delta);
+  el.tensionBadge.classList.remove("tension-critical", "tension-high", "tension-normal");
+  el.tensionBadge.classList.add(
+    tension >= 80 ? "tension-critical" : tension >= 65 ? "tension-high" : "tension-normal"
+  );
+  el.tensionBadge.title = state.lang === "ar"
+    ? (state.data.tension_level_ar || "")
+    : (state.data.tension_level_en || "");
+
   el.liveAgeText.textContent = formatRelativeAge(meta.updated_at, state.lang);
   el.modelBadgeText.textContent = formatModelBadge(telemetry, state.lang);
   el.modelBadge.title = `Fast: ${telemetry.activeFastModel} | Deep: ${telemetry.activeDeepModel} (${telemetry.aiMode})`;
@@ -197,17 +224,17 @@ function renderTicker() {
     btn.addEventListener("click", () => openModal("briefModal"));
   });
 
-  const leadBrief = state.data.executive_brief?.[0];
-  if (leadBrief) {
-    el.tickerBriefText.textContent = state.lang === "ar" ? leadBrief.ar : leadBrief.en;
-  }
+  const leadBrief = state.data.overall_synthesis?.[state.lang]
+    || (state.lang === "ar" ? state.data.executive_brief?.[0]?.ar : state.data.executive_brief?.[0]?.en)
+    || "";
+  el.tickerBriefText.textContent = leadBrief;
 }
 
 function renderStream() {
   const t = DICT[state.lang];
   const items = state.filteredEvents;
   el.resultsCounter.textContent = String(items.length);
-  el.mobileStreamCount.textContent = String(items.length);
+  el.eventsTabCount.textContent = String(items.length);
 
   if (!items.length) {
     el.streamList.innerHTML = `<div class="empty-state">${escapeHtml(t.emptyStream)}</div>`;
@@ -250,6 +277,47 @@ function renderStream() {
   });
 }
 
+function renderThinkTanks() {
+  const t = DICT[state.lang];
+  const all = state.data?.think_tank_insights || [];
+  el.thinkTanksTabCount.textContent = String(all.length);
+
+  const filtered = state.thinkTankBias === "all"
+    ? all
+    : all.filter((tt) => tt.region_bias === state.thinkTankBias);
+
+  if (!filtered.length) {
+    el.thinkTankList.innerHTML = `<div class="empty-state">${escapeHtml(t.emptyThinkTanks)}</div>`;
+    return;
+  }
+
+  el.thinkTankList.innerHTML = filtered
+    .map((tt) => {
+      const center = state.lang === "ar" ? tt.center_ar : tt.center_en;
+      const biasLabel = BIAS_LABELS[tt.region_bias]?.[state.lang] || tt.region_bias;
+      const title = state.lang === "ar" ? tt.title_ar : tt.title_en;
+      const takeaway = state.lang === "ar" ? tt.takeaway_ar : tt.takeaway_en;
+      const age = formatRelativeAge(tt.published_at, state.lang);
+      const biasCls = tt.region_bias === "arabic_mena" ? "tt-bias-arab" : "tt-bias-west";
+
+      return `
+        <a class="think-tank-card" href="${escapeHtml(safeUrl(tt.url))}" target="_blank" rel="noopener noreferrer" role="listitem">
+          <div class="tt-card-top">
+            <span class="tt-center-name">${escapeHtml(center)}</span>
+            <span class="tt-bias-pill ${biasCls}">${escapeHtml(biasLabel)}</span>
+          </div>
+          <h3 class="tt-card-title">${escapeHtml(title)}</h3>
+          <p class="tt-card-takeaway">${escapeHtml(takeaway)}</p>
+          <div class="tt-card-footer">
+            <span>${escapeHtml(age)}</span>
+            <span class="tt-read-link">${escapeHtml(t.readPaper)}</span>
+          </div>
+        </a>
+      `;
+    })
+    .join("");
+}
+
 function renderMap() {
   if (!mapEngine || !state.data) return;
   mapEngine.renderEvents(state.filteredEvents, state.lang);
@@ -288,6 +356,27 @@ function renderEventDrawer() {
     .map((tag) => `<span class="impact-chip">${escapeHtml(state.lang === "ar" ? tag.ar : tag.en)}</span>`)
     .join("");
 
+  // Compact 4-Lens micro-assessment for Severity 4-5 events
+  const microHtml = ev.lenses_micro
+    ? `
+      <div class="drawer-card">
+        <h4 class="drawer-card-title">✦ ${escapeHtml(t.microLensesTitle)}</h4>
+        <div class="micro-lenses-grid">
+          ${LENS_STYLE_META.map((m) => {
+            const note = ev.lenses_micro?.[m.key]?.[state.lang];
+            if (!note) return "";
+            return `
+              <div class="micro-lens-item ${m.cls}">
+                <span class="micro-lens-tag">${m.icon} ${escapeHtml(m[state.lang])}</span>
+                <p>${escapeHtml(note)}</p>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `
+    : "";
+
   const sourcesHtml = (ev.sources || [])
     .map((src) => {
       const sName = state.lang === "ar" ? src.source_ar : src.source_en;
@@ -305,7 +394,6 @@ function renderEventDrawer() {
     })
     .join("");
 
-  // Find connected events via Tier-2 connections
   const relatedConns = (state.data.connections || []).filter(
     (c) => c.from_event_id === ev.id || c.to_event_id === ev.id
   );
@@ -344,6 +432,7 @@ function renderEventDrawer() {
       <span class="mono">${Number(ev.lat).toFixed(2)}, ${Number(ev.lng).toFixed(2)}</span>
     </div>
     ${impactHtml ? `<div class="impact-chips">${impactHtml}</div>` : ""}
+    ${microHtml}
     <div class="drawer-card">
       <h4 class="drawer-card-title">
         <span>◈ ${escapeHtml(t.perspectiveTitle)}</span>
@@ -369,24 +458,75 @@ function renderEventDrawer() {
 
 function renderBriefModal() {
   if (!state.data) return;
-  const { telemetry, executive_brief, macro_matrix, connections } = state.data;
+  const t = DICT[state.lang];
+  const { telemetry, four_lenses, overall_synthesis, calibration_review, macro_matrix, connections } = state.data;
   const modelName = formatModelBadge(telemetry, state.lang);
   const age = formatRelativeAge(telemetry.deepUpdatedAt || state.data.meta.updated_at, state.lang);
-  el.briefModalMeta.textContent = `${modelName} • ${age}`;
+  const tension = Number(state.data.tension_index) || 50;
+  const delta = Number(state.data.tension_delta) || 0;
+  const tensionLvl = state.lang === "ar" ? state.data.tension_level_ar : state.data.tension_level_en;
 
-  el.briefBulletsList.innerHTML = (executive_brief || [])
-    .map((b) => {
-      const tag = state.lang === "ar" ? b.tag_ar : b.tag_en;
-      const text = state.lang === "ar" ? b.ar : b.en;
+  el.briefModalMeta.textContent = `${modelName} • ${age} • ${t.tensionLabel(tension, delta)}`;
+
+  // 1. Hero Overall Synthesis
+  const synthText = overall_synthesis?.[state.lang] || "";
+  el.overallSynthesisCard.innerHTML = `
+    <div class="synthesis-top">
+      <span class="synthesis-label">✦ ${escapeHtml(t.overallSynthesisTitle)}</span>
+      <span class="synthesis-tension mono">${tension}/100 • ${escapeHtml(tensionLvl || "")}</span>
+    </div>
+    <p class="synthesis-body">${escapeHtml(synthText)}</p>
+  `;
+
+  // 2. 4-Lens Color-Coded Interactive Grid
+  el.fourLensesGrid.innerHTML = LENS_STYLE_META
+    .map((m) => {
+      const lens = four_lenses?.[m.key];
+      if (!lens) return "";
+      const title = state.lang === "ar" ? lens.title_ar : lens.title_en;
+      const headline = state.lang === "ar" ? lens.headline_ar : lens.headline_en;
+      const analysis = state.lang === "ar" ? lens.analysis_ar : lens.analysis_en;
+      const signals = (state.lang === "ar" ? lens.signals_ar : lens.signals_en) || [];
+
       return `
-        <li class="brief-item">
-          <span class="brief-tag">${escapeHtml(tag)}</span>
-          <p class="brief-text">${escapeHtml(text)}</p>
-        </li>
+        <article class="lens-card-v2 ${m.cls}">
+          <div class="lens-card-head">
+            <span class="lens-card-name">${m.icon} ${escapeHtml(title)}</span>
+            <span class="lens-risk-pill mono">${escapeHtml(lens.risk_level || "elevated")}</span>
+          </div>
+          <h4 class="lens-card-headline">${escapeHtml(headline)}</h4>
+          <p class="lens-card-text">${escapeHtml(analysis)}</p>
+          ${signals.length ? `<ul class="lens-signals-list">${signals.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : ""}
+        </article>
       `;
     })
     .join("");
 
+  // 3. Self-Calibration & Continuity Card
+  const cal = calibration_review || {};
+  const calSummary = state.lang === "ar" ? cal.summary_ar : cal.summary_en;
+  const hyps = (cal.open_hypotheses || [])
+    .map((h) => {
+      const text = state.lang === "ar" ? h.ar : h.en;
+      const conf = Math.max(0, Math.min(100, Number(h.confidence) || 70));
+      return `
+        <div class="hyp-item">
+          <div class="hyp-row-top">
+            <span>${escapeHtml(text)}</span>
+            <strong class="mono">${conf}%</strong>
+          </div>
+          <div class="hyp-bar"><span style="width:${conf}%;"></span></div>
+        </div>
+      `;
+    })
+    .join("");
+
+  el.calibrationCard.innerHTML = `
+    <p class="cal-summary">${escapeHtml(calSummary || "")}</p>
+    ${hyps ? `<div class="hyp-heading">${escapeHtml(t.hypothesesTitle)}</div><div class="hyp-list">${hyps}</div>` : ""}
+  `;
+
+  // 4. Macro Matrix
   el.macroMatrixGrid.innerHTML = (macro_matrix || [])
     .map((m) => {
       const dir = DIRECTION_META[m.direction] || DIRECTION_META.neutral;
@@ -405,6 +545,7 @@ function renderBriefModal() {
     })
     .join("");
 
+  // 5. Cross-Event Causal Links
   el.modalConnectionsGrid.innerHTML = (connections || [])
     .map((c) => {
       const fromLoc = state.lang === "ar" ? c.from_location_ar : c.from_location_en;
@@ -438,12 +579,13 @@ function renderHealthModal() {
   if (!state.data) return;
   const t = DICT[state.lang];
   const { meta, feed_health } = state.data;
-  el.healthModalMeta.textContent = `${t.feedsActive(meta.sources_healthy, meta.sources_total)} • ${meta.raw_items_count} raw items`;
+  el.healthModalMeta.textContent = `${t.feedsActive(meta.sources_healthy, meta.sources_total)} • RSS ${meta.rss_healthy}/${meta.rss_total} • Think Tanks ${meta.think_tanks_healthy || 0}/${meta.think_tanks_total || 0}`;
 
   el.healthTableBody.innerHTML = (feed_health || [])
     .map((f) => {
       const name = state.lang === "ar" ? f.name_ar : f.name_en;
       const bias = BIAS_LABELS[f.region_bias]?.[state.lang] || f.region_bias;
+      const badge = f.is_analysis ? " (Think Tank)" : "";
       const statusCls = f.status === "ok"
         ? "health-status-ok"
         : f.status === "rate_limited"
@@ -456,7 +598,7 @@ function renderHealthModal() {
           : t.statusError;
       return `
         <tr>
-          <td><strong>${escapeHtml(name)}</strong></td>
+          <td><strong>${escapeHtml(name)}</strong><span style="color:var(--text-muted);font-size:0.7rem;">${escapeHtml(badge)}</span></td>
           <td>${escapeHtml(bias)}</td>
           <td class="${statusCls}">${escapeHtml(statusText)}</td>
           <td class="mono">${Number(f.items_count) || 0}</td>
@@ -473,10 +615,39 @@ function renderAll() {
   renderHeaderTelemetry();
   renderTicker();
   renderStream();
+  renderThinkTanks();
   renderMap();
   renderEventDrawer();
   renderBriefModal();
   renderHealthModal();
+}
+
+function setSidebarTab(tab) {
+  state.sidebarTab = tab;
+  const isEvents = tab === "events";
+  el.sidebarTabEvents.classList.toggle("active", isEvents);
+  el.sidebarTabEvents.setAttribute("aria-selected", String(isEvents));
+  el.sidebarTabThinkTanks.classList.toggle("active", !isEvents);
+  el.sidebarTabThinkTanks.setAttribute("aria-selected", String(!isEvents));
+  el.eventsPane.classList.toggle("active", isEvents);
+  el.thinkTanksPane.classList.toggle("active", !isEvents);
+}
+
+function setMobileView(view) {
+  state.mobileView = view;
+  const workspaceView = view === "map" ? "map" : "stream";
+  el.workspace.setAttribute("data-mobile-view", workspaceView);
+
+  if (view === "events") setSidebarTab("events");
+  if (view === "thinktanks") setSidebarTab("thinktanks");
+
+  document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-mob-nav") === view);
+  });
+
+  if (workspaceView === "map" && mapEngine) {
+    mapEngine.invalidate();
+  }
 }
 
 function selectEvent(eventOrId, { switchToMapOnMobile = false } = {}) {
@@ -496,14 +667,10 @@ function selectEvent(eventOrId, { switchToMapOnMobile = false } = {}) {
   }
 }
 
-function setMobileView(view) {
-  state.mobileView = view;
-  el.workspace.setAttribute("data-mobile-view", view);
-  el.mobileTabMap.classList.toggle("active", view === "map");
-  el.mobileTabStream.classList.toggle("active", view === "stream");
-  if (view === "map" && mapEngine) {
-    mapEngine.invalidate();
-  }
+function setReportsMenuOpen(open) {
+  el.reportsMenu.classList.toggle("open", open);
+  el.reportsMenu.setAttribute("aria-hidden", String(!open));
+  el.reportsMenuBtn.setAttribute("aria-expanded", String(open));
 }
 
 function openModal(id) {
@@ -532,14 +699,29 @@ function bindEvents() {
   });
 
   el.openBriefBtn.addEventListener("click", () => openModal("briefModal"));
+  el.tensionBadge.addEventListener("click", () => openModal("briefModal"));
   el.tickerBriefPreview.addEventListener("click", () => openModal("briefModal"));
   el.feedHealthBtn.addEventListener("click", () => openModal("healthModal"));
 
+  // Reports dropdown
+  el.reportsMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = el.reportsMenu.classList.contains("open");
+    setReportsMenuOpen(!isOpen);
+  });
+  document.addEventListener("click", (e) => {
+    if (!el.reportsDropdown.contains(e.target)) {
+      setReportsMenuOpen(false);
+    }
+  });
+
   el.exportCsvBtn.addEventListener("click", () => {
+    setReportsMenuOpen(false);
     downloadFilteredCsv(state.filteredEvents);
   });
 
   el.exportJsonBtn.addEventListener("click", () => {
+    setReportsMenuOpen(false);
     downloadFilteredJson(state.filteredEvents, state.data?.meta || {});
   });
 
@@ -560,9 +742,32 @@ function bindEvents() {
     }
   });
 
-  // Mobile tabs
-  el.mobileTabMap.addEventListener("click", () => setMobileView("map"));
-  el.mobileTabStream.addEventListener("click", () => setMobileView("stream"));
+  // Sidebar tabs
+  el.sidebarTabEvents.addEventListener("click", () => setSidebarTab("events"));
+  el.sidebarTabThinkTanks.addEventListener("click", () => setSidebarTab("thinktanks"));
+
+  // Think-tank bias filters
+  el.thinkTankFilters.querySelectorAll(".tt-filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.thinkTankBias = btn.getAttribute("data-tt-bias") || "all";
+      el.thinkTankFilters.querySelectorAll(".tt-filter-btn").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderThinkTanks();
+    });
+  });
+
+  // Mobile sticky bottom nav
+  document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-mob-nav");
+      if (target === "brief") {
+        openModal("briefModal");
+      } else {
+        setMobileView(target);
+      }
+    });
+  });
 
   // Region quick-jump pills
   el.regionPills.querySelectorAll(".region-pill").forEach((btn) => {
@@ -640,6 +845,7 @@ function bindEvents() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      setReportsMenuOpen(false);
       closeModal("briefModal");
       closeModal("healthModal");
     }
@@ -664,7 +870,6 @@ async function init() {
     el.streamList.innerHTML = `<div class="empty-state">Unable to load intelligence feed (${escapeHtml(err.message)}).</div>`;
   }
 
-  // Keep relative timestamps fresh
   setInterval(() => {
     if (state.data) renderHeaderTelemetry();
   }, 60000);

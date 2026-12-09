@@ -1,11 +1,25 @@
 export const DICT = {
   ar: {
     brandTitle: "مرصد",
-    btnBrief: "تقرير غرفة العمليات",
+    btnBrief: "تقرير الزوايا الأربع",
+    btnReports: "التقارير والتصدير",
+    menuAutoReports: "تقارير تنفيذية جاهزة",
+    menuFilteredExport: "تصدير الفلتر الحالي",
+    dlPdf: "تقرير غرفة العمليات (PDF)",
+    dlXlsx: "ملف البيانات الشامل (4 أوراق)",
+    dlMap: "خريطة الموقف المبسطة (HD)",
     btnExportCsv: "تصدير Excel/CSV",
+    btnExportJson: "تصدير JSON",
     briefFlash: "موجز",
-    tabMap: "الخريطة التفاعلية",
-    tabStream: "البث المباشر",
+    tabLiveEvents: "الأحداث الحية",
+    tabThinkTanks: "مراكز الأبحاث",
+    ttFilterAll: "الكل",
+    ttFilterWestern: "غربي ودولي",
+    ttFilterArab: "عربي وإقليمي",
+    mobMap: "الخريطة",
+    mobEvents: "الأحداث",
+    mobThinkTanks: "المراكز",
+    mobBrief: "التقرير",
     regWorld: "العالم",
     regMena: "الخليج والشرق الأوسط",
     regEurope: "أوروبا",
@@ -29,42 +43,63 @@ export const DICT = {
     sevFilterAll: "الكل",
     loading: "جاري تحميل بيانات غرفة العمليات...",
     emptyStream: "لا توجد أحداث مطابقة لمعايير التصفية الحالية.",
-    footerAttribution: "مرصد (Marsad Intel) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين (RSS وGDELT 2.0).",
+    emptyThinkTanks: "لا توجد قراءات بحثية مطابقة حالياً.",
+    footerAttribution: "مرصد (Marsad Intel) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.",
     footerDisclaimer: "لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.",
-    briefModalTitle: "تقرير غرفة العمليات ومصفوفة الأثر",
-    briefSectionTitle: "أبرز 5 خلاصات استراتيجية الآن",
+    briefModalTitle: "تقرير غرفة العمليات — تحليل الزوايا الأربع",
+    overallSynthesisTitle: "التحليل العام لغرفة العمليات",
+    fourLensesTitle: "تحليل الزوايا الأربع (اقتصادي • عسكري • اجتماعي • دبلوماسي)",
+    calibrationTitle: "تطور المشهد ومعايرة التوقعات السابقة",
     matrixSectionTitle: "مصفوفة أثر الخليج والأسواق العالمية",
     linksSectionTitle: "خريطة الروابط السببية بين الأحداث",
-    healthModalTitle: "حالة المصادر والتدفقات الإخبارية",
+    healthModalTitle: "حالة المصادر الإخبارية ومراكز الأبحاث",
     thSource: "المصدر",
     thPerspective: "المنظور",
     thStatus: "الحالة",
     thItems: "العناصر",
     thLatency: "الاستجابة",
+    tensionLabel: (idx, delta) => {
+      const arrow = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : "• 0";
+      return `مؤشر التوتر: ${idx}/100 ${arrow}`;
+    },
     feedsActive: (ok, total) => `${ok}/${total} مصدر نشط`,
     sourcesCount: (n) => (n === 1 ? "مصدر واحد" : n === 2 ? "مصدران" : `${n} مصادر`),
     perspectiveTitle: "مقارنة الزوايا والمصادر",
+    microLensesTitle: "قراءة الزوايا الأربع لهذا الحدث",
     connectedTitle: "أحداث مرتبطة سببياً",
-    impactTitle: "نطاق التأثير الإقليمي والسوقي",
-    openEvent: "عرض الحدث",
     viewSource: "فتح المصدر الأصلي ↗",
+    readPaper: "قراءة الدراسة الأصلية ↗",
     chokepointLabel: "ممر استراتيجي",
     activeSignals: (n) => `${n} إشارات قريبة`,
-    aiLinkLabel: "رابط استخباراتي سببي",
     inspectOrigin: "فحص المصدر",
     inspectTarget: "فحص الأثر",
     statusOk: "نشط",
     statusRateLimited: "حد مؤقت",
     statusError: "متعثر",
-    localMode: "الوضع المحلي الذكي"
+    localMode: "الوضع المحلي الذكي",
+    hypothesesTitle: "فرضيات المراقبة المفتوحة ومستوى الثقة"
   },
   en: {
     brandTitle: "Marsad",
-    btnBrief: "Situation Brief",
+    btnBrief: "4-Lens Brief",
+    btnReports: "Reports & Export",
+    menuAutoReports: "Executive Reports",
+    menuFilteredExport: "Export Active View",
+    dlPdf: "Situation Brief (PDF)",
+    dlXlsx: "Full Intelligence Workbook (XLSX)",
+    dlMap: "Simplified Tactical Map (PNG)",
     btnExportCsv: "Export Excel/CSV",
+    btnExportJson: "Export JSON",
     briefFlash: "BRIEF",
-    tabMap: "Situation Map",
-    tabStream: "Live Stream",
+    tabLiveEvents: "Live Stream",
+    tabThinkTanks: "Think Tanks",
+    ttFilterAll: "All",
+    ttFilterWestern: "Western / Global",
+    ttFilterArab: "Arab / Regional",
+    mobMap: "Map",
+    mobEvents: "Events",
+    mobThinkTanks: "Centers",
+    mobBrief: "Brief",
     regWorld: "Global",
     regMena: "Gulf & MENA",
     regEurope: "Europe",
@@ -88,34 +123,41 @@ export const DICT = {
     sevFilterAll: "All",
     loading: "Loading situation room intelligence...",
     emptyStream: "No events match your current filters.",
-    footerAttribution: "Marsad Intel — Displays headlines and brief snippets with direct attribution links to original publishers (RSS & GDELT 2.0).",
+    emptyThinkTanks: "No think-tank analyses match this filter.",
+    footerAttribution: "Marsad Intel — Displays headlines and brief snippets with direct attribution links to original publishers & think tanks.",
     footerDisclaimer: "For informational monitoring only; not financial or investment advice.",
-    briefModalTitle: "Situation Room Brief & Impact Matrix",
-    briefSectionTitle: "Top 5 Strategic Takeaways Right Now",
+    briefModalTitle: "Situation Room Brief — 4-Lens Strategic Analysis",
+    overallSynthesisTitle: "Overall Executive Synthesis",
+    fourLensesTitle: "4-Lens Strategic Matrix (Economic • Military • Social • Diplomatic)",
+    calibrationTitle: "Landscape Evolution & Prior-Cycle Calibration",
     matrixSectionTitle: "Gulf & Global Macro Impact Matrix",
     linksSectionTitle: "AI Cross-Event Causal Links",
-    healthModalTitle: "Source & Feed Telemetry",
+    healthModalTitle: "News & Think-Tank Feed Telemetry",
     thSource: "Source",
     thPerspective: "Perspective",
     thStatus: "Status",
     thItems: "Items",
     thLatency: "Latency",
+    tensionLabel: (idx, delta) => {
+      const arrow = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : "• 0";
+      return `Tension: ${idx}/100 ${arrow}`;
+    },
     feedsActive: (ok, total) => `${ok}/${total} Feeds Active`,
     sourcesCount: (n) => (n === 1 ? "1 source" : `${n} sources`),
     perspectiveTitle: "Multi-Perspective Framing",
+    microLensesTitle: "4-Lens Micro-Assessment",
     connectedTitle: "Causal Connected Events",
-    impactTitle: "Regional & Market Impact",
-    openEvent: "Inspect Event",
     viewSource: "Open Publisher ↗",
+    readPaper: "Read Original Analysis ↗",
     chokepointLabel: "Strategic Chokepoint",
     activeSignals: (n) => `${n} nearby signals`,
-    aiLinkLabel: "AI Causal Link",
     inspectOrigin: "Origin Event",
     inspectTarget: "Linked Event",
     statusOk: "Active",
     statusRateLimited: "Rate Limited",
     statusError: "Degraded",
-    localMode: "Local Mode"
+    localMode: "Local Mode",
+    hypothesesTitle: "Open Watch Hypotheses & Confidence"
   }
 };
 
@@ -140,6 +182,13 @@ export const DIRECTION_META = {
   neutral: { symbol: "—", ar: "مستقر", en: "Neutral", cls: "dir-neutral" }
 };
 
+export const LENS_STYLE_META = [
+  { key: "economic", cls: "lens-economic", ar: "اقتصادي", en: "Economic", icon: "◈" },
+  { key: "military_strategic", cls: "lens-military", ar: "عسكري / استراتيجي", en: "Military & Strategic", icon: "⛨" },
+  { key: "social", cls: "lens-social", ar: "اجتماعي وإنساني", en: "Social", icon: "◉" },
+  { key: "diplomatic_political", cls: "lens-diplomatic", ar: "دبلوماسي وسياسي", en: "Diplomatic & Political", icon: "⚖" }
+];
+
 export function formatRelativeAge(isoString, lang = "ar") {
   if (!isoString) return "--";
   const ms = Date.now() - new Date(isoString).getTime();
@@ -161,8 +210,7 @@ export function formatRelativeAge(isoString, lang = "ar") {
 }
 
 export function formatModelBadge(telemetry, lang = "ar") {
-  if (!telemetry) return lang === "ar" ? DICT.ar.localMode : DICT.en.localMode;
-  if (telemetry.aiMode !== "gemini_live") {
+  if (!telemetry || telemetry.aiMode !== "gemini_live") {
     return lang === "ar" ? DICT.ar.localMode : DICT.en.localMode;
   }
   const raw = telemetry.activeDeepModel && telemetry.activeDeepModel !== "heuristic"

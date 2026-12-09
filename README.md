@@ -1,41 +1,58 @@
-# مرصد | Marsad Intel
+# مرصد | Marsad Intel v2.0
 
-**Marsad Intel (مرصد)** is an automated, zero-cost, Arabic-first (with instant English toggle) Global Intelligence & Markets Situation Room powered by 18 multi-perspective RSS feeds, GDELT 2.0, and a 2-tier Gemini API pipeline running on GitHub Actions.
+**Marsad Intel (مرصد) v2.0** is an automated, zero-cost, Arabic-first (with instant English toggle) Global Intelligence & Markets Situation Room combining 18 multi-perspective news RSS feeds, GDELT 2.0, **12+ Western & Arab Think-Tank RSS feeds**, a 100% chunked 2-tier Gemini pipeline with **4-Lens Strategic Analysis** & **14-cycle self-calibrating memory**, and automated **PDF / 4-Sheet Excel / Simplified Map PNG** reporting.
 
-- **Live Frontend:** `https://marsad-intel.pages.dev`
-- **Architecture:** Static HTML5 + CSS3 + modular Vanilla ES JS + Leaflet 1.9.4 (CartoDB Dark Matter / Positron) + pure Node.js 20+ native `fetch` ingestion (zero `node_modules` committed).
+- **Live Frontend:** https://marsad-intel.pages.dev
+- **Always-Latest Auto-Updated Reports:**
+  - Executive Brief PDF: https://marsad-intel.pages.dev/reports/marsad-latest-brief.pdf
+  - 4-Sheet Excel Workbook: https://marsad-intel.pages.dev/reports/marsad-latest-data.xlsx
+  - Simplified Tactical Map PNG: https://marsad-intel.pages.dev/reports/marsad-map.png
+  - Live CSV Feed (for Google Sheets `=IMPORTDATA`): https://marsad-intel.pages.dev/data/archive/latest.csv
 
-## 2-Tier Gemini Pipeline & Automatic Fallback Chain
+---
 
-1. **Tier 1 (Hourly Fast Triage):** `GEMINI_FAST_MODEL` (default `gemini-3.5-flash-lite`) enriches up to 50 deduplicated clusters with bilingual AR/EN headlines & summaries, category, severity (1–5), coordinate verification, and Multi-Perspective Framing.
-2. **Tier 2 (Deep Reasoning):** `GEMINI_DEEP_MODEL` (default `gemini-4-neon`) runs when `force_deep_brief=true`, every 6 hours, or whenever any `severity >= 4` event is detected, generating:
-   - 5-bullet bilingual **Executive Situation Brief (تقرير غرفة العمليات)**
-   - 3–6 **Cross-Event Causal Connections (خريطة الروابط)** rendered as animated curved arcs on the map
-   - 5-sector **Macro & Gulf Impact Matrix** (Oil & Energy, Global Shipping, Gold, Global Markets, MENA / Gulf)
-3. **Zero-Crash Fallback Chain:** On HTTP `403`, `404`, or `429`, deep reasoning retries automatically:
-   `gemini-4-neon` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite` → local deterministic heuristic mode.
+## v2.0 Architecture Highlights
+1. **Precision Ingestion (`scripts/ingest.mjs`):**
+   - Strict pre-ingestion noise filter strips sports, entertainment, local traffic/crime, weather spectacles, and casino SEO spam before clustering.
+   - Headline-first geolocation (`3x` weight over snippet mentions) with militia-alias & passing-chokepoint guards.
+   - Anti-misclustering deduplication + post-AI semantic deduplication capping output to the **top 60 high-signal events**.
+2. **100% Chunked 2-Tier Gemini Pipeline (`scripts/lib/gemini.mjs`):**
+   - **Tier 1 (`GEMINI_FAST_MODEL`, default `gemini-3.5-flash-lite`):** Processes all 60 events in sequential chunks of 15 (`maxOutputTokens: 8192`) with clean bilingual titles (zero `[Location]` brackets), calibrated severity, verified `location_id`, framing consensus, and compact 4-lens notes for Severity 4–5 events.
+   - **Tier 2 (`GEMINI_DEEP_MODEL`, default `gemini-4-neon`):** Synthesizes active events + top 12 Western & Arab think-tank papers + rolling 14-cycle `site/data/memory.json` into:
+     - **Global & Gulf Tension Index (`0–100`)** + delta vs prior cycle
+     - **Overall Synthesis (`التحليل العام`)**
+     - **Mandatory 4-Lens Matrix (`اقتصادي` • `عسكري واستراتيجي` • `اجتماعي` • `دبلوماسي وسياسي`)**
+     - **Self-Calibration Review (`معايرة التوقعات السابقة`)** + open hypotheses with confidence scores
+     - **5-Sector Macro & Gulf Matrix** + **Cross-Event Causal Arcs**
+   - **Zero-Crash Fallback Chain:** Automatically retries on HTTP `403`/`404`/`429`: `gemini-4-neon` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite` → deterministic local heuristic mode.
+3. **Automated Executive Reports (`scripts/generate-reports.mjs`):**
+   - Triggered automatically every 6 hours (`hour % 6 === 0`), on Severity 5 shocks, or via `workflow_dispatch` (`force_deep_brief`, `force_reports`).
+   - Installs temporary `exceljs` + `playwright` dependencies inside `/tmp/marsad-report-deps` on the GitHub Actions runner — **zero `node_modules/` committed to git**.
+
+---
 
 ## GitHub Secrets Setup
 
-Configure the following secrets under **Settings → Secrets and variables → Actions**:
+Configure under **Settings → Secrets and variables → Actions**:
 
 | Secret | Required | Notes |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Recommended | Google AI Studio API key (falls back gracefully to Local Mode if absent) |
-| `GEMINI_DEEP_MODEL` | Optional | Override default `gemini-4-neon` |
-| `GEMINI_FAST_MODEL` | Optional | Override default `gemini-3.5-flash-lite` |
-| `CLOUDFLARE_API_TOKEN` | Optional | Enables automatic Cloudflare Pages deployment from GitHub Actions |
-| `CLOUDFLARE_ACCOUNT_ID` | Optional | Required together with `CLOUDFLARE_API_TOKEN` for Cloudflare Pages deploys |
+| `GEMINI_API_KEY` | Recommended | Google AI Studio key for live Tier-1 & Tier-2 Gemini analysis |
+| `GEMINI_DEEP_MODEL` | Optional | Default `gemini-4-neon` |
+| `GEMINI_FAST_MODEL` | Optional | Default `gemini-3.5-flash-lite` |
+| `CLOUDFLARE_API_TOKEN` | Recommended | Enables hourly Cloudflare Pages deploys from GitHub Actions |
+| `CLOUDFLARE_ACCOUNT_ID` | Recommended | Required with `CLOUDFLARE_API_TOKEN` |
+| `GAS_DRIVE_WEBHOOK_URL` | Optional | Personal Google Drive Apps Script Web App URL (see below) |
+| `GAS_DRIVE_SECRET` | Optional | Shared secret configured in Apps Script Properties |
 
-## Local Development & Verification
+### Optional 60-Second Personal Google Drive Auto-Archive Setup
+Your `Marsad Intel` Google Drive folder and live `=IMPORTDATA` Google Sheet work immediately without any webhook. To also auto-archive timestamped PDF/XLSX/PNG snapshots into `Marsad Intel/Archive/` every 6 hours under your personal Drive quota:
+1. Open https://script.google.com → **New project** → paste [`scripts/google-drive-webhook.gs`](scripts/google-drive-webhook.gs).
+2. **Project Settings → Script Properties** → add `GAS_DRIVE_SECRET` with a random secret string.
+3. **Deploy → New deployment → Web app** → Execute as: **Me** → Who has access: **Anyone** → copy the Web App URL.
+4. Add `GAS_DRIVE_WEBHOOK_URL` and `GAS_DRIVE_SECRET` to your GitHub repository secrets.
 
-```bash
-# Run live RSS + GDELT ingestion and generate site/data/latest.json + archive + CSV
-node scripts/ingest.mjs
-
-# Run Node.js unit test suite
-node --test tests/unit.test.mjs
-```
+---
 
 ## Legal & Attribution
-Marsad Intel stores only original headlines, source names, links, timestamps, and short RSS snippets (`<= 200` chars). All rights remain with the original publishers. Provided for informational monitoring only and does not constitute financial or investment advice.
+Marsad Intel stores only original headlines, source/center names, links, timestamps, and short RSS snippets (`<= 200` chars). All rights remain with original publishers and research centers. Provided for informational monitoring only and does not constitute financial or investment advice.

@@ -1,4 +1,4 @@
-name: Update Marsad Intel Feed
+name: Update Marsad Intel Feed & Reports
 
 on:
   schedule:
@@ -6,7 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       force_deep_brief:
-        description: "Force Tier-2 Deep Executive Brief & Cross-Event Analysis"
+        description: "Force Tier-2 4-Lens Deep Brief & Memory Calibration"
+        required: false
+        type: boolean
+        default: true
+      force_reports:
+        description: "Force PDF Brief, Excel Workbook & Simplified Map PNG generation"
         required: false
         type: boolean
         default: true
@@ -19,9 +24,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  ingest-and-deploy:
+  ingest-report-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,33 +38,78 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run Marsad Intel ingestion & 2-tier Gemini pipeline
+      - name: Run Marsad Intel v2.0 ingestion & 2-tier Gemini pipeline
+        id: ingest
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_FAST_MODEL: ${{ secrets.GEMINI_FAST_MODEL || 'gemini-3.5-flash-lite' }}
-          GEMINI_DEEP_MODEL: ${{ secrets.GEMINI_DEEP_MODEL || 'gemini-4-neon' }}
+          GEMINI_FAST_MODEL: ${{ secrets.GEMINI_FAST_MODEL }}
+          GEMINI_DEEP_MODEL: ${{ secrets.GEMINI_DEEP_MODEL }}
           FORCE_DEEP_BRIEF: ${{ github.event.inputs.force_deep_brief || 'false' }}
-        run: node scripts/ingest.mjs
+          FORCE_REPORTS: ${{ github.event.inputs.force_reports || 'false' }}
+        run: |
+          node scripts/ingest.mjs
+          SHOULD_REPORT=$(node -e '
+            const fs = require("fs");
+            const d = JSON.parse(fs.readFileSync("site/data/latest.json", "utf8"));
+            const force = process.env.FORCE_REPORTS === "true" || process.env.FORCE_DEEP_BRIEF === "true";
+            const deepRan = Boolean(d?.telemetry?.ranDeepThisCycle);
+            const hasSev5 = (d?.events || []).some((e) => Number(e.severity) >= 5);
+            const sixHour = new Date().getUTCHours() % 6 === 0;
+            const missingReports = !fs.existsSync("site/reports/marsad-latest-brief.pdf");
+            console.log(force || deepRan || hasSev5 || sixHour || missingReports ? "true" : "false");
+          ')
+          echo "should_report=${SHOULD_REPORT}" >> "$GITHUB_OUTPUT"
 
-      - name: Commit updated intelligence data
+      - name: Install temporary report dependencies outside repo
+        if: steps.ingest.outputs.should_report == 'true'
+        run: |
+          mkdir -p /tmp/marsad-report-deps
+          npm --prefix /tmp/marsad-report-deps install --no-audit --no-fund exceljs playwright
+          if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
+            /tmp/marsad-report-deps/node_modules/.bin/playwright install chromium
+          fi
+
+      - name: Generate PDF Brief, Excel Workbook & Simplified Map PNG
+        if: steps.ingest.outputs.should_report == 'true'
+        env:
+          REPORT_DEPS_DIR: /tmp/marsad-report-deps
+        run: node scripts/generate-reports.mjs
+
+      - name: Optional Personal Google Drive Webhook Sync
+        if: steps.ingest.outputs.should_report == 'true'
+        env:
+          GAS_DRIVE_WEBHOOK_URL: ${{ secrets.GAS_DRIVE_WEBHOOK_URL }}
+          GAS_DRIVE_SECRET: ${{ secrets.GAS_DRIVE_SECRET }}
+        run: |
+          if [ -n "$GAS_DRIVE_WEBHOOK_URL" ] && [ -n "$GAS_DRIVE_SECRET" ]; then
+            node scripts/sync-drive.mjs
+          else
+            echo "Optional Drive webhook secrets not set; skipping webhook sync cleanly."
+          fi
+
+      - name: Commit updated intelligence data & reports
         run: |
           git config user.name "marsad-intel-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/
+          git add site/data/ site/reports/
           if git diff --cached --quiet; then
-            echo "No data changes to commit."
+            echo "No data or report changes to commit."
           else
-            git commit -m "chore(intel): update hourly intelligence feed [skip ci]"
+            git commit -m "chore(intel): update v2.0 intelligence feed and reports [skip ci]"
             git pull --rebase origin main
             git push origin main
           fi
 
-      - name: Deploy to Cloudflare Pages (if credentials configured)
+      - name: Deploy to Cloudflare Pages (when credentials are configured)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes wrangler@3 pages deploy site \
-            --project-name=marsad-intel \
-            --branch=main \
-            --commit-dirty=true
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            npx --yes wrangler@3 pages deploy site \
+              --project-name=marsad-intel \
+              --branch=main \
+              --commit-dirty=true
+          else
+            echo "Cloudflare secrets not configured in GitHub Actions; skipping Pages deploy."
+          fi

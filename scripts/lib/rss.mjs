@@ -16,6 +16,160 @@ const HTML_ENTITIES = {
   hellip: "…"
 };
 
+const NOISE_URL_PATTERNS = [
+  /\/sports?\//i,
+  /\/football\//i,
+  /\/soccer\//i,
+  /\/tennis\//i,
+  /\/cricket\//i,
+  /\/golf\//i,
+  /\/rugby\//i,
+  /\/boxing\//i,
+  /\/basketball\//i,
+  /\/formula-?1\//i,
+  /\/motorsport\//i,
+  /\/culture\//i,
+  /\/lifestyle\//i,
+  /\/entertainment\//i,
+  /\/celebrity\//i,
+  /\/movies?\//i,
+  /\/film\//i,
+  /\/music\//i,
+  /\/fashion\//i,
+  /\/food\//i,
+  /\/travel\//i,
+  /\/tv-and-radio\//i,
+  /\/arts?\//i,
+  /\/lifeandstyle\//i
+];
+
+const NOISE_TEXT_PATTERNS = [
+  /\bchampions league\b/i,
+  /\bpremier league\b/i,
+  /\bla liga\b/i,
+  /\bserie a\b/i,
+  /\bbundesliga\b/i,
+  /\bformula [123]\b/i,
+  /\bgrand prix\b/i,
+  /\bfifa\b/i,
+  /\buefa\b/i,
+  /\bnba\b/i,
+  /\bnfl\b/i,
+  /\bmlb\b/i,
+  /\bnhl\b/i,
+  /\bwimbledon\b/i,
+  /\bworld cup qualifier\b/i,
+  /\bgoalkeeper\b/i,
+  /\bhat[- ]trick\b/i,
+  /\btransfer window\b/i,
+  /\bpedestrian\b/i,
+  /\bdrunk(?:en)? (?:crash|driver|driving)\b/i,
+  /\bhit[- ]and[- ]run\b/i,
+  /\bbrick thrown\b/i,
+  /\bsunrise\b/i,
+  /\bsunset photos?\b/i,
+  /\bdouble rainbow\b/i,
+  /\bcelebrity\b/i,
+  /\bred carpet\b/i,
+  /\bbox office\b/i,
+  /\boscar(?:s)?\b/i,
+  /\bgrammy(?:s)?\b/i,
+  /\bchef(?:'s|s)?\b/i,
+  /\brecipe(?:s)?\b/i,
+  /\bhoroscope\b/i,
+  /\breality tv\b/i,
+  /\btaylor swift\b/i,
+  /\bkardashian\b/i,
+  /\broyal baby\b/i,
+  /\bmissing dog\b/i,
+  /\bcat video\b/i,
+  /\bhome electrification\b/i,
+  /\bheat pump guide\b/i,
+  /\bapartment building collapse(?:s|d)?\b/i,
+  /دوري أبطال/,
+  /دوري ابطال/,
+  /كأس العالم/,
+  /كاس العالم/,
+  /الدوري الإنجليزي/,
+  /الدوري الإسباني/,
+  /الدوري السعودي للمحترفين/,
+  /كرة القدم/,
+  /ريال مدريد/,
+  /برشلونة/,
+  /مانشستر يونايتد/,
+  /مانشستر سيتي/,
+  /ليفربول/,
+  /أرسنال/,
+  /بايرن ميونخ/,
+  /فورمولا\s*[123]/,
+  /تنس/,
+  /انهيار مبنى/,
+  /انهيار عقار/,
+  /حادث مروري/,
+  /حادث سير/,
+  /دهس مشاة/,
+  /شروق الشمس/,
+  /غروب الشمس/,
+  /وصفة طبخ/,
+  /شيف/,
+  /مهرجان كان/,
+  /حفل الأوسكار/,
+  /أخبار الفن/,
+  /مشاهير/
+];
+
+const SPAM_PATTERNS = [
+  /\bcasinos?\b/i,
+  /\bglücksspiel\b/i,
+  /\bgambling\b/i,
+  /\bslot machines?\b/i,
+  /\bvirements? bancaires? sécurisés?\b/i,
+  /\bauto-generated post_excerpt\b/i,
+  /\bonline poker\b/i,
+  /\bplay blackjack\b/i,
+  /\bsportsbook\b/i
+];
+
+export function isNoiseItem(item) {
+  if (!item) return true;
+  const title = String(item.title || "");
+  const text = `${title} ${item.snippet || ""}`;
+  // Always strip injected casino/gambling spam even on think-tank feeds
+  if (SPAM_PATTERNS.some((re) => re.test(text))) {
+    return true;
+  }
+  if (item.is_analysis) return false;
+
+  const url = String(item.url || "");
+  if (NOISE_URL_PATTERNS.some((re) => re.test(url))) {
+    return true;
+  }
+  if (NOISE_TEXT_PATTERNS.some((re) => re.test(text))) {
+    return true;
+  }
+  if (
+    /\b(arrested after pedestrian|seriously hurt in crash|local driver arrested|stolen car|shoplifting|bar fight|pub brawl)\b/i.test(
+      title
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function filterNoiseItems(items) {
+  const kept = [];
+  let dropped = 0;
+  for (const item of items || []) {
+    if (isNoiseItem(item)) {
+      dropped++;
+    } else {
+      kept.push(item);
+    }
+  }
+  return { kept, dropped };
+}
+
 export function decodeHtmlEntities(input) {
   if (!input) return "";
   return String(input)
@@ -62,7 +216,6 @@ function extractTag(block, tagNames) {
 }
 
 function extractLink(block) {
-  // Atom <link rel="alternate" href="..."/> or <link href="..."/>
   const atomHref = block.match(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*\/?>/i);
   if (atomHref && atomHref[1]) {
     return decodeHtmlEntities(atomHref[1].trim());
@@ -78,7 +231,6 @@ function extractLink(block) {
 export function parseDateToIso(rawDate) {
   if (!rawDate) return new Date().toISOString();
   const cleaned = cleanText(rawDate);
-  // GDELT compact format: 20261209T093000Z
   const gdeltMatch = cleaned.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/i);
   if (gdeltMatch) {
     const [, y, m, d, hh, mm, ss] = gdeltMatch;
@@ -113,6 +265,7 @@ export function parseRssXml(xml, feedMeta) {
       source_en: feedMeta.name_en,
       region_bias: feedMeta.region_bias,
       lang: feedMeta.lang,
+      is_analysis: Boolean(feedMeta.is_analysis),
       default_lens: feedMeta.default_lens || "geopolitics",
       title,
       snippet,
@@ -128,7 +281,7 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
   try {
     const res = await fetchImpl(feed.url, {
       headers: {
-        "User-Agent": userAgent || "MarsadIntelBot/1.0",
+        "User-Agent": userAgent || "MarsadIntelBot/2.0",
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5"
       },
       signal: AbortSignal.timeout(timeoutMs)
@@ -143,6 +296,7 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
           name_ar: feed.name_ar,
           name_en: feed.name_en,
           region_bias: feed.region_bias,
+          is_analysis: Boolean(feed.is_analysis),
           status: "error",
           http_status: res.status,
           items_count: 0,
@@ -162,6 +316,7 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
         name_ar: feed.name_ar,
         name_en: feed.name_en,
         region_bias: feed.region_bias,
+        is_analysis: Boolean(feed.is_analysis),
         status: items.length > 0 ? "ok" : "empty",
         http_status: res.status,
         items_count: items.length,
@@ -178,6 +333,7 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
         name_ar: feed.name_ar,
         name_en: feed.name_en,
         region_bias: feed.region_bias,
+        is_analysis: Boolean(feed.is_analysis),
         status: "error",
         http_status: 0,
         items_count: 0,
@@ -193,7 +349,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
   try {
     const res = await fetchImpl(gdeltConfig.url, {
       headers: {
-        "User-Agent": userAgent || "MarsadIntelBot/1.0",
+        "User-Agent": userAgent || "MarsadIntelBot/2.0",
         "Accept": "application/json"
       },
       signal: AbortSignal.timeout(timeoutMs)
@@ -207,6 +363,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
           name_ar: gdeltConfig.name_ar,
           name_en: gdeltConfig.name_en,
           region_bias: gdeltConfig.region_bias,
+          is_analysis: false,
           status: res.status === 429 ? "rate_limited" : "error",
           http_status: res.status,
           items_count: 0,
@@ -228,6 +385,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
           name_ar: gdeltConfig.name_ar,
           name_en: gdeltConfig.name_en,
           region_bias: gdeltConfig.region_bias,
+          is_analysis: false,
           status: "error",
           http_status: res.status,
           items_count: 0,
@@ -246,6 +404,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
         source_en: a.domain ? `GDELT (${a.domain})` : gdeltConfig.name_en,
         region_bias: gdeltConfig.region_bias,
         lang: "en",
+        is_analysis: false,
         default_lens: "geopolitics",
         title: cleanText(a.title, 240),
         snippet: cleanText(
@@ -264,6 +423,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
         name_ar: gdeltConfig.name_ar,
         name_en: gdeltConfig.name_en,
         region_bias: gdeltConfig.region_bias,
+        is_analysis: false,
         status: items.length > 0 ? "ok" : "empty",
         http_status: res.status,
         items_count: items.length,
@@ -279,6 +439,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
         name_ar: gdeltConfig.name_ar,
         name_en: gdeltConfig.name_en,
         region_bias: gdeltConfig.region_bias,
+        is_analysis: false,
         status: "error",
         http_status: 0,
         items_count: 0,

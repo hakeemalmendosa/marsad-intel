@@ -15,7 +15,7 @@ export function loadGazetteer() {
     ...raw.chokepoints.map((c) => ({ ...c, is_chokepoint: true })),
     ...raw.locations.map((l) => ({ ...l, is_chokepoint: false }))
   ];
-  // Precompile normalized aliases sorted longest-first so specific cities/chokepoints win over broad terms
+  const byId = new Map(entries.map((e) => [e.id, e]));
   const index = [];
   for (const entry of entries) {
     for (const alias of entry.aliases || []) {
@@ -25,44 +25,102 @@ export function loadGazetteer() {
         alias: norm,
         entry,
         isArabic: /[\u0600-\u06FF]/.test(norm),
-        weight: (entry.is_chokepoint ? 20 : 0) + norm.length
+        specificity: Math.min(24, norm.length) + (entry.is_chokepoint ? 4 : 0)
       });
     }
   }
-  index.sort((a, b) => b.weight - a.weight);
+  index.sort((a, b) => b.specificity - a.specificity);
   cachedGazetteer = {
     chokepoints: raw.chokepoints,
     locations: raw.locations,
+    entries,
+    byId,
     index
   };
   return cachedGazetteer;
 }
 
+export function getLocationById(locationId) {
+  if (!locationId) return null;
+  const { byId } = loadGazetteer();
+  return byId.get(locationId) || null;
+}
+
 function containsAlias(haystack, alias) {
   if (!haystack || !alias) return false;
-  // Pad with spaces so short aliases like "fed", "uk", "eu", "qom" match whole words only
   const padded = ` ${haystack} `;
   return padded.includes(` ${alias} `);
 }
 
+const CHOKEPOINT_CONTEXT_TERMS = [
+  "shipping", "tanker", "vessel", "cargo", "oil", "crude", "lng", "strait", "canal",
+  "maritime", "naval", "navy", "blockade", "transit", "rerout", "houthi", "freight",
+  "شحن", "ناقل", "نفط", "خام", "مضيق", "قناه", "بحر", "بحري", "حصار", "حوثي", "سفينه", "سفن"
+];
+
+function hasChokepointContext(titleNorm) {
+  return CHOKEPOINT_CONTEXT_TERMS.some((term) => titleNorm.includes(normalizeText(term)));
+}
+
+const ACTOR_ONLY_ALIASES = new Set([
+  "houthi", "houthis", "الحوثي", "الحوثيون", "الحوثيين",
+  "hezbollah", "حزب الله", "hamas", "حماس", "taliban", "طالبان",
+  "irgc", "الحرس الثوري", "rsf", "الدعم السريع"
+]);
+
+/**
+ * Headline-First Geolocation:
+ * Weights headline location matches 3x over snippet mentions, prioritizes explicit
+ * cities/chokepoints over militia/actor aliases, and blocks passing snippet
+ * references from hijacking strategic chokepoints.
+ */
 export function geocodeText(title, snippet = "", fallbackBias = "western") {
   const { index } = loadGazetteer();
   const titleNorm = normalizeText(title);
-  const fullNorm = normalizeText(`${title} ${snippet}`);
+  const snippetNorm = normalizeText(snippet);
+  const titleHasMaritimeContext = hasChokepointContext(titleNorm);
 
-  // Pass 1: headline match (highest precision)
+  const scores = new Map();
+
   for (const item of index) {
-    if (containsAlias(titleNorm, item.alias)) {
-      return formatGeo(item.entry, item.alias, "headline");
+    const inHeadline = containsAlias(titleNorm, item.alias);
+    const inSnippet = !inHeadline && containsAlias(snippetNorm, item.alias);
+    if (!inHeadline && !inSnippet) continue;
+
+    // Chokepoint guard: passing snippet mention without maritime/energy context in headline cannot pin to chokepoint
+    if (item.entry.is_chokepoint && !inHeadline && !titleHasMaritimeContext) {
+      continue;
+    }
+
+    // Headline match weighted 3x over snippet match; explicit places beat actor-only aliases
+    const isActorAlias = ACTOR_ONLY_ALIASES.has(item.alias);
+    const basePoints = inHeadline ? (isActorAlias ? 16 : 36) : (isActorAlias ? 6 : 12);
+    const chokepointBonus = item.entry.is_chokepoint && inHeadline ? 8 : 0;
+    const specificityBonus = Math.min(10, item.alias.length * 0.45);
+    const pts = basePoints + chokepointBonus + specificityBonus;
+
+    const existing = scores.get(item.entry.id);
+    if (!existing || pts > existing.score) {
+      scores.set(item.entry.id, {
+        entry: item.entry,
+        alias: item.alias,
+        precision: inHeadline ? "headline" : "snippet",
+        score: (existing ? existing.score * 0.25 : 0) + pts
+      });
     }
   }
-  // Pass 2: snippet match
-  for (const item of index) {
-    if (containsAlias(fullNorm, item.alias)) {
-      return formatGeo(item.entry, item.alias, "snippet");
+
+  let best = null;
+  for (const candidate of scores.values()) {
+    if (!best || candidate.score > best.score) {
+      best = candidate;
     }
   }
-  // Pass 3: subtle bias-aware fallback hub for macro/global items
+
+  if (best) {
+    return formatGeo(best.entry, best.alias, best.precision);
+  }
+
   const fallbackMap = {
     markets_energy: { id: "new-york", name_ar: "نيويورك", name_en: "New York", lat: 40.7128, lng: -74.006, region: "americas" },
     arabic_mena: { id: "riyadh", name_ar: "الرياض", name_en: "Riyadh", lat: 24.7136, lng: 46.6753, region: "mena" },
@@ -163,25 +221,60 @@ export function classifyCategory(text, defaultLens = "geopolitics") {
   return best;
 }
 
+/**
+ * Calibrated severity heuristic:
+ * - Local incidents/traffic/crime can NEVER exceed severity 2.
+ * - Severity 5 strictly reserved for active military strikes, strategic chokepoint disruptions,
+ *   sovereign shocks, or major central-bank/energy shocks.
+ */
 export function estimateSeverity(text, { sourceCount = 1, isChokepoint = false } = {}) {
   const norm = normalizeText(text);
-  let score = 2;
 
+  // Hard cap for local/municipal/crime stories
+  const localCapTerms = [
+    "arrested", "driver", "pedestrian", "crash", "police", "burglary", "robbery",
+    "firefighters", "apartment", "court case", "lawsuit", "festival", "museum",
+    "شرطه", "القبض على", "اعتقال سائق", "محكمه محليه", "حريق شقه", "مهرجان"
+  ];
+  const sovereignOverrideTerms = [
+    "missile", "airstrike", "war", "nuclear", "sanctions", "opec", "central bank",
+    "federal reserve", "tanker", "blockade", "invasion", "hormuz", "bab el mandeb",
+    "صاروخ", "غاره", "قصف", "حرب", "نووي", "عقوبات", "اوبك", "البنك المركزي", "ناقله", "حصار", "هرمز"
+  ];
+  const isLocalIncident =
+    localCapTerms.some((t) => containsAlias(norm, normalizeText(t))) &&
+    !sovereignOverrideTerms.some((t) => containsAlias(norm, normalizeText(t)));
+
+  if (isLocalIncident) {
+    return 2;
+  }
+
+  const sev5ShockTerms = [
+    "ballistic missile", "missile strike", "airstrike", "airstrikes", "nuclear strike",
+    "blockade", "strait closed", "closure of hormuz", "tanker attacked", "tanker struck",
+    "invasion", "war declared", "emergency rate cut", "sovereign default", "kingdom tower",
+    "صاروخ باليستي", "قصف صاروخي", "غارات جويه", "استهداف برج", "اغلاق مضيق", "استهداف ناقله", "غزو", "اعلان حرب"
+  ];
   const criticalTerms = [
-    "war", "invasion", "missile", "airstrike", "nuclear", "blockade", "attacked", "struck",
-    "explosion", "emergency", "crash", "collapse", "closure", "hormuz", "bab el mandeb",
-    "حرب", "غزو", "صاروخ", "قصف", "نووي", "حصار", "هجوم", "انفجار", "طوارئ", "انهيار", "اغلاق"
+    "war", "missile", "airstrike", "nuclear", "blockade", "attacked", "struck",
+    "explosion", "closure", "hormuz", "bab el mandeb", "drone strike", "retaliation",
+    "حرب", "صاروخ", "قصف", "نووي", "حصار", "هجوم جوي", "انفجار", "اغلاق", "غاره", "استهداف"
   ];
   const highTerms = [
-    "sanctions", "tariff", "tariffs", "opec", "fed", "rate cut", "rate hike", "ceasefire",
-    "escalation", "military", "tanker", "recession", "surge", "plunge", "crisis", "warning",
-    "عقوبات", "رسوم", "اوبك", "الفيدرالي", "تصعيد", "عسكري", "ناقله", "ركود", "ازمه", "تحذير", "غاره"
+    "sanctions", "tariff", "tariffs", "opec", "federal reserve", "rate cut", "rate hike",
+    "ceasefire", "escalation", "military", "tanker", "recession", "crisis", "warning",
+    "oil surge", "shipping disruption", "troops",
+    "عقوبات", "رسوم جمركيه", "اوبك", "الفيدرالي", "تصعيد", "عسكري", "ناقله", "ركود", "ازمه", "تحذير", "هدنه"
   ];
   const mediumTerms = [
     "talks", "summit", "deal", "trade", "oil", "gold", "inflation", "markets", "ai", "chips",
     "محادثات", "قمه", "اتفاق", "تجاره", "نفط", "ذهب", "تضخم", "اسواق", "رقائق"
   ];
 
+  let shockHits = 0;
+  for (const t of sev5ShockTerms) {
+    if (containsAlias(norm, normalizeText(t))) shockHits++;
+  }
   let critHits = 0;
   for (const t of criticalTerms) {
     if (containsAlias(norm, normalizeText(t))) critHits++;
@@ -195,9 +288,10 @@ export function estimateSeverity(text, { sourceCount = 1, isChokepoint = false }
     if (containsAlias(norm, normalizeText(t))) medHits++;
   }
 
-  if (critHits >= 2 || (critHits >= 1 && (isChokepoint || sourceCount >= 3))) {
+  let score = 2;
+  if (shockHits >= 1 || (critHits >= 2 && (isChokepoint || sourceCount >= 2))) {
     score = 5;
-  } else if (critHits >= 1 || highHits >= 2 || (highHits >= 1 && sourceCount >= 2)) {
+  } else if (critHits >= 1 || highHits >= 2 || (highHits >= 1 && (sourceCount >= 2 || isChokepoint))) {
     score = 4;
   } else if (highHits >= 1 || medHits >= 1 || sourceCount >= 2 || isChokepoint) {
     score = 3;

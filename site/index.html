@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مرصد | Marsad Intel — غرفة العمليات العالمية والأسواق</title>
-  <meta name="description" content="Marsad Intel (مرصد) — غرفة عمليات استخباراتية عالمية ومراقبة أسواق وطاقة باللغتين العربية والإنجليزية.">
+  <title>مرصد | Marsad Intel v2.0 — غرفة العمليات العالمية والأسواق</title>
+  <meta name="description" content="Marsad Intel (مرصد) v2.0 — غرفة عمليات استخباراتية عالمية بتحليل الزوايا الأربع ومراكز الأبحاث الغربية والعربية.">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
@@ -25,11 +25,16 @@
           <span class="brand-text">
             <strong class="brand-title" data-i18n="brandTitle">مرصد</strong>
             <span class="brand-sep">|</span>
-            <span class="brand-sub">MARSAD INTEL</span>
+            <span class="brand-sub">MARSAD v2.0</span>
           </span>
         </a>
 
         <div class="telemetry-strip">
+          <button type="button" class="status-pill tension-pill" id="tensionBadge" aria-haspopup="dialog">
+            <span class="tension-dot"></span>
+            <span id="tensionBadgeText">--</span>
+          </button>
+
           <span class="status-pill live-age-pill" id="liveAgeBadge" title="Last intelligence sync">
             <span class="live-dot"></span>
             <span id="liveAgeText">--</span>
@@ -50,17 +55,41 @@
       <div class="header-actions">
         <button type="button" class="cmd-btn cmd-btn-primary" id="openBriefBtn">
           <span class="btn-icon" aria-hidden="true">✦</span>
-          <span data-i18n="btnBrief">تقرير غرفة العمليات</span>
+          <span data-i18n="btnBrief">تقرير الزوايا الأربع</span>
         </button>
 
-        <div class="export-group">
-          <button type="button" class="cmd-btn" id="exportCsvBtn" title="Export filtered events as Excel UTF-8 BOM CSV">
+        <!-- REPORTS & EXPORT DROPDOWN -->
+        <div class="reports-dropdown" id="reportsDropdown">
+          <button type="button" class="cmd-btn" id="reportsMenuBtn" aria-expanded="false" aria-haspopup="menu">
             <span class="btn-icon" aria-hidden="true">⇩</span>
-            <span data-i18n="btnExportCsv">تصدير Excel/CSV</span>
+            <span data-i18n="btnReports">التقارير والتصدير</span>
+            <span class="caret" aria-hidden="true">▾</span>
           </button>
-          <button type="button" class="cmd-btn cmd-btn-icon" id="exportJsonBtn" title="Export JSON" aria-label="Export JSON">
-            JSON
-          </button>
+          <div class="reports-menu" id="reportsMenu" role="menu" aria-hidden="true">
+            <div class="menu-section-label" data-i18n="menuAutoReports">تقارير تنفيذية جاهزة</div>
+            <a class="menu-item" href="./reports/marsad-latest-brief.pdf" download="marsad-latest-brief.pdf" target="_blank" rel="noopener" role="menuitem">
+              <span class="menu-badge badge-pdf">PDF</span>
+              <span data-i18n="dlPdf">تقرير غرفة العمليات (PDF)</span>
+            </a>
+            <a class="menu-item" href="./reports/marsad-latest-data.xlsx" download="marsad-latest-data.xlsx" role="menuitem">
+              <span class="menu-badge badge-xlsx">XLSX</span>
+              <span data-i18n="dlXlsx">ملف البيانات الشامل (4 أوراق)</span>
+            </a>
+            <a class="menu-item" href="./reports/marsad-map.png" download="marsad-map.png" target="_blank" rel="noopener" role="menuitem">
+              <span class="menu-badge badge-png">PNG</span>
+              <span data-i18n="dlMap">خريطة الموقف المبسطة (HD)</span>
+            </a>
+            <div class="menu-divider"></div>
+            <div class="menu-section-label" data-i18n="menuFilteredExport">تصدير الفلتر الحالي</div>
+            <button type="button" class="menu-item" id="exportCsvBtn" role="menuitem">
+              <span class="menu-badge badge-csv">CSV</span>
+              <span data-i18n="btnExportCsv">تصدير Excel/CSV</span>
+            </button>
+            <button type="button" class="menu-item" id="exportJsonBtn" role="menuitem">
+              <span class="menu-badge badge-json">JSON</span>
+              <span data-i18n="btnExportJson">تصدير JSON</span>
+            </button>
+          </div>
         </div>
 
         <button type="button" class="cmd-btn cmd-btn-compact" id="langToggleBtn" aria-label="Switch language">
@@ -87,22 +116,13 @@
       </button>
     </section>
 
-    <!-- MOBILE VIEW SWITCHER -->
-    <nav class="mobile-tabs" aria-label="Workspace view">
-      <button type="button" class="mobile-tab active" data-view="map" id="mobileTabMap" data-i18n="tabMap">الخريطة التفاعلية</button>
-      <button type="button" class="mobile-tab" data-view="stream" id="mobileTabStream">
-        <span data-i18n="tabStream">البث المباشر</span>
-        <span class="tab-count" id="mobileStreamCount">0</span>
-      </button>
-    </nav>
-
     <!-- MAIN SPLIT WORKSPACE -->
     <main class="workspace" id="workspace" data-mobile-view="map">
       <!-- MAP PANEL (65-70% Desktop) -->
       <section class="map-panel" aria-label="Global Intelligence Map">
         <div id="intelMap" class="intel-map"></div>
 
-        <!-- Floating Top Map Controls: Region Quick-Jump + Layer Toggles -->
+        <!-- Floating Top Map Controls -->
         <div class="map-overlay-top">
           <div class="region-pills" id="regionPills" role="group" aria-label="Region quick jump">
             <button type="button" class="region-pill active" data-region="all" data-i18n="regWorld">العالم</button>
@@ -133,7 +153,7 @@
           <span class="legend-item"><i class="sev-swatch sev-2"></i><span data-i18n="sevLow">رصد (1-2)</span></span>
         </div>
 
-        <!-- EVENT INTELLIGENCE DRAWER (slides over map edge / bottom sheet on mobile) -->
+        <!-- EVENT INTELLIGENCE DRAWER -->
         <aside class="event-drawer" id="eventDrawer" aria-hidden="true" aria-label="Event Intelligence Details">
           <div class="drawer-header">
             <div class="drawer-meta-row" id="drawerMeta"></div>
@@ -143,55 +163,102 @@
         </aside>
       </section>
 
-      <!-- LIVE STREAM SIDEBAR (30-35% Desktop) -->
-      <aside class="stream-panel" aria-label="Live Intelligence Stream">
-        <div class="stream-controls">
-          <div class="search-row">
-            <input
-              type="search"
-              id="searchInput"
-              class="search-input"
-              placeholder="ابحث في الأحداث، الدول، الممرات، الأسواق..."
-              data-i18n-placeholder="searchPlaceholder"
-              autocomplete="off"
-            >
-            <span class="results-counter" id="resultsCounter">0</span>
-          </div>
+      <!-- INTELLIGENCE SIDEBAR: LIVE EVENTS + THINK TANKS -->
+      <aside class="stream-panel" aria-label="Intelligence Stream and Think Tanks">
+        <!-- Sidebar Primary Mode Switcher -->
+        <div class="sidebar-mode-tabs" role="tablist" aria-label="Sidebar mode">
+          <button type="button" class="mode-tab active" data-sidebar-tab="events" id="sidebarTabEvents" role="tab" aria-selected="true">
+            <span data-i18n="tabLiveEvents">الأحداث الحية</span>
+            <span class="tab-count" id="eventsTabCount">0</span>
+          </button>
+          <button type="button" class="mode-tab" data-sidebar-tab="thinktanks" id="sidebarTabThinkTanks" role="tab" aria-selected="false">
+            <span data-i18n="tabThinkTanks">مراكز الأبحاث</span>
+            <span class="tab-count" id="thinkTanksTabCount">0</span>
+          </button>
+        </div>
 
-          <div class="lens-tabs" id="lensTabs" role="tablist" aria-label="Intelligence lens">
-            <button type="button" class="lens-tab active" data-lens="all" role="tab" aria-selected="true" data-i18n="lensAll">الكل</button>
-            <button type="button" class="lens-tab" data-lens="geopolitics" role="tab" aria-selected="false" data-i18n="lensGeo">جيوسياسة</button>
-            <button type="button" class="lens-tab" data-lens="markets" role="tab" aria-selected="false" data-i18n="lensMarkets">أسواق واقتصاد</button>
-            <button type="button" class="lens-tab" data-lens="energy" role="tab" aria-selected="false" data-i18n="lensEnergy">طاقة وشحن</button>
-            <button type="button" class="lens-tab" data-lens="tech" role="tab" aria-selected="false" data-i18n="lensTech">تقنية</button>
-          </div>
-
-          <div class="subfilter-row">
-            <div class="segmented-group" id="timeFilterGroup" role="group" aria-label="Time window">
-              <button type="button" class="seg-btn" data-hours="6" data-i18n="time6h">6س</button>
-              <button type="button" class="seg-btn" data-hours="24" data-i18n="time24h">24س</button>
-              <button type="button" class="seg-btn active" data-hours="48" data-i18n="time48h">48س</button>
+        <!-- LIVE EVENTS VIEW -->
+        <div class="sidebar-pane active" id="eventsPane">
+          <div class="stream-controls">
+            <div class="search-row">
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="ابحث في الأحداث، الدول، الممرات، الأسواق..."
+                data-i18n-placeholder="searchPlaceholder"
+                autocomplete="off"
+              >
+              <span class="results-counter" id="resultsCounter">0</span>
             </div>
 
-            <div class="segmented-group" id="severityFilterGroup" role="group" aria-label="Severity filter">
-              <button type="button" class="seg-btn active" data-min-sev="1" data-i18n="sevFilterAll">الكل</button>
-              <button type="button" class="seg-btn" data-min-sev="3">3+</button>
-              <button type="button" class="seg-btn" data-min-sev="4">4+</button>
-              <button type="button" class="seg-btn" data-min-sev="5">5</button>
+            <div class="lens-tabs" id="lensTabs" role="tablist" aria-label="Intelligence lens">
+              <button type="button" class="lens-tab active" data-lens="all" role="tab" aria-selected="true" data-i18n="lensAll">الكل</button>
+              <button type="button" class="lens-tab" data-lens="geopolitics" role="tab" aria-selected="false" data-i18n="lensGeo">جيوسياسة</button>
+              <button type="button" class="lens-tab" data-lens="markets" role="tab" aria-selected="false" data-i18n="lensMarkets">أسواق واقتصاد</button>
+              <button type="button" class="lens-tab" data-lens="energy" role="tab" aria-selected="false" data-i18n="lensEnergy">طاقة وشحن</button>
+              <button type="button" class="lens-tab" data-lens="tech" role="tab" aria-selected="false" data-i18n="lensTech">تقنية</button>
             </div>
+
+            <div class="subfilter-row">
+              <div class="segmented-group" id="timeFilterGroup" role="group" aria-label="Time window">
+                <button type="button" class="seg-btn" data-hours="6" data-i18n="time6h">6س</button>
+                <button type="button" class="seg-btn" data-hours="24" data-i18n="time24h">24س</button>
+                <button type="button" class="seg-btn active" data-hours="48" data-i18n="time48h">48س</button>
+              </div>
+
+              <div class="segmented-group" id="severityFilterGroup" role="group" aria-label="Severity filter">
+                <button type="button" class="seg-btn active" data-min-sev="1" data-i18n="sevFilterAll">الكل</button>
+                <button type="button" class="seg-btn" data-min-sev="3">3+</button>
+                <button type="button" class="seg-btn" data-min-sev="4">4+</button>
+                <button type="button" class="seg-btn" data-min-sev="5">5</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stream-list" id="streamList" role="list">
+            <div class="loading-state" data-i18n="loading">جاري تحميل بيانات غرفة العمليات...</div>
           </div>
         </div>
 
-        <div class="stream-list" id="streamList" role="list">
-          <div class="loading-state" data-i18n="loading">جاري تحميل بيانات غرفة العمليات...</div>
+        <!-- THINK TANKS VIEW -->
+        <div class="sidebar-pane" id="thinkTanksPane">
+          <div class="stream-controls">
+            <div class="tt-filter-bar" id="thinkTankFilters" role="group" aria-label="Think tank perspective filter">
+              <button type="button" class="tt-filter-btn active" data-tt-bias="all" data-i18n="ttFilterAll">الكل</button>
+              <button type="button" class="tt-filter-btn" data-tt-bias="western" data-i18n="ttFilterWestern">غربي ودولي</button>
+              <button type="button" class="tt-filter-btn" data-tt-bias="arabic_mena" data-i18n="ttFilterArab">عربي وإقليمي</button>
+            </div>
+          </div>
+          <div class="stream-list" id="thinkTankList" role="list"></div>
         </div>
       </aside>
     </main>
 
+    <!-- MOBILE STICKY BOTTOM NAVIGATION -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mob-nav-btn active" data-mob-nav="map" id="mobNavMap">
+        <span class="mob-nav-icon">⌖</span>
+        <span data-i18n="mobMap">الخريطة</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-nav="events" id="mobNavEvents">
+        <span class="mob-nav-icon">⚡</span>
+        <span data-i18n="mobEvents">الأحداث</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-nav="thinktanks" id="mobNavThinkTanks">
+        <span class="mob-nav-icon">◈</span>
+        <span data-i18n="mobThinkTanks">المراكز</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-nav="brief" id="mobNavBrief">
+        <span class="mob-nav-icon">✦</span>
+        <span data-i18n="mobBrief">التقرير</span>
+      </button>
+    </nav>
+
     <!-- LEGAL & ATTRIBUTION FOOTER -->
     <footer class="cmd-footer" role="contentinfo">
       <div class="footer-copy">
-        <span data-i18n="footerAttribution">مرصد (Marsad Intel) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين (RSS &amp; GDELT 2.0).</span>
+        <span data-i18n="footerAttribution">مرصد (Marsad Intel) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.</span>
         <span class="footer-sep">•</span>
         <span data-i18n="footerDisclaimer">لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.</span>
       </div>
@@ -201,27 +268,45 @@
     </footer>
   </div>
 
-  <!-- EXECUTIVE BRIEF & MACRO MATRIX MODAL -->
+  <!-- UPGRADED 4-LENS EXECUTIVE BRIEF & CALIBRATION MODAL -->
   <div class="modal-backdrop" id="briefModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="briefModalTitle">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-xl">
       <div class="modal-header">
         <div>
-          <h2 id="briefModalTitle" data-i18n="briefModalTitle">تقرير غرفة العمليات ومصفوفة الأثر</h2>
+          <h2 id="briefModalTitle" data-i18n="briefModalTitle">تقرير غرفة العمليات — تحليل الزوايا الأربع</h2>
           <p class="modal-subtitle" id="briefModalMeta">--</p>
         </div>
-        <button type="button" class="icon-close-btn" data-close-modal="briefModal" aria-label="Close">✕</button>
+        <div class="modal-header-right">
+          <a class="cmd-btn cmd-btn-compact" href="./reports/marsad-latest-brief.pdf" target="_blank" rel="noopener" title="Download PDF">PDF</a>
+          <a class="cmd-btn cmd-btn-compact" href="./reports/marsad-latest-data.xlsx" download="marsad-latest-data.xlsx" title="Download Excel">XLSX</a>
+          <button type="button" class="icon-close-btn" data-close-modal="briefModal" aria-label="Close">✕</button>
+        </div>
       </div>
       <div class="modal-body">
+        <!-- Hero Overall Synthesis -->
         <section class="modal-section">
-          <h3 class="section-heading" data-i18n="briefSectionTitle">أبرز 5 خلاصات استراتيجية الآن</h3>
-          <ol class="brief-list" id="briefBulletsList"></ol>
+          <div class="synthesis-hero" id="overallSynthesisCard"></div>
         </section>
 
+        <!-- Mandatory 4-Lens Interactive Color-Coded Grid -->
+        <section class="modal-section">
+          <h3 class="section-heading" data-i18n="fourLensesTitle">تحليل الزوايا الأربع (4-Lens Strategic Analysis)</h3>
+          <div class="four-lenses-grid" id="fourLensesGrid"></div>
+        </section>
+
+        <!-- Calibration & Continuity -->
+        <section class="modal-section">
+          <h3 class="section-heading" data-i18n="calibrationTitle">تطور المشهد ومعايرة التوقعات السابقة</h3>
+          <div class="calibration-card" id="calibrationCard"></div>
+        </section>
+
+        <!-- 5-Sector Macro & Gulf Matrix -->
         <section class="modal-section">
           <h3 class="section-heading" data-i18n="matrixSectionTitle">مصفوفة أثر الخليج والأسواق العالمية</h3>
           <div class="macro-grid" id="macroMatrixGrid"></div>
         </section>
 
+        <!-- Cross-Event Causal Links -->
         <section class="modal-section">
           <h3 class="section-heading" data-i18n="linksSectionTitle">خريطة الروابط السببية بين الأحداث</h3>
           <div class="connections-grid" id="modalConnectionsGrid"></div>
@@ -235,7 +320,7 @@
     <div class="modal-dialog modal-md">
       <div class="modal-header">
         <div>
-          <h2 id="healthModalTitle" data-i18n="healthModalTitle">حالة المصادر والتدفقات الإخبارية</h2>
+          <h2 id="healthModalTitle" data-i18n="healthModalTitle">حالة المصادر الإخبارية ومراكز الأبحاث</h2>
           <p class="modal-subtitle" id="healthModalMeta">--</p>
         </div>
         <button type="button" class="icon-close-btn" data-close-modal="healthModal" aria-label="Close">✕</button>
