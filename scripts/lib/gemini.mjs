@@ -4,9 +4,59 @@ const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models
 
 export const DEFAULT_FAST_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_DEEP_MODEL = "gemini-4-neon";
-export const DEEP_FALLBACK_CHAIN = ["gemini-4-neon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+export const DEEP_FALLBACK_CHAIN = [
+  "gemini-4-neon",
+  "gemini-2.5-pro",
+  "gemini-4-hydrogen",
+  "gemini-2.5-flash",
+  "gemini-3.5-flash-lite"
+];
+export const FAST_FALLBACK_CHAIN = [
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash"
+];
 export const TIER1_CHUNK_SIZE = 15;
 export const MEMORY_MAX_CYCLES = 14;
+
+// Stray non-Arabic scripts that occasionally leak from multilingual LLMs into Arabic strings
+const FOREIGN_SCRIPT_RE = /[\u0590-\u05FF\u0400-\u04FF\u0370-\u03FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]+/g;
+
+const ARABIC_SPELLING_FIXES = [
+  [/الناطعات/g, "الناقلات"],
+  [/ناطعات/g, "ناقلات"],
+  [/ناطعة/g, "ناقلة"]
+];
+
+/**
+ * Post-response Arabic script & language sanitizer:
+ * - Strips stray non-Arabic scripts (Hebrew, Cyrillic, CJK, Greek, etc.) inside _ar fields
+ * - Fixes known Arabic spelling slips (e.g. ناطعات -> ناقلات)
+ * - Detects English sentence leakage inside _ar fields and falls back cleanly when provided
+ */
+export function sanitizeArabicText(text, fallbackAr = "") {
+  if (!text || typeof text !== "string") return fallbackAr || "";
+  let cleaned = stripLeadingBracketPrefix(text)
+    .replace(FOREIGN_SCRIPT_RE, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  for (const [pattern, replacement] of ARABIC_SPELLING_FIXES) {
+    cleaned = cleaned.replace(pattern, replacement);
+  }
+
+  const arabicChars = (cleaned.match(/[\u0600-\u06FF]/g) || []).length;
+  const latinChars = (cleaned.match(/[A-Za-z]/g) || []).length;
+  const totalLetters = arabicChars + latinChars;
+
+  // Reject English sentence leakage inside Arabic-only fields (e.g., >55% Latin letters on a sentence)
+  if (totalLetters >= 20 && (latinChars / totalLetters > 0.55 || arabicChars < 6)) {
+    if (fallbackAr && (fallbackAr.match(/[\u0600-\u06FF]/g) || []).length >= 6) {
+      return fallbackAr;
+    }
+  }
+
+  return cleaned || fallbackAr || "";
+}
 
 export function buildModelChain(preferred, defaults) {
   const seen = new Set();
@@ -55,24 +105,39 @@ export function parseGeminiJson(rawText) {
   }
 }
 
+function summarizeErrorBody(rawBody) {
+  if (!rawBody) return "";
+  try {
+    const j = JSON.parse(rawBody);
+    const msg = j?.error?.message || j?.message;
+    if (msg) return String(msg).slice(0, 140);
+  } catch {}
+  return String(rawBody).replace(/\s+/g, " ").trim().slice(0, 140);
+}
+
 export async function callGeminiWithFallback({
   models,
   prompt,
   systemInstruction = "",
+  tier = "general",
   apiKey = process.env.GEMINI_API_KEY,
   temperature = 0.2,
   maxOutputTokens = 8192,
-  timeoutMs = 50000,
+  timeoutMs = 55000,
   fetchImpl = fetch
 }) {
   const attempts = [];
+  const modelErrors = [];
+
   if (!apiKey || !String(apiKey).trim()) {
+    const err = { tier, model: models?.[0] || "none", status: 0, reason: "GEMINI_API_KEY not configured" };
     return {
       ok: false,
       modelUsed: "heuristic",
       mode: "heuristic_fallback",
       data: null,
-      attempts: [{ model: models?.[0] || "none", status: 0, reason: "GEMINI_API_KEY not configured" }]
+      attempts: [err],
+      modelErrors: [err]
     };
   }
 
@@ -102,9 +167,11 @@ export async function callGeminiWithFallback({
         const status = res.status;
         let errSnippet = "";
         try {
-          errSnippet = (await res.text()).slice(0, 180);
+          errSnippet = summarizeErrorBody(await res.text());
         } catch {}
-        attempts.push({ model, status, reason: `HTTP ${status}: ${errSnippet}` });
+        const record = { tier, model, status, reason: `HTTP ${status}${errSnippet ? `: ${errSnippet}` : ""}` };
+        attempts.push(record);
+        modelErrors.push(record);
         continue;
       }
 
@@ -115,25 +182,31 @@ export async function callGeminiWithFallback({
         .trim();
 
       if (!rawText) {
-        attempts.push({ model, status: res.status, reason: "Empty candidate content" });
+        const record = { tier, model, status: res.status, reason: "Empty candidate content" };
+        attempts.push(record);
+        modelErrors.push(record);
         continue;
       }
 
       const parsed = parseGeminiJson(rawText);
-      attempts.push({ model, status: res.status, reason: "ok" });
+      attempts.push({ tier, model, status: res.status, reason: "ok" });
       return {
         ok: true,
         modelUsed: model,
         mode: "gemini_live",
         data: parsed,
-        attempts
+        attempts,
+        modelErrors
       };
     } catch (err) {
-      attempts.push({
+      const record = {
+        tier,
         model,
         status: 0,
-        reason: err?.name === "TimeoutError" ? "Timeout" : (err?.message || "Network error")
-      });
+        reason: err?.name === "TimeoutError" ? "Timeout" : (err?.message || "Network error").slice(0, 140)
+      };
+      attempts.push(record);
+      modelErrors.push(record);
     }
   }
 
@@ -142,7 +215,8 @@ export async function callGeminiWithFallback({
     modelUsed: "heuristic",
     mode: "heuristic_fallback",
     data: null,
-    attempts
+    attempts,
+    modelErrors
   };
 }
 
@@ -283,7 +357,6 @@ export function buildHeuristicTriageEvent(cluster) {
   const enSource = cluster.sources.find((s) => s.lang === "en");
   const catLabel = CATEGORY_LABELS[lead.category] || CATEGORY_LABELS.geopolitics;
 
-  // Clean titles without noisy [Location] brackets
   const title_ar = arSource
     ? stripLeadingBracketPrefix(arSource.title)
     : `${lead.location_ar}: ${stripLeadingBracketPrefix(lead.title)}`;
@@ -337,10 +410,73 @@ export function buildHeuristicTriageEvent(cluster) {
   return ev;
 }
 
+function buildFastTriagePrompt(batch) {
+  const compactInput = batch.map((c) => ({
+    id: c.cluster_id,
+    location_id: c.lead.location_id,
+    location_en: c.lead.location_en,
+    lat: c.lead.lat,
+    lng: c.lead.lng,
+    region: c.lead.region,
+    default_category: c.lead.category,
+    default_severity: c.lead.severity,
+    sources: c.sources.slice(0, 4).map((s) => ({
+      name: s.source_en,
+      bias: s.region_bias,
+      lang: s.lang,
+      title: s.title,
+      snippet: s.snippet
+    }))
+  }));
+
+  return `You are a senior bilingual (Arabic & English) geopolitical and global markets intelligence analyst for Marsad Intel (مرصد).
+Process EVERY single cluster below (${batch.length} items) and return STRICT JSON matching this exact schema:
+{
+  "items": [
+    {
+      "id": "evt-1",
+      "drop": false,
+      "title_ar": "Fluent Modern Standard Arabic headline ONLY (NO English sentences, NO Hebrew/foreign characters, NO [Location] brackets)",
+      "title_en": "Fluent English intelligence headline (NO [Location] brackets)",
+      "summary_ar": "1-2 sentence factual Arabic summary (<= 200 chars, pure Arabic)",
+      "summary_en": "1-2 sentence factual English summary (<= 200 chars)",
+      "category": "geopolitics | markets | energy | tech",
+      "severity": 1,
+      "location_id": "riyadh",
+      "lat": 24.7136,
+      "lng": 46.6753,
+      "framing_consensus_ar": "1-sentence pure Arabic synthesis comparing regional perspectives",
+      "framing_consensus_en": "1-sentence English synthesis comparing regional perspectives",
+      "lenses_micro": {
+        "economic_ar": "1-line pure Arabic economic angle (for severity >= 4, else empty)",
+        "economic_en": "1-line English economic angle",
+        "military_ar": "1-line pure Arabic military/strategic angle",
+        "military_en": "1-line English military/strategic angle",
+        "social_ar": "1-line pure Arabic social/public impact angle",
+        "social_en": "1-line English social/public impact angle",
+        "diplomatic_ar": "1-line pure Arabic diplomatic/political angle",
+        "diplomatic_en": "1-line English diplomatic/political angle"
+      }
+    }
+  ]
+}
+Strict Rules:
+- Return an item for EVERY SINGLE input id (${batch.length} items). Never skip tail items.
+- Every *_ar field MUST be 100% fluent Arabic (use "ناقلات" for tankers). NEVER mix English sentences or Hebrew/Cyrillic characters into *_ar fields.
+- Set "drop": true for sports, entertainment, local traffic/crime, celebrity news, and minor university HR personnel stories (e.g. university staffer fired).
+- Corporate earnings/profits (e.g. Trafigura profits) MUST be capped at severity 3-4 and located at company HQ/market hub (geneva, london, or hormuz — NEVER tehran S5).
+- US tech mergers (Tesla/SpaceX/xAI/OpenAI) MUST be located in san-francisco or washington (NEVER beijing).
+- Calibrate severity strictly: 5=Active military strike/chokepoint disruption/sovereign or central-bank shock, 4=Major geopolitical/energy/market move, 3=Significant regional/sector signal, 2=Routine update, 1=Low impact.
+
+Clusters:
+${JSON.stringify(compactInput)}`;
+}
+
 /**
- * Tier-1 Fast Triage (v2.0):
- * Processes 100% of candidate clusters (up to 60) in sequential chunks of 15–20 events
- * with maxOutputTokens=8192 and structured JSON output.
+ * Tier-1 Fast Triage (v2.1):
+ * Loops dynamically over ALL Math.ceil(clusters.length / chunkSize) chunks (NO 3-chunk cap!),
+ * retries any missed items in smaller sub-chunks so 100% of kept events are AI-enriched,
+ * and sanitizes all Arabic fields against foreign script & English leakage.
  */
 export async function runFastTriage(clusters, {
   apiKey = process.env.GEMINI_API_KEY,
@@ -359,87 +495,34 @@ export async function runFastTriage(clusters, {
       aiEnrichedCount: 0,
       aiDroppedCount: 0,
       chunksProcessed: 0,
-      attempts: [{ model: fastModel, status: 0, reason: "GEMINI_API_KEY not configured" }]
+      attempts: [{ tier: "tier1_fast", model: fastModel, status: 0, reason: "GEMINI_API_KEY not configured" }],
+      modelErrors: [{ tier: "tier1_fast", model: fastModel, status: 0, reason: "GEMINI_API_KEY not configured" }]
     };
   }
 
-  const models = buildModelChain(fastModel, [DEFAULT_FAST_MODEL]);
+  const models = buildModelChain(fastModel, FAST_FALLBACK_CHAIN);
   const enrichedById = new Map();
   let resolvedModel = "heuristic";
   let anyLiveSuccess = false;
   let chunksProcessed = 0;
   const allAttempts = [];
+  const allModelErrors = [];
 
-  for (let offset = 0; offset < capped.length; offset += chunkSize) {
-    const batch = capped.slice(offset, offset + chunkSize);
-    const compactInput = batch.map((c) => ({
-      id: c.cluster_id,
-      location_id: c.lead.location_id,
-      location_en: c.lead.location_en,
-      lat: c.lead.lat,
-      lng: c.lead.lng,
-      region: c.lead.region,
-      default_category: c.lead.category,
-      default_severity: c.lead.severity,
-      sources: c.sources.slice(0, 4).map((s) => ({
-        name: s.source_en,
-        bias: s.region_bias,
-        lang: s.lang,
-        title: s.title,
-        snippet: s.snippet
-      }))
-    }));
-
-    const prompt = `You are a senior bilingual (Arabic & English) geopolitical and global markets intelligence analyst for Marsad Intel (مرصد).
-Process EVERY single cluster below and return STRICT JSON matching this exact schema:
-{
-  "items": [
-    {
-      "id": "evt-1",
-      "drop": false,
-      "title_ar": "Clean fluent Arabic intelligence headline (NEVER use [Location] brackets)",
-      "title_en": "Clean fluent English intelligence headline (NEVER use [Location] brackets)",
-      "summary_ar": "1-2 sentence factual Arabic summary (<= 200 chars)",
-      "summary_en": "1-2 sentence factual English summary (<= 200 chars)",
-      "category": "geopolitics | markets | energy | tech",
-      "severity": 1,
-      "location_id": "riyadh",
-      "lat": 24.7136,
-      "lng": 46.6753,
-      "framing_consensus_ar": "1-sentence Arabic synthesis comparing regional perspectives",
-      "framing_consensus_en": "1-sentence English synthesis comparing regional perspectives",
-      "lenses_micro": {
-        "economic_ar": "1-line economic angle (for severity >= 4, else empty)",
-        "economic_en": "1-line economic angle",
-        "military_ar": "1-line military/strategic angle",
-        "military_en": "1-line military/strategic angle",
-        "social_ar": "1-line social/public impact angle",
-        "social_en": "1-line social/public impact angle",
-        "diplomatic_ar": "1-line diplomatic/political angle",
-        "diplomatic_en": "1-line diplomatic/political angle"
-      }
-    }
-  ]
-}
-Strict Rules:
-- Return an object for EVERY input id in this chunk (${batch.length} items).
-- Set "drop": true ONLY for non-strategic noise (sports, entertainment, local traffic/drunk crashes, street crime, celebrity gossip, weather spectacles).
-- NEVER include "[City]" or "[Country]" brackets in title_ar or title_en.
-- Calibrate severity strictly: 5=Active military strike/chokepoint disruption/sovereign or central-bank shock, 4=Major geopolitical/energy/market move, 3=Significant regional/sector signal, 2=Routine update, 1=Low impact.
-- Verify primary event location from the HEADLINE (not passing snippet mentions).
-
-Clusters:
-${JSON.stringify(compactInput)}`;
-
+  // Pass 1: Dynamic full loop over ALL Math.ceil(capped.length / chunkSize) chunks
+  const totalChunks = Math.ceil(capped.length / chunkSize);
+  for (let chunkIdx = 0; chunkIdx < totalChunks; chunkIdx++) {
+    const batch = capped.slice(chunkIdx * chunkSize, (chunkIdx + 1) * chunkSize);
     const result = await callGeminiWithFallback({
       models,
-      prompt,
+      tier: `tier1_chunk_${chunkIdx + 1}`,
+      prompt: buildFastTriagePrompt(batch),
       apiKey,
       fetchImpl,
       temperature: 0.15,
       maxOutputTokens: 8192
     });
     allAttempts.push(...result.attempts);
+    allModelErrors.push(...result.modelErrors);
 
     if (result.ok && Array.isArray(result.data?.items)) {
       anyLiveSuccess = true;
@@ -448,9 +531,37 @@ ${JSON.stringify(compactInput)}`;
       for (const item of result.data.items) {
         if (item?.id) enrichedById.set(item.id, item);
       }
-    } else {
-      // Stop if key/quota hard-failed on first chunk
-      if (offset === 0) break;
+    } else if (chunkIdx === 0 && result.attempts.every((a) => a.status === 401 || a.status === 403)) {
+      // Hard auth error on first chunk -> stop early
+      break;
+    }
+  }
+
+  // Pass 2: Automatic recovery retry for ANY missed/tail clusters in smaller sub-chunks of 8
+  if (anyLiveSuccess) {
+    const missingClusters = capped.filter((c) => !enrichedById.has(c.cluster_id));
+    if (missingClusters.length > 0) {
+      const retryChunkSize = Math.min(8, chunkSize);
+      for (let i = 0; i < missingClusters.length; i += retryChunkSize) {
+        const subBatch = missingClusters.slice(i, i + retryChunkSize);
+        const retryRes = await callGeminiWithFallback({
+          models,
+          tier: "tier1_retry",
+          prompt: buildFastTriagePrompt(subBatch),
+          apiKey,
+          fetchImpl,
+          temperature: 0.15,
+          maxOutputTokens: 8192
+        });
+        allAttempts.push(...retryRes.attempts);
+        allModelErrors.push(...retryRes.modelErrors);
+        if (retryRes.ok && Array.isArray(retryRes.data?.items)) {
+          chunksProcessed += 1;
+          for (const item of retryRes.data.items) {
+            if (item?.id) enrichedById.set(item.id, item);
+          }
+        }
+      }
     }
   }
 
@@ -472,10 +583,28 @@ ${JSON.stringify(compactInput)}`;
     aiEnrichedCount += 1;
 
     const sev = Number(ai.severity);
-    const calibratedSev = Number.isInteger(sev) && sev >= 1 && sev <= 5 ? sev : ev.severity;
+    let calibratedSev = Number.isInteger(sev) && sev >= 1 && sev <= 5 ? sev : ev.severity;
+
+    // Enforce severity cap on corporate earnings & university HR even after AI
+    const combinedEn = `${ai.title_en || ev.title_en} ${ai.summary_en || ev.summary_en}`.toLowerCase();
+    if (/(trafigura|record profit|quarterly earnings|profits jump|profits surge)/i.test(combinedEn)) {
+      calibratedSev = Math.min(calibratedSev, 4);
+    }
+    if (/(harvard|no longer at university|university staffer|campus manager)/i.test(combinedEn)) {
+      calibratedSev = Math.min(calibratedSev, 2);
+    }
 
     // Resolve verified location_id if Gemini returned a valid gazetteer id
-    const verifiedLoc = ai.location_id ? getLocationById(String(ai.location_id).trim()) : null;
+    let targetLocId = ai.location_id ? String(ai.location_id).trim() : ev.location_id;
+    // Prevent corporate earnings / US tech mis-pinning
+    if (/trafigura/i.test(combinedEn) && targetLocId === "tehran") {
+      targetLocId = /hormuz/i.test(combinedEn) ? "hormuz" : "geneva";
+    }
+    if (/(tesla|spacex|xai)/i.test(combinedEn) && targetLocId === "beijing") {
+      targetLocId = "san-francisco";
+    }
+
+    const verifiedLoc = targetLocId ? getLocationById(targetLocId) : null;
     const rawLat = Number(ai.lat);
     const rawLng = Number(ai.lng);
 
@@ -498,19 +627,19 @@ ${JSON.stringify(compactInput)}`;
       const fb = buildMicroLenses({ ...ev, severity: calibratedSev, location_ar: locAr, location_en: locEn });
       lensesMicro = {
         economic: {
-          ar: lm.economic_ar ? String(lm.economic_ar).trim() : fb.economic.ar,
+          ar: sanitizeArabicText(lm.economic_ar, fb.economic.ar),
           en: lm.economic_en ? String(lm.economic_en).trim() : fb.economic.en
         },
         military_strategic: {
-          ar: lm.military_ar ? String(lm.military_ar).trim() : fb.military_strategic.ar,
+          ar: sanitizeArabicText(lm.military_ar, fb.military_strategic.ar),
           en: lm.military_en ? String(lm.military_en).trim() : fb.military_strategic.en
         },
         social: {
-          ar: lm.social_ar ? String(lm.social_ar).trim() : fb.social.ar,
+          ar: sanitizeArabicText(lm.social_ar, fb.social.ar),
           en: lm.social_en ? String(lm.social_en).trim() : fb.social.en
         },
         diplomatic_political: {
-          ar: lm.diplomatic_ar ? String(lm.diplomatic_ar).trim() : fb.diplomatic_political.ar,
+          ar: sanitizeArabicText(lm.diplomatic_ar, fb.diplomatic_political.ar),
           en: lm.diplomatic_en ? String(lm.diplomatic_en).trim() : fb.diplomatic_political.en
         }
       };
@@ -518,9 +647,9 @@ ${JSON.stringify(compactInput)}`;
 
     merged.push({
       ...ev,
-      title_ar: ai.title_ar ? stripLeadingBracketPrefix(ai.title_ar) : ev.title_ar,
+      title_ar: sanitizeArabicText(ai.title_ar, ev.title_ar),
       title_en: ai.title_en ? stripLeadingBracketPrefix(ai.title_en) : ev.title_en,
-      summary_ar: ai.summary_ar ? String(ai.summary_ar).trim() : ev.summary_ar,
+      summary_ar: sanitizeArabicText(ai.summary_ar, ev.summary_ar),
       summary_en: ai.summary_en ? String(ai.summary_en).trim() : ev.summary_en,
       category: validCats.has(ai.category) ? ai.category : ev.category,
       severity: calibratedSev,
@@ -536,7 +665,7 @@ ${JSON.stringify(compactInput)}`;
       lenses_micro: lensesMicro,
       framing: {
         ...ev.framing,
-        consensus_ar: ai.framing_consensus_ar ? String(ai.framing_consensus_ar).trim() : ev.framing.consensus_ar,
+        consensus_ar: sanitizeArabicText(ai.framing_consensus_ar, ev.framing.consensus_ar),
         consensus_en: ai.framing_consensus_en ? String(ai.framing_consensus_en).trim() : ev.framing.consensus_en
       }
     });
@@ -549,7 +678,95 @@ ${JSON.stringify(compactInput)}`;
     aiEnrichedCount,
     aiDroppedCount,
     chunksProcessed,
-    attempts: allAttempts
+    attempts: allAttempts,
+    modelErrors: allModelErrors
+  };
+}
+
+/**
+ * Dedicated Think-Tank Bilingual Synthesis (v2.1):
+ * Translates & synthesizes 100% of kept think-tank items (18-24 pieces) into clean Arabic title_ar
+ * and bilingual takeaway_ar / takeaway_en.
+ */
+export async function runThinkTankSynthesis(thinkTankInsights, {
+  apiKey = process.env.GEMINI_API_KEY,
+  fastModel = process.env.GEMINI_FAST_MODEL || DEFAULT_FAST_MODEL,
+  fetchImpl = fetch
+} = {}) {
+  if (!apiKey || !thinkTankInsights?.length) {
+    return {
+      insights: thinkTankInsights || [],
+      enrichedCount: 0,
+      modelErrors: []
+    };
+  }
+
+  const models = buildModelChain(fastModel, FAST_FALLBACK_CHAIN);
+  const input = thinkTankInsights.map((tt) => ({
+    id: tt.id,
+    center: tt.center_en,
+    lang: tt.lang,
+    title: tt.title_en,
+    snippet: tt.snippet
+  }));
+
+  const prompt = `You are a bilingual strategic research editor for Marsad Intel (مرصد).
+Translate and synthesize EVERY think-tank analysis below (${input.length} items) into STRICT JSON:
+{
+  "items": [
+    {
+      "id": "tt-1",
+      "title_ar": "Clean fluent Arabic title of the research paper (NO center prefix, NO English sentences)",
+      "takeaway_ar": "1-2 sentence sharp Arabic strategic takeaway (<= 200 chars, pure Arabic)",
+      "takeaway_en": "1-2 sentence sharp English strategic takeaway (<= 200 chars)"
+    }
+  ]
+}
+Rules:
+- Return an entry for EVERY SINGLE input id (${input.length} items).
+- Keep all *_ar fields in pure Modern Standard Arabic with zero stray foreign scripts.
+
+Papers:
+${JSON.stringify(input)}`;
+
+  const res = await callGeminiWithFallback({
+    models,
+    tier: "think_tanks",
+    prompt,
+    apiKey,
+    fetchImpl,
+    temperature: 0.15,
+    maxOutputTokens: 8192
+  });
+
+  if (!res.ok || !Array.isArray(res.data?.items)) {
+    return {
+      insights: thinkTankInsights,
+      enrichedCount: 0,
+      modelErrors: res.modelErrors || []
+    };
+  }
+
+  const byId = new Map(res.data.items.filter((x) => x?.id).map((x) => [x.id, x]));
+  let enrichedCount = 0;
+
+  const insights = thinkTankInsights.map((tt) => {
+    const ai = byId.get(tt.id);
+    if (!ai) return tt;
+    enrichedCount += 1;
+    return {
+      ...tt,
+      title_ar: sanitizeArabicText(ai.title_ar, tt.title_ar),
+      takeaway_ar: sanitizeArabicText(ai.takeaway_ar, tt.takeaway_ar),
+      takeaway_en: ai.takeaway_en ? String(ai.takeaway_en).trim() : tt.takeaway_en,
+      ai_enriched: true
+    };
+  });
+
+  return {
+    insights,
+    enrichedCount,
+    modelErrors: res.modelErrors || []
   };
 }
 
@@ -557,6 +774,24 @@ function coordDistance(a, b) {
   const dLat = a.lat - b.lat;
   const dLng = a.lng - b.lng;
   return Math.sqrt(dLat * dLat + dLng * dLng);
+}
+
+// Disconnected regional theaters that must NOT be linked with forced/hallucinated causal arcs
+const UNRELATED_THEATER_PAIRS = [
+  ["kabul", "pyongyang"],
+  ["islamabad", "pyongyang"],
+  ["lagos", "pyongyang"],
+  ["lagos", "kyiv"],
+  ["sydney", "kabul"],
+  ["boston", "pyongyang"]
+];
+
+function isUnrelatedTheaterPair(locA, locB) {
+  const a = String(locA || "").toLowerCase();
+  const b = String(locB || "").toLowerCase();
+  return UNRELATED_THEATER_PAIRS.some(
+    ([x, y]) => (a === x && b === y) || (a === y && b === x)
+  );
 }
 
 export function computeTensionIndex(events) {
@@ -595,7 +830,6 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
   const techEvents = sorted.filter((e) => e.category === "tech");
   const geoEvents = sorted.filter((e) => e.category === "geopolitics");
 
-  // Tension index + delta vs previous cycle
   const tension = computeTensionIndex(sorted);
   const prevCycle = previousMemory?.cycles?.length
     ? previousMemory.cycles[previousMemory.cycles.length - 1]
@@ -604,7 +838,6 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
     ? tension.index - prevCycle.tension_index
     : 0;
 
-  // Overall Executive Synthesis (التحليل العام)
   const lead1 = sorted[0];
   const leadEnergy = energyEvents[0];
   const leadMarket = marketEvents.find((e) => e.region !== "mena") || marketEvents[0];
@@ -618,7 +851,6 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
   const formatSignalAr = (e) => e.title_ar.startsWith(e.location_ar) ? e.title_ar : `${e.location_ar}: ${e.title_ar}`;
   const formatSignalEn = (e) => e.title_en.startsWith(e.location_en) ? e.title_en : `${e.location_en}: ${e.title_en}`;
 
-  // Mandatory 4-Lens Strategic Matrix (الزوايا الأربع)
   const four_lenses = {
     economic: {
       title_ar: "الزاوية الاقتصادية",
@@ -692,7 +924,6 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
     }
   };
 
-  // Self-Calibration Review comparing vs prior memory.json cycle
   const prevWatchpoints = prevCycle?.watchpoints || [];
   const calibration_review = prevCycle
     ? {
@@ -750,7 +981,6 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
         ]
       };
 
-  // 5 Executive Brief bullets
   const bullets = [];
   if (highSev[0]) {
     bullets.push({
@@ -809,13 +1039,13 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
     });
   }
 
-  // 3-6 Cross-Event Connections between distinct geolocated events
   const connections = [];
   const usedPairs = new Set();
 
   function addLink(a, b, label_ar, label_en, rationale_ar, rationale_en) {
     if (!a || !b || a.id === b.id) return;
     if (coordDistance(a, b) < 2.5) return;
+    if (isUnrelatedTheaterPair(a.location_id, b.location_id)) return;
     const key = [a.id, b.id].sort().join("--");
     if (usedPairs.has(key)) return;
     usedPairs.add(key);
@@ -897,22 +1127,7 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
       `Tech catalysts in ${techEvents[0].location_en} reprice growth and capex expectations in ${leadMarket.location_en}.`
     );
   }
-  for (let i = 0; i < sorted.length && connections.length < 4; i++) {
-    for (let j = i + 1; j < sorted.length && connections.length < 4; j++) {
-      if (sorted[i].region !== sorted[j].region && coordDistance(sorted[i], sorted[j]) >= 8) {
-        addLink(
-          sorted[i],
-          sorted[j],
-          "ترابط جيوسياسي واقتصادي",
-          "Cross-Regional Spillover",
-          `تقاطع المخاطر بين ${sorted[i].location_ar} و${sorted[j].location_ar} ضمن موجة التطورات الراهنة.`,
-          `Cross-regional risk correlation between ${sorted[i].location_en} and ${sorted[j].location_en} in the active cycle.`
-        );
-      }
-    }
-  }
 
-  // 5-Sector Macro & Gulf Impact Matrix
   const highEnergy = energyEvents.some((e) => e.severity >= 4);
   const chokepointAlert = events.some((e) => e.is_chokepoint && e.severity >= 3);
   const highGeo = geoEvents.filter((e) => e.severity >= 4).length;
@@ -981,14 +1196,6 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
     }
   ];
 
-  const think_tank_takeaways = thinkTankInsights.map((tt) => ({
-    id: tt.id,
-    takeaway_ar: tt.lang === "ar"
-      ? (tt.snippet || tt.title_ar)
-      : `تحليل صادر عن ${tt.center_ar}: ${tt.snippet || tt.title_en}`.slice(0, 210),
-    takeaway_en: tt.snippet || tt.title_en
-  }));
-
   return {
     tension_index: tension.index,
     tension_delta,
@@ -999,16 +1206,14 @@ export function buildHeuristicDeepBrief(events, thinkTankInsights = [], previous
     calibration_review,
     executive_brief: bullets.slice(0, 5),
     connections: connections.slice(0, 6),
-    macro_matrix,
-    think_tank_takeaways
+    macro_matrix
   };
 }
 
 /**
- * Tier-2 Deep Reasoning (v2.0):
- * Synthesizes breaking events + top 12 Think-Tank papers + rolling memory.json
- * into Tension Index, Overall Synthesis, Mandatory 4-Lens Analysis, Self-Calibration,
- * Cross-Event Connections, and 5-Sector Macro Matrix.
+ * Tier-2 Deep Reasoning (v2.1):
+ * Priority fallback: gemini-4-neon -> gemini-2.5-pro -> gemini-4-hydrogen -> gemini-2.5-flash -> gemini-3.5-flash-lite -> heuristic.
+ * Guarantees non-empty bilingual rationales, Arabic script sanitization, and forbids weak unrelated-theater links.
  */
 export async function runDeepBrief(events, {
   thinkTankInsights = [],
@@ -1025,7 +1230,8 @@ export async function runDeepBrief(events, {
       ...heuristic,
       activeDeepModel: "heuristic",
       aiMode: "heuristic_fallback",
-      attempts: [{ model: models[0], status: 0, reason: "GEMINI_API_KEY not configured" }]
+      attempts: [{ tier: "tier2_deep", model: models[0], status: 0, reason: "GEMINI_API_KEY not configured" }],
+      modelErrors: [{ tier: "tier2_deep", model: models[0], status: 0, reason: "GEMINI_API_KEY not configured" }]
     };
   }
 
@@ -1039,6 +1245,7 @@ export async function runDeepBrief(events, {
       category: e.category,
       severity: e.severity,
       region: e.region,
+      location_id: e.location_id,
       location_en: e.location_en,
       lat: e.lat,
       lng: e.lng
@@ -1049,7 +1256,7 @@ export async function runDeepBrief(events, {
     center: tt.center_en,
     bias: tt.region_bias,
     title: tt.title_en,
-    snippet: tt.snippet
+    takeaway: tt.takeaway_en || tt.snippet
   }));
 
   const prevCycle = previousMemory?.cycles?.length
@@ -1063,17 +1270,17 @@ Synthesize the active global events, Western & Arab think-tank analyses, and pri
   "tension_level_ar": "مرتفع — تصعيد نشط",
   "tension_level_en": "Elevated Tension",
   "overall_synthesis": {
-    "ar": "Sharp 2-3 sentence Arabic executive synthesis uniting breaking events, think-tank analysis, and causal dynamics",
+    "ar": "Sharp 2-3 sentence pure Arabic executive synthesis uniting breaking events, think-tank analysis, and causal dynamics",
     "en": "Sharp 2-3 sentence English executive synthesis uniting breaking events, think-tank analysis, and causal dynamics"
   },
   "four_lenses": {
     "economic": {
       "risk_level": "critical | high | elevated | moderate",
-      "headline_ar": "Crisp Arabic headline",
+      "headline_ar": "Crisp pure Arabic headline",
       "headline_en": "Crisp English headline",
-      "analysis_ar": "2-3 sentence Arabic analysis (energy, inflation, trade, Gulf/global markets, fiscal)",
+      "analysis_ar": "2-3 sentence pure Arabic analysis (energy, inflation, trade, Gulf/global markets, fiscal)",
       "analysis_en": "2-3 sentence English analysis",
-      "signals_ar": ["Signal 1 AR", "Signal 2 AR"],
+      "signals_ar": ["Signal 1 pure AR", "Signal 2 pure AR"],
       "signals_en": ["Signal 1 EN", "Signal 2 EN"]
     },
     "military_strategic": {
@@ -1099,8 +1306,8 @@ Synthesize the active global events, Western & Arab think-tank analyses, and pri
     }
   },
   "calibration_review": {
-    "summary_ar": "Evaluation of how the landscape evolved vs previous cycle",
-    "summary_en": "Evaluation of how the landscape evolved vs previous cycle",
+    "summary_ar": "Evaluation of how the landscape evolved vs previous cycle (pure Arabic)",
+    "summary_en": "Evaluation of how the landscape evolved vs previous cycle (English)",
     "confirmed": [{ "ar": "...", "en": "..." }],
     "shifted": [{ "ar": "...", "en": "..." }],
     "invalidated": [{ "ar": "...", "en": "..." }],
@@ -1113,24 +1320,28 @@ Synthesize the active global events, Western & Arab think-tank analyses, and pri
   "connections": [
     {
       "from_event_id": "evt-1", "to_event_id": "evt-2",
-      "label_ar": "...", "label_en": "...",
-      "rationale_ar": "...", "rationale_en": "...",
+      "label_ar": "Short pure Arabic causal arc title",
+      "label_en": "Short English causal arc title",
+      "rationale_ar": "1-2 sentence pure Arabic causal explanation (REQUIRED)",
+      "rationale_en": "1-2 sentence English causal explanation (REQUIRED, NEVER empty)",
       "confidence": "high | medium"
     }
   ],
   "macro_matrix": [
-    { "sector_id": "oil_energy | global_shipping | gold | global_markets | mena_gulf", "direction": "up | down | volatile | neutral", "rationale_ar": "...", "rationale_en": "..." }
-  ],
-  "think_tank_takeaways": [
-    { "id": "tt-1", "takeaway_ar": "Concise Arabic intelligence takeaway", "takeaway_en": "Concise English intelligence takeaway" }
+    {
+      "sector_id": "oil_energy | global_shipping | gold | global_markets | mena_gulf",
+      "direction": "up | down | volatile | neutral",
+      "rationale_ar": "1-line specific Arabic rationale tied to today's live events (REQUIRED)",
+      "rationale_en": "1-line specific English rationale tied to today's live events (REQUIRED, NEVER empty)"
+    }
   ]
 }
 
-Rules:
-- ALL 4 lenses (economic, military_strategic, social, diplomatic_political) are MANDATORY in both Arabic and English.
-- executive_brief MUST have 5 bullets.
-- connections MUST have 3 to 6 links between DISTINCT event IDs from Active Events in different geographic locations.
-- macro_matrix MUST contain all 5 sector_ids.
+CRITICAL RULES:
+- EVERY *_ar field must be 100% pure Modern Standard Arabic (zero Hebrew/foreign scripts, zero English sentences).
+- EVERY connection MUST have BOTH non-empty rationale_ar AND non-empty rationale_en.
+- NEVER invent weak/forced links between unrelated theaters (e.g. DO NOT link Kabul/Pakistan to Pyongyang or local African unrest to unrelated Asian events). Only link events with genuine geopolitical, energy, shipping, or market causality.
+- EVERY macro_matrix sector MUST have BOTH non-empty rationale_ar AND non-empty rationale_en reflecting today's events.
 
 Previous Memory Cycle:
 ${JSON.stringify(prevCycle || { note: "Initial baseline cycle" })}
@@ -1143,12 +1354,13 @@ ${JSON.stringify(topEvents)}`;
 
   const result = await callGeminiWithFallback({
     models,
+    tier: "tier2_deep",
     prompt,
     apiKey,
     fetchImpl,
     temperature: 0.25,
     maxOutputTokens: 8192,
-    timeoutMs: 60000
+    timeoutMs: 65000
   });
 
   if (!result.ok || !result.data) {
@@ -1156,7 +1368,8 @@ ${JSON.stringify(topEvents)}`;
       ...heuristic,
       activeDeepModel: "heuristic",
       aiMode: "heuristic_fallback",
-      attempts: result.attempts
+      attempts: result.attempts,
+      modelErrors: result.modelErrors
     };
   }
 
@@ -1174,11 +1387,10 @@ ${JSON.stringify(topEvents)}`;
     : 0;
 
   const overall_synthesis = {
-    ar: d.overall_synthesis?.ar ? String(d.overall_synthesis.ar).trim() : heuristic.overall_synthesis.ar,
+    ar: sanitizeArabicText(d.overall_synthesis?.ar, heuristic.overall_synthesis.ar),
     en: d.overall_synthesis?.en ? String(d.overall_synthesis.en).trim() : heuristic.overall_synthesis.en
   };
 
-  // Validate all 4 mandatory lenses
   const four_lenses = {};
   for (const key of ["economic", "military_strategic", "social", "diplomatic_political"]) {
     const fb = heuristic.four_lenses[key];
@@ -1187,23 +1399,30 @@ ${JSON.stringify(topEvents)}`;
       title_ar: fb.title_ar,
       title_en: fb.title_en,
       risk_level: validRisk.has(aiL.risk_level) ? aiL.risk_level : fb.risk_level,
-      headline_ar: aiL.headline_ar ? String(aiL.headline_ar).trim() : fb.headline_ar,
+      headline_ar: sanitizeArabicText(aiL.headline_ar, fb.headline_ar),
       headline_en: aiL.headline_en ? String(aiL.headline_en).trim() : fb.headline_en,
-      analysis_ar: aiL.analysis_ar ? String(aiL.analysis_ar).trim() : fb.analysis_ar,
+      analysis_ar: sanitizeArabicText(aiL.analysis_ar, fb.analysis_ar),
       analysis_en: aiL.analysis_en ? String(aiL.analysis_en).trim() : fb.analysis_en,
-      signals_ar: Array.isArray(aiL.signals_ar) && aiL.signals_ar.length ? aiL.signals_ar.slice(0, 3).map(String) : fb.signals_ar,
-      signals_en: Array.isArray(aiL.signals_en) && aiL.signals_en.length ? aiL.signals_en.slice(0, 3).map(String) : fb.signals_en
+      signals_ar: Array.isArray(aiL.signals_ar) && aiL.signals_ar.length
+        ? aiL.signals_ar.slice(0, 3).map((s, idx) => sanitizeArabicText(s, fb.signals_ar[idx] || ""))
+        : fb.signals_ar,
+      signals_en: Array.isArray(aiL.signals_en) && aiL.signals_en.length
+        ? aiL.signals_en.slice(0, 3).map(String)
+        : fb.signals_en
     };
   }
 
-  // Validate calibration_review
   const aiCal = d.calibration_review || {};
   const cleanBilingualList = (arr, fallback) =>
     Array.isArray(arr)
-      ? arr.filter((x) => x?.ar && x?.en).slice(0, 4).map((x) => ({ ar: String(x.ar).trim(), en: String(x.en).trim() }))
+      ? arr
+          .filter((x) => x?.ar && x?.en)
+          .slice(0, 4)
+          .map((x) => ({ ar: sanitizeArabicText(x.ar, String(x.ar)), en: String(x.en).trim() }))
       : fallback;
+
   const calibration_review = {
-    summary_ar: aiCal.summary_ar ? String(aiCal.summary_ar).trim() : heuristic.calibration_review.summary_ar,
+    summary_ar: sanitizeArabicText(aiCal.summary_ar, heuristic.calibration_review.summary_ar),
     summary_en: aiCal.summary_en ? String(aiCal.summary_en).trim() : heuristic.calibration_review.summary_en,
     confirmed: cleanBilingualList(aiCal.confirmed, heuristic.calibration_review.confirmed),
     shifted: cleanBilingualList(aiCal.shifted, heuristic.calibration_review.shifted),
@@ -1214,7 +1433,7 @@ ${JSON.stringify(topEvents)}`;
           .filter((h) => h?.ar && h?.en)
           .slice(0, 4)
           .map((h) => ({
-            ar: String(h.ar).trim(),
+            ar: sanitizeArabicText(h.ar, String(h.ar)),
             en: String(h.en).trim(),
             confidence: Math.max(0, Math.min(100, Math.round(Number(h.confidence) || 65)))
           }))
@@ -1226,20 +1445,26 @@ ${JSON.stringify(topEvents)}`;
         .filter((b) => b?.ar && b?.en)
         .slice(0, 5)
         .map((b) => ({
-          tag_ar: String(b.tag_ar || "تحديث استراتيجي"),
-          tag_en: String(b.tag_en || "Strategic Brief"),
+          tag_ar: sanitizeArabicText(b.tag_ar, "تحديث استراتيجي"),
+          tag_en: String(b.tag_en || "Strategic Brief").trim(),
           severity: Math.max(1, Math.min(5, Number(b.severity) || 3)),
-          ar: String(b.ar).trim(),
+          ar: sanitizeArabicText(b.ar, String(b.ar)),
           en: String(b.en).trim()
         }))
     : [];
 
+  // Validate connections: reject unrelated-theater pairs AND guarantee non-empty bilingual rationales
   const aiConnections = Array.isArray(d.connections)
     ? d.connections
         .map((c, idx) => {
           const from = eventById.get(c?.from_event_id);
           const to = eventById.get(c?.to_event_id);
           if (!from || !to || from.id === to.id || coordDistance(from, to) < 1.5) return null;
+          if (isUnrelatedTheaterPair(from.location_id, to.location_id)) return null;
+
+          const fallbackAr = `ارتباط سببي مباشر بين تطورات ${from.location_ar} وتداعياتها الاستراتيجية في ${to.location_ar}.`;
+          const fallbackEn = `Direct causal spillover linking developments in ${from.location_en} to strategic and market dynamics in ${to.location_en}.`;
+
           return {
             id: `link-${idx + 1}`,
             from_event_id: from.id,
@@ -1252,10 +1477,10 @@ ${JSON.stringify(topEvents)}`;
             from_location_en: from.location_en,
             to_location_ar: to.location_ar,
             to_location_en: to.location_en,
-            label_ar: String(c.label_ar || "رابط استراتيجي").trim(),
-            label_en: String(c.label_en || "Strategic Link").trim(),
-            rationale_ar: String(c.rationale_ar || "").trim(),
-            rationale_en: String(c.rationale_en || "").trim(),
+            label_ar: sanitizeArabicText(c.label_ar, "رابط استراتيجي"),
+            label_en: c.label_en && String(c.label_en).trim() ? String(c.label_en).trim() : `${from.location_en} → ${to.location_en}`,
+            rationale_ar: sanitizeArabicText(c.rationale_ar, fallbackAr),
+            rationale_en: c.rationale_en && String(c.rationale_en).trim() ? String(c.rationale_en).trim() : fallbackEn,
             confidence: c.confidence === "high" ? "high" : "medium"
           };
         })
@@ -1272,34 +1497,22 @@ ${JSON.stringify(topEvents)}`;
   const mergedMatrix = heuristic.macro_matrix.map((fb) => {
     const aiRow = aiMatrixMap.get(fb.sector_id);
     if (!aiRow) return fb;
+    const ratAr = sanitizeArabicText(aiRow.rationale_ar, fb.rationale_ar);
+    const ratEn = aiRow.rationale_en && String(aiRow.rationale_en).trim()
+      ? String(aiRow.rationale_en).trim()
+      : fb.rationale_en;
     return {
       ...fb,
       direction: validDirections.has(aiRow.direction) ? aiRow.direction : fb.direction,
-      rationale_ar: aiRow.rationale_ar ? String(aiRow.rationale_ar).trim() : fb.rationale_ar,
-      rationale_en: aiRow.rationale_en ? String(aiRow.rationale_en).trim() : fb.rationale_en
-    };
-  });
-
-  const ttTakeawayMap = new Map();
-  if (Array.isArray(d.think_tank_takeaways)) {
-    for (const row of d.think_tank_takeaways) {
-      if (row?.id) ttTakeawayMap.set(row.id, row);
-    }
-  }
-  const mergedTakeaways = heuristic.think_tank_takeaways.map((fb) => {
-    const aiRow = ttTakeawayMap.get(fb.id);
-    if (!aiRow) return fb;
-    return {
-      id: fb.id,
-      takeaway_ar: aiRow.takeaway_ar ? String(aiRow.takeaway_ar).trim() : fb.takeaway_ar,
-      takeaway_en: aiRow.takeaway_en ? String(aiRow.takeaway_en).trim() : fb.takeaway_en
+      rationale_ar: ratAr,
+      rationale_en: ratEn
     };
   });
 
   return {
     tension_index,
     tension_delta,
-    tension_level_ar: d.tension_level_ar ? String(d.tension_level_ar).trim() : heuristic.tension_level_ar,
+    tension_level_ar: sanitizeArabicText(d.tension_level_ar, heuristic.tension_level_ar),
     tension_level_en: d.tension_level_en ? String(d.tension_level_en).trim() : heuristic.tension_level_en,
     overall_synthesis,
     four_lenses,
@@ -1307,16 +1520,13 @@ ${JSON.stringify(topEvents)}`;
     executive_brief: aiBrief.length >= 3 ? aiBrief : heuristic.executive_brief,
     connections: aiConnections.length >= 2 ? aiConnections : heuristic.connections,
     macro_matrix: mergedMatrix,
-    think_tank_takeaways: mergedTakeaways,
     activeDeepModel: result.modelUsed,
     aiMode: "gemini_live",
-    attempts: result.attempts
+    attempts: result.attempts,
+    modelErrors: result.modelErrors
   };
 }
 
-/**
- * Updates rolling 14-cycle memory.json used for self-calibrating deep briefs.
- */
 export function updateMemory(previousMemory, deepResult, events = [], timestamp = new Date().toISOString()) {
   const prevCycles = Array.isArray(previousMemory?.cycles) ? previousMemory.cycles : [];
   const topStorylines = [...events]
@@ -1342,7 +1552,7 @@ export function updateMemory(previousMemory, deepResult, events = [], timestamp 
   const nextCycles = [...prevCycles, newEntry].slice(-MEMORY_MAX_CYCLES);
 
   return {
-    schema_version: "2.0.0",
+    schema_version: "2.1.0",
     updated_at: timestamp,
     max_cycles: MEMORY_MAX_CYCLES,
     cycles_count: nextCycles.length,

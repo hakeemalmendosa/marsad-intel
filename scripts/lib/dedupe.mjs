@@ -107,9 +107,14 @@ export function headlineSimilarity(titleA, titleB) {
 
 // Specific EVENT/ENTITY anchors (excluding bare country names!) for accurate cross-lingual clustering
 const SPECIFIC_TOPIC_ANCHORS = [
-  { id: "kingdom_tower", unique: true, terms: ["kingdom tower", "برج المملكه", "برج المملكة"] },
+  { id: "kingdom_tower", unique: true, terms: ["kingdom tower", "riyadh skyscraper", "saudi skyscraper", "برج المملكه", "برج المملكة", "ناطحة سحاب في الرياض", "برج في الرياض"] },
+  { id: "faisaliah_tower", unique: true, terms: ["al faisaliah", "faisaliah tower", "برج الفيصلية", "الفيصلية"] },
   { id: "trafigura", unique: true, terms: ["trafigura", "ترافيغورا"] },
   { id: "sukhoi", unique: true, terms: ["sukhoi", "su-75", "su 75", "su-57", "سوخوي", "تشيك ميت", "checkmate"] },
+  { id: "afd_saxony", unique: true, terms: ["saxony-anhalt", "saxony anhalt", "ulrich siegmund", "far right takes power in german", "ساكسونيا", "اليمين المتطرف في ألمانيا", "أولريش سيغموند"] },
+  { id: "beirut_roadblocks", unique: true, terms: ["beirut roadblock", "roadblocks in beirut", "beirut roads blocked", "قطع طرق في بيروت", "قطع طرقات بيروت", "إغلاق طرق بيروت"] },
+  { id: "icc_sanctions", unique: true, terms: ["icc", "international criminal court", "المحكمة الجنائية الدولية", "الجنائية الدولية"] },
+  { id: "balochistan_strikes", unique: true, terms: ["balochistan", "pakistan intelligence site", "بلوشستان", "استخبارات باكستان"] },
   { id: "opec", unique: false, terms: ["opec", "opec+", "اوبك", "أوبك"] },
   { id: "hormuz", unique: false, terms: ["hormuz", "هرمز"] },
   { id: "bab_el_mandeb", unique: false, terms: ["bab el mandeb", "bab al mandab", "باب المندب"] },

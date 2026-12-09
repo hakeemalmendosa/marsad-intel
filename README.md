@@ -37,13 +37,28 @@ Configure under **Settings → Secrets and variables → Actions**:
 
 | Secret | Required | Notes |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Recommended | Google AI Studio key for live Tier-1 & Tier-2 Gemini analysis |
-| `GEMINI_DEEP_MODEL` | Optional | Default `gemini-4-neon` |
+| `GEMINI_API_KEY` | Recommended | Google AI Studio key for 100% chunked Tier-1, Think-Tank Arabic synthesis & Tier-2 Deep Brief |
+| `GEMINI_DEEP_MODEL` | Optional | Default `gemini-4-neon` (fallback chain: `gemini-2.5-pro` → `gemini-4-hydrogen` → `gemini-2.5-flash` → `gemini-3.5-flash-lite`) |
 | `GEMINI_FAST_MODEL` | Optional | Default `gemini-3.5-flash-lite` |
 | `CLOUDFLARE_API_TOKEN` | Recommended | Enables hourly Cloudflare Pages deploys from GitHub Actions |
 | `CLOUDFLARE_ACCOUNT_ID` | Recommended | Required with `CLOUDFLARE_API_TOKEN` |
-| `GAS_DRIVE_WEBHOOK_URL` | Optional | Personal Google Drive Apps Script Web App URL (see below) |
+| `GMAIL_USER` | Optional | Gmail address used to send automated PDF + Map briefing emails |
+| `GMAIL_APP_PASSWORD` | Optional | 16-character Google App Password (enables automatic Gmail SMTP PDF delivery) |
+| `REPORT_TO_EMAIL` | Optional | Recipient email address (defaults to `GMAIL_USER` when omitted) |
+| `TELEGRAM_BOT_TOKEN` | Optional | BotFather token for automated Telegram PDF report delivery |
+| `TELEGRAM_CHAT_ID` | Optional | Target Telegram chat/channel ID for automated PDF delivery |
+| `GAS_DRIVE_WEBHOOK_URL` | Optional | Personal Google Drive Apps Script Web App URL |
 | `GAS_DRIVE_SECRET` | Optional | Shared secret configured in Apps Script Properties |
+
+### 30-Second Automated PDF Dispatch Setup (Gmail & Telegram)
+Whenever `marsad-latest-brief.pdf` is generated (every 6 hours, on Severity 5 shock, or manual `force_reports`), [`scripts/notify-report.mjs`](scripts/notify-report.mjs) dispatches automatically to any configured channel:
+- **Gmail SMTP (with PDF + Map PNG attachments):**
+  1. Open https://myaccount.google.com/apppasswords (requires 2-Step Verification).
+  2. Create an App Password named `Marsad Intel` and copy the 16-character code.
+  3. Add `GMAIL_USER` (your Gmail) and `GMAIL_APP_PASSWORD` (the 16-char code) to GitHub Repository Secrets (and optionally `REPORT_TO_EMAIL`).
+- **Telegram Bot (native PDF document upload):**
+  1. Message `@BotFather` → `/newbot` → copy the bot token into `TELEGRAM_BOT_TOKEN`.
+  2. Message your bot once, open `https://api.telegram.org/bot<TOKEN>/getUpdates` to copy your numeric `chat.id`, and save it in `TELEGRAM_CHAT_ID`.
 
 ### Optional 60-Second Personal Google Drive Auto-Archive Setup
 Your `Marsad Intel` Google Drive folder and live `=IMPORTDATA` Google Sheet work immediately without any webhook. To also auto-archive timestamped PDF/XLSX/PNG snapshots into `Marsad Intel/Archive/` every 6 hours under your personal Drive quota:

@@ -68,17 +68,44 @@ const ACTOR_ONLY_ALIASES = new Set([
   "irgc", "الحرس الثوري", "rsf", "الدعم السريع"
 ]);
 
+const CORPORATE_HEADQUARTER_OVERRIDES = [
+  { terms: ["trafigura", "ترافيغورا"], id: "geneva" },
+  { terms: ["tesla", "spacex", "xai", "openai", "anthropic", "تسلا", "سبيس إكس", "سبيس اكس"], id: "san-francisco" }
+];
+
 /**
  * Headline-First Geolocation:
  * Weights headline location matches 3x over snippet mentions, prioritizes explicit
- * cities/chokepoints over militia/actor aliases, and blocks passing snippet
- * references from hijacking strategic chokepoints.
+ * cities/chokepoints over militia/actor aliases, handles corporate HQ / US tech mergers,
+ * and blocks passing snippet references from hijacking strategic chokepoints.
  */
 export function geocodeText(title, snippet = "", fallbackBias = "western") {
-  const { index } = loadGazetteer();
+  const { index, byId } = loadGazetteer();
   const titleNorm = normalizeText(title);
   const snippetNorm = normalizeText(snippet);
   const titleHasMaritimeContext = hasChokepointContext(titleNorm);
+
+  // Corporate HQ / US tech override when headline explicitly centers on major global firm without a stronger city match
+  for (const ov of CORPORATE_HEADQUARTER_OVERRIDES) {
+    if (ov.terms.some((t) => containsAlias(titleNorm, normalizeText(t)))) {
+      // If Trafigura explicitly mentions Hormuz in headline, allow Hormuz; otherwise pin to Geneva (NOT Tehran)
+      if (ov.id === "geneva" && (containsAlias(titleNorm, "hormuz") || containsAlias(titleNorm, "هرمز"))) {
+        const h = byId.get("hormuz");
+        if (h) return formatGeo(h, "hormuz", "headline");
+      }
+      // For Tesla/SpaceX US tech mergers, pin to San Francisco unless Washington or New York is in headline
+      if (ov.id === "san-francisco") {
+        const usOverride = ["washington", "new-york"].find((cid) => {
+          const e = byId.get(cid);
+          return e && (e.aliases || []).some((a) => containsAlias(titleNorm, normalizeText(a)));
+        });
+        const target = byId.get(usOverride || "san-francisco");
+        if (target) return formatGeo(target, ov.terms[0], "headline");
+      }
+      const entry = byId.get(ov.id);
+      if (entry) return formatGeo(entry, ov.terms[0], "headline");
+    }
+  }
 
   const scores = new Map();
 
@@ -176,8 +203,9 @@ export function classifyCategory(text, defaultLens = "geopolitics") {
         "inflation", "gdp", "recession", "bond", "yield", "treasury", "wall street", "nasdaq",
         "s p 500", "dow", "gold", "dollar", "currency", "tariff", "tariffs", "trade war",
         "central bank", "imf", "earnings", "ipo", "bank", "markets", "economy", "economic",
+        "profit", "profits", "trafigura",
         "اسواق", "اسهم", "بورصه", "الفيدرالي", "فائده", "تضخم", "الذهب", "الدولار",
-        "اقتصاد", "رسوم جمركيه", "تجاره", "بنك مركزي", "سندات", "تداول", "تاسي"
+        "اقتصاد", "رسوم جمركيه", "تجاره", "بنك مركزي", "سندات", "تداول", "تاسي", "ارباح", "ترافيغورا"
       ]
     },
     {
@@ -186,6 +214,7 @@ export function classifyCategory(text, defaultLens = "geopolitics") {
         "ai", "artificial intelligence", "semiconductor", "chip", "chips", "nvidia", "tsmc",
         "cyber", "cyberattack", "hack", "space", "satellite", "quantum", "openai", "google",
         "apple", "microsoft", "deepseek", "huawei", "telecom", "cloud", "data center", "robotics",
+        "tesla", "spacex", "xai",
         "ذكاء اصطناعي", "رقائق", "اشباه الموصلات", "سيبراني", "تقنيه", "تكنولوجيا", "فضاء", "انفيديا"
       ]
     },
@@ -223,12 +252,29 @@ export function classifyCategory(text, defaultLens = "geopolitics") {
 
 /**
  * Calibrated severity heuristic:
- * - Local incidents/traffic/crime can NEVER exceed severity 2.
+ * - Local incidents/traffic/crime/university HR can NEVER exceed severity 2.
+ * - Corporate earnings/profits (e.g. Trafigura) are capped at Severity 3-4 (never S5).
  * - Severity 5 strictly reserved for active military strikes, strategic chokepoint disruptions,
  *   sovereign shocks, or major central-bank/energy shocks.
  */
 export function estimateSeverity(text, { sourceCount = 1, isChokepoint = false } = {}) {
   const norm = normalizeText(text);
+
+  // Hard cap for university HR / campus personnel stories
+  const universityHrTerms = [
+    "harvard", "no longer at university", "university manager", "campus staffer",
+    "professor fired", "dean resigns", "college official"
+  ];
+  if (universityHrTerms.some((t) => containsAlias(norm, normalizeText(t)))) {
+    return 2;
+  }
+
+  // Hard cap for corporate earnings / profits (max S4, typical S3)
+  const earningsTerms = [
+    "record profit", "quarterly earnings", "annual profit", "profits jump", "profits surge",
+    "posts profit", "earnings beat", "أرباح قياسية", "الارباح تقفز", "ارباح قياسيه", "تحصد مليارات"
+  ];
+  const isCorporateEarnings = earningsTerms.some((t) => containsAlias(norm, normalizeText(t)));
 
   // Hard cap for local/municipal/crime stories
   const localCapTerms = [
@@ -297,6 +343,9 @@ export function estimateSeverity(text, { sourceCount = 1, isChokepoint = false }
     score = 3;
   } else {
     score = 2;
+  }
+  if (isCorporateEarnings) {
+    score = Math.min(score, sourceCount >= 3 ? 4 : 3);
   }
   return Math.max(1, Math.min(5, score));
 }

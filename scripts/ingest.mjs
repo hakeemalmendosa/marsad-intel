@@ -1,13 +1,20 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchRssFeed, fetchGdeltArticles, filterNoiseItems } from "./lib/rss.mjs";
+import {
+  fetchRssFeed,
+  fetchGdeltArticles,
+  filterNoiseItems,
+  isWithinAgeDays,
+  MAX_THINK_TANK_AGE_DAYS
+} from "./lib/rss.mjs";
 import { deduplicateAndCluster, postAiSemanticDedupe } from "./lib/dedupe.mjs";
 import { loadGazetteer, geocodeText, classifyCategory, estimateSeverity } from "./lib/geo.mjs";
 import {
   DEFAULT_FAST_MODEL,
   DEFAULT_DEEP_MODEL,
   runFastTriage,
+  runThinkTankSynthesis,
   runDeepBrief,
   shouldRunDeepBrief,
   updateMemory
@@ -64,12 +71,17 @@ function attachConnectedIds(events, connections) {
   }));
 }
 
-function curateThinkTankInsights(rawThinkTankItems) {
+export function curateThinkTankInsights(rawThinkTankItems, { nowMs = Date.now(), maxAgeDays = MAX_THINK_TANK_AGE_DAYS } = {}) {
   const { kept: cleanTt } = filterNoiseItems(rawThinkTankItems);
   const seenUrls = new Set();
   const deduped = [];
+  let staleDropped = 0;
 
   for (const item of cleanTt) {
+    if (!isWithinAgeDays(item.published_at, maxAgeDays, nowMs)) {
+      staleDropped++;
+      continue;
+    }
     const cleanUrl = String(item.url || "").split("#")[0].replace(/\/$/, "");
     if (!cleanUrl || seenUrls.has(cleanUrl)) continue;
     seenUrls.add(cleanUrl);
@@ -78,7 +90,6 @@ function curateThinkTankInsights(rawThinkTankItems) {
 
   deduped.sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
 
-  // Balance Western and Arab/MENA think tanks (up to 3 items per center)
   const perCenter = new Map();
   const western = [];
   const arabicMena = [];
@@ -94,7 +105,6 @@ function curateThinkTankInsights(rawThinkTankItems) {
     }
   }
 
-  // Interleave Western and Arab/MENA pieces so both viewpoints appear cleanly at the top
   const interleaved = [];
   const maxLen = Math.max(western.length, arabicMena.length);
   for (let i = 0; i < maxLen && interleaved.length < MAX_THINK_TANK_ITEMS; i++) {
@@ -102,7 +112,7 @@ function curateThinkTankInsights(rawThinkTankItems) {
     if (western[i] && interleaved.length < MAX_THINK_TANK_ITEMS) interleaved.push(western[i]);
   }
 
-  return interleaved.map((item, idx) => ({
+  const items = interleaved.map((item, idx) => ({
     id: `tt-${idx + 1}`,
     center_id: item.source_id,
     center_ar: item.source_ar,
@@ -115,8 +125,11 @@ function curateThinkTankInsights(rawThinkTankItems) {
     takeaway_ar: item.lang === "ar" ? (item.snippet || item.title) : `قراءة من ${item.source_ar}: ${item.snippet || item.title}`.slice(0, 210),
     takeaway_en: item.snippet || item.title,
     url: item.url,
-    published_at: item.published_at
+    published_at: item.published_at,
+    ai_enriched: false
   }));
+
+  return { items, staleDropped };
 }
 
 export async function runIngestion({
@@ -141,7 +154,7 @@ export async function runIngestion({
   const thinkTankFeeds = sourcesConfig.think_tanks || [];
 
   console.log(
-    `[Marsad v2.0] Fetching ${newsFeeds.length} news RSS + GDELT 2.0 + ${thinkTankFeeds.length} think-tank RSS feeds...`
+    `[Marsad v2.1] Fetching ${newsFeeds.length} news RSS + GDELT 2.0 + ${thinkTankFeeds.length} think-tank RSS feeds...`
   );
 
   const [newsSettled, gdeltSettled, ttSettled] = await Promise.all([
@@ -174,13 +187,12 @@ export async function runIngestion({
   const totalHealthyCount = feedHealth.filter((h) => h.status === "ok").length;
 
   console.log(
-    `[Marsad v2.0] Health: ${rssHealthyCount}/${newsHealth.length} news RSS | ${ttHealthyCount}/${ttHealth.length} think tanks | raw news: ${rawNewsItems.length} | raw think tanks: ${rawThinkTankItems.length}`
+    `[Marsad v2.1] Health: ${rssHealthyCount}/${newsHealth.length} news RSS | ${ttHealthyCount}/${ttHealth.length} think tanks | raw news: ${rawNewsItems.length} | raw think tanks: ${rawThinkTankItems.length}`
   );
 
-  // Safety Guard: NEVER overwrite existing valid latest.json if all news fetches failed
   if (rawNewsItems.length === 0) {
     if (existingLatest?.events?.length) {
-      console.warn("[Marsad v2.0] WARNING: 0 news items fetched. Preserving existing valid latest.json.");
+      console.warn("[Marsad v2.1] WARNING: 0 news items fetched. Preserving existing valid latest.json.");
       return { preserved: true, eventsCount: existingLatest.events.length };
     }
     throw new Error("All news feeds failed and no existing latest.json is available.");
@@ -189,7 +201,7 @@ export async function runIngestion({
   // Step 1: Strict pre-ingestion noise filtering
   const { kept: cleanNewsItems, dropped: noiseDroppedCount } = filterNoiseItems(rawNewsItems);
   console.log(
-    `[Marsad v2.0] Noise filter: kept ${cleanNewsItems.length}/${rawNewsItems.length} (dropped ${noiseDroppedCount} sports/crime/lifestyle items)`
+    `[Marsad v2.1] Noise filter: kept ${cleanNewsItems.length}/${rawNewsItems.length} (dropped ${noiseDroppedCount} sports/crime/lifestyle items)`
   );
 
   // Step 2: Headline-first geolocation + calibrated severity + category
@@ -237,22 +249,26 @@ export async function runIngestion({
     .slice(0, MAX_ACTIVE_EVENTS)
     .map((c, i) => ({ ...c, cluster_id: `evt-${i + 1}` }));
 
+  // Step 4: Curate fresh (<= 30 days) Western & Arab Think-Tank insights + dedicated 100% Arabic synthesis
+  const { items: curatedThinkTanks, staleDropped: staleThinkTanksDropped } = curateThinkTankInsights(
+    rawThinkTankItems,
+    { nowMs: startedAt.getTime(), maxAgeDays: MAX_THINK_TANK_AGE_DAYS }
+  );
   console.log(
-    `[Marsad v2.0] Clustered ${cleanNewsItems.length} clean items -> ${clusters.length} clusters -> top ${scoredClusters.length} high-signal events (cap ${MAX_ACTIVE_EVENTS}).`
+    `[Marsad v2.1] Think Tanks: kept ${curatedThinkTanks.length} fresh pieces (dropped ${staleThinkTanksDropped} items > ${MAX_THINK_TANK_AGE_DAYS}d old).`
   );
 
-  // Step 4: Curate Western & Arab Think-Tank insights
-  const curatedThinkTanks = curateThinkTankInsights(rawThinkTankItems);
-
-  // Step 5: Tier-1 100% Chunked Fast Triage
+  // Step 5: Tier-1 100% Dynamic Chunked Fast Triage + Dedicated Think-Tank Arabic Synthesis
   const fastResult = await runFastTriage(scoredClusters, { apiKey, fastModel });
+  const ttResult = await runThinkTankSynthesis(curatedThinkTanks, { apiKey, fastModel });
+  const finalThinkTanks = ttResult.insights;
 
   // Step 6: Post-AI Semantic Deduplication + stray source pruning
   const dedupedEvents = postAiSemanticDedupe(fastResult.events);
   const positionedEvents = deconflictCoordinates(dedupedEvents);
 
   console.log(
-    `[Marsad v2.0] Post-AI semantic dedupe: ${fastResult.events.length} -> ${positionedEvents.length} unified events (AI enriched: ${fastResult.aiEnrichedCount}, AI dropped: ${fastResult.aiDroppedCount}).`
+    `[Marsad v2.1] Post-AI dedupe: ${fastResult.events.length} -> ${positionedEvents.length} unified events | AI events: ${fastResult.aiEnrichedCount}/${fastResult.events.length} | AI think tanks: ${ttResult.enrichedCount}/${finalThinkTanks.length}`
   );
 
   // Step 7: Tier-2 Deep Reasoning (4-Lens + Think Tanks + Self-Calibrating Memory)
@@ -269,7 +285,7 @@ export async function runIngestion({
 
   if (deepDecision.run || !existingLatest?.four_lenses) {
     deepResult = await runDeepBrief(positionedEvents, {
-      thinkTankInsights: curatedThinkTanks,
+      thinkTankInsights: finalThinkTanks,
       previousMemory,
       apiKey,
       deepModel
@@ -287,29 +303,23 @@ export async function runIngestion({
       executive_brief: existingLatest.executive_brief || [],
       connections: existingLatest.connections || [],
       macro_matrix: existingLatest.macro_matrix || [],
-      think_tank_takeaways: [],
       activeDeepModel: existingLatest.telemetry?.activeDeepModel || "heuristic",
-      aiMode: existingLatest.telemetry?.aiMode || fastResult.aiMode
+      aiMode: existingLatest.telemetry?.aiMode || fastResult.aiMode,
+      modelErrors: []
     };
   }
-
-  // Merge Tier-2 takeaways onto think_tank_insights[]
-  const takeawayMap = new Map((deepResult.think_tank_takeaways || []).map((t) => [t.id, t]));
-  const finalThinkTanks = curatedThinkTanks.map((tt) => {
-    const tk = takeawayMap.get(tt.id);
-    if (!tk) return tt;
-    return {
-      ...tt,
-      takeaway_ar: tk.takeaway_ar || tt.takeaway_ar,
-      takeaway_en: tk.takeaway_en || tt.takeaway_en
-    };
-  });
 
   const finalEvents = attachConnectedIds(positionedEvents, deepResult.connections);
   const aiMode =
     fastResult.aiMode === "gemini_live" || deepResult.aiMode === "gemini_live"
       ? "gemini_live"
       : "heuristic_fallback";
+
+  const modelErrors = [
+    ...(fastResult.modelErrors || []),
+    ...(ttResult.modelErrors || []),
+    ...(deepResult.modelErrors || [])
+  ].slice(0, 25);
 
   const chokepoints = gazetteer.chokepoints.map((cp) => {
     const related = finalEvents.filter(
@@ -334,7 +344,7 @@ export async function runIngestion({
 
   const payload = {
     meta: {
-      schema_version: "2.0.0",
+      schema_version: "2.1.0",
       project: "Marsad Intel (مرصد)",
       updated_at: startedAt.toISOString(),
       window_hours: 48,
@@ -350,7 +360,8 @@ export async function runIngestion({
       rss_healthy: rssHealthyCount,
       think_tanks_total: ttHealth.length,
       think_tanks_healthy: ttHealthyCount,
-      think_tank_insights_count: finalThinkTanks.length
+      think_tank_insights_count: finalThinkTanks.length,
+      stale_think_tanks_dropped: staleThinkTanksDropped
     },
     telemetry: {
       activeFastModel: fastResult.activeFastModel,
@@ -359,6 +370,7 @@ export async function runIngestion({
       configuredDeepModel: deepModel,
       aiMode,
       aiEnrichedCount: fastResult.aiEnrichedCount,
+      aiThinkTanksEnriched: ttResult.enrichedCount,
       aiDroppedCount: fastResult.aiDroppedCount,
       chunksProcessed: fastResult.chunksProcessed,
       deepTriggerReason: deepDecision.reason,
@@ -366,7 +378,8 @@ export async function runIngestion({
       deepUpdatedAt: (deepDecision.run || !existingLatest?.four_lenses)
         ? startedAt.toISOString()
         : (existingLatest?.telemetry?.deepUpdatedAt || startedAt.toISOString()),
-      memoryCycles: nextMemory?.cycles_count || 1
+      memoryCycles: nextMemory?.cycles_count || 1,
+      modelErrors
     },
     tension_index: deepResult.tension_index,
     tension_delta: deepResult.tension_delta,
@@ -396,7 +409,7 @@ export async function runIngestion({
   writeFileSync(LATEST_CSV_PATH, eventsToCsv(finalEvents), "utf8");
 
   console.log(
-    `[Marsad v2.0] Wrote ${finalEvents.length} events, ${finalThinkTanks.length} think-tank insights, tension=${deepResult.tension_index}/100, memory cycles=${nextMemory?.cycles_count || 1}`
+    `[Marsad v2.1] Wrote ${finalEvents.length} events, ${finalThinkTanks.length} fresh think tanks, tension=${deepResult.tension_index}/100, modelErrors=${modelErrors.length}`
   );
   return payload;
 }
@@ -404,7 +417,7 @@ export async function runIngestion({
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   runIngestion().catch((err) => {
-    console.error("[Marsad v2.0] Ingestion failed:", err);
+    console.error("[Marsad v2.1] Ingestion failed:", err);
     process.exitCode = 1;
   });
 }

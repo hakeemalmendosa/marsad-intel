@@ -1,10 +1,14 @@
 const UTF8_BOM = "\uFEFF";
 const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const NUMERIC_LITERAL_RE = /^-?\d+(\.\d+)?$/;
 
 export function sanitizeCsvCell(value) {
   if (value === null || value === undefined) return "";
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
   let str = String(value).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  if (FORMULA_PREFIX_RE.test(str.trimStart())) {
+  if (FORMULA_PREFIX_RE.test(str.trimStart()) && !NUMERIC_LITERAL_RE.test(str.trim())) {
     str = `'${str}`;
   }
   if (/[",\n]/.test(str)) {

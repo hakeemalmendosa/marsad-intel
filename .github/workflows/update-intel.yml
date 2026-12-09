@@ -64,7 +64,7 @@ jobs:
         if: steps.ingest.outputs.should_report == 'true'
         run: |
           mkdir -p /tmp/marsad-report-deps
-          npm --prefix /tmp/marsad-report-deps install --no-audit --no-fund exceljs playwright
+          npm --prefix /tmp/marsad-report-deps install --no-audit --no-fund exceljs playwright nodemailer
           if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
             /tmp/marsad-report-deps/node_modules/.bin/playwright install chromium
           fi
@@ -74,6 +74,17 @@ jobs:
         env:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps
         run: node scripts/generate-reports.mjs
+
+      - name: Dispatch PDF Situation Report (Email / Telegram)
+        if: steps.ingest.outputs.should_report == 'true'
+        env:
+          REPORT_DEPS_DIR: /tmp/marsad-report-deps
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/notify-report.mjs
 
       - name: Optional Personal Google Drive Webhook Sync
         if: steps.ingest.outputs.should_report == 'true'

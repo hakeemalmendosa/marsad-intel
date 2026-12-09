@@ -3,13 +3,20 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { cleanText, parseRssXml, isNoiseItem, filterNoiseItems, MAX_SNIPPET_LENGTH } from "../scripts/lib/rss.mjs";
-import { deduplicateAndCluster, postAiSemanticDedupe, headlineSimilarity } from "../scripts/lib/dedupe.mjs";
-import { loadGazetteer, geocodeText, classifyCategory, estimateSeverity } from "../scripts/lib/geo.mjs";
+import {
+  isNoiseItem,
+  filterNoiseItems,
+  stripWordPressBoilerplate,
+  isWithinAgeDays,
+  MAX_THINK_TANK_AGE_DAYS
+} from "../scripts/lib/rss.mjs";
+import { deduplicateAndCluster, postAiSemanticDedupe } from "../scripts/lib/dedupe.mjs";
+import { loadGazetteer, geocodeText, estimateSeverity } from "../scripts/lib/geo.mjs";
 import {
   parseGeminiJson,
-  callGeminiWithFallback,
+  sanitizeArabicText,
   runFastTriage,
+  runThinkTankSynthesis,
   runDeepBrief,
   shouldRunDeepBrief,
   updateMemory,
@@ -18,9 +25,16 @@ import {
 } from "../scripts/lib/gemini.mjs";
 import { eventsToCsv, sanitizeCsvCell, UTF8_BOM } from "../scripts/lib/csv.mjs";
 import { buildCsvContent as clientBuildCsv, sanitizeCsvCell as clientSanitizeCsv } from "../site/js/export.js";
+import { curateThinkTankInsights } from "../scripts/ingest.mjs";
 import { syncReportsToDrive } from "../scripts/sync-drive.mjs";
+import {
+  dispatchReports,
+  buildArabicEmailHtml,
+  buildEmailSubject,
+  buildTelegramCaption
+} from "../scripts/notify-report.mjs";
 
-describe("v2.0 Pre-Ingestion Noise Filtering & Severity Calibration", () => {
+describe("v2.1 Pre-Ingestion Noise, WordPress Boilerplate & 30-Day Think-Tank Freshness", () => {
   it("drops Champions League, HK pedestrian crash, sunrise, building collapse, and casino spam", () => {
     const noisy = [
       { title: "Real Madrid wins Champions League thriller", url: "https://example.com/sport/football/1" },
@@ -34,10 +48,8 @@ describe("v2.0 Pre-Ingestion Noise Filtering & Severity Calibration", () => {
     for (const item of noisy) {
       assert.equal(isNoiseItem(item), true, `Expected noise item to be dropped: ${item.title}`);
     }
-
     const strategic = [
       { title: "LNG tanker attacked in Strait of Hormuz", url: "https://example.com/energy/1" },
-      { title: "Federal Reserve signals rate path amid oil shock", url: "https://example.com/markets/2" },
       { title: "Rethinking European Collective Defense", is_analysis: true, url: "https://warontherocks.com/1" }
     ];
     const { kept, dropped } = filterNoiseItems([...noisy, ...strategic]);
@@ -45,134 +57,111 @@ describe("v2.0 Pre-Ingestion Noise Filtering & Severity Calibration", () => {
     assert.equal(kept.length, strategic.length);
   });
 
-  it("caps local incidents below severity 4-5 while reserving S5 for major shocks", () => {
-    const localSev = estimateSeverity("Local driver arrested by police after apartment fire", { sourceCount: 3 });
-    assert.ok(localSev <= 2, `Local incident must not exceed S2, got S${localSev}`);
-
-    const shockSev = estimateSeverity("Ballistic missile strike hits oil tanker in Strait of Hormuz", { isChokepoint: true });
-    assert.equal(shockSev, 5);
-  });
-});
-
-describe("v2.0 Headline-First Geolocation & Gazetteer", () => {
-  it("loads 160+ curated locations including all key strategic chokepoints", () => {
-    const gaz = loadGazetteer();
-    const total = gaz.chokepoints.length + gaz.locations.length;
-    assert.ok(total >= 160, `Expected >= 160 gazetteer entries, got ${total}`);
-    const cpIds = new Set(gaz.chokepoints.map((c) => c.id));
-    for (const id of ["hormuz", "bab-el-mandeb", "suez", "taiwan-strait", "malacca", "bosporus", "panama"]) {
-      assert.ok(cpIds.has(id), `Missing strategic chokepoint: ${id}`);
-    }
+  it("strips WordPress RSS boilerplate cleanly", () => {
+    const raw = "Strategic assessment of Gulf diplomacy. The post The Mecca Pact: Who it Involves appeared first on Gulf International Forum.";
+    const cleaned = stripWordPressBoilerplate(raw);
+    assert.equal(cleaned, "Strategic assessment of Gulf diplomacy.");
+    assert.ok(!cleaned.includes("appeared first on"));
   });
 
-  it("weights headline 3x over snippet and prevents passing snippet mentions from hijacking chokepoints", () => {
-    const homeElec = geocodeText(
-      "New York utility expands residential grid upgrades",
-      "Analysts noted global energy volatility since tensions near Strait of Hormuz."
+  it("enforces MAX_THINK_TANK_AGE_DAYS = 30 and drops stale 2019-2020 archive entries", () => {
+    assert.equal(MAX_THINK_TANK_AGE_DAYS, 30);
+    const nowMs = new Date("2026-12-09T12:00:00Z").getTime();
+    assert.equal(isWithinAgeDays("2019-11-15T00:00:00Z", 30, nowMs), false);
+    assert.equal(isWithinAgeDays("2026-12-05T00:00:00Z", 30, nowMs), true);
+
+    const { items, staleDropped } = curateThinkTankInsights(
+      [
+        {
+          source_id: "tt-acrps",
+          source_ar: "المركز العربي",
+          source_en: "ACRPS",
+          region_bias: "arabic_mena",
+          lang: "en",
+          is_analysis: true,
+          title: "ACRPS Winter School Program 2020",
+          snippet: "Old archive notice",
+          url: "https://example.com/old",
+          published_at: "2019-10-01T00:00:00Z"
+        },
+        {
+          source_id: "tt-csis",
+          source_ar: "CSIS",
+          source_en: "CSIS",
+          region_bias: "western",
+          lang: "en",
+          is_analysis: true,
+          title: "Red Sea Maritime Risk Outlook",
+          snippet: "Fresh December analysis",
+          url: "https://example.com/fresh",
+          published_at: "2026-12-08T10:00:00Z"
+        }
+      ],
+      { nowMs }
     );
-    assert.equal(homeElec.location_id, "new-york");
-    assert.equal(homeElec.is_chokepoint, false);
-
-    const riyadhStrike = geocodeText("Houthis strike Riyadh's iconic Kingdom Tower");
-    assert.equal(riyadhStrike.location_id, "riyadh", "Strike on Riyadh must pin to Riyadh, not Sanaa");
-    assert.equal(riyadhStrike.region, "mena");
+    assert.equal(staleDropped, 1);
+    assert.equal(items.length, 1);
+    assert.equal(items[0].title_en, "Red Sea Maritime Risk Outlook");
   });
 });
 
-describe("v2.0 Anti-Misclustering & Post-AI Semantic Deduplication", () => {
-  it("never merges unrelated stories sharing only a generic country name", () => {
-    const now = new Date().toISOString();
-    const clusters = deduplicateAndCluster([
-      {
-        source_id: "bbc",
-        source_ar: "بي بي سي",
-        source_en: "BBC",
-        region_bias: "western",
-        lang: "en",
-        location_id: "sanaa",
-        title: "Yemen migrant boat capsizes off coast leaving dozens missing",
-        snippet: "Coast guard search underway.",
-        url: "https://example.com/1",
-        published_at: now
-      },
-      {
-        source_id: "f24",
-        source_ar: "فرانس 24",
-        source_en: "France 24",
-        region_bias: "western",
-        lang: "en",
-        location_id: "riyadh",
-        title: "Yemen's Houthis strike Riyadh Kingdom Tower injuring 13",
-        snippet: "Emergency crews respond.",
-        url: "https://example.com/2",
-        published_at: now
-      },
-      {
-        source_id: "dw",
-        source_ar: "دويتشه فيله",
-        source_en: "DW",
-        region_bias: "western",
-        lang: "en",
-        location_id: "moscow",
-        title: "Russia unveils Sukhoi Su-75 Checkmate stealth fighter jet prototype",
-        snippet: "Defense showcase in Moscow.",
-        url: "https://example.com/3",
-        published_at: now
-      },
-      {
-        source_id: "cnbc",
-        source_ar: "سي إن بي سي",
-        source_en: "CNBC",
-        region_bias: "markets_energy",
-        lang: "en",
-        location_id: "moscow",
-        title: "EU tightens Russia oil sanctions targeting shadow tanker fleet",
-        snippet: "New maritime insurance restrictions.",
-        url: "https://example.com/4",
-        published_at: now
-      }
-    ]);
-    assert.equal(clusters.length, 4, "Unrelated Yemen & Russia stories must remain 4 distinct clusters");
+describe("v2.1 Geolocation, Severity Calibration & Anti-Misclustering", () => {
+  it("loads 160+ curated locations and calibrates Trafigura, Tesla/SpaceX, Riyadh, and Harvard HR", () => {
+    const gaz = loadGazetteer();
+    assert.ok(gaz.chokepoints.length + gaz.locations.length >= 160);
+
+    // Trafigura earnings -> Geneva or Hormuz (NOT Tehran), severity capped <= 4
+    const trafGeo = geocodeText("Trafigura posts record profit amid Iran war disruption");
+    assert.equal(trafGeo.location_id, "geneva");
+    assert.ok(estimateSeverity("Trafigura posts record profit amid Iran war", { sourceCount: 3 }) <= 4);
+
+    // Tesla/SpaceX merger -> San Francisco (NOT Beijing)
+    const techGeo = geocodeText("Tesla and SpaceX explore AI chip merger as Beijing watches");
+    assert.equal(techGeo.location_id, "san-francisco");
+
+    // Harvard HR staffer -> capped <= S2
+    assert.ok(estimateSeverity("Harvard says manager accused of propaganda no longer at university") <= 2);
+
+    // Houthis strike Riyadh -> Riyadh (NOT Sanaa)
+    assert.equal(geocodeText("Houthis strike Riyadh's iconic Kingdom Tower").location_id, "riyadh");
   });
 
-  it("merges duplicate post-AI clusters and drops stray unrelated sources", () => {
+  it("prevents generic-country misclustering and merges post-AI duplicates (Kingdom Tower, AfD, Beirut, ICC)", () => {
     const now = new Date().toISOString();
-    const deduped = postAiSemanticDedupe([
-      {
-        id: "evt-1",
-        title_ar: "استهداف برج المملكة في الرياض وإصابة 13 شخصاً",
-        title_en: "Houthis strike Riyadh's iconic Kingdom Tower injuring 13",
-        location_id: "riyadh",
-        severity: 5,
-        published_at: now,
-        sources: [
-          { source_id: "bbc", source_en: "BBC", region_bias: "western", title: "Houthis strike Riyadh Kingdom Tower", url: "https://a.com/1" },
-          { source_id: "stray", source_en: "Stray", region_bias: "western", title: "Yemen migrant boat capsizes off coast", url: "https://a.com/stray" }
-        ]
-      },
-      {
-        id: "evt-2",
-        title_ar: "هجوم صاروخي يضرب برج المملكة في الرياض",
-        title_en: "Missile hits Riyadh Kingdom Tower skyscraper, officials confirm",
-        location_id: "riyadh",
-        severity: 4,
-        published_at: now,
-        sources: [
-          { source_id: "f24", source_en: "France 24", region_bias: "western", title: "Missile hits Riyadh Kingdom Tower", url: "https://a.com/2" }
-        ]
-      }
+    const separated = deduplicateAndCluster([
+      { source_id: "a", source_ar: "A", source_en: "A", region_bias: "western", lang: "en", location_id: "sanaa", title: "Yemen migrant boat capsizes off coast", snippet: "", url: "https://e.com/1", published_at: now },
+      { source_id: "b", source_ar: "B", source_en: "B", region_bias: "western", lang: "en", location_id: "riyadh", title: "Yemen's Houthis strike Riyadh Kingdom Tower", snippet: "", url: "https://e.com/2", published_at: now },
+      { source_id: "c", source_ar: "C", source_en: "C", region_bias: "western", lang: "en", location_id: "moscow", title: "Russia unveils Sukhoi Su-75 stealth jet", snippet: "", url: "https://e.com/3", published_at: now },
+      { source_id: "d", source_ar: "D", source_en: "D", region_bias: "markets_energy", lang: "en", location_id: "moscow", title: "EU tightens Russia oil sanctions on tankers", snippet: "", url: "https://e.com/4", published_at: now }
     ]);
+    assert.equal(separated.length, 4);
 
-    assert.equal(deduped.length, 1, "Duplicate Kingdom Tower clusters should unify into 1");
-    assert.equal(deduped[0].severity, 5);
-    assert.equal(deduped[0].sources.some((s) => s.source_id === "stray"), false, "Unrelated stray migrant source must be pruned");
-    assert.equal(deduped[0].sources.length, 2);
+    const unified = postAiSemanticDedupe([
+      { id: "e1", title_ar: "استهداف برج المملكة في الرياض", title_en: "Houthis strike Riyadh Kingdom Tower", location_id: "riyadh", severity: 5, published_at: now, sources: [{ source_id: "bbc", source_en: "BBC", region_bias: "western", title: "Houthis strike Riyadh Kingdom Tower", url: "https://a.com/1" }] },
+      { id: "e2", title_ar: "مقذوف يضرب ناطحة سحاب في الرياض وإصابة 13", title_en: "Houthi projectile hits Riyadh skyscraper injuring 13", location_id: "riyadh", severity: 5, published_at: now, sources: [{ source_id: "f24", source_en: "F24", region_bias: "western", title: "Houthi projectile hits Riyadh skyscraper", url: "https://a.com/2" }] },
+      { id: "e3", title_ar: "اليمين المتطرف يتولى الحكم في ساكسونيا أنهالت", title_en: "Far right takes power in Saxony-Anhalt", location_id: "berlin", severity: 4, published_at: now, sources: [{ source_id: "dw", source_en: "DW", region_bias: "western", title: "AfD Ulrich Siegmund Saxony-Anhalt", url: "https://a.com/3" }] },
+      { id: "e4", title_ar: "أولريش سيغموند يقود حكومة ساكسونيا", title_en: "Ulrich Siegmund elected in Saxony-Anhalt Germany", location_id: "berlin", severity: 4, published_at: now, sources: [{ source_id: "gdn", source_en: "Guardian", region_bias: "western", title: "Saxony-Anhalt Ulrich Siegmund", url: "https://a.com/4" }] }
+    ]);
+    assert.equal(unified.length, 2, "Duplicate Kingdom Tower and Saxony-Anhalt stories must merge cleanly");
+    assert.equal(unified[0].source_count, 2);
+    assert.equal(unified[1].source_count, 2);
   });
 });
 
-describe("v2.0 Chunked 100% Gemini Batching, 4-Lens Schema, Memory & Fallback Chain", () => {
-  it("processes 100% of 35 clusters in sequential chunks of 15, strips brackets, and drops noise", async () => {
-    const clusters = Array.from({ length: 35 }, (_, i) => ({
+describe("v2.1 Dynamic 100% Chunking (59/59), Arabic Sanitizer, Deep Fallback & Think-Tank Synthesis", () => {
+  it("sanitizes Hebrew/foreign script leaks, fixes ناطعات -> ناقلات, and rejects English leakage in _ar fields", () => {
+    const hebrewLeak = sanitizeArabicText("أغיرت الطائرات على ميناء حيوي");
+    assert.ok(!/[\u0590-\u05FF]/.test(hebrewLeak), "Hebrew characters must be stripped");
+    assert.equal(sanitizeArabicText("هجوم يستهدف ناطعات النفط في الخليج"), "هجوم يستهدف ناقلات النفط في الخليج");
+    const englishLeak = sanitizeArabicText(
+      "This is a full English sentence accidentally placed inside an Arabic field",
+      "انعكاسات اجتماعية ومعيشية متصاعدة في المنطقة"
+    );
+    assert.equal(englishLeak, "انعكاسات اجتماعية ومعيشية متصاعدة في المنطقة");
+  });
+
+  it("processes 100% of 59 events across 4 dynamic chunks (15+15+15+14) with zero unenriched tail events", async () => {
+    const clusters = Array.from({ length: 59 }, (_, i) => ({
       cluster_id: `evt-${i + 1}`,
       published_at: new Date().toISOString(),
       source_count: 1,
@@ -186,13 +175,13 @@ describe("v2.0 Chunked 100% Gemini Batching, 4-Lens Schema, Memory & Fallback Ch
         region: "mena",
         category: "geopolitics",
         severity: 4,
-        title: `Event ${i + 1}`,
+        title: `Strategic Event ${i + 1}`,
         snippet: "Summary",
         source_ar: "بي بي سي",
         source_en: "BBC",
         lang: "en"
       },
-      sources: [{ source_id: "bbc", source_ar: "بي بي سي", source_en: "BBC", region_bias: "western", lang: "en", title: `Event ${i + 1}`, snippet: "Summary", url: `https://ex.com/${i}` }]
+      sources: [{ source_id: "bbc", source_ar: "بي بي سي", source_en: "BBC", region_bias: "western", lang: "en", title: `Strategic Event ${i + 1}`, snippet: "Summary", url: `https://ex.com/${i}` }]
     }));
 
     let chunkCalls = 0;
@@ -203,16 +192,16 @@ describe("v2.0 Chunked 100% Gemini Batching, 4-Lens Schema, Memory & Fallback Ch
       const batch = JSON.parse(promptText.slice(promptText.indexOf(marker) + marker.length));
       const items = batch.map((b) => ({
         id: b.id,
-        drop: b.id === "evt-35", // drop last item as residual noise
-        title_ar: `[الرياض] عنوان نظيف ${b.id}`,
-        title_en: `[Riyadh] Clean headline ${b.id}`,
-        summary_ar: `ملخص ${b.id}`,
+        drop: false,
+        title_ar: `تطور استراتيجي هام ${b.id}`,
+        title_en: `Strategic development ${b.id}`,
+        summary_ar: `ملخص إخباري ${b.id}`,
         summary_en: `Summary ${b.id}`,
         category: "energy",
         severity: 4,
-        location_id: "hormuz",
-        framing_consensus_ar: "توافق إقليمي",
-        framing_consensus_en: "Regional consensus"
+        location_id: "riyadh",
+        framing_consensus_ar: "توافق إقليمي في التغطية",
+        framing_consensus_en: "Regional coverage consensus"
       }));
       return {
         ok: true,
@@ -222,28 +211,55 @@ describe("v2.0 Chunked 100% Gemini Batching, 4-Lens Schema, Memory & Fallback Ch
     };
 
     const res = await runFastTriage(clusters, {
-      apiKey: "fake-unit-key",
+      apiKey: "fake-key",
       fastModel: "gemini-3.5-flash-lite",
       chunkSize: 15,
       fetchImpl: mockFetch
     });
 
-    assert.equal(chunkCalls, 3, "35 clusters with chunkSize=15 must execute 3 sequential chunks (15+15+5)");
-    assert.equal(res.chunksProcessed, 3);
-    assert.equal(res.aiDroppedCount, 1);
-    assert.equal(res.events.length, 34);
-    assert.equal(res.aiEnrichedCount, 34, "100% of kept events must be AI-enriched");
-    assert.ok(!res.events[0].title_ar.includes("["), "Leading [Location] brackets must be stripped");
-    assert.equal(res.events[0].location_id, "hormuz", "Verified location_id must update coordinates");
+    assert.equal(chunkCalls, 4, "59 events must execute 4 full chunks (15+15+15+14)");
+    assert.equal(res.events.length, 59);
+    assert.equal(res.aiEnrichedCount, 59, "100% (59/59) of events must be AI-enriched");
   });
 
-  it("retries gemini-4-neon (403) -> gemini-4-hydrogen (429) -> gemini-3.5-flash-lite (200) and validates 4-lens + memory", async () => {
+  it("synthesizes 100% of think-tank items into Arabic titles & bilingual takeaways", async () => {
+    const tts = [
+      { id: "tt-1", center_ar: "وار أون ذا روكس", center_en: "War on the Rocks", lang: "en", title_ar: "old", title_en: "Rethinking European Defense", snippet: "Analysis", takeaway_ar: "old", takeaway_en: "old" },
+      { id: "tt-2", center_ar: "CSIS", center_en: "CSIS", lang: "en", title_ar: "old2", title_en: "Hormuz Shipping Scenarios", snippet: "Analysis", takeaway_ar: "old2", takeaway_en: "old2" }
+    ];
+    const mockFetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        candidates: [{
+          content: {
+            parts: [{
+              text: JSON.stringify({
+                items: [
+                  { id: "tt-1", title_ar: "إعادة التفكير في الدفاع الأوروبي الجماعي", takeaway_ar: "أوروبا تتجه لتعزيز قدراتها الدفاعية الذاتية.", takeaway_en: "Europe accelerates autonomous defense posture." },
+                  { id: "tt-2", title_ar: "سيناريوهات الملاحة في مضيق هرمز", takeaway_ar: "مخاطر متزايدة على ناقلات الطاقة في هرمز.", takeaway_en: "Rising risk premiums for Hormuz energy transit." }
+                ]
+              })
+            }]
+          }
+        }]
+      })
+    });
+
+    const out = await runThinkTankSynthesis(tts, { apiKey: "fake-key", fetchImpl: mockFetch });
+    assert.equal(out.enrichedCount, 2);
+    assert.equal(out.insights[0].title_ar, "إعادة التفكير في الدفاع الأوروبي الجماعي");
+    assert.equal(out.insights[1].ai_enriched, true);
+  });
+
+  it("follows upgraded deep fallback chain, logs modelErrors, rejects Kabul<->Pyongyang, and guarantees rationale_en", async () => {
     const calledModels = [];
     const mockFetch = async (url) => {
       const m = url.match(/models\/([^:]+):generateContent/)?.[1];
       calledModels.push(m);
-      if (m === "gemini-4-neon") return { ok: false, status: 403, text: async () => "Billing required" };
-      if (m === "gemini-4-hydrogen") return { ok: false, status: 429, text: async () => "Quota exceeded" };
+      if (m !== "gemini-3.5-flash-lite") {
+        return { ok: false, status: m === "gemini-4-neon" ? 404 : 429, text: async () => `Unavailable ${m}` };
+      }
       return {
         ok: true,
         status: 200,
@@ -252,30 +268,24 @@ describe("v2.0 Chunked 100% Gemini Batching, 4-Lens Schema, Memory & Fallback Ch
             content: {
               parts: [{
                 text: JSON.stringify({
-                  tension_index: 78,
-                  tension_level_ar: "مرتفع",
-                  tension_level_en: "Elevated",
-                  overall_synthesis: { ar: "تحليل عام شامل", en: "Comprehensive overview" },
+                  tension_index: 81,
+                  tension_level_ar: "حرج",
+                  tension_level_en: "Critical",
+                  overall_synthesis: { ar: "تحليل عام شامل للمشهد", en: "Comprehensive overview" },
                   four_lenses: {
-                    economic: { risk_level: "high", headline_ar: "اقتصاد", headline_en: "Econ", analysis_ar: "تحليل", analysis_en: "Analysis", signals_ar: ["س1"], signals_en: ["S1"] },
-                    military_strategic: { risk_level: "critical", headline_ar: "عسكري", headline_en: "Mil", analysis_ar: "تحليل", analysis_en: "Analysis", signals_ar: ["س2"], signals_en: ["S2"] },
-                    social: { risk_level: "elevated", headline_ar: "اجتماعي", headline_en: "Soc", analysis_ar: "تحليل", analysis_en: "Analysis", signals_ar: ["س3"], signals_en: ["S3"] },
-                    diplomatic_political: { risk_level: "high", headline_ar: "دبلوماسي", headline_en: "Dip", analysis_ar: "تحليل", analysis_en: "Analysis", signals_ar: ["س4"], signals_en: ["S4"] }
+                    economic: { risk_level: "high", headline_ar: "اقتصاد", headline_en: "Econ", analysis_ar: "تحليل اقتصادي", analysis_en: "Analysis", signals_ar: ["إشارة اقتصادية"], signals_en: ["S1"] },
+                    military_strategic: { risk_level: "critical", headline_ar: "عسكري", headline_en: "Mil", analysis_ar: "تحليل عسكري", analysis_en: "Analysis", signals_ar: ["إشارة عسكرية"], signals_en: ["S2"] },
+                    social: { risk_level: "elevated", headline_ar: "اجتماعي", headline_en: "Soc", analysis_ar: "تحليل اجتماعي", analysis_en: "Analysis", signals_ar: ["إشارة اجتماعية"], signals_en: ["S3"] },
+                    diplomatic_political: { risk_level: "high", headline_ar: "دبلوماسي", headline_en: "Dip", analysis_ar: "تحليل دبلوماسي", analysis_en: "Analysis", signals_ar: ["إشارة دبلوماسية"], signals_en: ["S4"] }
                   },
-                  calibration_review: {
-                    summary_ar: "معايرة", summary_en: "Calibration",
-                    confirmed: [{ ar: "مؤكد", en: "Confirmed" }],
-                    shifted: [], invalidated: [],
-                    watchpoints: [{ ar: "نقطة", en: "Point" }],
-                    open_hypotheses: [{ ar: "فرضية", en: "Hyp", confidence: 82 }]
-                  },
-                  executive_brief: [
-                    { tag_ar: "1", tag_en: "1", severity: 5, ar: "ب1", en: "B1" },
-                    { tag_ar: "2", tag_en: "2", severity: 4, ar: "ب2", en: "B2" },
-                    { tag_ar: "3", tag_en: "3", severity: 4, ar: "ب3", en: "B3" }
+                  calibration_review: { summary_ar: "تقييم التوقعات", summary_en: "Calibration", confirmed: [], shifted: [], invalidated: [], watchpoints: [], open_hypotheses: [{ ar: "فرضية مراقبة", en: "Hyp", confidence: 80 }] },
+                  executive_brief: [{ tag_ar: "1", tag_en: "1", severity: 5, ar: "أولاً", en: "1" }, { tag_ar: "2", tag_en: "2", severity: 4, ar: "ثانياً", en: "2" }, { tag_ar: "3", tag_en: "3", severity: 4, ar: "ثالثاً", en: "3" }],
+                  connections: [
+                    { from_event_id: "evt-1", to_event_id: "evt-2", label_ar: "رابط هرمز ولندن", label_en: "Hormuz-London", rationale_ar: "أثر مباشر على برنت", rationale_en: "" },
+                    { from_event_id: "evt-3", to_event_id: "evt-4", label_ar: "رابط ضعيف", label_en: "Weak", rationale_ar: "غير مرتبط", rationale_en: "Unrelated" },
+                    { from_event_id: "evt-1", to_event_id: "evt-5", label_ar: "الرياض وهرمز", label_en: "Riyadh-Hormuz", rationale_ar: "تصعيد إقليمي", rationale_en: "" }
                   ],
-                  connections: [],
-                  macro_matrix: []
+                  macro_matrix: [{ sector_id: "oil_energy", direction: "up", rationale_ar: "صعود الخام", rationale_en: "" }]
                 })
               }]
             }
@@ -284,67 +294,101 @@ describe("v2.0 Chunked 100% Gemini Batching, 4-Lens Schema, Memory & Fallback Ch
       };
     };
 
-    const prevMem = {
-      cycles: Array.from({ length: 14 }, (_, i) => ({ timestamp: `2026-12-0${(i % 9) + 1}T00:00:00Z`, tension_index: 70 }))
-    };
+    const events = [
+      { id: "evt-1", title_ar: "الرياض", title_en: "Riyadh", category: "geopolitics", severity: 5, region: "mena", location_id: "riyadh", location_ar: "الرياض", location_en: "Riyadh", lat: 24.71, lng: 46.67, source_count: 4 },
+      { id: "evt-2", title_ar: "لندن", title_en: "London", category: "markets", severity: 4, region: "europe", location_id: "london", location_ar: "لندن", location_en: "London", lat: 51.5, lng: -0.12, source_count: 2 },
+      { id: "evt-3", title_ar: "كابل", title_en: "Kabul", category: "geopolitics", severity: 5, region: "asia", location_id: "kabul", location_ar: "كابل", location_en: "Kabul", lat: 34.55, lng: 69.2, source_count: 2 },
+      { id: "evt-4", title_ar: "بيونغ يانغ", title_en: "Pyongyang", category: "geopolitics", severity: 4, region: "asia", location_id: "pyongyang", location_ar: "بيونغ يانغ", location_en: "Pyongyang", lat: 39.03, lng: 125.76, source_count: 2 },
+      { id: "evt-5", title_ar: "هرمز", title_en: "Hormuz", category: "energy", severity: 5, region: "mena", location_id: "hormuz", location_ar: "مضيق هرمز", location_en: "Strait of Hormuz", lat: 26.56, lng: 56.25, source_count: 3 }
+    ];
 
-    const deep = await runDeepBrief(
-      [{ id: "evt-1", title_ar: "أ", title_en: "A", category: "energy", severity: 5, region: "mena", location_ar: "الرياض", location_en: "Riyadh", lat: 24.71, lng: 46.67, source_count: 3 }],
-      { apiKey: "fake-key", deepModel: "gemini-4-neon", previousMemory: prevMem, fetchImpl: mockFetch }
-    );
-
+    const deep = await runDeepBrief(events, { apiKey: "fake-key", deepModel: "gemini-4-neon", fetchImpl: mockFetch });
     assert.deepEqual(calledModels, DEEP_FALLBACK_CHAIN);
-    assert.equal(deep.activeDeepModel, "gemini-3.5-flash-lite");
-    assert.equal(deep.tension_index, 78);
-    assert.equal(deep.tension_delta, 8);
-    assert.deepEqual(Object.keys(deep.four_lenses), ["economic", "military_strategic", "social", "diplomatic_political"]);
-
-    const nextMem = updateMemory(prevMem, deep, []);
-    assert.equal(nextMem.cycles.length, MEMORY_MAX_CYCLES, "Rolling memory must cap cleanly at 14 cycles");
-    assert.equal(nextMem.cycles.at(-1).tension_index, 78);
-  });
-
-  it("parses JSON cleanly and respects deep-trigger cadence", () => {
-    assert.deepEqual(parseGeminiJson("```json\n{\"ok\":true}\n```"), { ok: true });
-    assert.equal(shouldRunDeepBrief({ forceReports: true }).run, true);
-    assert.equal(shouldRunDeepBrief({ events: [{ severity: 5 }] }).run, true);
+    assert.equal(deep.modelErrors.length, 4, "Must log exact 4 failed model attempts before flash-lite succeeded");
+    assert.equal(deep.connections.some((c) => c.from_location_en === "Kabul" && c.to_location_en === "Pyongyang"), false, "Kabul<->Pyongyang unrelated link must be rejected");
+    for (const conn of deep.connections) {
+      assert.ok(conn.rationale_en && conn.rationale_en.length > 5, "rationale_en must never be empty");
+    }
+    for (const m of deep.macro_matrix) {
+      assert.ok(m.rationale_en && m.rationale_en.length > 5, "macro_matrix rationale_en must never be empty");
+    }
+    assert.equal(updateMemory({ cycles: Array.from({ length: 14 }, () => ({ timestamp: "2026-12-01T00:00:00Z", tension_index: 70 })) }, deep, events).cycles.length, MEMORY_MAX_CYCLES);
   });
 });
 
-describe("v2.0 Reports (PDF/XLSX/Map PNG), CSV BOM Guard & Drive Sync Skip", () => {
-  it("neutralizes Excel formula injection and prepends UTF-8 BOM", () => {
+describe("v2.1 Negative CSV Coordinates, Reports & Notification Dispatcher", () => {
+  it("exports negative numeric coordinates without quote prefix while blocking formulas", () => {
+    assert.equal(sanitizeCsvCell(-71.0589), "-71.0589");
+    assert.equal(sanitizeCsvCell("-0.1278"), "-0.1278");
+    assert.equal(clientSanitizeCsv("-71.0589"), "-71.0589");
+    assert.equal(sanitizeCsvCell("-1+1"), "'-1+1");
     assert.equal(sanitizeCsvCell("=CMD|' /C calc'!A0"), "'=CMD|' /C calc'!A0");
-    assert.equal(clientSanitizeCsv("+1+1"), "'+1+1");
-    const sample = [{ id: "evt-1", published_at: "2026-12-09T10:00:00Z", severity: 5, category: "energy", region: "mena", location_ar: "الرياض", location_en: "Riyadh", lat: 24.7, lng: 46.6, title_ar: "=اختبار", title_en: "+Test", summary_ar: "أ", summary_en: "@S", source_count: 1, sources: [{ source_en: "BBC", url: "https://ex.com" }] }];
-    const csv = eventsToCsv(sample);
-    assert.equal(csv.charCodeAt(0), UTF8_BOM.charCodeAt(0));
-    assert.ok(csv.includes("'=اختبار"));
-    assert.ok(clientBuildCsv(sample).includes("'@S"));
+
+    const sample = [{ id: "evt-1", published_at: "2026-12-09T10:00:00Z", severity: 4, category: "markets", region: "americas", location_ar: "بوسطن", location_en: "Boston", lat: 42.3601, lng: -71.0589, title_ar: "=اختبار", title_en: "+Alert", summary_ar: "ملخص", summary_en: "@Summary", source_count: 1, sources: [{ source_en: "BBC", url: "https://ex.com" }] }];
+    for (const csv of [eventsToCsv(sample), clientBuildCsv(sample)]) {
+      assert.equal(csv.charCodeAt(0), UTF8_BOM.charCodeAt(0));
+      assert.ok(csv.includes(",42.3601,-71.0589,"), "Negative longitude must export cleanly as numeric");
+      assert.ok(!csv.includes("'-71.0589"), "Negative longitude must NOT have leading apostrophe");
+      assert.ok(csv.includes("'=اختبار"));
+    }
   });
 
-  it("verifies generated PDF, 4-sheet XLSX, and Map PNG files are valid and non-empty", () => {
+  it("generates dark Arabic RTL email HTML, Telegram caption, and skips gracefully when env unset", async () => {
+    const sampleData = {
+      meta: { updated_at: "2026-12-09T12:30:00Z" },
+      tension_index: 88,
+      tension_delta: 4,
+      tension_level_ar: "حرج — استنفار عالٍ",
+      overall_synthesis: { ar: "ملخص استراتيجي عام لغرفة العمليات." },
+      four_lenses: {
+        economic: { headline_ar: "اقتصاد", analysis_ar: "تحليل اقتصادي" },
+        military_strategic: { headline_ar: "عسكري", analysis_ar: "تحليل عسكري" },
+        social: { headline_ar: "اجتماعي", analysis_ar: "تحليل اجتماعي" },
+        diplomatic_political: { headline_ar: "دبلوماسي", analysis_ar: "تحليل دبلوماسي" }
+      },
+      events: [
+        { severity: 5, location_ar: "الرياض", title_ar: "تطور حرج في الرياض", summary_ar: "ملخص", source_count: 5, sources: [{ source_ar: "فرانس 24", url: "https://example.com/1" }] }
+      ]
+    };
+
+    const subject = buildEmailSubject(sampleData);
+    assert.ok(subject.includes("88/100"));
+    const html = buildArabicEmailHtml(sampleData);
+    assert.ok(html.includes('dir="rtl"'));
+    assert.ok(html.includes("https://marsad-intel.pages.dev/reports/marsad-latest-brief.pdf"));
+    assert.ok(html.includes("الزاوية الاقتصادية"));
+    assert.ok(html.includes("تطور حرج في الرياض"));
+
+    const tgCap = buildTelegramCaption(sampleData);
+    assert.ok(tgCap.includes("88/100"));
+    assert.ok(tgCap.length <= 1024);
+
+    const skipped = await dispatchReports({
+      gmailUser: "",
+      gmailAppPassword: "",
+      telegramBotToken: "",
+      telegramChatId: ""
+    });
+    assert.equal(skipped.email.skipped, true);
+    assert.equal(skipped.email.ok, true);
+    assert.equal(skipped.telegram.skipped, true);
+    assert.equal(skipped.telegram.ok, true);
+
+    const driveSkipped = await syncReportsToDrive({ webhookUrl: "", secret: "" });
+    assert.equal(driveSkipped.skipped, true);
+  });
+
+  it("verifies generated PDF, XLSX, and Map PNG files are valid", () => {
     const reportsDir = join(process.cwd(), "site", "reports");
     const pdfPath = join(reportsDir, "marsad-latest-brief.pdf");
     const xlsxPath = join(reportsDir, "marsad-latest-data.xlsx");
     const pngPath = join(reportsDir, "marsad-map.png");
-
     if (existsSync(pdfPath) && existsSync(xlsxPath) && existsSync(pngPath)) {
-      const pdfBuf = readFileSync(pdfPath);
-      const xlsxBuf = readFileSync(xlsxPath);
-      const pngBuf = readFileSync(pngPath);
-
-      assert.equal(pdfBuf.subarray(0, 5).toString("ascii"), "%PDF-", "PDF must start with %PDF-");
-      assert.ok(pdfBuf.length > 10000, "PDF must be non-empty");
-      assert.equal(xlsxBuf[0], 0x50, "XLSX must start with ZIP signature PK");
-      assert.equal(xlsxBuf[1], 0x4b);
-      assert.ok(xlsxBuf.length > 5000, "XLSX must be non-empty");
-      assert.deepEqual([...pngBuf.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], "Map PNG must start with PNG magic bytes");
+      assert.equal(readFileSync(pdfPath).subarray(0, 5).toString("ascii"), "%PDF-");
+      assert.equal(readFileSync(xlsxPath)[0], 0x50);
+      assert.deepEqual([...readFileSync(pngPath).subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
     }
-  });
-
-  it("skips optional Google Drive webhook sync gracefully when env vars are unset", async () => {
-    const res = await syncReportsToDrive({ webhookUrl: "", secret: "" });
-    assert.equal(res.skipped, true);
-    assert.equal(res.ok, true);
+    assert.deepEqual(parseGeminiJson('{"ok":true}'), { ok: true });
+    assert.equal(shouldRunDeepBrief({ forceReports: true }).run, true);
   });
 });

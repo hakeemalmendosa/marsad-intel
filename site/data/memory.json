@@ -1,8 +1,8 @@
 {
-  "schema_version": "2.0.0",
-  "updated_at": "2026-12-09T12:28:32.242Z",
+  "schema_version": "2.1.0",
+  "updated_at": "2026-12-09T13:02:41.548Z",
   "max_cycles": 14,
-  "cycles_count": 4,
+  "cycles_count": 5,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -292,6 +292,81 @@
           "ar": "احتمالية لجوء الأطراف الإقليمية إلى تهدئة مشروطة لتجنب حرب شاملة واسعة النطاق.",
           "en": "Probability that regional actors may pursue conditional de-escalation to avert full-scale regional conflict.",
           "confidence": 75
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-09T13:02:41.548Z",
+      "tension_index": 83,
+      "tension_delta": 11,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis strike iconic Saudi skyscraper, second hit in less than a week",
+          "title_ar": "استهداف برج المملكة في الرياض، وتسجيل 13 إصابة، وغارات على اليمن تقتل 11 شخصاً",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
+          "title_ar": "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+          "title_ar": "طهران: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
+          "severity": 4
+        },
+        {
+          "location_en": "Geneva",
+          "location_ar": "جنيف",
+          "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+          "title_ar": "ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
+          "severity": 4
+        },
+        {
+          "location_en": "Pyongyang",
+          "location_ar": "بيونغ يانغ",
+          "title_en": "North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
+          "title_ar": "بيونغ يانغ: North Korea fires multiple ballistic missiles towards East Sea, Seoul says",
+          "severity": 4
+        },
+        {
+          "location_en": "Berlin",
+          "location_ar": "برلين",
+          "title_en": "Far right takes power in German state for first time since World War Two",
+          "title_ar": "برلين: Far right takes power in German state for first time since World War Two",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات طهران (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Tehran (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }

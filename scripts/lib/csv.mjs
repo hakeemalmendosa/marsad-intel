@@ -1,11 +1,17 @@
 export const UTF8_BOM = "\uFEFF";
 
 const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const NUMERIC_LITERAL_RE = /^-?\d+(\.\d+)?$/;
 
 export function sanitizeCsvCell(value) {
   if (value === null || value === undefined) return "";
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
   let str = String(value).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  if (FORMULA_PREFIX_RE.test(str.trimStart())) {
+  const trimmed = str.trimStart();
+  // Exempt pure negative/positive numeric coordinates (e.g. -71.0589) while blocking formulas like -1+1 or =CMD
+  if (FORMULA_PREFIX_RE.test(trimmed) && !NUMERIC_LITERAL_RE.test(str.trim())) {
     str = `'${str}`;
   }
   if (/[",\n]/.test(str)) {

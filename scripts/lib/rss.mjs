@@ -184,6 +184,30 @@ export function decodeHtmlEntities(input) {
     .replace(/&([a-zA-Z]+);/g, (match, name) => HTML_ENTITIES[name.toLowerCase()] ?? match);
 }
 
+export const MAX_THINK_TANK_AGE_DAYS = 30;
+
+export function isWithinAgeDays(isoString, maxDays = MAX_THINK_TANK_AGE_DAYS, nowMs = Date.now()) {
+  if (!isoString) return false;
+  const ts = new Date(isoString).getTime();
+  if (!Number.isFinite(ts)) return false;
+  const ageMs = nowMs - ts;
+  // Reject items older than maxDays or absurdly far in future
+  return ageMs <= maxDays * 24 * 3600 * 1000 && ageMs >= -48 * 3600 * 1000;
+}
+
+export function stripWordPressBoilerplate(input) {
+  if (!input) return "";
+  return String(input)
+    .replace(/\bAuto-generated post_excerpt\b[:\s]*/gi, "")
+    .replace(/\s*The post\s+[\s\S]*?\s+appeared first on\s+[^.\n]+\.?\s*$/gi, "")
+    .replace(/\s*appeared first on\s+[^.\n]+\.?\s*$/gi, "")
+    .replace(/\s*Continue reading\s+(?:on|at)\s+[^.\n]+\.?\s*$/gi, "")
+    .replace(/\s*Read more\s+at\s+[^.\n]+\.?\s*$/gi, "")
+    .replace(/\[&#8230;\]|\[\u2026\]|\[\.\.\.\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function cleanText(input, maxLen = 0) {
   if (!input) return "";
   const withoutCdata = String(input).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
@@ -192,7 +216,8 @@ export function cleanText(input, maxLen = 0) {
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ");
-  const normalized = decodeHtmlEntities(stripped)
+  const withoutBoilerplate = stripWordPressBoilerplate(decodeHtmlEntities(stripped));
+  const normalized = withoutBoilerplate
     .replace(/[\u200B-\u200D\uFEFF]/g, "")
     .replace(/\s+/g, " ")
     .trim();
