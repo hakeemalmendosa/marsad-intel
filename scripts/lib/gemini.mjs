@@ -150,7 +150,8 @@ export async function callGeminiWithFallback({
   apiKey = process.env.GEMINI_API_KEY,
   temperature = 0.2,
   maxOutputTokens = 8192,
-  timeoutMs = 55000,
+  thinkingLevel = "LOW",
+  timeoutMs = 45000,
   session = null,
   paceMs = undefined,
   backoffMs = undefined,
@@ -194,13 +195,17 @@ export async function callGeminiWithFallback({
     }
 
     const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const generationConfig = {
+      temperature,
+      maxOutputTokens,
+      responseMimeType: "application/json"
+    };
+    if (thinkingLevel && /^gemini-(3|4)/i.test(model)) {
+      generationConfig.thinkingConfig = { thinkingLevel };
+    }
     const body = {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature,
-        maxOutputTokens,
-        responseMimeType: "application/json"
-      }
+      generationConfig
     };
     if (systemInstruction) {
       body.systemInstruction = { parts: [{ text: systemInstruction }] };
@@ -208,7 +213,8 @@ export async function callGeminiWithFallback({
 
     const maxTries = 1 + effectiveBackoffMs.length;
     for (let tryIdx = 0; tryIdx < maxTries; tryIdx++) {
-      activeSession.lastRequestAt = Date.now();
+      const reqStart = Date.now();
+      activeSession.lastRequestAt = reqStart;
       try {
         const res = await fetchImpl(url, {
           method: "POST",
@@ -216,6 +222,7 @@ export async function callGeminiWithFallback({
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(timeoutMs)
         });
+        const elapsedMs = Date.now() - reqStart;
 
         if (!res.ok) {
           const status = res.status;
@@ -226,6 +233,7 @@ export async function callGeminiWithFallback({
           const record = { tier, model, status, reason: `HTTP ${status}${errSnippet ? `: ${errSnippet}` : ""}` };
           attempts.push(record);
           modelErrors.push(record);
+          console.log(`[Marsad Gemini] ${tier} -> ${model} (try ${tryIdx + 1}): ${record.reason} (${elapsedMs}ms)`);
 
           if (isHardQuotaOrAuthBlock(status, errSnippet)) {
             activeSession.blockedModels.add(model);
@@ -242,7 +250,8 @@ export async function callGeminiWithFallback({
 
         const payload = await res.json();
         const rawText = payload?.candidates?.[0]?.content?.parts
-          ?.map((p) => p?.text || "")
+          ?.filter((p) => !p?.thought)
+          .map((p) => p?.text || "")
           .join("")
           .trim();
 
@@ -250,11 +259,13 @@ export async function callGeminiWithFallback({
           const record = { tier, model, status: res.status, reason: "Empty candidate content" };
           attempts.push(record);
           modelErrors.push(record);
+          console.log(`[Marsad Gemini] ${tier} -> ${model}: Empty candidate content (${elapsedMs}ms)`);
           break;
         }
 
         const parsed = parseGeminiJson(rawText);
         attempts.push({ tier, model, status: res.status, reason: "ok" });
+        console.log(`[Marsad Gemini] ${tier} -> ${model}: OK (${elapsedMs}ms)`);
         return {
           ok: true,
           modelUsed: model,
@@ -264,15 +275,21 @@ export async function callGeminiWithFallback({
           modelErrors
         };
       } catch (err) {
-        const isTimeout = err?.name === "TimeoutError";
+        const elapsedMs = Date.now() - reqStart;
+        const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
         const record = {
           tier,
           model,
           status: 0,
-          reason: isTimeout ? "Timeout" : (err?.message || "Network error").slice(0, 140)
+          reason: isTimeout ? `Timeout after ${timeoutMs}ms` : (err?.message || "Network error").slice(0, 140)
         };
         attempts.push(record);
         modelErrors.push(record);
+        console.log(`[Marsad Gemini] ${tier} -> ${model} (try ${tryIdx + 1}): ${record.reason} (${elapsedMs}ms)`);
+        // Never burn 3x timeout waiting on the exact same slow model — advance immediately to next model in chain
+        if (isTimeout) {
+          break;
+        }
         if (tryIdx < effectiveBackoffMs.length) {
           await sleep(effectiveBackoffMs[tryIdx]);
           continue;
@@ -1453,7 +1470,8 @@ ${JSON.stringify(topEvents)}`;
     fetchImpl,
     temperature: 0.25,
     maxOutputTokens: 8192,
-    timeoutMs: 65000
+    thinkingLevel: "MEDIUM",
+    timeoutMs: 75000
   });
 
   if (!result.ok || !result.data) {
