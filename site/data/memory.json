@@ -1,8 +1,8 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-10T04:17:27.773Z",
+  "updated_at": "2026-12-10T20:59:21.170Z",
   "max_cycles": 14,
-  "cycles_count": 8,
+  "cycles_count": 9,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -584,6 +584,77 @@
           "ar": "توسع الوساطة العراقية إلى مسار تفاوضي غير مباشر حول وقف التصعيد البحري في مضيق هرمز ومقايضة الطاقة.",
           "en": "Iraqi mediation may evolve into an active backchannel mechanism for de-escalating the Hormuz maritime standoff.",
           "confidence": 70
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-10T20:59:21.170Z",
+      "tension_index": 84,
+      "tension_delta": 1,
+      "active_storylines": [
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Alwaleed bin Talal comments on Kingdom Tower targeting",
+          "title_ar": "الوليد بن طلال يعلق على استهداف برج المملكة",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Naval blockade of Iran cuts oil revenue",
+          "title_ar": "الحصار البحري على إيران يقطع إيرادات النفط",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran loses billions in oil revenue due to US blockade",
+          "title_ar": "تراجع إيرادات النفط الإيراني جراء الحصار",
+          "severity": 5
+        },
+        {
+          "location_en": "Kaliningrad",
+          "location_ar": "كالينينغراد",
+          "title_en": "Kaliningrad isolation amid Ukraine war",
+          "title_ar": "عزلة كالينينغراد وتداعيات حرب أوكرانيا",
+          "severity": 5
+        },
+        {
+          "location_en": "Amsterdam",
+          "location_ar": "أمستردام",
+          "title_en": "ICC faces stark choice amid US sanctions",
+          "title_ar": "المحكمة الجنائية الدولية تواجه ضغوطاً وعقوبات أمريكية",
+          "severity": 4
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "US lawmakers urge Congress to block Israel funding",
+          "title_ar": "دعوات أمريكية لقطع التمويل عن إسرائيل",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تماسك حكومة آيزنكوت الهشة في تل أبيب وتأثيرها على قواعد الاشتباك في سوريا ولبنان والدعم الأمريكي.",
+          "en": "Monitor the cohesion of Eisenkot's fragile coalition in Tel Aviv and its impact on Syrian border engagements and US aid."
+        },
+        {
+          "ar": "رصد أي تحركات عسكرية أمريكية باتجاه المنشآت النووية الإيرانية وما يقابلها من ردود في مضيق هرمز.",
+          "en": "Track US military preparations regarding Iranian nuclear facilities and potential asymmetric retaliation in Hormuz."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "قد يؤدي سقوط حكومة نتنياهو إلى إعادة فتح قنوات تفاوضية غير مباشرة برعاية واشنطن لتهدئة الجبهات الإقليمية وتخفيف الضغط على الكونغرس.",
+          "en": "Netanyahu's ouster may reopen Washington-backed diplomatic channels to de-escalate regional fronts and ease congressional funding opposition.",
+          "confidence": 68
+        },
+        {
+          "ar": "استمرار الحصار البحري على إيران سيجبر طهران على تصعيد غير متكافئ ضد طرق الشحن أو اللجوء إلى تسريع مسارها النووي كورقة ردع.",
+          "en": "Sustained naval blockade pressure may push Tehran toward asymmetric shipping disruptions or accelerated nuclear hedging.",
+          "confidence": 76
         }
       ]
     }
