@@ -1,8 +1,8 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-09T15:30:58.000Z",
+  "updated_at": "2026-12-10T04:17:27.773Z",
   "max_cycles": 14,
-  "cycles_count": 7,
+  "cycles_count": 8,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -513,6 +513,77 @@
           "ar": "حصول السعودية على التكنولوجيا النووية السلمية يعزز أمن الطاقة الإقليمي ويقلل الاعتماد على الوقود الأحفوري.",
           "en": "Saudi acquisition of civil nuclear technology will accelerate regional energy diversification.",
           "confidence": 78
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-10T04:17:27.773Z",
+      "tension_index": 83,
+      "tension_delta": 2,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis target Kingdom Tower in Riyadh with missile strike",
+          "title_ar": "الحوثيون يستهدفون برج المملكة بالرياض وغارات توقع قتلى",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "LNG tanker attacked in Strait of Hormuz amid US statements on Iran",
+          "title_ar": "هجوم على ناقلة غاز في مضيق هرمز وتصريحات أمريكية بشأن إيران",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Thousands of ships cross Hormuz under US protection as Trafigura posts record profit",
+          "title_ar": "آلاف السفن تعبر هرمز بحماية أمريكية وأرباح قياسية لشركة ترافاجورا",
+          "severity": 4
+        },
+        {
+          "location_en": "Bogota",
+          "location_ar": "بوغوتا",
+          "title_en": "Colombia deploys troops after drone targets president's helicopter",
+          "title_ar": "كولومبيا تنشر قوات بعد استهداف مروحية الرئيس بطائرة مسيرة",
+          "severity": 4
+        },
+        {
+          "location_en": "Damascus",
+          "location_ar": "دمشق",
+          "title_en": "Israeli army raises alert level on Syrian border",
+          "title_ar": "الجيش الإسرائيلي يرفع حالة التأهب على الحدود مع سوريا",
+          "severity": 4
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran shuts government offices to conserve fuel amid war pressures",
+          "title_ar": "إيران تغلق المؤسسات الحكومية لتوفير الوقود وسط ضغوط الحرب",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة الرد الدفاعي المشترك بين واشنطن والرياض بعد استهداف برج المملكة وتأثيره على منشآت الطاقة.",
+          "en": "Monitor coordinated US-Saudi air defense and retaliatory postures following the Kingdom Tower strike."
+        },
+        {
+          "ar": "رصد تداعيات استمرار الإغلاق العام في إيران على استقرار الشارع وتحركات المعارضة الداخلية.",
+          "en": "Track the domestic stability fallout in Iran as nationwide energy-rationing shutdowns extend."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "احتمال لجوء واشنطن لضربات وقائية ضد منصات إطلاق المسيرات والصواريخ في اليمن والبحر الأحمر للحد من استهداف العواصم.",
+          "en": "Preemptive US strikes against asymmetric launch nodes in Yemen may expand to suppress urban targeting.",
+          "confidence": 78
+        },
+        {
+          "ar": "توسع الوساطة العراقية إلى مسار تفاوضي غير مباشر حول وقف التصعيد البحري في مضيق هرمز ومقايضة الطاقة.",
+          "en": "Iraqi mediation may evolve into an active backchannel mechanism for de-escalating the Hormuz maritime standoff.",
+          "confidence": 70
         }
       ]
     }
