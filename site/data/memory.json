@@ -1,8 +1,8 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-11T10:56:36.306Z",
+  "updated_at": "2026-12-12T04:19:49.694Z",
   "max_cycles": 14,
-  "cycles_count": 10,
+  "cycles_count": 11,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -716,6 +716,72 @@
         {
           "ar": "قد يؤدي تصعيد استهداف البنية التحتية للطاقة في مضيق هرمز إلى تدخل دولي أوسع لحماية خطوط الملاحة رغم جهود التهدئة السياسية.",
           "en": "Escalated targeting of energy infrastructure in the Strait of Hormuz may prompt broader international intervention to protect shipping lanes despite political de-escalation efforts.",
+          "confidence": 75
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-12T04:19:49.694Z",
+      "tension_index": 76,
+      "tension_delta": 2,
+      "active_storylines": [
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "Russian strikes on buses in Zaporizhzhia kill at least 25",
+          "title_ar": "مقتل 25 مدنياً في قصف روسي استهدف حافلات بأوكرانيا",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "US naval pressure on Iran risks further escalation",
+          "title_ar": "تحذيرات من تصعيد محتمل بفعل الضغط الأمريكي على إيران",
+          "severity": 5
+        },
+        {
+          "location_en": "Kaliningrad",
+          "location_ar": "كالينينغراد",
+          "title_en": "Kaliningrad faces growing isolation amid ongoing war",
+          "title_ar": "تزايد العزلة والتوتر في مقاطعة كالينينغراد الروسية",
+          "severity": 5
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "US maximum pressure policy exacerbates Cuba's crisis",
+          "title_ar": "تداعيات الضغط الأمريكي الأقصى على الأوضاع الإنسانية بكوبا",
+          "severity": 5
+        },
+        {
+          "location_en": "London",
+          "location_ar": "لندن",
+          "title_en": "Colombian airstrike kills dozens of Farc dissidents",
+          "title_ar": "مقتل العشرات من منشقي فارك بغارة جوية في كولومبيا",
+          "severity": 5
+        },
+        {
+          "location_en": "Kuala Lumpur",
+          "location_ar": "كوالالمبور",
+          "title_en": "Malaysia repatriates Myanmar migrants despite safety concerns",
+          "title_ar": "ماليزيا تعيد مئات المهاجرين البورميين وسط مخاوف أمنية",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة مآلات التصويت في الكونغرس الأمريكي حول صلاحيات الحرب ضد إيران وتأثيره على التموضع البحري في الخليج.",
+          "en": "Monitor the outcome of US congressional war-powers votes regarding Iran and their impact on Gulf naval posture."
+        },
+        {
+          "ar": "متابعة تداعيات نشر طائرة الرصد الإشعاعي الأمريكية قرب الموقع النووي الروسي وتأثيره على مسار الردع النووي.",
+          "en": "Track developments following the deployment of a US radiation-monitoring plane near a Russian nuclear site."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "قد يدفع استمرار استهداف الناقلات قرب هرمز مع تصاعد الضربات في أوكرانيا واليمن إلى تحالفات دولية أكثر صرامة لتأمين الممرات البحرية رغم تراجع أسعار النفط.",
+          "en": "Continued targeting of tankers near Hormuz alongside escalations in Ukraine and Yemen may trigger stricter international maritime security coalitions despite softer oil prices.",
           "confidence": 75
         }
       ]
