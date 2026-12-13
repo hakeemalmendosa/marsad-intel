@@ -1,8 +1,8 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-12T20:52:02.531Z",
+  "updated_at": "2026-12-13T09:10:12.904Z",
   "max_cycles": 14,
-  "cycles_count": 12,
+  "cycles_count": 13,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -849,6 +849,72 @@
           "ar": "قد يقود انفجار ناقلة هرمز إلى إعادة تفعيل التحالفات البحرية الدولية ورفع تكاليف الشحن العالمية بصورة هيكلية.",
           "en": "The Hormuz supertanker incident may reactivate international maritime taskforces and structurally elevate global freight and insurance costs.",
           "confidence": 80
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-13T09:10:12.904Z",
+      "tension_index": 76,
+      "tension_delta": -1,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Severe Escalation as Houthis Strike Saudi Cities and Coalition Bombs Yemen",
+          "title_ar": "تصعيد عسكري حاد بين السعودية والحوثيين بهجمات متبادلة",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "US Naval Blockade Threatens Severe Escalation as Iranian Oil Revenues Shrink",
+          "title_ar": "تحذيرات من تصعيد عسكري في مضيق هرمز إثر حصار بحري أمريكي محتمل ضد إيران",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Escalation Deepens as Houthi Attacks Target Riyadh and Jeddah Amid Saudi Air Strikes",
+          "title_ar": "غارات متبادلة بين التحالف والحوثيين تستهدف الرياض وجدة وصنعاء",
+          "severity": 5
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Emergency Caesarean Rescues Infant After Fatal Israeli Airstrike in Southern Gaza",
+          "title_ar": "غارة إسرائيلية تقتل حاملاً في غزة وإنقاذ جنينها بعملية قيصرية طارئة",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthis Report Dozens Dead in Airstrike as Explosions Rock Aden",
+          "title_ar": "الحوثيون يعلنون مقتل 55 شخصاً في غارة جوية استهدفت سجناً باليمن",
+          "severity": 5
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Lethal Gaza Strikes Dim Hopes of De-escalation Under New Israeli Leadership",
+          "title_ar": "استمرار الغارات على غزة يبدد التفاؤل السياسي بعد التغيير الحكومي الإسرائيلي",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "نتائج التحقيقات الصربية والدولية حول احتمالية وجود عمل تخريبي استخباراتي وراء انفجار مصنع الذخائر.",
+          "en": "Forensic and intelligence outcomes investigating state-sponsored sabotage in the Serbian munitions plant blast."
+        },
+        {
+          "ar": "ردود الفعل الروسية والأوروبية إزاء ضغوط واشنطن لعقد قمة تفاوضية ثنائية في موسكو.",
+          "en": "European and Russian responses to Washington pushing Kyiv toward direct bilateral negotiations in Moscow."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "قد تؤدي ضربات الحوثيين المتجددة إلى جر القوات البحرية الغربية إلى عمليات برية وبحرية واسعة في جنوب البحر الأحمر.",
+          "en": "Renewed Houthi strikes against major Saudi cities may compel expanded direct maritime interdiction operations in the Red Sea.",
+          "confidence": 75
         }
       ]
     }
