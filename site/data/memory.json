@@ -1,8 +1,8 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-13T09:10:12.904Z",
+  "updated_at": "2026-12-14T01:05:35.859Z",
   "max_cycles": 14,
-  "cycles_count": 13,
+  "cycles_count": 14,
   "cycles": [
     {
       "timestamp": "2026-12-09T11:48:08.171Z",
@@ -915,6 +915,72 @@
           "ar": "قد تؤدي ضربات الحوثيين المتجددة إلى جر القوات البحرية الغربية إلى عمليات برية وبحرية واسعة في جنوب البحر الأحمر.",
           "en": "Renewed Houthi strikes against major Saudi cities may compel expanded direct maritime interdiction operations in the Red Sea.",
           "confidence": 75
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-14T01:05:35.859Z",
+      "tension_index": 78,
+      "tension_delta": 2,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "US and Iran clash over reports of tankers hitting mines in Strait of Hormuz",
+          "title_ar": "تضارب أمريكي إيراني بشأن اصطدام ناقلات بألغام في مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Military escalation and clashes between Saudi Arabia and Houthis",
+          "title_ar": "تصعيد عسكري ومواجهات بين السعودية والحوثيين",
+          "severity": 5
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Baby saved by C-section after Israeli airstrike in Gaza",
+          "title_ar": "إنقاذ رضيع بعملية قيصرية بعد غارة إسرائيلية بغزة",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Mutual military escalation and strikes target vital regional facilities",
+          "title_ar": "تصعيد عسكري متبادل وغارات تستهدف منشآت حيوية بالمنطقة",
+          "severity": 5
+        },
+        {
+          "location_en": "Miami",
+          "location_ar": "ميامي",
+          "title_en": "Israeli Prime Minister expected to meet Trump in Florida",
+          "title_ar": "توقعات بلقاء رئيس الوزراء الإسرائيلي مع ترامب في فلوريدا",
+          "severity": 4
+        },
+        {
+          "location_en": "Los Angeles",
+          "location_ar": "لوس أنجلوس",
+          "title_en": "Nithya Raman sworn in as Los Angeles mayor",
+          "title_ar": "تنصيب نيثيا رامان عمدة لمدينة لوس أنجلوس",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "طبيعة الرد العسكري الأمريكي والدولي على حوادث استهداف ناقلات النفط في مضيق هرمز.",
+          "en": "Operational parameters of prospective US and coalition maritime interdiction following Hormuz mine strikes."
+        },
+        {
+          "ar": "القدرة على صياغة حد أدنى من التوافق الدبلوماسي لبيان قمة العشرين الختامي في ميامي.",
+          "en": "Final negotiations determining whether G20 delegates avert a total collapse of the joint communiqué."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "قد تجبر حوادث تلغيم مضيق هرمز واشنطن وحلفاءها على تدشين عملية حراسة بحرية عسكرية موازية لحماية ممرات تصدير النفط الخام.",
+          "en": "Hormuz tanker mining incidents will likely compel Washington and allies to launch an expanded naval escort operation across the Gulf.",
+          "confidence": 82
         }
       ]
     }
