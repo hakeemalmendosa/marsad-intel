@@ -1,84 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-14T15:48:29.013Z",
+  "updated_at": "2026-12-15T12:48:02.839Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-09T11:54:27.117Z",
-      "tension_index": 97,
-      "tension_delta": 3,
-      "active_storylines": [
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis strike Riyadh's iconic Kingdom Tower",
-          "title_ar": "استهداف برج المملكة في الرياض، وتسجيل 13 إصابة",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
-          "title_ar": "ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-          "title_ar": "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
-          "title_ar": "الرياض: Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
-          "severity": 5
-        },
-        {
-          "location_en": "Islamabad",
-          "location_ar": "إسلام آباد",
-          "title_en": "Afghanistan launches strikes on Pakistan as conflict intensifies",
-          "title_ar": "إسلام آباد: Afghanistan launches strikes on Pakistan as conflict intensifies",
-          "severity": 5
-        },
-        {
-          "location_en": "Kabul",
-          "location_ar": "كابل",
-          "title_en": "Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
-          "title_ar": "كابل: Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات طهران (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Tehran (markets) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-09T12:05:34.907Z",
       "tension_index": 97,
@@ -981,6 +906,72 @@
           "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
           "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
           "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-15T12:48:02.839Z",
+      "tension_index": 77,
+      "tension_delta": 3,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Qatari LNG Tanker Struck by Unidentified Projectile in Strait of Hormuz",
+          "title_ar": "إصابة ناقلة غاز قطرية بجسم مجهول في مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "European Leaders Confront Putin Over Ukraine War at G20 Summit",
+          "title_ar": "القادة الأوروبيون يواجهون بوتين بشأن حرب أوكرانيا في قمة العشرين",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Putin Denies Russian Invasion of Ukraine in G20 Speech",
+          "title_ar": "بوتين ينفي الغزو الروسي لأوكرانيا في كلمة أمام قمة العشرين",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Saudi Arabia intercepts ballistic missile targeting Riyadh",
+          "title_ar": "السضعودية تعلن اعتراض صاروخ بالستي أُطلق باتجاه الرياض",
+          "severity": 5
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "Trump says US could go on the offensive against Iran",
+          "title_ar": "ترامب يشير إلى إمكانية اتخاذ خطوات هجومية ضد إيران",
+          "severity": 5
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "Manila and Moscow Set Talks Over Filipino War Recruits",
+          "title_ar": "مباحثات بين مانيلا وموسكو بشأن المجندين الفلبينيين في الجيش الروسي",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة ردود الفعل البحرية الأمريكية في الخليج العربي ومضيق هرمز خلال الـ24 ساعة القادمة.",
+          "en": "Monitor US naval reaction and rules of engagement in the Strait of Hormuz over 24 hours."
+        },
+        {
+          "ar": "تتبع مخرجات اجتماعات قمة العشرين وتأثيرها على استقرار أسعار النفط العالمية.",
+          "en": "Track G20 summit readouts and their impact on energy market stabilization."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "احتمال قيام واشنطن بفرض حماية عسكرية مباشرة لمرافقة ناقلات النفط والغاز عبر مضيق هرمز.",
+          "en": "High probability of US-led armed maritime escorts for energy tankers in Hormuz.",
+          "confidence": 78
         }
       ]
     }
