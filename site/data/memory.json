@@ -1,75 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-16T06:39:08.802Z",
+  "updated_at": "2026-12-16T18:05:53.283Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-09T12:28:32.242Z",
-      "tension_index": 72,
-      "tension_delta": -25,
-      "active_storylines": [
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthi strike hits iconic skyscraper in Saudi capital",
-          "title_ar": "هجوم حوثي يستهدف برج المملكة في العاصمة السعودية",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Trafigura posts record profits driven by Hormuz shipping crisis",
-          "title_ar": "أرباح قياسية لشركة ترافيغورا بفضل اضطرابات البحر الأحمر وهرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthi projectile hits Riyadh skyscraper injuring 13",
-          "title_ar": "إصابة 13 شخصاً إثر قصف حوثي استهدف ناطحة سحاب بالرياض",
-          "severity": 5
-        },
-        {
-          "location_en": "Kabul",
-          "location_ar": "كابل",
-          "title_en": "Afghanistan reports casualties in retaliatory strikes on Pakistan",
-          "title_ar": "أفغانستان تعلن مقتل وجرح العشرات في ضربات انتقامية ضد باكستان",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "LNG tanker attacked in Strait of Hormuz amid rising tensions",
-          "title_ar": "هجوم على ناقلة غاز طبيعي مسال في مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "US disables commercial tanker attempting to breach Iran blockade",
-          "title_ar": "الواشنطن تعترض وتتعطل ناقلة حاولت كسر الحصار المفروض على إيران",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة استقرار تدفقات الشحن البحري وأسعار النفط عبر مضيق هرمز خلال الأيام المقبلة.",
-          "en": "Monitor the stability of maritime shipping flows and crude pricing through the Strait of Hormuz over coming days."
-        },
-        {
-          "ar": "تتبع مسار التطورات السياسية والأمنية في الرياض وطهران وبيروت.",
-          "en": "Track the trajectory of political and security developments across Riyadh, Tehran, and Beirut."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "احتمالية لجوء الأطراف الإقليمية إلى تهدئة مشروطة لتجنب حرب شاملة واسعة النطاق.",
-          "en": "Probability that regional actors may pursue conditional de-escalation to avert full-scale regional conflict.",
-          "confidence": 75
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-09T13:02:41.548Z",
       "tension_index": 83,
@@ -968,6 +902,81 @@
           "ar": "احتمال تصاعد المعارك البرية في جنوب اليمن باتجاه عدن بدعم حوثي لتقويض المسارات الاقتصادية الإقليمية.",
           "en": "Risk of renewed Houthi ground offensive toward Aden threatening southern maritime and economic nodes.",
           "confidence": 74
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T18:05:53.283Z",
+      "tension_index": 96,
+      "tension_delta": 17,
+      "active_storylines": [
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Israeli Artillery Fire Kills Peacekeepers and Wounds Others in Syria",
+          "title_ar": "قصف مدفعي إسرائيلي يقتل عناصر من حفظ السلام ويصيب آخرين في سوريا",
+          "severity": 5
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "G20 Summit Exposes Deep Divisions Between Trump and Europe Over Russia",
+          "title_ar": "قمة العشرين تكشف عن ان عميقة بين ترامب وأوروبا بشأن روسيا",
+          "severity": 5
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Palestinian Twins Die in Gaza Due to Severe Shortages Amid Blockade",
+          "title_ar": "وفاة توأم فلسطيني في غزة بسبب نقص الموارد الطبية والحصار",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iranian Official Warns of Attacks on US Ships Enforcing Blockade",
+          "title_ar": "مسؤول إيراني يحذر من استهداف السفن الأمريكية التي تفرض الحصار",
+          "severity": 5
+        },
+        {
+          "location_en": "Paris",
+          "location_ar": "باريس",
+          "title_en": "Macron Backs Zelensky in Rebuke to Trump, Touts Missile Progress",
+          "title_ar": "ماكرون يدعم زيلينسكي وينتقد موقف ترامب بشأن الدفاع الصاروخي",
+          "severity": 5
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Hamas Official's Son Killed in Israeli Strike in Central Gaza",
+          "title_ar": "مقتل نجل مسؤول بارز في حماس جراء غارة إسرائيلية وسط غزة",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات تل أبيب (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Tel Aviv (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات موسكو (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Moscow (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات غزة (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Gaza (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }
