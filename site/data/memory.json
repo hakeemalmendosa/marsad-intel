@@ -1,84 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-15T12:48:02.839Z",
+  "updated_at": "2026-12-16T06:39:08.802Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-09T12:05:34.907Z",
-      "tension_index": 97,
-      "tension_delta": 0,
-      "active_storylines": [
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis strike Riyadh's iconic Kingdom Tower",
-          "title_ar": "استهداف برج المملكة في الرياض، وتسجيل 13 إصابة",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
-          "title_ar": "ترافيغورا تحصد مليارات من حرب إيران.. الأرباح تقفز 213%",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-          "title_ar": "مضيق هرمز: LNG tanker attacked in Hormuz as Vance says U.S. not eyeing ‘major combat operations’ against Iran",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
-          "title_ar": "الرياض: Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
-          "severity": 5
-        },
-        {
-          "location_en": "Kabul",
-          "location_ar": "كابل",
-          "title_en": "Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
-          "title_ar": "كابل: Afghanistan says retaliatory strikes on Pakistan intelligence site killed or wounded 24",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-          "title_ar": "طهران: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات طهران (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Tehran (markets) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-09T12:28:32.242Z",
       "tension_index": 72,
@@ -972,6 +897,77 @@
           "ar": "احتمال قيام واشنطن بفرض حماية عسكرية مباشرة لمرافقة ناقلات النفط والغاز عبر مضيق هرمز.",
           "en": "High probability of US-led armed maritime escorts for energy tankers in Hormuz.",
           "confidence": 78
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-16T06:39:08.802Z",
+      "tension_index": 79,
+      "tension_delta": 2,
+      "active_storylines": [
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "Trump envoys decline to state position on Russia's invasion of Ukraine",
+          "title_ar": "مبعوثا ترامب يتجنبان الإفصاح عن الموقف من الغزو الروسي لأوكرانيا",
+          "severity": 5
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Gaza baby taken off ventilator amid severe hospital fuel crisis",
+          "title_ar": "فصل رضيع غزي عن جهاز التنفس وسط أزمة وقود حادة بالمستشفيات",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran takes concrete steps to break US naval blockade",
+          "title_ar": "إيران تعلن اتخاذ خطوات لكسر الحصار البحري الأمريكي",
+          "severity": 5
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "UK political row erupts over stance on Russia at G20",
+          "title_ar": "جدل بريطاني واسع حول موقف حزب الع Labour من روسيا",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Qatari LNG tanker damaged in Strait of Hormuz attacks",
+          "title_ar": "تضرر ناقلة غاز قطرية جراء هجمات في مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Brussels",
+          "location_ar": "بروكسل",
+          "title_en": "ICC urges EU to protect it from looming US sanctions",
+          "title_ar": "المحكمة الجنائية الدولية تطالب الاتحاد الأوروبي بحمايتها من العقوبات الأمريكية",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "رصد قواعد الاشتباك التي سيعتمدها الأسطول الخامس الأمريكي رداً على تحركات إيران لكسر الحصار.",
+          "en": "Monitoring Fifth Fleet rules of engagement in response to Iranian blockade-breaking maneuvers."
+        },
+        {
+          "ar": "متابعة مؤشرات أسعار عقود الغاز الآسيوية والأوروبية إثر تضرر ناقلة الغاز القطرية.",
+          "en": "Tracking Asian and European spot LNG contract spreads following the Qatari tanker damage."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "احتمال إقدام واشنطن وحلفائها على تفعيل تحالف مرافقة عسكرية لحماية ناقلات النفط والغاز في هرمز.",
+          "en": "Likelihood of the US and coalition partners establishing an armed maritime escort corridor in Hormuz.",
+          "confidence": 82
+        },
+        {
+          "ar": "احتمال تصاعد المعارك البرية في جنوب اليمن باتجاه عدن بدعم حوثي لتقويض المسارات الاقتصادية الإقليمية.",
+          "en": "Risk of renewed Houthi ground offensive toward Aden threatening southern maritime and economic nodes.",
+          "confidence": 74
         }
       ]
     }
