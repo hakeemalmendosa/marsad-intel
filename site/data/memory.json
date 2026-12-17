@@ -1,84 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-17T00:18:35.453Z",
+  "updated_at": "2026-12-17T07:22:45.510Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-09T13:39:26.277Z",
-      "tension_index": 82,
-      "tension_delta": -1,
-      "active_storylines": [
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis strike iconic Saudi skyscraper, second hit in less than a week",
-          "title_ar": "استهداف برج المملكة في الرياض وإصابة 13 شخصاً، ومقتل 11 في غارات على اليمن",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
-          "title_ar": "الجيش الأميركي: 4500 سفينة تجارية عبرت هرمز بحمايتنا",
-          "severity": 5
-        },
-        {
-          "location_en": "Berlin",
-          "location_ar": "برلين",
-          "title_en": "Thousands rally across Germany after far right takes power in Saxony-Anhalt",
-          "title_ar": "برلين: Thousands rally across Germany after far right takes power in Saxony-Anhalt",
-          "severity": 4
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-          "title_ar": "طهران: Iran shuts government offices and businesses to save fuel as war strains energy supplies",
-          "severity": 4
-        },
-        {
-          "location_en": "Paris",
-          "location_ar": "باريس",
-          "title_en": "Macron announces eight more French nuclear reactors",
-          "title_ar": "باريس: Macron announces eight more French nuclear reactors",
-          "severity": 4
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
-          "title_ar": "تل أبيب: Israel’s Eisenkot strikes deal with ultra-Orthodox party, boosting PM bid",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات برلين (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Berlin (geopolitics) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-09T15:30:58.000Z",
       "tension_index": 81,
@@ -977,6 +902,68 @@
           "ar": "استمرار التباين الأمريكي-الأوروبي في الملف الأوكراني سيدفع العواصم الأوروبية لتسريع برامج التسليح المشترك وتحصين البنية التحتية ضد الحرب الهجينة.",
           "en": "Persistent US-European rifts over Russia will compel European capitals to accelerate joint defense production and hybrid-warfare resilience.",
           "confidence": 78
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-17T07:22:45.510Z",
+      "tension_index": 82,
+      "tension_delta": -13,
+      "active_storylines": [
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Russian attack destroys priceless historical warships in Ukrainian maritime museum",
+          "title_ar": "هجوم روسي يدمر سفنا أثرية تاريخية في متحف بحري بأوكرانيا",
+          "severity": 5
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "World leaders challenge Putin over Ukraine war at G20 Summit",
+          "title_ar": "قادة العالم يواجهون بوتين بشأن حرب أوكرانيا في قمة العشرين",
+          "severity": 5
+        },
+        {
+          "location_en": "Baghdad",
+          "location_ar": "بغداد",
+          "title_en": "Oil prices jump following drone attacks on tankers off Iraq",
+          "title_ar": "ارتفاع أسعار النفط إثر هجمات بمسيرات قرب العراق وتراجع المخزونات",
+          "severity": 5
+        },
+        {
+          "location_en": "Djibouti",
+          "location_ar": "جيبوتي",
+          "title_en": "Tanker Sinks After Attack Off Djibouti, Multiple Casualties Reported",
+          "title_ar": "غرق ناقلة إثر هجوم قبالة جيبوتي وسقوط ضحايا",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Tanker Catches Fire After Hitting Mine East of Strait of Hormuz",
+          "title_ar": "اندلاع حريق بناقلة إثر اصطدامها بلغم شرقي مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Two foreign tankers targeted by drones in Iraqi waters",
+          "title_ar": "استهداف ناقلتين أجنبيتين بمسيرات في المياه العراقية",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة ردود الفعل العسكرية والأمنية لحماية خطوط الملاحة في مضيق هرمز وباب المندب.",
+          "en": "Monitor military and security responses to protect shipping lanes in Hormuz and Bab el-Mandeb."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "احتمال فرض عقوبات دولية جديدة أو إجراءات عسكرية مشددة لحماية ناقلات النفط في الخليج إذا استمرت الهجمات.",
+          "en": "Potential imposition of new international sanctions or reinforced military measures to protect Gulf oil tankers if attacks persist.",
+          "confidence": 80
         }
       ]
     }
