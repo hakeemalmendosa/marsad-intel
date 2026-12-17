@@ -1,80 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-17T19:47:23.313Z",
+  "updated_at": "2026-12-17T23:41:22.252Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-10T20:59:21.170Z",
-      "tension_index": 84,
-      "tension_delta": 1,
-      "active_storylines": [
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Alwaleed bin Talal comments on Kingdom Tower targeting",
-          "title_ar": "الوليد بن طلال يعلق على استهداف برج المملكة",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Naval blockade of Iran cuts oil revenue",
-          "title_ar": "الحصار البحري على إيران يقطع إيرادات النفط",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iran loses billions in oil revenue due to US blockade",
-          "title_ar": "تراجع إيرادات النفط الإيراني جراء الحصار",
-          "severity": 5
-        },
-        {
-          "location_en": "Kaliningrad",
-          "location_ar": "كالينينغراد",
-          "title_en": "Kaliningrad isolation amid Ukraine war",
-          "title_ar": "عزلة كالينينغراد وتداعيات حرب أوكرانيا",
-          "severity": 5
-        },
-        {
-          "location_en": "Amsterdam",
-          "location_ar": "أمستردام",
-          "title_en": "ICC faces stark choice amid US sanctions",
-          "title_ar": "المحكمة الجنائية الدولية تواجه ضغوطاً وعقوبات أمريكية",
-          "severity": 4
-        },
-        {
-          "location_en": "Washington, D.C.",
-          "location_ar": "واشنطن",
-          "title_en": "US lawmakers urge Congress to block Israel funding",
-          "title_ar": "دعوات أمريكية لقطع التمويل عن إسرائيل",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تماسك حكومة آيزنكوت الهشة في تل أبيب وتأثيرها على قواعد الاشتباك في سوريا ولبنان والدعم الأمريكي.",
-          "en": "Monitor the cohesion of Eisenkot's fragile coalition in Tel Aviv and its impact on Syrian border engagements and US aid."
-        },
-        {
-          "ar": "رصد أي تحركات عسكرية أمريكية باتجاه المنشآت النووية الإيرانية وما يقابلها من ردود في مضيق هرمز.",
-          "en": "Track US military preparations regarding Iranian nuclear facilities and potential asymmetric retaliation in Hormuz."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "قد يؤدي سقوط حكومة نتنياهو إلى إعادة فتح قنوات تفاوضية غير مباشرة برعاية واشنطن لتهدئة الجبهات الإقليمية وتخفيف الضغط على الكونغرس.",
-          "en": "Netanyahu's ouster may reopen Washington-backed diplomatic channels to de-escalate regional fronts and ease congressional funding opposition.",
-          "confidence": 68
-        },
-        {
-          "ar": "استمرار الحصار البحري على إيران سيجبر طهران على تصعيد غير متكافئ ضد طرق الشحن أو اللجوء إلى تسريع مسارها النووي كورقة ردع.",
-          "en": "Sustained naval blockade pressure may push Tehran toward asymmetric shipping disruptions or accelerated nuclear hedging.",
-          "confidence": 76
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-11T10:56:36.306Z",
       "tension_index": 74,
@@ -955,6 +884,77 @@
           "ar": "احتمال توسيع العقوبات الاقتصادية الغربية على شبكات تمويل العمليات البحرية في الشرق الأوسط",
           "en": "Probability of expanded Western economic sanctions on networks funding Middle Eastern maritime operations",
           "confidence": 75
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-17T23:41:22.252Z",
+      "tension_index": 77,
+      "tension_delta": 2,
+      "active_storylines": [
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Deadly Russian missile strikes on Kyiv overshadow prisoner exchange",
+          "title_ar": "غارات روسية مميتة على كييف وسط عملية تبادل أسرى",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Oil prices surge as tankers come under attack in the Gulf",
+          "title_ar": "ارتفاع أسعار النفط إثر هجمات طالت ناقلات بالخليج",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran-linked incidents hit multiple oil tankers in 24 hours",
+          "title_ar": "سلسلة هجمات تستهدف ثماني ناقلات نفط في الخليج",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Oil tanker catches fire after hitting sea mine near Strait of Hormuz",
+          "title_ar": "اشتعال النيران بناقلة نفط إثر اصطدامها بلغم قرب مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Sydney",
+          "location_ar": "سيدني",
+          "title_en": "Ex-US Marine extradited to face Chinese pilot training charges",
+          "title_ar": "تسليم ضابط أمريكي سابق للسلطات لتدريب طيارين صينيين",
+          "severity": 4
+        },
+        {
+          "location_en": "Tokyo",
+          "location_ar": "طوكيو",
+          "title_en": "Japan shelves nuclear-armed US vessel exemptions",
+          "title_ar": "طوكيو تستبعد الإعفاءات المتعلقة بالسفن الأمريكية المسلحة نووياً",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة إمكانية فرض تحالف دولي للمرافقة العسكرية لناقلات النفط في مضيق هرمز",
+          "en": "Monitoring the establishment of international naval escort coalitions across the Strait of Hormuz"
+        },
+        {
+          "ar": "رصد احتمالات انقطاع إمدادات الغاز الطبيعي الروسي تماماً عن شبكات الطاقة الأوروبية الشرقية",
+          "en": "Tracking complete curtailment risks of residual Russian gas to Eastern European grids"
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "لجوء واشنطن وحلفائها لفرض حظر بحري واعتراض شحنات مشبوهة في بحر العرب وخليج عمان",
+          "en": "US and allied deployment of interdiction zones targeting suspicious logistics in the Arabian Sea",
+          "confidence": 80
+        },
+        {
+          "ar": "اضطرار البنك المركزي الأوروبي لتثبيت أسعار الفائدة في الربع القادم خوفاً من ركود عميق",
+          "en": "Probability that mounting recessionary forces compel the ECB to pause further rate increases",
+          "confidence": 70
         }
       ]
     }
