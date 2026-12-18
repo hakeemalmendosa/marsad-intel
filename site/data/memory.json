@@ -1,75 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-18T12:59:06.922Z",
+  "updated_at": "2026-12-18T18:12:07.464Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-12T20:52:02.531Z",
-      "tension_index": 77,
-      "tension_delta": 1,
-      "active_storylines": [
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Baby saved from womb of mother killed in Israeli airstrike",
-          "title_ar": "إنقاذ رضيع من رحم أم قتلت في غارة إسرائيلية",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "IRGC announces explosion on board giant oil tanker south of Strait of Hormuz",
-          "title_ar": "الحرس الثوري يعلن انفجار ناقلة نفط عملاقة جنوب مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Gaza baby saved by C-section after airstrike kills mother",
-          "title_ar": "عملية قيصرية ناجحة لإنقاذ رضيع بغزة بعد غارة جوية",
-          "severity": 5
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Palestinian basketball player among dead in Gaza strikes",
-          "title_ar": "مقتل لاعب كرة سلة فلسطيني ضمن ضحايا الغارات في غزة",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "U.S. naval blockade against Iran risks major escalation",
-          "title_ar": "تخوفات من تصعيد بسبب الحصار البحري الأمريكي لإيران",
-          "severity": 5
-        },
-        {
-          "location_en": "London",
-          "location_ar": "لندن",
-          "title_en": "Farc dissidents killed in airstrike in Colombia",
-          "title_ar": "مقتل العشرات من منشقي فارك في غارة جوية بكولومبيا",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "رصد نتائج التحقيق الجنائي والفني في انفجار مصنع المتفجرات الصربي لاحتمال تورط استخباراتي أجنبي.",
-          "en": "Monitor forensic and intelligence findings regarding the Serbian munitions plant explosion for external sabotage signatures."
-        },
-        {
-          "ar": "متابعة مسار التصويت النهائي في الكونغرس الأمريكي بشأن تقييد العمليات العسكرية ضد إيران.",
-          "en": "Track the final legislative trajectory in the US Congress regarding war powers curbs against Iran."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "قد يقود انفجار ناقلة هرمز إلى إعادة تفعيل التحالفات البحرية الدولية ورفع تكاليف الشحن العالمية بصورة هيكلية.",
-          "en": "The Hormuz supertanker incident may reactivate international maritime taskforces and structurally elevate global freight and insurance costs.",
-          "confidence": 80
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-13T09:10:12.904Z",
       "tension_index": 76,
@@ -951,6 +885,81 @@
           "ar": "احتمالية اتجاه تحالف دولي بقيادة واشنطن لتوفير مرافقة عسكرية مسلحة لسفن النفط في مضيق هرمز.",
           "en": "Likelihood of a US-led coalition deploying armed naval escorts for tankers operating in the Strait of Hormuz.",
           "confidence": 84
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T18:12:07.464Z",
+      "tension_index": 97,
+      "tension_delta": 23,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Brent Approaches $90 as Tanker Disruptions Escalate in Strait of Hormuz",
+          "title_ar": "أسعار النفط تتجه لمكاسب أسبوعية إثر استهداف ناقلات في مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Eisenkot Indicates Israeli Forces to Remain in Gaza for Extended Period",
+          "title_ar": "إيزنكوت يعلن استمرار العمليات العسكرية الإسرائيلية وبقاء القوات في غزة",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Record Attacks Hit Eight Oil Tankers in Single Day in Middle East",
+          "title_ar": "استهداف ثماني ناقلات نفط خلال 24 ساعة في الشرق الأوسط",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Gulf Maritime Strikes Hit Record High with 14 Vessels Targeted",
+          "title_ar": "هجمات الملاحة في الخليج تسجل أعلى مستوى منذ بدء الصراع",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Kyiv Targets Crimean Bridge in Renewed Strike Ahead of Truce",
+          "title_ar": "كييف تجدد استهداف جسر القرم وتعطل الحركة تزامنا مع مساعي الهدنة",
+          "severity": 4
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Eight Nations Including Saudi Arabia Demand Safe Passage in Hormuz and Red Sea",
+          "title_ar": "تحالف دولي يضم السعودية يطالب بحماية حرية الملاحة في هرمز وباب المندب",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات تل أبيب (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Tel Aviv (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }
