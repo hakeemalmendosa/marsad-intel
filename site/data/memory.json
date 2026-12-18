@@ -1,71 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-17T23:41:22.252Z",
+  "updated_at": "2026-12-18T05:35:40.894Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-11T10:56:36.306Z",
-      "tension_index": 74,
-      "tension_delta": -10,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Iran says two oil tankers hit naval mines in Strait of Hormuz",
-          "title_ar": "مضيق هرمز: Iran says two oil tankers hit naval mines in Strait of Hormuz",
-          "severity": 5
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "‘Extremely loud’ ballistic missile attack on Dnipro, Kyiv’s Southern Bridge damaged",
-          "title_ar": "كييف: ‘Extremely loud’ ballistic missile attack on Dnipro, Kyiv’s Southern Bridge damaged",
-          "severity": 5
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Sanaa: مواجهات عنيفة في تعز وغارات جوية على صنعاء والحديدة وذمار",
-          "title_ar": "مواجهات عنيفة في تعز وغارات جوية على صنعاء والحديدة وذمار",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "U.S. Claims Iran Has Lost $35 Billion in Oil Revenue",
-          "title_ar": "طهران: U.S. Claims Iran Has Lost $35 Billion in Oil Revenue",
-          "severity": 5
-        },
-        {
-          "location_en": "Kaliningrad",
-          "location_ar": "كالينينغراد",
-          "title_en": "How Russia's war against Ukraine is changing life in Kaliningrad",
-          "title_ar": "كالينينغراد: How Russia's war against Ukraine is changing life in Kaliningrad",
-          "severity": 5
-        },
-        {
-          "location_en": "Washington, D.C.",
-          "location_ar": "واشنطن",
-          "title_en": "Cubans' mental health at breaking point as US blockade bites",
-          "title_ar": "واشنطن: Cubans' mental health at breaking point as US blockade bites",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة انعكاسات تحركات الكونغرس الأمريكي وتصويت صلاحيات الحرب على العمليات العسكرية.",
-          "en": "Monitor the repercussions of US congressional moves and war powers voting on military operations."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "قد يؤدي تصعيد استهداف البنية التحتية للطاقة في مضيق هرمز إلى تدخل دولي أوسع لحماية خطوط الملاحة رغم جهود التهدئة السياسية.",
-          "en": "Escalated targeting of energy infrastructure in the Strait of Hormuz may prompt broader international intervention to protect shipping lanes despite political de-escalation efforts.",
-          "confidence": 75
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-12T04:19:49.694Z",
       "tension_index": 76,
@@ -955,6 +893,68 @@
           "ar": "اضطرار البنك المركزي الأوروبي لتثبيت أسعار الفائدة في الربع القادم خوفاً من ركود عميق",
           "en": "Probability that mounting recessionary forces compel the ECB to pause further rate increases",
           "confidence": 70
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T05:35:40.894Z",
+      "tension_index": 75,
+      "tension_delta": -2,
+      "active_storylines": [
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Oil prices surge as Iran escalates attacks on Middle East tankers",
+          "title_ar": "قفزة بأسعار النفط إثر استهداف ناقلات بالخليج",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran hits multiple oil tankers in single-day escalation",
+          "title_ar": "إيران تستهدف عدة ناقلات نفط في يوم واحد",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Oil tanker catches fire east of the Strait of Hormuz",
+          "title_ar": "اشتعال النيران في ناقلة نفط شرقي مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Tokyo",
+          "location_ar": "طوكيو",
+          "title_en": "Bank of Japan hikes interest rates to 31-year high",
+          "title_ar": "بنك اليابان يرفع أسعار الفائدة إلى أعلى مستوى في 31 عاماً",
+          "severity": 5
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Egypt signs deal to train new civil police force for Gaza",
+          "title_ar": "اتفاق مصري لتدريب قوة شرطة مدنية جديدة في قطاع غزة",
+          "severity": 4
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "Western skepticism over US envoys' approach to Russia",
+          "title_ar": "تشكيك غربي بموقف المبعوثين الأمريكيين بشأن روسيا",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة فعالية التحالفات والاجتماعات الدولية في برلين لتأمين الملاحة.",
+          "en": "Monitoring the efficacy of international coalition talks in Berlin for maritime security."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "احتمالية لجوء الولايات المتحدة وحلفائها لفرض حظر بحري شامل أو مرافقة عسكرية مسلحة لحماية ناقلات النفط.",
+          "en": "Probability that US-led coalitions implement armed naval escorts or expanded interdiction zones.",
+          "confidence": 82
         }
       ]
     }
