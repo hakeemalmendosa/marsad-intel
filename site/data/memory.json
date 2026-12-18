@@ -1,75 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-18T05:35:40.894Z",
+  "updated_at": "2026-12-18T12:59:06.922Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-12T04:19:49.694Z",
-      "tension_index": 76,
-      "tension_delta": 2,
-      "active_storylines": [
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "Russian strikes on buses in Zaporizhzhia kill at least 25",
-          "title_ar": "مقتل 25 مدنياً في قصف روسي استهدف حافلات بأوكرانيا",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "US naval pressure on Iran risks further escalation",
-          "title_ar": "تحذيرات من تصعيد محتمل بفعل الضغط الأمريكي على إيران",
-          "severity": 5
-        },
-        {
-          "location_en": "Kaliningrad",
-          "location_ar": "كالينينغراد",
-          "title_en": "Kaliningrad faces growing isolation amid ongoing war",
-          "title_ar": "تزايد العزلة والتوتر في مقاطعة كالينينغراد الروسية",
-          "severity": 5
-        },
-        {
-          "location_en": "Washington, D.C.",
-          "location_ar": "واشنطن",
-          "title_en": "US maximum pressure policy exacerbates Cuba's crisis",
-          "title_ar": "تداعيات الضغط الأمريكي الأقصى على الأوضاع الإنسانية بكوبا",
-          "severity": 5
-        },
-        {
-          "location_en": "London",
-          "location_ar": "لندن",
-          "title_en": "Colombian airstrike kills dozens of Farc dissidents",
-          "title_ar": "مقتل العشرات من منشقي فارك بغارة جوية في كولومبيا",
-          "severity": 5
-        },
-        {
-          "location_en": "Kuala Lumpur",
-          "location_ar": "كوالالمبور",
-          "title_en": "Malaysia repatriates Myanmar migrants despite safety concerns",
-          "title_ar": "ماليزيا تعيد مئات المهاجرين البورميين وسط مخاوف أمنية",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة مآلات التصويت في الكونغرس الأمريكي حول صلاحيات الحرب ضد إيران وتأثيره على التموضع البحري في الخليج.",
-          "en": "Monitor the outcome of US congressional war-powers votes regarding Iran and their impact on Gulf naval posture."
-        },
-        {
-          "ar": "متابعة تداعيات نشر طائرة الرصد الإشعاعي الأمريكية قرب الموقع النووي الروسي وتأثيره على مسار الردع النووي.",
-          "en": "Track developments following the deployment of a US radiation-monitoring plane near a Russian nuclear site."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "قد يدفع استمرار استهداف الناقلات قرب هرمز مع تصاعد الضربات في أوكرانيا واليمن إلى تحالفات دولية أكثر صرامة لتأمين الممرات البحرية رغم تراجع أسعار النفط.",
-          "en": "Continued targeting of tankers near Hormuz alongside escalations in Ukraine and Yemen may trigger stricter international maritime security coalitions despite softer oil prices.",
-          "confidence": 75
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-12T20:52:02.531Z",
       "tension_index": 77,
@@ -955,6 +889,68 @@
           "ar": "احتمالية لجوء الولايات المتحدة وحلفائها لفرض حظر بحري شامل أو مرافقة عسكرية مسلحة لحماية ناقلات النفط.",
           "en": "Probability that US-led coalitions implement armed naval escorts or expanded interdiction zones.",
           "confidence": 82
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T12:59:06.922Z",
+      "tension_index": 74,
+      "tension_delta": -1,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Oil prices hold near $90 as tanker attacks escalate in Strait of Hormuz",
+          "title_ar": "ارتفاع أسعار النفط وسط هجمات على ناقلات النفط في مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "Putin denies plans to invade NATO nations during defense ministry meeting",
+          "title_ar": "بوتين ينفي أي نية لغزو دول حلف الناتو خلال اجتماع بوزارة الدفاع",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Oil prices surge as tankers come under attack in the Persian Gulf",
+          "title_ar": "قفزة في أسعار النفط إثر استهداف ناقلات في الخليج العربي",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Escalating attacks on oil tankers across the Middle East",
+          "title_ar": "تصاعد الهجمات على ناقلات النفط في منطقة الشرق الأوسط",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Ukraine targets Crimean bridge prompting temporary rail suspension",
+          "title_ar": "هجوم أوكراني يستهدف جسر القرم وتعليق مؤقت لحركة القطارات",
+          "severity": 4
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "Western criticism surrounds diplomatic approaches to the Russia conflict",
+          "title_ar": "انتقادات غربية لجهود الوساطة الدبلوماسية بشأن الأزمة الروسية",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة مخرجات محادثات برلين الثمانية بشأن تشكيل القوة البحرية لحماية الناقلات.",
+          "en": "Monitoring outcomes of the eight-nation Berlin talks on establishing naval escorts for commercial vessels."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "احتمالية اتجاه تحالف دولي بقيادة واشنطن لتوفير مرافقة عسكرية مسلحة لسفن النفط في مضيق هرمز.",
+          "en": "Likelihood of a US-led coalition deploying armed naval escorts for tankers operating in the Strait of Hormuz.",
+          "confidence": 84
         }
       ]
     }
