@@ -1,75 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-18T18:12:07.464Z",
+  "updated_at": "2026-12-18T22:08:59.871Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-13T09:10:12.904Z",
-      "tension_index": 76,
-      "tension_delta": -1,
-      "active_storylines": [
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Severe Escalation as Houthis Strike Saudi Cities and Coalition Bombs Yemen",
-          "title_ar": "تصعيد عسكري حاد بين السعودية والحوثيين بهجمات متبادلة",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "US Naval Blockade Threatens Severe Escalation as Iranian Oil Revenues Shrink",
-          "title_ar": "تحذيرات من تصعيد عسكري في مضيق هرمز إثر حصار بحري أمريكي محتمل ضد إيران",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Escalation Deepens as Houthi Attacks Target Riyadh and Jeddah Amid Saudi Air Strikes",
-          "title_ar": "غارات متبادلة بين التحالف والحوثيين تستهدف الرياض وجدة وصنعاء",
-          "severity": 5
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Emergency Caesarean Rescues Infant After Fatal Israeli Airstrike in Southern Gaza",
-          "title_ar": "غارة إسرائيلية تقتل حاملاً في غزة وإنقاذ جنينها بعملية قيصرية طارئة",
-          "severity": 5
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Houthis Report Dozens Dead in Airstrike as Explosions Rock Aden",
-          "title_ar": "الحوثيون يعلنون مقتل 55 شخصاً في غارة جوية استهدفت سجناً باليمن",
-          "severity": 5
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Lethal Gaza Strikes Dim Hopes of De-escalation Under New Israeli Leadership",
-          "title_ar": "استمرار الغارات على غزة يبدد التفاؤل السياسي بعد التغيير الحكومي الإسرائيلي",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "نتائج التحقيقات الصربية والدولية حول احتمالية وجود عمل تخريبي استخباراتي وراء انفجار مصنع الذخائر.",
-          "en": "Forensic and intelligence outcomes investigating state-sponsored sabotage in the Serbian munitions plant blast."
-        },
-        {
-          "ar": "ردود الفعل الروسية والأوروبية إزاء ضغوط واشنطن لعقد قمة تفاوضية ثنائية في موسكو.",
-          "en": "European and Russian responses to Washington pushing Kyiv toward direct bilateral negotiations in Moscow."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "قد تؤدي ضربات الحوثيين المتجددة إلى جر القوات البحرية الغربية إلى عمليات برية وبحرية واسعة في جنوب البحر الأحمر.",
-          "en": "Renewed Houthi strikes against major Saudi cities may compel expanded direct maritime interdiction operations in the Red Sea.",
-          "confidence": 75
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-14T01:05:35.859Z",
       "tension_index": 78,
@@ -960,6 +894,68 @@
           "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
           "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
           "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T22:08:59.871Z",
+      "tension_index": 84,
+      "tension_delta": -13,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Oil Tanker Attacks Spread Beyond Strait of Hormuz, Fueling Price Rises",
+          "title_ar": "تصاعد الهجمات على ناقلات النفط في مضيق هرمز وارتفاع الأسعار",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Crude prices jump 4% as Gulf tanker attacks escalate tensions",
+          "title_ar": "قفزة بأسعار النفط 4% إثر تصاعد الهجمات على ناقلات النفط بالخليج العربي",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "ECB hikes interest rates further amid energy inflation from Iran conflict",
+          "title_ar": "المركزي الأوروبي يرفع الفائدة وسط صدمة أسعار الطاقة الناجمة عن توترات إيران",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Merchant shipping attacks in the Gulf reach wartime highs",
+          "title_ar": "هجمات السفن التجارية في الخليج تسجل مستويات قياسية غير مسبوقة",
+          "severity": 5
+        },
+        {
+          "location_en": "Brussels",
+          "location_ar": "بروكسل",
+          "title_en": "ICC Unseals Arrest Warrants for Venezuelan Officials",
+          "title_ar": "المحكمة الجنائية الدولية تصدر مذكرات توقيف بحق مسؤولين فنزويليين",
+          "severity": 4
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Tanker War Insurance Costs Surge Following Persian Gulf Attacks",
+          "title_ar": "ارتفاع تكاليف التأمين البحري للناقلات في الخليج العربي",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة استقرار أسواق الطاقة وتأثيرات الهجمات البحرية المستمرة.",
+          "en": "Monitor energy market stability and impacts of ongoing maritime attacks."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة مرتفعة طالما استمرت التهديدات للملاحة.",
+          "en": "Energy market risk premiums remain elevated as long as threats to navigation persist.",
+          "confidence": 80
         }
       ]
     }
