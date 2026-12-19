@@ -1,71 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T14:22:12.463Z",
+  "updated_at": "2026-12-19T19:12:58.831Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-17T07:22:45.510Z",
-      "tension_index": 82,
-      "tension_delta": -13,
-      "active_storylines": [
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Russian attack destroys priceless historical warships in Ukrainian maritime museum",
-          "title_ar": "هجوم روسي يدمر سفنا أثرية تاريخية في متحف بحري بأوكرانيا",
-          "severity": 5
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "World leaders challenge Putin over Ukraine war at G20 Summit",
-          "title_ar": "قادة العالم يواجهون بوتين بشأن حرب أوكرانيا في قمة العشرين",
-          "severity": 5
-        },
-        {
-          "location_en": "Baghdad",
-          "location_ar": "بغداد",
-          "title_en": "Oil prices jump following drone attacks on tankers off Iraq",
-          "title_ar": "ارتفاع أسعار النفط إثر هجمات بمسيرات قرب العراق وتراجع المخزونات",
-          "severity": 5
-        },
-        {
-          "location_en": "Djibouti",
-          "location_ar": "جيبوتي",
-          "title_en": "Tanker Sinks After Attack Off Djibouti, Multiple Casualties Reported",
-          "title_ar": "غرق ناقلة إثر هجوم قبالة جيبوتي وسقوط ضحايا",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Tanker Catches Fire After Hitting Mine East of Strait of Hormuz",
-          "title_ar": "اندلاع حريق بناقلة إثر اصطدامها بلغم شرقي مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Two foreign tankers targeted by drones in Iraqi waters",
-          "title_ar": "استهداف ناقلتين أجنبيتين بمسيرات في المياه العراقية",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة ردود الفعل العسكرية والأمنية لحماية خطوط الملاحة في مضيق هرمز وباب المندب.",
-          "en": "Monitor military and security responses to protect shipping lanes in Hormuz and Bab el-Mandeb."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "احتمال فرض عقوبات دولية جديدة أو إجراءات عسكرية مشددة لحماية ناقلات النفط في الخليج إذا استمرت الهجمات.",
-          "en": "Potential imposition of new international sanctions or reinforced military measures to protect Gulf oil tankers if attacks persist.",
-          "confidence": 80
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-17T15:11:01.351Z",
       "tension_index": 84,
@@ -980,6 +918,82 @@
           "ar": "لجوء مصدري الطاقة الخليجيين إلى تقديم مرونة تسعيرية أو لوجستية غير مسبوقة للحفاظ على حصة السوق الآسيوية في عقود عام الفين وسبعة وعشرين.",
           "en": "Gulf energy exporters will offer logistics or pricing flexibility to retain Asian market share in 2027 term contracts.",
           "confidence": 68
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-19T19:12:58.831Z",
+      "tension_index": 98,
+      "gulf_tension": 98,
+      "tension_delta": 20,
+      "active_storylines": [
+        {
+          "location_en": "Bosporus Strait",
+          "location_ar": "مضيق البوسفور",
+          "title_en": "Romania accuses Russia of drone attacks on three Black Sea ships",
+          "title_ar": "رومانيا تتهم روسيا بشن هجمات بمسيرة على ثلاث سفن تجارية في البحر الأسود",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Hormuz war insurance costs rise for oil tankers after new attacks",
+          "title_ar": "ارتفاع تكاليف تأمين الحرب لناقلات النفط في مضيق هرمز بعد هجمات جديدة",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthis claim strikes on three Saudi power plants amid Sanaa airstrikes",
+          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء سعودية ومقتل سبعة بغارات في صنعاء",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Oil prices jump 4% as attacks escalate on tankers in the Gulf",
+          "title_ar": "أسعار النفط تقفز 4 بالمئة مع تصعيد الهجمات على ناقلات في الخليج",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Gulf shipping attacks hit wartime high with 14 vessels struck",
+          "title_ar": "الهجمات على الملاحة في الخليج تبلغ ذروتها مع استهداف 14 سفينة",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Coalition intercepts drones and ballistic missiles over Saudi Arabia",
+          "title_ar": "التحالف يعترض مسيّرتين وصاروخين باليستيين أطلقهما الحوثيون نحو السعودية",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات مضيق البوسفور (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Bosporus Strait (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات صنعاء (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Sanaa (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }

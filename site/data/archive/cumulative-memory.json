@@ -1,45 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T14:22:12.463Z",
-  "updated_at_ksa": "2026-12-19 05:22 م بتوقيت الرياض",
-  "totalRuns": 16,
+  "updated_at": "2026-12-19T19:12:58.831Z",
+  "updated_at_ksa": "2026-12-19 10:12 م بتوقيت الرياض",
+  "totalRuns": 17,
   "runs": [
-    {
-      "runId": "run-202612151248",
-      "timestampUtc": "2026-12-15T12:48:02.839Z",
-      "timestampKsa": "2026-12-15 03:48 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-15 15:48 KSA",
-      "globalTension": 77,
-      "gulfTension": 89,
-      "tensionDelta": 3,
-      "modelsUsed": [
-        "historical_archive"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "historical_archive",
-      "verifiedCount": 55,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 88,
-      "newEventsCount": 55,
-      "topHotspots": [
-        "مضيق هرمز (S5)",
-        "موسكو (S5)",
-        "كييف (S5)",
-        "الرياض (S5)",
-        "واشنطن (S5)"
-      ],
-      "executiveSummaryAr": "تسارع منحنى التصعيد الميداني والبحري عقب استهداف ناقلة غاز قطرية في مضيق هرمز واعترض صاروخ باليستي فوق العاصمة السعودية الرياض. تتزامن هذه التطورات الخطيرة مع تصريحات أمريكية حادة تشير إلى خيارات هجومية ضد إيران، بينما تهيمن حالة من الاستقطاب على قمة قادة العشرين بشأن الحرب في أوكرانيا وضغوط الرسوم الجمركية.",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612161805",
       "timestampUtc": "2026-12-16T18:05:53.283Z",
@@ -342,14 +306,14 @@
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
-        "pass2": "gemini-helium",
-        "pass3": "gemini-helium"
+        "pass1": null,
+        "pass2": null,
+        "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 91652,
-        "pass2Ms": 50819,
-        "pass3Ms": 57657
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
       "verifiedCount": 54,
@@ -363,48 +327,47 @@
         "تل أبيب (S4)",
         "برلين (S4)"
       ],
-      "executiveSummaryAr": "تُظهر القراءة المدققة ترابطاً مباشراً بين اتساع حرب إيران وأمن الملاحة وتكلفة الطاقة والسياسة النقدية الدولية؛ إذ دفعت ذروة هجمات الناقلات في الخليج وارتفاع تكاليف التأمين الحربي في مضيق هرمز أسعار النفط إلى مكاسب أسبوعية تجاوزت 5% عقب قفزة يومية بنحو 4%، ما أسهم في رفع البنك المركزي الأوروبي أسعار الفائدة مجدداً ودفع ",
-      "deltaSummaryAr": "استقر التقييم المُدقَّق لمؤشر التوتر العالمي عند 78 نقطة ومؤشر الخليج عند 84 نقطة بعد استبعاد الادعاءات غير المسندة وتداخل التغطيات المكررة. ويعكس التقييم بلوغ هجمات الشحن في الخليج ذروتها منذ اندلاع الحرب، وارتفاع تكاليف التأمين الحربي في مضيق هرمز، واتساع الهجمات الحوثية على مرافق الطاقة في السعودية، بالتوازي مع رفع "
-    }
-  ],
-  "lastFiveRuns": [
+      "executiveSummaryAr": "تُظهر القراءة المدققة ترابطاً مباشراً بين اتساع حرب إيران وأمن الملاحة وتكلفة الطاقة والسياسة النقدية الدولية؛ إذ دفعت ذروة هجمات الناقلات في الخليج وارتفاع تكاليف التأمين الحربي في مضيق هرمز أسعار النفط إلى مكاسب أسبوعية تجاوزت 5% عقب قفزة يومية بنحو 4%، ما أسهم في رفع البنك المركزي الأوروبي أسعار الفائدة مجدداً ودفع",
+      "deltaSummaryAr": ""
+    },
     {
-      "runId": "run-202612190141",
-      "timestampUtc": "2026-12-19T01:41:53.300Z",
-      "timestampKsa": "2026-12-19 04:41 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-19 04:41 KSA",
-      "globalTension": 86,
-      "gulfTension": 90,
-      "tensionDelta": 4,
+      "runId": "run-202612191912",
+      "timestampUtc": "2026-12-19T19:12:58.831Z",
+      "timestampKsa": "2026-12-19 10:12 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-19 22:12 KSA",
+      "globalTension": 98,
+      "gulfTension": 98,
+      "tensionDelta": 20,
       "modelsUsed": [
-        "gemini-helium",
-        "gemini-4-hydrogen"
+        "gemini-helium"
       ],
       "passModels": {
-        "pass1": null,
+        "pass1": "gemini-helium",
         "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
+        "pass1Ms": 161542,
+        "pass2Ms": 43183,
+        "pass3Ms": 543
       },
       "apiTierMode": "free_gen4",
-      "verifiedCount": 55,
+      "verifiedCount": 54,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 116,
-      "newEventsCount": 49,
+      "droppedStaleCount": 122,
+      "newEventsCount": 40,
       "topHotspots": [
+        "مضيق البوسفور (S5)",
+        "صنعاء (S5)",
         "مضيق هرمز (S5)",
         "الرياض (S5)",
-        "كييف (S4)",
-        "فرانكفورت (S4)",
-        "واشنطن (S4)"
+        "تل أبيب (S4)"
       ],
-      "executiveSummaryAr": "يسجل مؤشر التوتر العالمي 86 من 100 وتوتر الخليج 90 من 100 في ظل تصاعد التهديدات المباشرة لإمدادات الطاقة والملاحة البحرية. يتصدر المشهد إعلان طهران تعرض أربع ناقلات لانفجارات في مضيق هرمز بالتزامن مع استهداف ناقلة غاز في خليج عُمان، ما دفع أسعار النفط للارتفاع بأكثر من خمسة في المئة ورفع كلفة تأمين مخاطر الحرب. بالتواز",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "يرصد مرصد حالياً 58 تطوراً استراتيجياً موثقاً (6 بؤر حرجة و26 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 98/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور مضيق البوسفور (رومانيا تتهم روسيا بشن هجمات بمسيرة على ثلاث سفن تجارية في البحر الأسود) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأس",
+      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +20 نقطة إلى 98/100 وتوتر الخليج إلى 98/100 مع رصد 58 تطوراً جديداً."
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612190157",
       "timestampUtc": "2026-12-19T01:57:11.065Z",
@@ -526,14 +489,14 @@
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
-        "pass2": "gemini-helium",
-        "pass3": "gemini-helium"
+        "pass1": null,
+        "pass2": null,
+        "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 91652,
-        "pass2Ms": 50819,
-        "pass3Ms": 57657
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
       "verifiedCount": 54,
@@ -547,8 +510,44 @@
         "تل أبيب (S4)",
         "برلين (S4)"
       ],
-      "executiveSummaryAr": "تُظهر القراءة المدققة ترابطاً مباشراً بين اتساع حرب إيران وأمن الملاحة وتكلفة الطاقة والسياسة النقدية الدولية؛ إذ دفعت ذروة هجمات الناقلات في الخليج وارتفاع تكاليف التأمين الحربي في مضيق هرمز أسعار النفط إلى مكاسب أسبوعية تجاوزت 5% عقب قفزة يومية بنحو 4%، ما أسهم في رفع البنك المركزي الأوروبي أسعار الفائدة مجدداً ودفع ",
-      "deltaSummaryAr": "استقر التقييم المُدقَّق لمؤشر التوتر العالمي عند 78 نقطة ومؤشر الخليج عند 84 نقطة بعد استبعاد الادعاءات غير المسندة وتداخل التغطيات المكررة. ويعكس التقييم بلوغ هجمات الشحن في الخليج ذروتها منذ اندلاع الحرب، وارتفاع تكاليف التأمين الحربي في مضيق هرمز، واتساع الهجمات الحوثية على مرافق الطاقة في السعودية، بالتوازي مع رفع "
+      "executiveSummaryAr": "تُظهر القراءة المدققة ترابطاً مباشراً بين اتساع حرب إيران وأمن الملاحة وتكلفة الطاقة والسياسة النقدية الدولية؛ إذ دفعت ذروة هجمات الناقلات في الخليج وارتفاع تكاليف التأمين الحربي في مضيق هرمز أسعار النفط إلى مكاسب أسبوعية تجاوزت 5% عقب قفزة يومية بنحو 4%، ما أسهم في رفع البنك المركزي الأوروبي أسعار الفائدة مجدداً ودفع",
+      "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612191912",
+      "timestampUtc": "2026-12-19T19:12:58.831Z",
+      "timestampKsa": "2026-12-19 10:12 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-19 22:12 KSA",
+      "globalTension": 98,
+      "gulfTension": 98,
+      "tensionDelta": 20,
+      "modelsUsed": [
+        "gemini-helium"
+      ],
+      "passModels": {
+        "pass1": "gemini-helium",
+        "pass2": null,
+        "pass3": null
+      },
+      "passLatencies": {
+        "pass1Ms": 161542,
+        "pass2Ms": 43183,
+        "pass3Ms": 543
+      },
+      "apiTierMode": "free_gen4",
+      "verifiedCount": 54,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 122,
+      "newEventsCount": 40,
+      "topHotspots": [
+        "مضيق البوسفور (S5)",
+        "صنعاء (S5)",
+        "مضيق هرمز (S5)",
+        "الرياض (S5)",
+        "تل أبيب (S4)"
+      ],
+      "executiveSummaryAr": "يرصد مرصد حالياً 58 تطوراً استراتيجياً موثقاً (6 بؤر حرجة و26 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 98/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور مضيق البوسفور (رومانيا تتهم روسيا بشن هجمات بمسيرة على ثلاث سفن تجارية في البحر الأسود) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأس",
+      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +20 نقطة إلى 98/100 وتوتر الخليج إلى 98/100 مع رصد 58 تطوراً جديداً."
     }
   ],
   "openForecasts": [
@@ -923,6 +922,19 @@
       "horizonHours": 48,
       "claim": "لجوء مصدري الطاقة الخليجيين إلى تقديم مرونة تسعيرية أو لوجستية غير مسبوقة للحفاظ على حصة السوق الآسيوية في عقود عام الفين وسبعة وعشرين.",
       "claim_en": "Gulf energy exporters will offer logistics or pricing flexibility to retain Asian market share in 2027 term contracts.",
+      "region": "mena",
+      "confidence": 68,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261219-179609d5",
+      "createdAtUtc": "2026-12-19T19:09:21.276Z",
+      "createdAtKsa": "2026-12-19 22:09 KSA",
+      "horizonHours": 48,
+      "claim": "استمرار تسعير الأسواق في تل أبيب لعلاوة المخاطر الجيوسياسية والتضخم خلال الـ48 ساعة القادمة.",
+      "claim_en": "Markets in Tel Aviv continue pricing geopolitical risk premiums over the next 48 hours.",
       "region": "mena",
       "confidence": 68,
       "status": "PENDING",
@@ -1502,51 +1514,26 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261219-179609d5",
+      "createdAtUtc": "2026-12-19T19:09:21.276Z",
+      "createdAtKsa": "2026-12-19 22:09 KSA",
+      "horizonHours": 48,
+      "claim": "استمرار تسعير الأسواق في تل أبيب لعلاوة المخاطر الجيوسياسية والتضخم خلال الـ48 ساعة القادمة.",
+      "claim_en": "Markets in Tel Aviv continue pricing geopolitical risk premiums over the next 48 hours.",
+      "region": "mena",
+      "confidence": 68,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
   "gradedForecastsCount": 15,
   "forecastAccuracyPct": 70,
-  "baseline7dGlobal": 81,
-  "baseline7dGulf": 93,
+  "baseline7dGlobal": 82,
+  "baseline7dGulf": 94,
   "seenFingerprints": [
-    "40a958bde01ec7e3",
-    "de441c4ced1c4ce1",
-    "81af462ea34eb125",
-    "225e5bcd7be830b1",
-    "e98ffa1a36b6af77",
-    "4e97614a1cf7bab2",
-    "e600a268b85cfa67",
-    "89b8680dc94fba78",
-    "f041e371689a84d5",
-    "1118f5e9bf5c0aa9",
-    "44613618df672610",
-    "5e8778ce1d3549a5",
-    "6f7a5f7fa1277502",
-    "11efd7c2f3488318",
-    "c9403c18edd507b7",
-    "6b43d8fe38336b46",
-    "fbcbeb8260623d46",
-    "a73bc3e59146f958",
-    "cdb4ba47cc3501c7",
-    "4f5ec31c4c6945b7",
-    "8053e64314008aac",
-    "2f87ff83893a068e",
-    "121408cc30719ea5",
-    "3fd813cb88ba000d",
-    "70e7ea0ec077d4b6",
-    "6559f2b8b034ceb2",
-    "3d0d972ccec5c2a5",
-    "db9728c934bf451e",
-    "1676e281c735d34b",
-    "3bb9c106de9ac01e",
-    "4db43d4301338886",
-    "b9a269b3e0b3d6fd",
-    "22803dfb57cdebae",
-    "cdc38f7f4f6257c6",
-    "66aa4654f8ea659d",
-    "373b9bb67e44ab41",
-    "63ef2aa3a4d75411",
-    "3992f18d782f4475",
     "20768842c626935c",
     "6cf260bd19f5ddd4",
     "37a345dfe41c61de",
@@ -1566,6 +1553,7 @@
     "b04f872a5fb85271",
     "7bbeb723d69e0238",
     "f794b4e77cb5710a",
+    "da94e9f39857e077",
     "69a6df16ac78bc44",
     "8656c51d503a9756",
     "7998d580ab650570",
@@ -1727,19 +1715,23 @@
     "1d06ae69f875982b",
     "632e934675f3d0ec",
     "1dc482351e0a0d48",
+    "77fd7c0dd411f10f",
     "57bc839ee253f9ba",
     "cf5407b7508cf240",
     "8fbbf0f924355580",
     "3f7565e94bff3811",
     "d34a7379acb68cec",
+    "4b918b4ce3f094b6",
     "9f16f50a352284ad",
     "1ac9ec37ec6290a7",
     "a7dc4c269bb8fd44",
     "f1d912fb19346297",
     "e6faa9d6a677e7ad",
+    "3617758604975259",
     "ca15ab2afdaab417",
     "ecbfbf2ede0cc190",
     "4fdc0f44d0aa6e23",
+    "9a0bd79e12717ec4",
     "4eabfd4125776d3a",
     "cef1c1955d90f361",
     "98847b7ac4ea7112",
@@ -1760,13 +1752,16 @@
     "25d4f8030447bdd4",
     "a40e1b0eb075e08a",
     "9010094a7c5336a4",
+    "55a8c9709cbe3add",
     "8209d87d61e059d9",
     "25559470bc53f1cd",
     "20239d76862549cb",
     "081fcb08c88262e9",
     "3d273547408cb480",
     "798051993e92944f",
+    "4e296387f7fa8b52",
     "b771ae0fb59097df",
+    "cb2fe7d5f6b06d92",
     "5ab0fa693be51393",
     "a58156f65fa8f3cc",
     "f1096bf13b4f71f1",
@@ -1776,20 +1771,26 @@
     "a8e6802b944f8ce7",
     "dae1f95380e2b785",
     "aebade79a20a48ac",
+    "66fe4e7f7d20797a",
     "b7b9a3f476b05f13",
     "bd792174748f4726",
+    "03c262bafcb479bc",
     "2ad545c259d8d4ca",
     "7b4ebae99252f028",
+    "a5a6cbb2a5754a7f",
     "57b16c01879799f0",
     "8d90cb0cd4452515",
     "e219a217e67d357b",
+    "6ec1c9486425bf0e",
     "53337c52b183f837",
     "6999232ba6280f53",
     "6003c8caa72fc362",
     "91a6e7b700c2565a",
     "ac6910ff479af599",
     "c3172d2404ffec0c",
+    "a738d6c38498dedb",
     "8955343b28d80590",
+    "12e8c152ce797672",
     "eb91863ef7a561e2",
     "dd45188d1320020b",
     "ef35d55ffaaac7f9",
@@ -1801,33 +1802,57 @@
     "8d20ec92c01fe7df",
     "3058e4cad628172e",
     "de64331cc9b78430",
+    "9648ec0228bc346e",
     "e4790b811870246b",
+    "f51eb4090f9c3948",
     "09b8537f4d2573c6",
+    "db9f394f0fce9bbb",
     "590e71e80a7ef4f8",
     "929ea476cb327219",
     "6b3d44f51637f2d7",
     "fbe84621710df30f",
     "8612187e988b37ad",
-    "304879caac6e5e49"
+    "5e91ae8752454387",
+    "c065c7813ffd908a",
+    "304879caac6e5e49",
+    "76c09a0a35fd6caf",
+    "63956f08317fc8b6",
+    "8721e660af242d2d",
+    "7032ed214a837fd5",
+    "2a3886b07e6ff79c",
+    "25ef29b15bd8d7f7",
+    "d81ef212a7e563ec",
+    "f16f623a1f6c5a61",
+    "0606e729e8e5592c",
+    "4e50976ad969b432",
+    "240df8d657116542",
+    "660c6c22110bbc36",
+    "12768ae3eccc5e5b",
+    "a63f972aaa449187",
+    "a1aec7416dfda9db",
+    "353f1f096962c795",
+    "1fcc8dee71aaf7bf",
+    "5e1d252c570426cc",
+    "4443c1936ad07f27"
   ],
   "activeDossiers": [
-    "الرياض",
     "تل أبيب",
-    "طوكيو",
+    "الرياض",
+    "واشنطن",
     "غزة",
-    "نيودلهي",
+    "كييف",
     "بكين",
-    "موسكو",
-    "القدس"
+    "طوكيو",
+    "مضيق البوسفور"
   ],
   "stats": {
-    "runsCount": 16,
-    "eventsLedgerCount": 827,
-    "forecastsCount": 44,
+    "runsCount": 17,
+    "eventsLedgerCount": 866,
+    "forecastsCount": 45,
     "gradedForecastsCount": 15,
     "verifiedForecasts": 7,
     "partialForecasts": 7,
     "refutedForecasts": 1,
-    "pendingForecasts": 29
+    "pendingForecasts": 30
   }
 }
