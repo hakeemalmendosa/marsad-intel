@@ -1,80 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T01:57:11.065Z",
+  "updated_at": "2026-12-19T08:03:27.373Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-16T06:39:08.802Z",
-      "tension_index": 79,
-      "tension_delta": 2,
-      "active_storylines": [
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "Trump envoys decline to state position on Russia's invasion of Ukraine",
-          "title_ar": "مبعوثا ترامب يتجنبان الإفصاح عن الموقف من الغزو الروسي لأوكرانيا",
-          "severity": 5
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Gaza baby taken off ventilator amid severe hospital fuel crisis",
-          "title_ar": "فصل رضيع غزي عن جهاز التنفس وسط أزمة وقود حادة بالمستشفيات",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iran takes concrete steps to break US naval blockade",
-          "title_ar": "إيران تعلن اتخاذ خطوات لكسر الحصار البحري الأمريكي",
-          "severity": 5
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "UK political row erupts over stance on Russia at G20",
-          "title_ar": "جدل بريطاني واسع حول موقف حزب الع Labour من روسيا",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Qatari LNG tanker damaged in Strait of Hormuz attacks",
-          "title_ar": "تضرر ناقلة غاز قطرية جراء هجمات في مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Brussels",
-          "location_ar": "بروكسل",
-          "title_en": "ICC urges EU to protect it from looming US sanctions",
-          "title_ar": "المحكمة الجنائية الدولية تطالب الاتحاد الأوروبي بحمايتها من العقوبات الأمريكية",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "رصد قواعد الاشتباك التي سيعتمدها الأسطول الخامس الأمريكي رداً على تحركات إيران لكسر الحصار.",
-          "en": "Monitoring Fifth Fleet rules of engagement in response to Iranian blockade-breaking maneuvers."
-        },
-        {
-          "ar": "متابعة مؤشرات أسعار عقود الغاز الآسيوية والأوروبية إثر تضرر ناقلة الغاز القطرية.",
-          "en": "Tracking Asian and European spot LNG contract spreads following the Qatari tanker damage."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "احتمال إقدام واشنطن وحلفائها على تفعيل تحالف مرافقة عسكرية لحماية ناقلات النفط والغاز في هرمز.",
-          "en": "Likelihood of the US and coalition partners establishing an armed maritime escort corridor in Hormuz.",
-          "confidence": 82
-        },
-        {
-          "ar": "احتمال تصاعد المعارك البرية في جنوب اليمن باتجاه عدن بدعم حوثي لتقويض المسارات الاقتصادية الإقليمية.",
-          "en": "Risk of renewed Houthi ground offensive toward Aden threatening southern maritime and economic nodes.",
-          "confidence": 74
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-16T18:05:53.283Z",
       "tension_index": 96,
@@ -977,6 +906,82 @@
           "ar": "قد يستغل الفاعلون الإقليميون والدوليون تعثر التشريعات الأمريكية والضغوط التضخمية الأوروبية لانتزاع تنازلات تفاوضية في ملفات الشرق الأوسط وأوكرانيا.",
           "en": "Regional and rival powers may leverage U.S. legislative deadlock and European energy inflation to extract bargaining concessions across Middle East and Ukraine tracks.",
           "confidence": 69
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-19T08:03:27.373Z",
+      "tension_index": 78,
+      "gulf_tension": 84,
+      "tension_delta": -6,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Hormuz War Insurance Costs Surge as Attacks on Tankers Widen",
+          "title_ar": "ارتفاع تكاليف التأمين الحربي للناقلات في مضيق هرمز مع اتساع الهجمات الإيرانية",
+          "severity": 4
+        },
+        {
+          "location_en": "Seoul",
+          "location_ar": "سيول",
+          "title_en": "Trump threatens US troop withdrawal from South Korea without cost-sharing deal",
+          "title_ar": "ترامب يهدد بسحب القوات الأمريكية من كوريا الجنوبية دون اتفاق تجاري وعسكري",
+          "severity": 4
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "US approves $6 billion in arms sales to Israel",
+          "title_ar": "الولايات المتحدة توافق على مبيعات أسلحة بقيمة 6 مليارات دولار لإسرائيل",
+          "severity": 4
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis Strike Second Power Facility in Saudi Jazan Region in Three Days",
+          "title_ar": "الحوثيون يهاجمون محطة كهرباء ثانية في جازان خلال ثلاثة أيام",
+          "severity": 4
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Ukraine Attacks Kerch Rail Bridge Linking Russia and Annexed Crimea",
+          "title_ar": "أوكرانيا تهاجم جسر كيرتش للسكك الحديدية الرابط بين روسيا وشبه جزيرة القرم",
+          "severity": 4
+        },
+        {
+          "location_en": "Frankfurt",
+          "location_ar": "فرانكفورت",
+          "title_en": "ECB raises interest rates again amid Iran war-driven energy inflation",
+          "title_ar": "البنك المركزي الأوروبي يرفع أسعار الفائدة مجدداً وسط تضخم الطاقة المرتبط بحرب إيران",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مآلات المرحلة الثانية من اتفاق وقف إطلاق النار في غزة في ظل استمرار القصف وصفقة الأسلحة الأمريكية لإسرائيل.",
+          "en": "Viability of Phase Two of the Gaza ceasefire amid continued strikes and the $6B US arms sale to Israel."
+        },
+        {
+          "ar": "احتمال تفعيل تحالف مرافقة بحرية مسلحة أو مناطق اعتراض في الخليج وبحر العرب بعد ارتفاع الهجمات إلى أربع عشرة سفينة.",
+          "en": "Potential launch of armed naval escorts or interdiction zones in the Gulf and Arabian Sea after 14 vessels were struck."
+        },
+        {
+          "ar": "التصعيد العسكري المحتمل على حدود إثيوبيا والسودان وتداعيات التحذير الياباني من زلزال ضخم على سلاسل الإمداد الآسيوية.",
+          "en": "Border military build-up between Ethiopia and Sudan and potential supply-chain impacts of Japan's week-long megaquake advisory."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "ارتفاع وتيرة الضربات الحوثية على منشآت الطاقة السعودية قد يدفع الرياض وواشنطن لتوسيع منظومة الدفاع الجوي والبحري المشترك في البحر الأحمر والخليج.",
+          "en": "Repeated Houthi strikes on Saudi energy sites may push Riyadh and Washington to expand integrated maritime and air defense coordination.",
+          "confidence": 78
+        },
+        {
+          "ar": "ربط ترامب بقاء القوات الأمريكية في كوريا الجنوبية بالعجز التجاري قد يعزز توجه طوكيو وسيول نحو تطوير قدرات ردع ذاتية أسرع.",
+          "en": "Trump linking US troop presence in South Korea to trade deficits may accelerate independent deterrence investments in Seoul and Tokyo.",
+          "confidence": 72
         }
       ]
     }
