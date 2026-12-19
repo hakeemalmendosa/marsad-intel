@@ -1,84 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T08:03:27.373Z",
+  "updated_at": "2026-12-19T11:59:45.580Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-16T18:05:53.283Z",
-      "tension_index": 96,
-      "tension_delta": 17,
-      "active_storylines": [
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Israeli Artillery Fire Kills Peacekeepers and Wounds Others in Syria",
-          "title_ar": "قصف مدفعي إسرائيلي يقتل عناصر من حفظ السلام ويصيب آخرين في سوريا",
-          "severity": 5
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "G20 Summit Exposes Deep Divisions Between Trump and Europe Over Russia",
-          "title_ar": "قمة العشرين تكشف عن ان عميقة بين ترامب وأوروبا بشأن روسيا",
-          "severity": 5
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Palestinian Twins Die in Gaza Due to Severe Shortages Amid Blockade",
-          "title_ar": "وفاة توأم فلسطيني في غزة بسبب نقص الموارد الطبية والحصار",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iranian Official Warns of Attacks on US Ships Enforcing Blockade",
-          "title_ar": "مسؤول إيراني يحذر من استهداف السفن الأمريكية التي تفرض الحصار",
-          "severity": 5
-        },
-        {
-          "location_en": "Paris",
-          "location_ar": "باريس",
-          "title_en": "Macron Backs Zelensky in Rebuke to Trump, Touts Missile Progress",
-          "title_ar": "ماكرون يدعم زيلينسكي وينتقد موقف ترامب بشأن الدفاع الصاروخي",
-          "severity": 5
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Hamas Official's Son Killed in Israeli Strike in Central Gaza",
-          "title_ar": "مقتل نجل مسؤول بارز في حماس جراء غارة إسرائيلية وسط غزة",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات تل أبيب (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Tel Aviv (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات موسكو (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Moscow (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات غزة (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Gaza (geopolitics) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-17T00:18:35.453Z",
       "tension_index": 95,
@@ -981,6 +906,78 @@
         {
           "ar": "ربط ترامب بقاء القوات الأمريكية في كوريا الجنوبية بالعجز التجاري قد يعزز توجه طوكيو وسيول نحو تطوير قدرات ردع ذاتية أسرع.",
           "en": "Trump linking US troop presence in South Korea to trade deficits may accelerate independent deterrence investments in Seoul and Tokyo.",
+          "confidence": 72
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-19T11:59:45.580Z",
+      "tension_index": 79,
+      "gulf_tension": 85,
+      "tension_delta": 1,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Hormuz War Insurance Costs Rise After Wave of Vessel Attacks",
+          "title_ar": "ارتفاع تكاليف تأمين الحرب للناقلات في مضيق هرمز بعد موجة هجمات",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Clashes in Taiz and Marib Amid Airstrikes on Sanaa and Hodeidah",
+          "title_ar": "معارك في تعز ومأرب وغارات جوية تستهدف صنعاء والحديدة",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis Attack Second Power Facility in Saudi Arabia's Jazan",
+          "title_ar": "هجوم حوثي يستهدف محطة كهرباء ثانية في جازان خلال ثلاثة أيام",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Ukrainian Drones Attack Kerch Rail Bridge Linking Crimea to Russia",
+          "title_ar": "هجوم أوكراني بمسيرات يستهدف جسر السكك الحديدية في كيرتش",
+          "severity": 5
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Eisenkot rules out Israeli withdrawal from Gaza in foreseeable future",
+          "title_ar": "آيزنكوت يؤكد عدم الانسحاب من غزة في المستقبل المنظور",
+          "severity": 4
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Syria and Nepal Demand Accountability Over Israeli Strike on UNDOF",
+          "title_ar": "سوريا ونيبال تطالبان بتحقيق دولي في قصف إسرائيلي استهدف الأندوف",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "احتمال إعلان تحالف بحري مسلح بقيادة واشنطن أو برلين لمرافقة الناقلات في هرمز وباب المندب.",
+          "en": "Potential announcement of a US- or European-led armed maritime escort mission in Hormuz and Bab el-Mandeb."
+        },
+        {
+          "ar": "تداعيات تعثر قانون الدفاع الأمريكي في الكونغرس على تمويل عمليات الشرق الأوسط وقيود أشباه الموصلات على الصين.",
+          "en": "Impact of the stalled US defense bill on Middle East funding and China semiconductor export controls."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "استمرار إغلاق مضيق هرمز فعلياً بارتفاع كلفة التأمين سيجبر المشترين الآسيويين على تسريع عقود الطاقة البديلة عبر الممر الأمريكي التركي أو الإمدادات الروسية.",
+          "en": "De facto insurance-driven disruption in Hormuz will push Asian buyers toward alternative corridors or discounted non-Gulf supplies.",
+          "confidence": 76
+        },
+        {
+          "ar": "تراكم الاحتجاجات المؤيدة لنتنياهو في تل أبيب قد يدفع حكومة آيزنكوت لتجنب أي تنازلات ميدانية في غزة والضفة على المدى القصير.",
+          "en": "Escalating Netanyahu-backed protests in Tel Aviv will constrain Eisenkot's government from making near-term concessions in Gaza or the West Bank.",
           "confidence": 72
         }
       ]
