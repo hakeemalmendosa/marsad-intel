@@ -1,84 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T01:36:12.047Z",
+  "updated_at": "2026-12-19T01:41:53.300Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-14T15:48:29.013Z",
-      "tension_index": 74,
-      "tension_delta": -4,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Iran claims oil tankers hit by naval mines in Strait of Hormuz, US denies",
-          "title_ar": "إيران تعلن إصابة ناقلات نفط بألغام بحرية في مضيق هرمز وواشنطن تنفي",
-          "severity": 5
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "GCC denounces Houthi military escalation in Taiz",
-          "title_ar": "مجلس التعاون الخليجي يدين التصعيد العسكري الحوثي في تعز",
-          "severity": 5
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Gaza baby saved by emergency C-section after airstrike kills mother",
-          "title_ar": "إنقاذ جنين بعملية قيصرية بعد مقتل والدته بغارة إسرائيلية في غزة",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Renewed clashes in Taiz and airstrikes hit multiple Yemeni provinces",
-          "title_ar": "تجدد المواجهات في تعز وغارات جوية تطال عدة محافظات يمنية",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "EU imposes sanctions on Iranian officers over cyberattacks",
-          "title_ar": "الاتحاد الأوروبي يفرض عقوبات على ضباط إيرانيين بسبب هجمات سيبرانية",
-          "severity": 4
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "UK accuses Russia of cyberattack on energy sector",
-          "title_ar": "بريطانيا تتهم روسيا بشن هجوم سيبراني على قطاع الطاقة",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات صنعاء (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Sanaa (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات تل أبيب (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Tel Aviv (geopolitics) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-15T12:48:02.839Z",
       "tension_index": 77,
@@ -954,6 +879,82 @@
         {
           "ar": "مراقبة تطورات بروكسل (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
           "en": "Monitor Brussels (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-19T01:41:53.300Z",
+      "tension_index": 86,
+      "gulf_tension": 90,
+      "tension_delta": 4,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Oil surges over 5% as Iran reports explosions on four tankers in Hormuz",
+          "title_ar": "ارتفاع النفط بأكثر من 5% بعد إعلان إيران تعرض أربع ناقلات لانفجارات في هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis Target Saudi Energy Facilities as US Tightens Sanctions on Iran",
+          "title_ar": "الحوثيون يستهدفون منشآت طاقة في السعودية وواشنطن تشدد العقوبات على طهران",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Saudi-Led Coalition Intercepts Houthi Drones and Missiles Amid UN Taiz Warning",
+          "title_ar": "التحالف يعترض مسيّرتين وصاروخين باليستيين باتجاه السعودية وتحذير أممي في تعز",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Ukraine attacks Kerch rail bridge linking Crimea to Russia",
+          "title_ar": "أوكرانيا تهاجم جسر كيرتش للسكك الحديدية الرابط بين القرم وروسيا",
+          "severity": 4
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "US defense bill stalls over Iran war, putting China chip curbs at risk",
+          "title_ar": "تعثر مشروع قانون الدفاع الأمريكي بسبب حرب إيران يهدد قيود الرقائق ضد الصين",
+          "severity": 4
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "US imposes sanctions on Cuban officials and entities amid military planning",
+          "title_ar": "الولايات المتحدة تفرض عقوبات على أفراد وكيانات مرتبطة بالحكومة الكوبية",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات كييف (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Kyiv (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات الرياض (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (energy) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [
