@@ -1,75 +1,9 @@
 {
   "schema_version": "2.2.0",
-  "updated_at": "2026-12-18T22:08:59.871Z",
+  "updated_at": "2026-12-19T01:24:19.249Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-14T01:05:35.859Z",
-      "tension_index": 78,
-      "tension_delta": 2,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "US and Iran clash over reports of tankers hitting mines in Strait of Hormuz",
-          "title_ar": "تضارب أمريكي إيراني بشأن اصطدام ناقلات بألغام في مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Military escalation and clashes between Saudi Arabia and Houthis",
-          "title_ar": "تصعيد عسكري ومواجهات بين السعودية والحوثيين",
-          "severity": 5
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Baby saved by C-section after Israeli airstrike in Gaza",
-          "title_ar": "إنقاذ رضيع بعملية قيصرية بعد غارة إسرائيلية بغزة",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Mutual military escalation and strikes target vital regional facilities",
-          "title_ar": "تصعيد عسكري متبادل وغارات تستهدف منشآت حيوية بالمنطقة",
-          "severity": 5
-        },
-        {
-          "location_en": "Miami",
-          "location_ar": "ميامي",
-          "title_en": "Israeli Prime Minister expected to meet Trump in Florida",
-          "title_ar": "توقعات بلقاء رئيس الوزراء الإسرائيلي مع ترامب في فلوريدا",
-          "severity": 4
-        },
-        {
-          "location_en": "Los Angeles",
-          "location_ar": "لوس أنجلوس",
-          "title_en": "Nithya Raman sworn in as Los Angeles mayor",
-          "title_ar": "تنصيب نيثيا رامان عمدة لمدينة لوس أنجلوس",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "طبيعة الرد العسكري الأمريكي والدولي على حوادث استهداف ناقلات النفط في مضيق هرمز.",
-          "en": "Operational parameters of prospective US and coalition maritime interdiction following Hormuz mine strikes."
-        },
-        {
-          "ar": "القدرة على صياغة حد أدنى من التوافق الدبلوماسي لبيان قمة العشرين الختامي في ميامي.",
-          "en": "Final negotiations determining whether G20 delegates avert a total collapse of the joint communiqué."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "قد تجبر حوادث تلغيم مضيق هرمز واشنطن وحلفاءها على تدشين عملية حراسة بحرية عسكرية موازية لحماية ممرات تصدير النفط الخام.",
-          "en": "Hormuz tanker mining incidents will likely compel Washington and allies to launch an expanded naval escort operation across the Gulf.",
-          "confidence": 82
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-14T15:48:29.013Z",
       "tension_index": 74,
@@ -942,6 +876,68 @@
           "location_ar": "مضيق هرمز",
           "title_en": "Tanker War Insurance Costs Surge Following Persian Gulf Attacks",
           "title_ar": "ارتفاع تكاليف التأمين البحري للناقلات في الخليج العربي",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة استقرار أسواق الطاقة وتأثيرات الهجمات البحرية المستمرة.",
+          "en": "Monitor energy market stability and impacts of ongoing maritime attacks."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة مرتفعة طالما استمرت التهديدات للملاحة.",
+          "en": "Energy market risk premiums remain elevated as long as threats to navigation persist.",
+          "confidence": 80
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-19T01:24:19.249Z",
+      "tension_index": 72,
+      "tension_delta": -12,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Iranian military escalation and tanker attacks in Strait of Hormuz",
+          "title_ar": "تصعيد عسكري إيراني واستهداف ناقلات النفط في مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Oil prices surge 4% as Iran escalates attacks on Middle East tankers",
+          "title_ar": "ارتفاع أسعار النفط بنسبة 4% مع تصاعد الهجمات الإيرانية على الناقلات في الخليج",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthi attacks hit Saudi energy sites as US tightens sanctions on Tehran",
+          "title_ar": "استهداف منشآت طاقة سعودية وعقوبات أمريكية جديدة على طهران",
+          "severity": 5
+        },
+        {
+          "location_en": "London",
+          "location_ar": "لندن",
+          "title_en": "Mauritius agrees roadmap with UK on Chagos Islands",
+          "title_ar": "موريشيوس تتفق مع بريطانيا على خارطة طريق بشأن جزر تشاگوس",
+          "severity": 4
+        },
+        {
+          "location_en": "Brussels",
+          "location_ar": "بروكسل",
+          "title_en": "ICC seeks arrest of Venezuelan officials for crimes against humanity",
+          "title_ar": "المحكمة الجنائية الدولية تسعى لاعتقال مسؤولين فنزويليين",
+          "severity": 4
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Mariner war insurance costs surge for Persian Gulf tankers",
+          "title_ar": "ارتفاع رسوم التأمين البحري للناقلات في الخليج العربي",
           "severity": 4
         }
       ],
