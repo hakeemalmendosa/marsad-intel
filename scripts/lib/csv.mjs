@@ -37,16 +37,32 @@ export function eventsToCsv(events) {
     "summary_en",
     "source_count",
     "sources",
-    "primary_url"
+    "primary_url",
+    "source_tier",
+    "published_at_ksa",
+    "age_minutes",
+    "corroboration_count",
+    "is_new_since_last_run",
+    "fingerprint"
   ];
 
   const rows = [headers.map(sanitizeCsvCell).join(",")];
   for (const ev of events || []) {
     const sourceNames = (ev.sources || []).map((s) => s.source_en || s.source_ar).join(" | ");
-    const primaryUrl = ev.sources?.[0]?.url || "";
+    const primaryUrl = ev.sourceUrl || ev.sources?.[0]?.url || "";
+    const corroborationCount =
+      ev.corroborationCount ?? ev.source_count ?? (ev.sources?.length ?? 0);
+    const sourceTier = ev.sourceTier || ev.sources?.[0]?.sourceTier || "T2";
+    const publishedAtKsa = ev.publishedAtKsa || "";
+    const ageMinutes =
+      ev.ageMinutes !== undefined && ev.ageMinutes !== null ? ev.ageMinutes : "";
+    const isNew =
+      ev.isNewSinceLastRun === undefined ? "" : ev.isNewSinceLastRun ? "true" : "false";
+    const fingerprint = ev.fingerprint || "";
+
     const row = [
       ev.id,
-      ev.published_at,
+      ev.publishedAtUtc || ev.published_at,
       ev.severity,
       ev.category,
       ev.region,
@@ -58,9 +74,15 @@ export function eventsToCsv(events) {
       ev.title_en,
       ev.summary_ar,
       ev.summary_en,
-      ev.source_count || (ev.sources?.length ?? 0),
+      ev.source_count || corroborationCount,
       sourceNames,
-      primaryUrl
+      primaryUrl,
+      sourceTier,
+      publishedAtKsa,
+      ageMinutes,
+      corroborationCount,
+      isNew,
+      fingerprint
     ];
     rows.push(row.map(sanitizeCsvCell).join(","));
   }

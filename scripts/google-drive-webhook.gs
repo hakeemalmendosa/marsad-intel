@@ -1,7 +1,12 @@
 /**
- * Marsad Intel (مرصد) — Optional Personal Google Drive Webhook (Google Apps Script)
+ * Marsad Intel v3.0 (مرصد) — Optional Personal Google Drive Webhook (Google Apps Script)
  *
  * Zero-cost background sync running under your personal Google account (avoids Service Account 0GB quota limits).
+ *
+ * Behavior:
+ *   - Cumulative ledgers & memory (.csv, .json, .md) overwrite cleanly in root "Marsad Intel/" folder.
+ *   - Visual & executive snapshots (.xlsx, .png) overwrite in root "Marsad Intel/" AND save timestamped
+ *     snapshots into "Marsad Intel/Archive/" (auto-pruned after 30 days).
  *
  * Setup (60 seconds):
  *   1. Open https://script.google.com -> New project -> paste this file.
@@ -27,6 +32,14 @@ function overwriteFile_(folder, filename, blob) {
     existing.next().setTrashed(true);
   }
   return folder.createFile(blob.setName(filename));
+}
+
+function shouldArchiveSnapshot_(item) {
+  if (typeof item.archive === "boolean") {
+    return item.archive;
+  }
+  var lower = String(item.name || "").toLowerCase();
+  return lower.endsWith(".xlsx") || lower.endsWith(".png");
 }
 
 function pruneOldArchiveFiles_(archiveFolder, days) {
@@ -64,21 +77,28 @@ function doPost(e) {
     for (var i = 0; i < files.length; i++) {
       var item = files[i];
       if (!item.name || !item.base64 || !item.mimeType) continue;
+
       var bytes = Utilities.base64Decode(item.base64);
       var latestBlob = Utilities.newBlob(bytes, item.mimeType, item.name);
       var latestFile = overwriteFile_(rootFolder, item.name, latestBlob);
 
-      var archiveName = stamp + "_" + item.name;
-      var archiveBlob = Utilities.newBlob(bytes, item.mimeType, archiveName);
-      var archiveFile = archiveFolder.createFile(archiveBlob);
-
-      uploaded.push({
+      var entry = {
         name: item.name,
         latestId: latestFile.getId(),
         latestUrl: latestFile.getUrl(),
-        archiveName: archiveName,
-        archiveId: archiveFile.getId()
-      });
+        archived: false
+      };
+
+      if (shouldArchiveSnapshot_(item)) {
+        var archiveName = stamp + "_" + item.name;
+        var archiveBlob = Utilities.newBlob(bytes, item.mimeType, archiveName);
+        var archiveFile = archiveFolder.createFile(archiveBlob);
+        entry.archived = true;
+        entry.archiveName = archiveName;
+        entry.archiveId = archiveFile.getId();
+      }
+
+      uploaded.push(entry);
     }
 
     var pruned = pruneOldArchiveFiles_(archiveFolder, ARCHIVE_RETENTION_DAYS);

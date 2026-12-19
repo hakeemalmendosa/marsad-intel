@@ -1,6 +1,6 @@
 {
-  "schema_version": "2.2.0",
-  "updated_at": "2026-12-19T01:24:19.249Z",
+  "schema_version": "3.0.0",
+  "updated_at": "2026-12-19T01:36:12.047Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
@@ -894,64 +894,78 @@
       ]
     },
     {
-      "timestamp": "2026-12-19T01:24:19.249Z",
-      "tension_index": 72,
-      "tension_delta": -12,
+      "timestamp": "2026-12-19T01:36:12.047Z",
+      "tension_index": 82,
+      "gulf_tension": 90,
+      "tension_delta": -2,
       "active_storylines": [
         {
           "location_en": "Strait of Hormuz",
           "location_ar": "مضيق هرمز",
-          "title_en": "Iranian military escalation and tanker attacks in Strait of Hormuz",
-          "title_ar": "تصعيد عسكري إيراني واستهداف ناقلات النفط في مضيق هرمز",
+          "title_en": "Oil gains more than 5% this week as Iranian tanker attacks spread beyond Strait of Hormuz",
+          "title_ar": "إيران.. طهران تعلن اشتعال ناقلة نفط شرق هرمز ومشاورات إقليمية لخفض التصعيد",
           "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Oil prices surge 4% as Iran escalates attacks on Middle East tankers",
-          "title_ar": "ارتفاع أسعار النفط بنسبة 4% مع تصاعد الهجمات الإيرانية على الناقلات في الخليج",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthi attacks hit Saudi energy sites as US tightens sanctions on Tehran",
-          "title_ar": "استهداف منشآت طاقة سعودية وعقوبات أمريكية جديدة على طهران",
-          "severity": 5
-        },
-        {
-          "location_en": "London",
-          "location_ar": "لندن",
-          "title_en": "Mauritius agrees roadmap with UK on Chagos Islands",
-          "title_ar": "موريشيوس تتفق مع بريطانيا على خارطة طريق بشأن جزر تشاگوس",
-          "severity": 4
-        },
-        {
-          "location_en": "Brussels",
-          "location_ar": "بروكسل",
-          "title_en": "ICC seeks arrest of Venezuelan officials for crimes against humanity",
-          "title_ar": "المحكمة الجنائية الدولية تسعى لاعتقال مسؤولين فنزويليين",
-          "severity": 4
         },
         {
           "location_en": "Strait of Hormuz",
           "location_ar": "مضيق هرمز",
-          "title_en": "Mariner war insurance costs surge for Persian Gulf tankers",
-          "title_ar": "ارتفاع رسوم التأمين البحري للناقلات في الخليج العربي",
+          "title_en": "Hormuz War Insurance Costs Rise After Latest Wave of Attacks",
+          "title_ar": "مضيق هرمز: Hormuz War Insurance Costs Rise After Latest Wave of Attacks",
+          "severity": 5
+        },
+        {
+          "location_en": "Brussels",
+          "location_ar": "بروكسل",
+          "title_en": "'We need a shield for our operations in the EU': International Criminal Court judge Guillou",
+          "title_ar": "بروكسل: 'We need a shield for our operations in the EU': International Criminal Court judge Guillou",
+          "severity": 4
+        },
+        {
+          "location_en": "London",
+          "location_ar": "لندن",
+          "title_en": "Mauritius says has agreed ‘roadmap’ with UK on Chagos Islands",
+          "title_ar": "لندن: Mauritius says has agreed ‘roadmap’ with UK on Chagos Islands",
+          "severity": 4
+        },
+        {
+          "location_en": "Berlin",
+          "location_ar": "برلين",
+          "title_en": "Germany calls for 'safe sea routes' amid Ukraine, Iran wars",
+          "title_ar": "برلين: Germany calls for 'safe sea routes' amid Ukraine, Iran wars",
+          "severity": 4
+        },
+        {
+          "location_en": "Addis Ababa",
+          "location_ar": "أديس أبابا",
+          "title_en": "G7 urges 'de-escalation' after reported troop build-up on Ethiopia-Sudan border",
+          "title_ar": "أديس أبابا: G7 urges 'de-escalation' after reported troop build-up on Ethiopia-Sudan border",
           "severity": 4
         }
       ],
       "watchpoints": [
         {
-          "ar": "مراقبة استقرار أسواق الطاقة وتأثيرات الهجمات البحرية المستمرة.",
-          "en": "Monitor energy market stability and impacts of ongoing maritime attacks."
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات بروكسل (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Brussels (geopolitics) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [
         {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة مرتفعة طالما استمرت التهديدات للملاحة.",
-          "en": "Energy market risk premiums remain elevated as long as threats to navigation persist.",
-          "confidence": 80
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }

@@ -20,8 +20,12 @@ export function sanitizeCsvCell(value) {
 export function buildCsvContent(events) {
   const headers = [
     "id",
+    "fingerprint",
     "published_at",
+    "publishedAtKsa",
     "severity",
+    "sourceTier",
+    "corroborationCount",
     "category",
     "region",
     "location_ar",
@@ -39,11 +43,22 @@ export function buildCsvContent(events) {
   const lines = [headers.map(sanitizeCsvCell).join(",")];
   for (const ev of events || []) {
     const sourcesStr = (ev.sources || []).map((s) => s.source_en || s.source_ar).join(" | ");
-    const primaryUrl = ev.sources?.[0]?.url || "";
+    const primaryUrl = ev.sourceUrl || ev.sources?.[0]?.url || "";
+    const corrCount = Math.max(
+      1,
+      Number(ev.corroborationCount ?? ev.source_count ?? ev.sources?.length ?? 1)
+    );
+    const sourceTier = String(
+      ev.sourceTier || ev.sources?.[0]?.sourceTier || ev.sources?.[0]?.source_tier || "T2"
+    ).toUpperCase();
     const row = [
-      ev.id,
-      ev.published_at,
+      ev.eventId || ev.id || "",
+      ev.fingerprint || "",
+      ev.publishedAtUtc || ev.published_at || "",
+      ev.publishedAtKsa || "",
       ev.severity,
+      sourceTier,
+      corrCount,
       ev.category,
       ev.region,
       ev.location_ar,
@@ -54,7 +69,7 @@ export function buildCsvContent(events) {
       ev.title_en,
       ev.summary_ar,
       ev.summary_en,
-      ev.source_count || (ev.sources?.length ?? 0),
+      ev.source_count || corrCount,
       sourcesStr,
       primaryUrl
     ];

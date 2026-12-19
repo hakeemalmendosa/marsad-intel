@@ -1,3 +1,43 @@
+import { computeEventFingerprint, normalizeSourceTier } from "../schema.mjs";
+
+const TIER_RANK = { T1: 1, T2: 2, T3: 3 };
+
+export function promoteBestSourceTier(tiers = [], fallback = "T2") {
+  let best = null;
+  for (const t of tiers) {
+    if (!t) continue;
+    const norm = normalizeSourceTier(t, "");
+    if (!norm || !TIER_RANK[norm]) continue;
+    if (!best || TIER_RANK[norm] < TIER_RANK[best]) {
+      best = norm;
+    }
+  }
+  return best || normalizeSourceTier(fallback, "T2");
+}
+
+function computeCorroboration(sources = []) {
+  const uniqueOutletKeys = new Set();
+  const corroboratedSources = [];
+  const seenLabels = new Set();
+  for (const s of sources) {
+    if (!s) continue;
+    const outletKey = String(s.source_id || s.source_en || s.source_ar || s.url || "")
+      .toLowerCase()
+      .trim();
+    if (outletKey) uniqueOutletKeys.add(outletKey);
+    const label = String(s.source_en || s.source_ar || s.source_id || "").trim();
+    if (label && !seenLabels.has(label.toLowerCase())) {
+      seenLabels.add(label.toLowerCase());
+      corroboratedSources.push(label);
+    }
+  }
+  const corroborationCount = Math.max(
+    1,
+    uniqueOutletKeys.size || corroboratedSources.length || sources.length || 1
+  );
+  return { corroborationCount, corroboratedSources };
+}
+
 const EN_STOPWORDS = new Set([
   "the", "and", "for", "with", "that", "this", "from", "are", "was", "were",
   "will", "have", "has", "had", "not", "but", "into", "over", "after", "about",
@@ -188,23 +228,31 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
   const seenUrls = new Set();
   const clusters = [];
 
-  const sorted = [...items]
+  const sorted = [...(items || [])]
     .filter((item) => {
       if (!item?.title || !item?.url) return false;
-      const ts = new Date(item.published_at).getTime();
+      const iso = item.publishedAtUtc ?? item.published_at ?? null;
+      if (item.hasValidDate === false) return false;
+      const ts = iso ? new Date(iso).getTime() : Number.NaN;
+      if (iso && !Number.isFinite(ts)) return false;
       if (Number.isFinite(ts) && now - ts > maxAgeMs) return false;
       const canonicalUrl = item.url.split("#")[0].replace(/\/$/, "");
       if (seenUrls.has(canonicalUrl)) return false;
       seenUrls.add(canonicalUrl);
       return true;
     })
-    .sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
+    .sort(
+      (a, b) =>
+        new Date(b.publishedAtUtc || b.published_at || 0).getTime() -
+        new Date(a.publishedAtUtc || a.published_at || 0).getTime()
+    );
 
   for (const item of sorted) {
     const itemTokens = tokenize(item.title, { excludeGenericGeo: true });
     // Extract anchors from HEADLINE ONLY so passing snippet words never cause mis-clustering
     const itemAnchors = extractSpecificAnchors(item.title);
-    const itemTime = new Date(item.published_at).getTime();
+    const itemPublishedUtc = item.publishedAtUtc || item.published_at || null;
+    const itemTime = itemPublishedUtc ? new Date(itemPublishedUtc).getTime() : now;
     let matchedCluster = null;
 
     for (const cluster of clusters) {
@@ -245,16 +293,21 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
       }
     }
 
+    const itemTier = normalizeSourceTier(item.sourceTier || item.source_tier, "T2");
     const sourceEntry = {
       source_id: item.source_id,
       source_ar: item.source_ar,
       source_en: item.source_en,
+      sourceTier: itemTier,
       region_bias: item.region_bias,
       lang: item.lang,
       title: item.title,
       snippet: item.snippet || "",
       url: item.url,
-      published_at: item.published_at
+      published_at: itemPublishedUtc,
+      publishedAtUtc: itemPublishedUtc,
+      publishedAtKsa: item.publishedAtKsa || "",
+      publishedTimeKsaShort: item.publishedTimeKsaShort || ""
     };
 
     if (matchedCluster) {
@@ -275,20 +328,48 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
     }
   }
 
-  return clusters.map((c, idx) => ({
-    cluster_id: `evt-${idx + 1}`,
-    lead: c.lead,
-    sources: c.sources,
-    source_count: c.sources.length,
-    perspectives: [...new Set(c.sources.map((s) => s.region_bias))],
-    published_at: c.lead.published_at
-  }));
+  return clusters.map((c, idx) => {
+    const publishedAtUtc = c.lead.publishedAtUtc || c.lead.published_at || null;
+    const { corroborationCount, corroboratedSources } = computeCorroboration(c.sources);
+    const sourceTier = promoteBestSourceTier([
+      c.lead.sourceTier || c.lead.source_tier,
+      ...c.sources.map((s) => s.sourceTier || s.source_tier)
+    ]);
+    const fingerprint = computeEventFingerprint({
+      title: c.lead.title,
+      locationId: c.location_id || c.lead.location_id || "global",
+      publishedAtUtc
+    });
+
+    return {
+      cluster_id: `evt-${idx + 1}`,
+      fingerprint,
+      sourceTier,
+      corroborationCount,
+      corroboratedSources,
+      lead: {
+        ...c.lead,
+        sourceTier
+      },
+      sources: c.sources,
+      source_count: corroborationCount,
+      perspectives: [...new Set(c.sources.map((s) => s.region_bias).filter(Boolean))],
+      published_at: publishedAtUtc,
+      publishedAtUtc,
+      publishedAtKsa: c.lead.publishedAtKsa || "",
+      publishedTimeKsaShort: c.lead.publishedTimeKsaShort || "",
+      ingestedAtKsa: c.lead.ingestedAtKsa || "",
+      ageMinutes: c.lead.ageMinutes ?? null,
+      freshness: c.lead.freshness || null
+    };
+  });
 }
 
 /**
  * Post-AI semantic deduplication:
  * Merges duplicate clusters that AI translated/normalized into the same underlying event,
- * and prunes any stray unrelated sources inside a cluster.
+ * prunes any stray unrelated sources inside a cluster, and recomputes v3.0 corroboration,
+ * best sourceTier, and deterministic sha256 fingerprint.
  */
 export function postAiSemanticDedupe(events) {
   const merged = [];
@@ -336,10 +417,25 @@ export function postAiSemanticDedupe(events) {
         }
       }
       target.severity = Math.max(Number(target.severity) || 1, Number(ev.severity) || 1);
-      target.source_count = target.sources.length;
-      target.perspectives = [...new Set(target.sources.map((s) => s.region_bias))];
-      if (new Date(ev.published_at).getTime() > new Date(target.published_at).getTime()) {
-        target.published_at = ev.published_at;
+      target.sourceTier = promoteBestSourceTier([
+        target.sourceTier,
+        ev.sourceTier,
+        ...target.sources.map((s) => s.sourceTier || s.source_tier)
+      ]);
+      const { corroborationCount, corroboratedSources } = computeCorroboration(target.sources);
+      target.corroborationCount = corroborationCount;
+      target.corroboratedSources = corroboratedSources;
+      target.source_count = corroborationCount;
+      target.perspectives = [...new Set(target.sources.map((s) => s.region_bias).filter(Boolean))];
+      const evPub = ev.publishedAtUtc || ev.published_at;
+      const targetPub = target.publishedAtUtc || target.published_at;
+      if (evPub && new Date(evPub).getTime() > new Date(targetPub || 0).getTime()) {
+        target.published_at = evPub;
+        target.publishedAtUtc = evPub;
+        if (ev.publishedAtKsa) target.publishedAtKsa = ev.publishedAtKsa;
+        if (ev.publishedTimeKsaShort) target.publishedTimeKsaShort = ev.publishedTimeKsaShort;
+        if (ev.ageMinutes !== undefined) target.ageMinutes = ev.ageMinutes;
+        if (ev.freshness) target.freshness = ev.freshness;
       }
     } else {
       merged.push({
@@ -369,12 +465,63 @@ export function postAiSemanticDedupe(events) {
       });
     }
 
+    const { corroborationCount, corroboratedSources } = computeCorroboration(cleanedSources);
+    const sourceTier = promoteBestSourceTier([
+      ev.sourceTier || ev.source_tier,
+      ...cleanedSources.map((s) => s.sourceTier || s.source_tier)
+    ]);
+    const publishedAtUtc =
+      ev.publishedAtUtc ||
+      ev.published_at ||
+      cleanedSources[0]?.publishedAtUtc ||
+      cleanedSources[0]?.published_at ||
+      "";
+    const fingerprint = computeEventFingerprint({
+      title: ev.title_en || ev.title_ar || ev.title || "",
+      locationId: ev.location_id || "global",
+      publishedAtUtc
+    });
+
     return {
       ...ev,
       id: `evt-${idx + 1}`,
+      fingerprint,
+      sourceTier,
+      corroborationCount,
+      corroboratedSources,
+      published_at: publishedAtUtc || ev.published_at,
+      publishedAtUtc: publishedAtUtc || ev.publishedAtUtc,
       sources: cleanedSources,
-      source_count: cleanedSources.length,
-      perspectives: [...new Set(cleanedSources.map((s) => s.region_bias))]
+      source_count: corroborationCount,
+      perspectives: [...new Set(cleanedSources.map((s) => s.region_bias).filter(Boolean))]
+    };
+  });
+}
+
+/**
+ * Tag each event against previously archived fingerprints for longitudinal delta tracking.
+ */
+export function tagDeltaAgainstArchive(events, previousFingerprintsSet) {
+  const seenSet =
+    previousFingerprintsSet instanceof Set
+      ? previousFingerprintsSet
+      : new Set(Array.isArray(previousFingerprintsSet) ? previousFingerprintsSet : []);
+
+  return (events || []).map((ev) => {
+    const publishedAtUtc = ev.publishedAtUtc || ev.published_at || "";
+    const fingerprint =
+      ev.fingerprint ||
+      computeEventFingerprint({
+        title: ev.title_en || ev.title_ar || ev.title || "",
+        locationId: ev.location_id || "global",
+        publishedAtUtc
+      });
+    const seenBefore = seenSet.has(fingerprint);
+    return {
+      ...ev,
+      fingerprint,
+      isNewSinceLastRun: !seenBefore,
+      deltaStatus: seenBefore ? "updateToExisting" : "new"
     };
   });
 }

@@ -1,13 +1,31 @@
+export const APP_VERSION = "v3.0";
+
+export const GEN4_MODEL_LABELS = Object.freeze({
+  "gemini-4-carbon": "Gemini 4 Carbon",
+  "gemini-4-neon": "Gemini 4 Neon",
+  "gemini-helium": "Gemini Helium",
+  "gemini-4-hydrogen": "Gemini 4 Hydrogen"
+});
+
+export const SOURCE_TIER_LABELS = Object.freeze({
+  T1: { ar: "مصدر رئيسي T1", en: "Tier 1 Wire" },
+  T2: { ar: "متخصص T2", en: "Tier 2 Outlet" },
+  T3: { ar: "إشارة مبكرة T3", en: "Tier 3 Signal" }
+});
+
 export const DICT = {
   ar: {
     brandTitle: "مرصد",
+    brandVersion: "MARSAD v3.0",
+    pageTitle: "مرصد | Marsad Intel v3.0 — غرفة العمليات العالمية والأسواق",
     btnBrief: "تقرير الزوايا الأربع",
     btnReports: "التقارير والتصدير",
-    menuAutoReports: "تقارير تنفيذية جاهزة",
+    menuAutoReports: "تقارير التحليل التراكمي",
     menuFilteredExport: "تصدير الفلتر الحالي",
+    dlCumulativeXlsx: "ملف التحليل التراكمي (.xlsx)",
     dlPdf: "تقرير غرفة العمليات (PDF)",
-    dlXlsx: "ملف البيانات الشامل (4 أوراق)",
-    dlMap: "خريطة الموقف المبسطة (HD)",
+    dlXlsx: "ملف التحليل التراكمي (.xlsx)",
+    dlMap: "خريطة الموقف التكتيكي (PNG)",
     btnExportCsv: "تصدير Excel/CSV",
     btnExportJson: "تصدير JSON",
     briefFlash: "موجز",
@@ -44,12 +62,13 @@ export const DICT = {
     loading: "جاري تحميل بيانات غرفة العمليات...",
     emptyStream: "لا توجد أحداث مطابقة لمعايير التصفية الحالية.",
     emptyThinkTanks: "لا توجد قراءات بحثية مطابقة حالياً.",
-    footerAttribution: "مرصد (Marsad Intel) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.",
+    footerAttribution: "مرصد (Marsad Intel v3.0) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.",
     footerDisclaimer: "لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.",
-    briefModalTitle: "تقرير غرفة العمليات — تحليل الزوايا الأربع",
+    briefModalTitle: "تقرير غرفة العمليات v3.0 — التحليل التراكمي والزوايا الأربع",
     overallSynthesisTitle: "التحليل العام لغرفة العمليات",
+    whatChangedTitle: "ما تغيّر عن القراءة السابقة",
     fourLensesTitle: "تحليل الزوايا الأربع (اقتصادي • عسكري • اجتماعي • دبلوماسي)",
-    calibrationTitle: "تطور المشهد ومعايرة التوقعات السابقة",
+    calibrationTitle: "تطور المشهد وتقييم دقة التوقعات التراكمية",
     matrixSectionTitle: "مصفوفة أثر الخليج والأسواق العالمية",
     linksSectionTitle: "خريطة الروابط السببية بين الأحداث",
     healthModalTitle: "حالة المصادر الإخبارية ومراكز الأبحاث",
@@ -58,13 +77,28 @@ export const DICT = {
     thStatus: "الحالة",
     thItems: "العناصر",
     thLatency: "الاستجابة",
+    globalTension: "التوتر العالمي",
+    gulfTension: "توتّر الخليج",
+    cumulativeTrendTitle: "الاتجاه التراكمي",
+    avg7dLabel: "متوسط 7 أيام",
+    forecastAccuracyLabel: "دقة التوقعات",
+    ksaTimeLabel: "بتوقيت الرياض",
+    newSinceLastRun: "جديد",
+    sourceTierLabel: "تصنيف المصدر",
+    runsLogged: (n) => `${n} رصدة`,
     tensionLabel: (idx, delta) => {
       const arrow = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : "• 0";
-      return `مؤشر التوتر: ${idx}/100 ${arrow}`;
+      return `التوتر: ${idx}/100 ${arrow}`;
     },
+    tensionWithGulfLabel: (globalIdx, gulfIdx, delta) => {
+      const arrow = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : "• 0";
+      return `العالمي ${globalIdx} | الخليج ${gulfIdx} ${arrow}`;
+    },
+    corroborationBadge: (n) => (n >= 2 ? `✅ مؤكد (${n} مصادر)` : "⚠️ مصدر واحد"),
+    corroborationShort: (n) => (n >= 2 ? `✅ مؤكد (${n})` : "⚠️ مصدر واحد"),
     feedsActive: (ok, total) => `${ok}/${total} مصدر نشط`,
     sourcesCount: (n) => (n === 1 ? "مصدر واحد" : n === 2 ? "مصدران" : `${n} مصادر`),
-    perspectiveTitle: "مقارنة الزوايا والمصادر",
+    perspectiveTitle: "مقارنة الزوايا والمصادر الموثقة",
     microLensesTitle: "قراءة الزوايا الأربع لهذا الحدث",
     connectedTitle: "أحداث مرتبطة سببياً",
     viewSource: "فتح المصدر الأصلي ↗",
@@ -77,17 +111,22 @@ export const DICT = {
     statusRateLimited: "حد مؤقت",
     statusError: "متعثر",
     localMode: "الوضع المحلي الذكي",
-    hypothesesTitle: "فرضيات المراقبة المفتوحة ومستوى الثقة"
+    freeGen4Mode: "Free Gen-4",
+    paidGen4Mode: "Paid Gen-4",
+    hypothesesTitle: "فرضيات وتوقعات المراقبة المفتوحة"
   },
   en: {
     brandTitle: "Marsad",
+    brandVersion: "MARSAD v3.0",
+    pageTitle: "Marsad Intel v3.0 (مرصد) — Global Intelligence & Markets Situation Room",
     btnBrief: "4-Lens Brief",
     btnReports: "Reports & Export",
-    menuAutoReports: "Executive Reports",
+    menuAutoReports: "Cumulative Intel Reports",
     menuFilteredExport: "Export Active View",
+    dlCumulativeXlsx: "Cumulative Intel Workbook (.xlsx)",
     dlPdf: "Situation Brief (PDF)",
-    dlXlsx: "Full Intelligence Workbook (XLSX)",
-    dlMap: "Simplified Tactical Map (PNG)",
+    dlXlsx: "Cumulative Intel Workbook (.xlsx)",
+    dlMap: "Tactical Situation Map (PNG)",
     btnExportCsv: "Export Excel/CSV",
     btnExportJson: "Export JSON",
     briefFlash: "BRIEF",
@@ -124,12 +163,13 @@ export const DICT = {
     loading: "Loading situation room intelligence...",
     emptyStream: "No events match your current filters.",
     emptyThinkTanks: "No think-tank analyses match this filter.",
-    footerAttribution: "Marsad Intel — Displays headlines and brief snippets with direct attribution links to original publishers & think tanks.",
+    footerAttribution: "Marsad Intel v3.0 — Displays headlines and brief snippets with direct attribution links to original publishers & think tanks.",
     footerDisclaimer: "For informational monitoring only; not financial or investment advice.",
-    briefModalTitle: "Situation Room Brief — 4-Lens Strategic Analysis",
+    briefModalTitle: "Situation Room Brief v3.0 — Cumulative & 4-Lens Analysis",
     overallSynthesisTitle: "Overall Executive Synthesis",
+    whatChangedTitle: "What Changed Since Last Run",
     fourLensesTitle: "4-Lens Strategic Matrix (Economic • Military • Social • Diplomatic)",
-    calibrationTitle: "Landscape Evolution & Prior-Cycle Calibration",
+    calibrationTitle: "Landscape Evolution & Cumulative Forecast Accuracy",
     matrixSectionTitle: "Gulf & Global Macro Impact Matrix",
     linksSectionTitle: "AI Cross-Event Causal Links",
     healthModalTitle: "News & Think-Tank Feed Telemetry",
@@ -138,13 +178,28 @@ export const DICT = {
     thStatus: "Status",
     thItems: "Items",
     thLatency: "Latency",
+    globalTension: "Global Tension",
+    gulfTension: "Gulf Tension",
+    cumulativeTrendTitle: "Cumulative Trend",
+    avg7dLabel: "7d Avg",
+    forecastAccuracyLabel: "Forecast Accuracy",
+    ksaTimeLabel: "Riyadh KSA",
+    newSinceLastRun: "NEW",
+    sourceTierLabel: "Source Tier",
+    runsLogged: (n) => `${n} runs`,
     tensionLabel: (idx, delta) => {
       const arrow = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : "• 0";
       return `Tension: ${idx}/100 ${arrow}`;
     },
+    tensionWithGulfLabel: (globalIdx, gulfIdx, delta) => {
+      const arrow = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : "• 0";
+      return `Global ${globalIdx} | Gulf ${gulfIdx} ${arrow}`;
+    },
+    corroborationBadge: (n) => (n >= 2 ? `✅ Confirmed (${n} sources)` : "⚠️ Single Source"),
+    corroborationShort: (n) => (n >= 2 ? `✅ Confirmed (${n})` : "⚠️ Single"),
     feedsActive: (ok, total) => `${ok}/${total} Feeds Active`,
     sourcesCount: (n) => (n === 1 ? "1 source" : `${n} sources`),
-    perspectiveTitle: "Multi-Perspective Framing",
+    perspectiveTitle: "Verified Multi-Perspective Sources",
     microLensesTitle: "4-Lens Micro-Assessment",
     connectedTitle: "Causal Connected Events",
     viewSource: "Open Publisher ↗",
@@ -157,7 +212,9 @@ export const DICT = {
     statusRateLimited: "Rate Limited",
     statusError: "Degraded",
     localMode: "Local Mode",
-    hypothesesTitle: "Open Watch Hypotheses & Confidence"
+    freeGen4Mode: "Free Gen-4",
+    paidGen4Mode: "Paid Gen-4",
+    hypothesesTitle: "Open Watch Forecasts & Confidence"
   }
 };
 
@@ -189,9 +246,58 @@ export const LENS_STYLE_META = [
   { key: "diplomatic_political", cls: "lens-diplomatic", ar: "دبلوماسي وسياسي", en: "Diplomatic & Political", icon: "⚖" }
 ];
 
+export function getEventTier(ev) {
+  const raw = String(
+    ev?.sourceTier ||
+      ev?.sources?.[0]?.sourceTier ||
+      ev?.sources?.[0]?.source_tier ||
+      "T2"
+  )
+    .toUpperCase()
+    .trim();
+  return raw === "T1" || raw === "T2" || raw === "T3" ? raw : "T2";
+}
+
+export function getCorroborationCount(ev) {
+  return Math.max(
+    1,
+    Number(ev?.corroborationCount ?? ev?.source_count ?? ev?.sources?.length ?? 1)
+  );
+}
+
+export function formatKsaClientTime(isoString, lang = "ar") {
+  if (!isoString) return "--";
+  const dt = new Date(isoString);
+  if (!Number.isFinite(dt.getTime())) return "--";
+  const ksa = new Date(dt.getTime() + 3 * 3600 * 1000);
+  const y = ksa.getUTCFullYear();
+  const m = String(ksa.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(ksa.getUTCDate()).padStart(2, "0");
+  const h24 = ksa.getUTCHours();
+  const min = String(ksa.getUTCMinutes()).padStart(2, "0");
+  if (lang === "ar") {
+    const period = h24 < 12 ? "ص" : "م";
+    const h12 = String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, "0");
+    return `${y}-${m}-${d} ${h12}:${min} ${period} بتوقيت الرياض`;
+  }
+  const hh = String(h24).padStart(2, "0");
+  return `${y}-${m}-${d} ${hh}:${min} KSA`;
+}
+
+export function formatKsaClientShort(isoString, lang = "ar") {
+  if (!isoString) return "--";
+  const dt = new Date(isoString);
+  if (!Number.isFinite(dt.getTime())) return "--";
+  const ksa = new Date(dt.getTime() + 3 * 3600 * 1000);
+  const hh = String(ksa.getUTCHours()).padStart(2, "0");
+  const mm = String(ksa.getUTCMinutes()).padStart(2, "0");
+  return lang === "ar" ? `${hh}:${mm} بتوقيت الرياض` : `${hh}:${mm} KSA`;
+}
+
 export function formatRelativeAge(isoString, lang = "ar") {
   if (!isoString) return "--";
   const ms = Date.now() - new Date(isoString).getTime();
+  if (!Number.isFinite(ms)) return "--";
   const mins = Math.max(0, Math.floor(ms / 60000));
   if (lang === "ar") {
     if (mins < 1) return "الآن";
@@ -210,17 +316,35 @@ export function formatRelativeAge(isoString, lang = "ar") {
 }
 
 export function formatModelBadge(telemetry, lang = "ar") {
-  if (!telemetry || telemetry.aiMode !== "gemini_live") {
-    return lang === "ar" ? DICT.ar.localMode : DICT.en.localMode;
+  const t = DICT[lang] || DICT.ar;
+  if (!telemetry || telemetry.aiMode === "heuristic_fallback") {
+    return t.localMode;
   }
-  const raw = telemetry.activeDeepModel && telemetry.activeDeepModel !== "heuristic"
-    ? telemetry.activeDeepModel
-    : telemetry.activeFastModel;
-  if (!raw || raw === "heuristic") {
-    return lang === "ar" ? DICT.ar.localMode : DICT.en.localMode;
+  const passModels = telemetry.passModels || {};
+  const candidates = [
+    passModels.pass3,
+    passModels.pass2,
+    passModels.pass1,
+    ...(Array.isArray(telemetry.modelsUsed) ? telemetry.modelsUsed : []),
+    telemetry.activeDeepModel,
+    telemetry.activeFastModel
+  ];
+  const matchedId = candidates.find((id) => Boolean(GEN4_MODEL_LABELS[String(id || "").trim()]));
+  const tierLabel =
+    telemetry.apiTierMode === "paid_gen4"
+      ? t.paidGen4Mode
+      : telemetry.apiTierMode === "free_gen4"
+        ? t.freeGen4Mode
+        : "";
+
+  if (matchedId) {
+    const base = GEN4_MODEL_LABELS[matchedId];
+    return tierLabel ? `${base} • ${tierLabel}` : base;
   }
-  return raw
-    .split("-")
-    .map((part) => (part.length ? part[0].toUpperCase() + part.slice(1) : ""))
-    .join(" ");
+
+  if (telemetry.aiMode === "gemini_live") {
+    return tierLabel || t.freeGen4Mode;
+  }
+
+  return t.localMode;
 }

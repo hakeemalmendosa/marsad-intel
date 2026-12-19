@@ -1,4 +1,9 @@
-import { DICT } from "./i18n.js";
+import {
+  DICT,
+  formatKsaClientShort,
+  getCorroborationCount,
+  getEventTier
+} from "./i18n.js";
 
 const TILE_LAYERS = {
   dark: {
@@ -154,6 +159,7 @@ export class SituationMap {
   renderEvents(events, lang = "ar") {
     this.eventLayer.clearLayers();
     this.markersById.clear();
+    const t = DICT[lang] || DICT.ar;
 
     for (const ev of events) {
       const sev = Math.max(1, Math.min(5, Number(ev.severity) || 2));
@@ -175,10 +181,35 @@ export class SituationMap {
 
       const title = lang === "ar" ? ev.title_ar : ev.title_en;
       const loc = lang === "ar" ? ev.location_ar : ev.location_en;
-      marker.bindTooltip(`${loc} — ${title}`, {
+      const tier = getEventTier(ev);
+      const corrCount = getCorroborationCount(ev);
+      const corrText = t.corroborationShort(corrCount);
+      const ksaShort =
+        lang === "ar" && ev.publishedTimeKsaShort
+          ? ev.publishedTimeKsaShort
+          : formatKsaClientShort(ev.publishedAtUtc || ev.published_at, lang);
+      const newBadge = ev.isNewSinceLastRun
+        ? `<span class="tt-map-new">${escapeHtml(t.newSinceLastRun)}</span>`
+        : "";
+
+      const tooltipHtml = `
+        <div class="marsad-map-tooltip" dir="${lang === "ar" ? "rtl" : "ltr"}">
+          <div class="marsad-map-tooltip-meta">
+            <span class="tt-map-sev sev-${sev}">S${sev}</span>
+            <span class="tt-map-tier tier-${tier.toLowerCase()}">${escapeHtml(tier)}</span>
+            ${newBadge}
+            <span class="tt-map-corr">${escapeHtml(corrText)}</span>
+          </div>
+          <div class="marsad-map-tooltip-title"><strong>${escapeHtml(loc)}</strong> — ${escapeHtml(title)}</div>
+          <div class="marsad-map-tooltip-time">${escapeHtml(ksaShort)}</div>
+        </div>
+      `;
+
+      marker.bindTooltip(tooltipHtml, {
         direction: "top",
-        offset: [0, -8],
-        opacity: 0.95
+        offset: [0, -10],
+        opacity: 0.98,
+        className: "marsad-leaflet-tooltip"
       });
 
       marker.on("click", () => {

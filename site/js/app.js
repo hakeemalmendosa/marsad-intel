@@ -5,7 +5,11 @@ import {
   DIRECTION_META,
   LENS_STYLE_META,
   formatRelativeAge,
-  formatModelBadge
+  formatModelBadge,
+  formatKsaClientTime,
+  formatKsaClientShort,
+  getEventTier,
+  getCorroborationCount
 } from "./i18n.js";
 import { downloadFilteredCsv, downloadFilteredJson } from "./export.js";
 import { SituationMap } from "./map.js";
@@ -14,6 +18,7 @@ const state = {
   lang: "ar",
   theme: "dark",
   data: null,
+  runsHistory: [],
   filteredEvents: [],
   selectedEventId: null,
   sidebarTab: "events",
@@ -37,6 +42,7 @@ const el = {
   tensionBadge: document.getElementById("tensionBadge"),
   tensionBadgeText: document.getElementById("tensionBadgeText"),
   liveAgeText: document.getElementById("liveAgeText"),
+  liveAgeBadge: document.getElementById("liveAgeBadge"),
   modelBadge: document.getElementById("modelBadge"),
   modelBadgeText: document.getElementById("modelBadgeText"),
   feedHealthBtn: document.getElementById("feedHealthBtn"),
@@ -62,6 +68,12 @@ const el = {
   sidebarTabThinkTanks: document.getElementById("sidebarTabThinkTanks"),
   eventsTabCount: document.getElementById("eventsTabCount"),
   thinkTanksTabCount: document.getElementById("thinkTanksTabCount"),
+  cumulativeTrendPanel: document.getElementById("cumulativeTrendPanel"),
+  trendRunsCount: document.getElementById("trendRunsCount"),
+  trendSparklineWrap: document.getElementById("trendSparklineWrap"),
+  trendAvg7dGlobal: document.getElementById("trendAvg7dGlobal"),
+  trendAvg7dGulf: document.getElementById("trendAvg7dGulf"),
+  trendForecastAcc: document.getElementById("trendForecastAcc"),
   eventsPane: document.getElementById("eventsPane"),
   thinkTanksPane: document.getElementById("thinkTanksPane"),
   thinkTankFilters: document.getElementById("thinkTankFilters"),
@@ -84,6 +96,8 @@ const el = {
   briefModal: document.getElementById("briefModal"),
   briefModalMeta: document.getElementById("briefModalMeta"),
   overallSynthesisCard: document.getElementById("overallSynthesisCard"),
+  whatChangedSection: document.getElementById("whatChangedSection"),
+  whatChangedCard: document.getElementById("whatChangedCard"),
   fourLensesGrid: document.getElementById("fourLensesGrid"),
   calibrationCard: document.getElementById("calibrationCard"),
   macroMatrixGrid: document.getElementById("macroMatrixGrid"),
@@ -107,6 +121,111 @@ function safeUrl(url) {
   return /^https?:\/\//i.test(url || "") ? url : "#";
 }
 
+function parseCsvRows(text) {
+  const clean = String(text || "").replace(/^\uFEFF/, "");
+  if (!clean.trim()) return [];
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (inQuotes) {
+      if (ch === "\"") {
+        if (clean[i + 1] === "\"") {
+          field += "\"";
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === "\"") {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else if (ch === "\r") {
+      // ignore CR
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  if (rows.length < 2) return [];
+
+  const headers = rows[0].map((h) => h.trim());
+  return rows.slice(1)
+    .filter((r) => r.some((cell) => String(cell || "").trim() !== ""))
+    .map((r) => {
+      const obj = {};
+      headers.forEach((h, idx) => {
+        obj[h] = (r[idx] ?? "").trim();
+      });
+      return obj;
+    });
+}
+
+function parseRunsHistoryCsv(csvText) {
+  const rawRows = parseCsvRows(csvText);
+  return rawRows
+    .map((r) => {
+      const globalTension = Number(r.global_tension ?? r.globalTension);
+      const gulfTension = Number(r.gulf_tension ?? r.gulfTension ?? globalTension);
+      const tensionDelta = Number(r.tension_delta ?? r.tensionDelta) || 0;
+      if (!Number.isFinite(globalTension)) return null;
+      return {
+        runId: r.run_id || r.runId || "",
+        timestampKsa: r.timestamp_ksa || r.timestampKsa || "",
+        timestampUtc: r.timestamp_utc || r.timestampUtc || "",
+        globalTension: Math.max(0, Math.min(100, globalTension)),
+        gulfTension: Math.max(0, Math.min(100, Number.isFinite(gulfTension) ? gulfTension : globalTension)),
+        tensionDelta
+      };
+    })
+    .filter(Boolean);
+}
+
+function getGlobalTensionValue(data) {
+  return Math.max(0, Math.min(100, Math.round(Number(data?.tension_index ?? data?.run_snapshot?.globalTension) || 50)));
+}
+
+function getGulfTensionValue(data) {
+  const raw = data?.gulf_tension ?? data?.run_snapshot?.gulfTension ?? data?.tension_index ?? 50;
+  return Math.max(0, Math.min(100, Math.round(Number(raw) || 50)));
+}
+
+function getForecastAccuracyValue(data) {
+  const raw =
+    data?.cumulative?.forecastAccuracyPct ??
+    data?.calibration_review?.forecastAccuracyPct ??
+    data?.meta?.forecast_accuracy_pct;
+  if (raw !== null && raw !== undefined && Number.isFinite(Number(raw))) {
+    return `${Math.round(Number(raw))}%`;
+  }
+  return "--";
+}
+
+function getEventKsaShort(ev, lang) {
+  if (lang === "ar" && ev.publishedTimeKsaShort) return ev.publishedTimeKsaShort;
+  return formatKsaClientShort(ev.publishedAtUtc || ev.published_at, lang);
+}
+
+function getEventKsaFull(ev, lang) {
+  if (lang === "ar" && ev.publishedAtKsa) return ev.publishedAtKsa;
+  return formatKsaClientTime(ev.publishedAtUtc || ev.published_at, lang);
+}
+
 function applyLanguage() {
   const t = DICT[state.lang];
   el.html.lang = state.lang;
@@ -127,10 +246,7 @@ function applyLanguage() {
     }
   });
 
-  document.title = state.lang === "ar"
-    ? "مرصد | Marsad Intel v2.0 — غرفة العمليات العالمية والأسواق"
-    : "Marsad Intel v2.0 (مرصد) — Global Intelligence & Markets Situation Room";
-
+  document.title = t.pageTitle;
   renderAll();
 }
 
@@ -153,7 +269,7 @@ function applyFilters() {
     if (state.filters.region !== "all" && ev.region !== state.filters.region) return false;
     if (Number(ev.severity) < state.filters.minSeverity) return false;
 
-    const ageMs = now - new Date(ev.published_at).getTime();
+    const ageMs = now - new Date(ev.publishedAtUtc || ev.published_at).getTime();
     if (Number.isFinite(ageMs) && ageMs > windowMs) return false;
 
     if (q) {
@@ -164,6 +280,7 @@ function applyFilters() {
         ev.summary_en,
         ev.location_ar,
         ev.location_en,
+        getEventTier(ev),
         ...(ev.sources || []).map((s) => `${s.source_ar} ${s.source_en}`)
       ]
         .join(" ")
@@ -179,28 +296,129 @@ function renderHeaderTelemetry() {
   const t = DICT[state.lang];
   const { meta, telemetry } = state.data;
 
-  // Tension Index Pill
-  const tension = Number(state.data.tension_index) || 50;
+  // Global + Gulf Tension Pill
+  const globalTension = getGlobalTensionValue(state.data);
+  const gulfTension = getGulfTensionValue(state.data);
   const delta = Number(state.data.tension_delta) || 0;
-  el.tensionBadgeText.textContent = t.tensionLabel(tension, delta);
+  el.tensionBadgeText.textContent = t.tensionWithGulfLabel(globalTension, gulfTension, delta);
   el.tensionBadge.classList.remove("tension-critical", "tension-high", "tension-normal");
+  const peak = Math.max(globalTension, gulfTension);
   el.tensionBadge.classList.add(
-    tension >= 80 ? "tension-critical" : tension >= 65 ? "tension-high" : "tension-normal"
+    peak >= 80 ? "tension-critical" : peak >= 65 ? "tension-high" : "tension-normal"
   );
   el.tensionBadge.title = state.lang === "ar"
     ? (state.data.tension_level_ar || "")
     : (state.data.tension_level_en || "");
 
-  el.liveAgeText.textContent = formatRelativeAge(meta.updated_at, state.lang);
+  const ksaShort = formatKsaClientShort(meta.updated_at, state.lang);
+  el.liveAgeText.textContent = `${formatRelativeAge(meta.updated_at, state.lang)} • ${ksaShort}`;
+  if (el.liveAgeBadge) {
+    el.liveAgeBadge.title = formatKsaClientTime(meta.updated_at, state.lang);
+  }
+
   el.modelBadgeText.textContent = formatModelBadge(telemetry, state.lang);
-  el.modelBadge.title = `Fast: ${telemetry.activeFastModel} | Deep: ${telemetry.activeDeepModel} (${telemetry.aiMode})`;
+  const passModels = telemetry?.passModels || {};
+  const tierMode = telemetry?.apiTierMode || telemetry?.aiMode || "gen4";
+  el.modelBadge.title = passModels.pass1 || passModels.pass2 || passModels.pass3
+    ? `P1: ${passModels.pass1 || "-"} | P2: ${passModels.pass2 || "-"} | P3: ${passModels.pass3 || "-"} (${tierMode})`
+    : `Engine: ${formatModelBadge(telemetry, state.lang)}`;
 
   el.feedHealthText.textContent = t.feedsActive(meta.sources_healthy, meta.sources_total);
   const ratio = meta.sources_total ? meta.sources_healthy / meta.sources_total : 0;
   el.feedHealthDot.classList.toggle("warn", ratio < 0.85);
 
-  const utcStr = new Date(meta.updated_at).toISOString().replace("T", " ").slice(0, 16) + " UTC";
-  el.footerSyncUtc.textContent = utcStr;
+  const ksaFull = formatKsaClientTime(meta.updated_at, state.lang);
+  el.footerSyncUtc.textContent = ksaFull;
+}
+
+function renderCumulativeTrend() {
+  if (!el.cumulativeTrendPanel || !state.data) return;
+  const t = DICT[state.lang];
+
+  let series = state.runsHistory.length ? state.runsHistory : [];
+  if (!series.length && Array.isArray(state.data?.cumulative?.runs) && state.data.cumulative.runs.length) {
+    series = state.data.cumulative.runs.map((r) => ({
+      runId: r.runId || "",
+      timestampUtc: r.timestampUtc || "",
+      globalTension: Number(r.globalTension) || 50,
+      gulfTension: Number(r.gulfTension ?? r.globalTension) || 50
+    }));
+  }
+  if (!series.length) {
+    series = [
+      {
+        runId: "current",
+        timestampUtc: state.data?.meta?.updated_at || new Date().toISOString(),
+        globalTension: getGlobalTensionValue(state.data),
+        gulfTension: getGulfTensionValue(state.data)
+      }
+    ];
+  }
+
+  const recent = series.slice(-24);
+  const nowMs = Date.now();
+  const sevenDayRows = series.filter((r) => {
+    const ts = new Date(r.timestampUtc).getTime();
+    return Number.isFinite(ts) && nowMs - ts <= 7 * 24 * 3600 * 1000;
+  });
+  const avgSource = sevenDayRows.length ? sevenDayRows : recent;
+
+  const avgGlobal = Math.round(
+    Number(state.data?.cumulative?.baseline7dGlobal) ||
+      avgSource.reduce((acc, r) => acc + r.globalTension, 0) / Math.max(1, avgSource.length)
+  );
+  const avgGulf = Math.round(
+    Number(state.data?.cumulative?.baseline7dGulf) ||
+      avgSource.reduce((acc, r) => acc + r.gulfTension, 0) / Math.max(1, avgSource.length)
+  );
+
+  el.trendRunsCount.textContent = t.runsLogged(series.length);
+  el.trendAvg7dGlobal.textContent = `${avgGlobal}/100`;
+  el.trendAvg7dGulf.textContent = `${avgGulf}/100`;
+  el.trendForecastAcc.textContent = getForecastAccuracyValue(state.data);
+
+  // Build crisp inline SVG sparkline (280x50)
+  const w = 280;
+  const h = 50;
+  const padX = 6;
+  const padY = 6;
+  const innerW = w - padX * 2;
+  const innerH = h - padY * 2;
+  const yFor = (val) => {
+    const clamped = Math.max(0, Math.min(100, Number(val) || 0));
+    return Number((padY + innerH - (clamped / 100) * innerH).toFixed(1));
+  };
+
+  let globalPoints = [];
+  let gulfPoints = [];
+
+  if (recent.length === 1) {
+    const yG = yFor(recent[0].globalTension);
+    const yK = yFor(recent[0].gulfTension);
+    globalPoints = [[padX, yG], [w - padX, yG]];
+    gulfPoints = [[padX, yK], [w - padX, yK]];
+  } else {
+    const step = innerW / (recent.length - 1);
+    globalPoints = recent.map((r, i) => [Number((padX + i * step).toFixed(1)), yFor(r.globalTension)]);
+    gulfPoints = recent.map((r, i) => [Number((padX + i * step).toFixed(1)), yFor(r.gulfTension)]);
+  }
+
+  const toPoly = (pts) => pts.map(([x, y]) => `${x},${y}`).join(" ");
+  const lastG = globalPoints[globalPoints.length - 1];
+  const lastK = gulfPoints[gulfPoints.length - 1];
+  const areaPath = `M ${globalPoints[0][0]},${h - padY} L ${globalPoints.map(([x, y]) => `${x},${y}`).join(" L ")} L ${lastG[0]},${h - padY} Z`;
+
+  el.trendSparklineWrap.innerHTML = `
+    <svg class="trend-sparkline-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(t.cumulativeTrendTitle)}">
+      <line class="spark-grid" x1="${padX}" y1="${yFor(75)}" x2="${w - padX}" y2="${yFor(75)}" />
+      <line class="spark-grid" x1="${padX}" y1="${yFor(50)}" x2="${w - padX}" y2="${yFor(50)}" />
+      <path class="spark-area-global" d="${areaPath}" />
+      <polyline class="spark-line-gulf" points="${toPoly(gulfPoints)}" />
+      <polyline class="spark-line-global" points="${toPoly(globalPoints)}" />
+      <circle class="spark-dot-gulf" cx="${lastK[0]}" cy="${lastK[1]}" r="2.8" />
+      <circle class="spark-dot-global" cx="${lastG[0]}" cy="${lastG[1]}" r="3" />
+    </svg>
+  `;
 }
 
 function renderTicker() {
@@ -246,7 +464,14 @@ function renderStream() {
       const title = state.lang === "ar" ? ev.title_ar : ev.title_en;
       const loc = state.lang === "ar" ? ev.location_ar : ev.location_en;
       const cat = CATEGORY_LABELS[ev.category]?.[state.lang] || ev.category;
-      const age = formatRelativeAge(ev.published_at, state.lang);
+      const ksaShort = getEventKsaShort(ev, state.lang);
+      const tier = getEventTier(ev);
+      const corrCount = getCorroborationCount(ev);
+      const corrCls = corrCount >= 2 ? "corr-confirmed" : "corr-single";
+      const corrLabel = t.corroborationShort(corrCount);
+      const newPill = ev.isNewSinceLastRun
+        ? `<span class="new-pill">${escapeHtml(t.newSinceLastRun)}</span>`
+        : "";
       const selectedCls = ev.id === state.selectedEventId ? " selected" : "";
 
       return `
@@ -254,14 +479,16 @@ function renderStream() {
           <div class="card-top-row">
             <span class="card-badges">
               <span class="sev-pill sev-${ev.severity}">S${ev.severity}</span>
+              <span class="tier-pill tier-${tier.toLowerCase()}">${escapeHtml(tier)}</span>
               <span class="cat-pill">${escapeHtml(cat)}</span>
+              ${newPill}
             </span>
-            <span class="card-time">${escapeHtml(age)}</span>
+            <span class="card-time ksa-time mono">${escapeHtml(ksaShort)}</span>
           </div>
           <h3 class="card-title">${escapeHtml(title)}</h3>
           <div class="card-footer-row">
             <span>⌖ ${escapeHtml(loc)}</span>
-            <span class="card-sources-badge">${escapeHtml(t.sourcesCount(ev.source_count || ev.sources?.length || 1))}</span>
+            <span class="corr-badge ${corrCls}">${escapeHtml(corrLabel)}</span>
           </div>
         </button>
       `;
@@ -299,11 +526,12 @@ function renderThinkTanks() {
       const takeaway = state.lang === "ar" ? tt.takeaway_ar : tt.takeaway_en;
       const age = formatRelativeAge(tt.published_at, state.lang);
       const biasCls = tt.region_bias === "arabic_mena" ? "tt-bias-arab" : "tt-bias-west";
+      const tier = tt.sourceTier ? `<span class="tier-pill tier-${String(tt.sourceTier).toLowerCase()}">${escapeHtml(tt.sourceTier)}</span>` : "";
 
       return `
         <a class="think-tank-card" href="${escapeHtml(safeUrl(tt.url))}" target="_blank" rel="noopener noreferrer" role="listitem">
           <div class="tt-card-top">
-            <span class="tt-center-name">${escapeHtml(center)}</span>
+            <span class="tt-center-name">${escapeHtml(center)} ${tier}</span>
             <span class="tt-bias-pill ${biasCls}">${escapeHtml(biasLabel)}</span>
           </div>
           <h3 class="tt-card-title">${escapeHtml(title)}</h3>
@@ -341,15 +569,24 @@ function renderEventDrawer() {
   const summary = state.lang === "ar" ? ev.summary_ar : ev.summary_en;
   const loc = state.lang === "ar" ? ev.location_ar : ev.location_en;
   const cat = CATEGORY_LABELS[ev.category]?.[state.lang] || ev.category;
-  const age = formatRelativeAge(ev.published_at, state.lang);
+  const ksaFull = getEventKsaFull(ev, state.lang);
+  const tier = getEventTier(ev);
+  const corrCount = getCorroborationCount(ev);
+  const corrCls = corrCount >= 2 ? "corr-confirmed" : "corr-single";
+  const corrText = t.corroborationBadge(corrCount);
+  const newPill = ev.isNewSinceLastRun
+    ? `<span class="new-pill">${escapeHtml(t.newSinceLastRun)}</span>`
+    : "";
   const consensus = state.lang === "ar"
     ? ev.framing?.consensus_ar
     : ev.framing?.consensus_en;
 
   el.drawerMeta.innerHTML = `
     <span class="sev-pill sev-${ev.severity}">S${ev.severity}</span>
+    <span class="tier-pill tier-${tier.toLowerCase()}">${escapeHtml(tier)}</span>
     <span class="cat-pill">${escapeHtml(cat)}</span>
     <span class="cat-pill">⌖ ${escapeHtml(loc)}</span>
+    ${newPill}
   `;
 
   const impactHtml = (ev.impact_tags || [])
@@ -381,10 +618,14 @@ function renderEventDrawer() {
     .map((src) => {
       const sName = state.lang === "ar" ? src.source_ar : src.source_en;
       const biasText = BIAS_LABELS[src.region_bias]?.[state.lang] || src.region_bias;
+      const sTier = String(src.sourceTier || src.source_tier || tier).toUpperCase();
       return `
         <a class="source-item" href="${escapeHtml(safeUrl(src.url))}" target="_blank" rel="noopener noreferrer">
           <div class="source-item-top">
-            <span class="source-name">${escapeHtml(sName)}</span>
+            <span class="source-name">
+              ${escapeHtml(sName)}
+              <span class="tier-pill tier-${sTier.toLowerCase()}">${escapeHtml(sTier)}</span>
+            </span>
             <span class="bias-tag">${escapeHtml(biasText)}</span>
           </div>
           <div class="source-headline">${escapeHtml(src.title)}</div>
@@ -428,7 +669,11 @@ function renderEventDrawer() {
     <h3 class="drawer-title">${escapeHtml(title)}</h3>
     <p class="drawer-summary">${escapeHtml(summary)}</p>
     <div class="drawer-coords">
-      <span>${escapeHtml(age)}</span>
+      <span class="ksa-time">🕒 ${escapeHtml(ksaFull)}</span>
+      <span class="corr-badge ${corrCls}">${escapeHtml(corrText)}</span>
+    </div>
+    <div class="drawer-coords">
+      <span>${escapeHtml(formatRelativeAge(ev.publishedAtUtc || ev.published_at, state.lang))}</span>
       <span class="mono">${Number(ev.lat).toFixed(2)}, ${Number(ev.lng).toFixed(2)}</span>
     </div>
     ${impactHtml ? `<div class="impact-chips">${impactHtml}</div>` : ""}
@@ -436,7 +681,7 @@ function renderEventDrawer() {
     <div class="drawer-card">
       <h4 class="drawer-card-title">
         <span>◈ ${escapeHtml(t.perspectiveTitle)}</span>
-        <span class="mono" style="font-size:0.7rem;">${escapeHtml(t.sourcesCount(ev.sources?.length || 1))}</span>
+        <span class="mono" style="font-size:0.7rem;">${escapeHtml(t.sourcesCount(ev.sources?.length || corrCount))}</span>
       </h4>
       ${consensus ? `<p class="framing-consensus">${escapeHtml(consensus)}</p>` : ""}
       <div class="source-list">${sourcesHtml}</div>
@@ -461,22 +706,44 @@ function renderBriefModal() {
   const t = DICT[state.lang];
   const { telemetry, four_lenses, overall_synthesis, calibration_review, macro_matrix, connections } = state.data;
   const modelName = formatModelBadge(telemetry, state.lang);
-  const age = formatRelativeAge(telemetry.deepUpdatedAt || state.data.meta.updated_at, state.lang);
-  const tension = Number(state.data.tension_index) || 50;
+  const ksaFull = formatKsaClientTime(telemetry?.deepUpdatedAt || state.data.meta.updated_at, state.lang);
+  const globalTension = getGlobalTensionValue(state.data);
+  const gulfTension = getGulfTensionValue(state.data);
   const delta = Number(state.data.tension_delta) || 0;
   const tensionLvl = state.lang === "ar" ? state.data.tension_level_ar : state.data.tension_level_en;
 
-  el.briefModalMeta.textContent = `${modelName} • ${age} • ${t.tensionLabel(tension, delta)}`;
+  el.briefModalMeta.textContent = `${modelName} • ${ksaFull} • ${t.tensionWithGulfLabel(globalTension, gulfTension, delta)}`;
 
   // 1. Hero Overall Synthesis
   const synthText = overall_synthesis?.[state.lang] || "";
   el.overallSynthesisCard.innerHTML = `
     <div class="synthesis-top">
       <span class="synthesis-label">✦ ${escapeHtml(t.overallSynthesisTitle)}</span>
-      <span class="synthesis-tension mono">${tension}/100 • ${escapeHtml(tensionLvl || "")}</span>
+      <span class="synthesis-tension mono">${globalTension}/100 • ${escapeHtml(t.gulfTension)} ${gulfTension}/100 • ${escapeHtml(tensionLvl || "")}</span>
     </div>
     <p class="synthesis-body">${escapeHtml(synthText)}</p>
   `;
+
+  // 1b. What Changed Since Last Run (v3.0 Cumulative Delta)
+  if (el.whatChangedCard) {
+    const wc = state.data.what_changed_since_last_run;
+    const bullets = state.lang === "ar"
+      ? (Array.isArray(wc?.bullets_ar) ? wc.bullets_ar : [])
+      : (Array.isArray(wc?.bullets_en) ? wc.bullets_en : []);
+    const summaryText = state.lang === "ar"
+      ? (wc?.ar || calibration_review?.summary_ar || "")
+      : (wc?.en || calibration_review?.summary_en || "");
+
+    if (bullets.length || summaryText) {
+      el.whatChangedSection.style.display = "";
+      el.whatChangedCard.innerHTML = `
+        ${summaryText ? `<p class="what-changed-lead">${escapeHtml(summaryText)}</p>` : ""}
+        ${bullets.length ? `<ul class="what-changed-list">${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : ""}
+      `;
+    } else {
+      el.whatChangedSection.style.display = "none";
+    }
+  }
 
   // 2. 4-Lens Color-Coded Interactive Grid
   el.fourLensesGrid.innerHTML = LENS_STYLE_META
@@ -502,17 +769,20 @@ function renderBriefModal() {
     })
     .join("");
 
-  // 3. Self-Calibration & Continuity Card
+  // 3. Self-Calibration & Forecast Accuracy Card
   const cal = calibration_review || {};
   const calSummary = state.lang === "ar" ? cal.summary_ar : cal.summary_en;
-  const hyps = (cal.open_hypotheses || [])
+  const openList = Array.isArray(state.data.open_forecasts) && state.data.open_forecasts.length
+    ? state.data.open_forecasts
+    : (cal.open_hypotheses || []);
+  const hyps = openList
     .map((h) => {
-      const text = state.lang === "ar" ? h.ar : h.en;
+      const text = state.lang === "ar" ? (h.claim || h.ar) : (h.claim_en || h.en || h.claim || h.ar);
       const conf = Math.max(0, Math.min(100, Number(h.confidence) || 70));
       return `
         <div class="hyp-item">
           <div class="hyp-row-top">
-            <span>${escapeHtml(text)}</span>
+            <span>${escapeHtml(text || "")}</span>
             <strong class="mono">${conf}%</strong>
           </div>
           <div class="hyp-bar"><span style="width:${conf}%;"></span></div>
@@ -521,7 +791,11 @@ function renderBriefModal() {
     })
     .join("");
 
+  const accStr = getForecastAccuracyValue(state.data);
   el.calibrationCard.innerHTML = `
+    <div class="cal-meta-strip">
+      <span class="corr-badge corr-confirmed">${escapeHtml(t.forecastAccuracyLabel)}: <strong class="mono">${escapeHtml(accStr)}</strong></span>
+    </div>
     <p class="cal-summary">${escapeHtml(calSummary || "")}</p>
     ${hyps ? `<div class="hyp-heading">${escapeHtml(t.hypothesesTitle)}</div><div class="hyp-list">${hyps}</div>` : ""}
   `;
@@ -586,6 +860,9 @@ function renderHealthModal() {
       const name = state.lang === "ar" ? f.name_ar : f.name_en;
       const bias = BIAS_LABELS[f.region_bias]?.[state.lang] || f.region_bias;
       const badge = f.is_analysis ? " (Think Tank)" : "";
+      const tierHtml = f.sourceTier
+        ? ` <span class="tier-pill tier-${String(f.sourceTier).toLowerCase()}">${escapeHtml(f.sourceTier)}</span>`
+        : "";
       const statusCls = f.status === "ok"
         ? "health-status-ok"
         : f.status === "rate_limited"
@@ -598,7 +875,7 @@ function renderHealthModal() {
           : t.statusError;
       return `
         <tr>
-          <td><strong>${escapeHtml(name)}</strong><span style="color:var(--text-muted);font-size:0.7rem;">${escapeHtml(badge)}</span></td>
+          <td><strong>${escapeHtml(name)}</strong>${tierHtml}<span style="color:var(--text-muted);font-size:0.7rem;">${escapeHtml(badge)}</span></td>
           <td>${escapeHtml(bias)}</td>
           <td class="${statusCls}">${escapeHtml(statusText)}</td>
           <td class="mono">${Number(f.items_count) || 0}</td>
@@ -613,6 +890,7 @@ function renderAll() {
   if (!state.data) return;
   applyFilters();
   renderHeaderTelemetry();
+  renderCumulativeTrend();
   renderTicker();
   renderStream();
   renderThinkTanks();
@@ -702,6 +980,9 @@ function bindEvents() {
   el.tensionBadge.addEventListener("click", () => openModal("briefModal"));
   el.tickerBriefPreview.addEventListener("click", () => openModal("briefModal"));
   el.feedHealthBtn.addEventListener("click", () => openModal("healthModal"));
+  if (el.cumulativeTrendPanel) {
+    el.cumulativeTrendPanel.addEventListener("click", () => openModal("briefModal"));
+  }
 
   // Reports dropdown
   el.reportsMenuBtn.addEventListener("click", (e) => {
@@ -861,9 +1142,22 @@ async function init() {
   applyTheme();
 
   try {
-    const res = await fetch("./data/latest.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.data = await res.json();
+    const [latestRes, historyRes] = await Promise.allSettled([
+      fetch("./data/latest.json", { cache: "no-cache" }),
+      fetch("./data/archive/runs_history.csv", { cache: "no-cache" })
+    ]);
+
+    if (latestRes.status !== "fulfilled" || !latestRes.value.ok) {
+      const status = latestRes.status === "fulfilled" ? latestRes.value.status : "network";
+      throw new Error(`HTTP ${status}`);
+    }
+    state.data = await latestRes.value.json();
+
+    if (historyRes.status === "fulfilled" && historyRes.value.ok) {
+      const csvText = await historyRes.value.text();
+      state.runsHistory = parseRunsHistoryCsv(csvText);
+    }
+
     applyLanguage();
   } catch (err) {
     console.error("[Marsad] Failed to load latest.json:", err);

@@ -1,23 +1,79 @@
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ARCHIVE_DIR, REPORTS_DIR, ROOT_DIR } from "./schema.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const REPORTS_DIR = join(__dirname, "..", "site", "reports");
+const DOCS_DIR = join(ROOT_DIR, "docs");
 
-const REPORT_FILES = [
-  { name: "marsad-latest-brief.pdf", mimeType: "application/pdf" },
-  {
-    name: "marsad-latest-data.xlsx",
-    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-  },
-  { name: "marsad-map.png", mimeType: "image/png" }
-];
+export function buildDriveSyncManifest({
+  reportsDir = REPORTS_DIR,
+  archiveDir = ARCHIVE_DIR,
+  docsDir = DOCS_DIR
+} = {}) {
+  return [
+    {
+      name: "marsad-cumulative-intel.xlsx",
+      path: join(reportsDir, "marsad-cumulative-intel.xlsx"),
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      archive: true
+    },
+    {
+      name: "marsad-map.png",
+      path: join(reportsDir, "marsad-map.png"),
+      mimeType: "image/png",
+      archive: true
+    },
+    {
+      name: "latest.csv",
+      path: join(archiveDir, "latest.csv"),
+      mimeType: "text/csv",
+      archive: false
+    },
+    {
+      name: "runs_history.csv",
+      path: join(archiveDir, "runs_history.csv"),
+      mimeType: "text/csv",
+      archive: false
+    },
+    {
+      name: "events_ledger.csv",
+      path: join(archiveDir, "events_ledger.csv"),
+      mimeType: "text/csv",
+      archive: false
+    },
+    {
+      name: "forecasts_ledger.csv",
+      path: join(archiveDir, "forecasts_ledger.csv"),
+      mimeType: "text/csv",
+      archive: false
+    },
+    {
+      name: "cumulative-memory.json",
+      path: join(archiveDir, "cumulative-memory.json"),
+      mimeType: "application/json",
+      archive: false
+    },
+    {
+      name: "MEMORY.md",
+      path: join(docsDir, "MEMORY.md"),
+      mimeType: "text/markdown",
+      archive: false
+    },
+    {
+      name: "ARCHIVE_LOG.md",
+      path: join(docsDir, "ARCHIVE_LOG.md"),
+      mimeType: "text/markdown",
+      archive: false
+    }
+  ];
+}
 
 export async function syncReportsToDrive({
   webhookUrl = process.env.GAS_DRIVE_WEBHOOK_URL || "",
   secret = process.env.GAS_DRIVE_SECRET || "",
   reportsDir = REPORTS_DIR,
+  archiveDir = ARCHIVE_DIR,
+  docsDir = DOCS_DIR,
   fetchImpl = fetch
 } = {}) {
   if (!webhookUrl || !secret) {
@@ -27,19 +83,20 @@ export async function syncReportsToDrive({
     return { skipped: true, ok: true, reason: "env_not_configured" };
   }
 
+  const manifest = buildDriveSyncManifest({ reportsDir, archiveDir, docsDir });
   const filesPayload = [];
-  for (const spec of REPORT_FILES) {
-    const fp = join(reportsDir, spec.name);
-    if (!existsSync(fp)) continue;
+  for (const spec of manifest) {
+    if (!existsSync(spec.path)) continue;
     filesPayload.push({
       name: spec.name,
       mimeType: spec.mimeType,
-      base64: readFileSync(fp).toString("base64")
+      archive: Boolean(spec.archive),
+      base64: readFileSync(spec.path).toString("base64")
     });
   }
 
   if (filesPayload.length === 0) {
-    console.log("[Marsad Drive Sync] Skipped: no generated report files found.");
+    console.log("[Marsad Drive Sync] Skipped: no report or cumulative archive files found.");
     return { skipped: true, ok: true, reason: "no_report_files" };
   }
 
@@ -70,9 +127,9 @@ export async function syncReportsToDrive({
   }
 
   console.log(
-    `[Marsad Drive Sync] Synced ${filesPayload.length} reports to Google Drive (${parsed.folderUrl || "ok"}).`
+    `[Marsad Drive Sync] Synced ${filesPayload.length} files (${filesPayload.map((f) => f.name).join(", ")}) to Google Drive (${parsed.folderUrl || "ok"}).`
   );
-  return { skipped: false, ok: true, ...parsed };
+  return { skipped: false, ok: true, syncedCount: filesPayload.length, ...parsed };
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];

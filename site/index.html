@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مرصد | Marsad Intel v2.0 — غرفة العمليات العالمية والأسواق</title>
-  <meta name="description" content="Marsad Intel (مرصد) v2.0 — غرفة عمليات استخباراتية عالمية بتحليل الزوايا الأربع ومراكز الأبحاث الغربية والعربية.">
+  <title>مرصد | Marsad Intel v3.0 — غرفة العمليات العالمية والأسواق</title>
+  <meta name="description" content="Marsad Intel (مرصد) v3.0 — غرفة عمليات استخباراتية عالمية بالتحليل التراكمي والزوايا الأربع وتوثيق المصادر وتوقيت الرياض.">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,7 @@
           <span class="brand-text">
             <strong class="brand-title" data-i18n="brandTitle">مرصد</strong>
             <span class="brand-sep">|</span>
-            <span class="brand-sub">MARSAD v2.0</span>
+            <span class="brand-sub">MARSAD v3.0</span>
           </span>
         </a>
 
@@ -35,12 +35,12 @@
             <span id="tensionBadgeText">--</span>
           </button>
 
-          <span class="status-pill live-age-pill" id="liveAgeBadge" title="Last intelligence sync">
+          <span class="status-pill live-age-pill" id="liveAgeBadge" title="Last intelligence sync (KSA)">
             <span class="live-dot"></span>
             <span id="liveAgeText">--</span>
           </span>
 
-          <span class="status-pill model-pill" id="modelBadge" title="Active AI Engine">
+          <span class="status-pill model-pill" id="modelBadge" title="Active Gen-4 AI Engine">
             <span class="pill-icon" aria-hidden="true">◈</span>
             <span id="modelBadgeText">--</span>
           </span>
@@ -66,18 +66,18 @@
             <span class="caret" aria-hidden="true">▾</span>
           </button>
           <div class="reports-menu" id="reportsMenu" role="menu" aria-hidden="true">
-            <div class="menu-section-label" data-i18n="menuAutoReports">تقارير تنفيذية جاهزة</div>
-            <a class="menu-item" href="./reports/marsad-latest-brief.pdf" download="marsad-latest-brief.pdf" target="_blank" rel="noopener" role="menuitem">
-              <span class="menu-badge badge-pdf">PDF</span>
-              <span data-i18n="dlPdf">تقرير غرفة العمليات (PDF)</span>
-            </a>
-            <a class="menu-item" href="./reports/marsad-latest-data.xlsx" download="marsad-latest-data.xlsx" role="menuitem">
+            <div class="menu-section-label" data-i18n="menuAutoReports">تقارير التحليل التراكمي</div>
+            <a class="menu-item menu-item-primary" href="./reports/marsad-cumulative-intel.xlsx" download="marsad-cumulative-intel.xlsx" role="menuitem">
               <span class="menu-badge badge-xlsx">XLSX</span>
-              <span data-i18n="dlXlsx">ملف البيانات الشامل (4 أوراق)</span>
+              <span data-i18n="dlCumulativeXlsx">ملف التحليل التراكمي (.xlsx)</span>
             </a>
             <a class="menu-item" href="./reports/marsad-map.png" download="marsad-map.png" target="_blank" rel="noopener" role="menuitem">
               <span class="menu-badge badge-png">PNG</span>
-              <span data-i18n="dlMap">خريطة الموقف المبسطة (HD)</span>
+              <span data-i18n="dlMap">خريطة الموقف التكتيكي (PNG)</span>
+            </a>
+            <a class="menu-item" href="./reports/marsad-latest-brief.pdf" download="marsad-latest-brief.pdf" target="_blank" rel="noopener" role="menuitem">
+              <span class="menu-badge badge-pdf">PDF</span>
+              <span data-i18n="dlPdf">تقرير غرفة العمليات (PDF)</span>
             </a>
             <div class="menu-divider"></div>
             <div class="menu-section-label" data-i18n="menuFilteredExport">تصدير الفلتر الحالي</div>
@@ -163,7 +163,7 @@
         </aside>
       </section>
 
-      <!-- INTELLIGENCE SIDEBAR: LIVE EVENTS + THINK TANKS -->
+      <!-- INTELLIGENCE SIDEBAR: LIVE EVENTS + THINK TANKS + CUMULATIVE TREND -->
       <aside class="stream-panel" aria-label="Intelligence Stream and Think Tanks">
         <!-- Sidebar Primary Mode Switcher -->
         <div class="sidebar-mode-tabs" role="tablist" aria-label="Sidebar mode">
@@ -176,6 +176,35 @@
             <span class="tab-count" id="thinkTanksTabCount">0</span>
           </button>
         </div>
+
+        <!-- COMPACT CUMULATIVE TREND MINI-PANEL (v3.0) -->
+        <section class="cumulative-trend-panel" id="cumulativeTrendPanel" aria-label="Cumulative Tension Trend">
+          <div class="trend-head">
+            <div class="trend-title-group">
+              <span class="trend-title" data-i18n="cumulativeTrendTitle">الاتجاه التراكمي</span>
+              <span class="trend-runs-pill mono" id="trendRunsCount">--</span>
+            </div>
+            <div class="trend-legend">
+              <span class="trend-leg-item"><i class="leg-dot leg-global"></i><span data-i18n="globalTension">العالمي</span></span>
+              <span class="trend-leg-item"><i class="leg-dot leg-gulf"></i><span data-i18n="gulfTension">الخليج</span></span>
+            </div>
+          </div>
+          <div class="trend-sparkline-wrap" id="trendSparklineWrap"></div>
+          <div class="trend-stats-row">
+            <div class="trend-stat">
+              <span class="trend-stat-label" data-i18n="avg7dLabel">متوسط 7 أيام</span>
+              <strong class="trend-stat-val mono" id="trendAvg7dGlobal">--</strong>
+            </div>
+            <div class="trend-stat">
+              <span class="trend-stat-label" data-i18n="gulfTension">توتّر الخليج</span>
+              <strong class="trend-stat-val trend-val-gulf mono" id="trendAvg7dGulf">--</strong>
+            </div>
+            <div class="trend-stat">
+              <span class="trend-stat-label" data-i18n="forecastAccuracyLabel">دقة التوقعات</span>
+              <strong class="trend-stat-val trend-val-acc mono" id="trendForecastAcc">--</strong>
+            </div>
+          </div>
+        </section>
 
         <!-- LIVE EVENTS VIEW -->
         <div class="sidebar-pane active" id="eventsPane">
@@ -258,27 +287,27 @@
     <!-- LEGAL & ATTRIBUTION FOOTER -->
     <footer class="cmd-footer" role="contentinfo">
       <div class="footer-copy">
-        <span data-i18n="footerAttribution">مرصد (Marsad Intel) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.</span>
+        <span data-i18n="footerAttribution">مرصد (Marsad Intel v3.0) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.</span>
         <span class="footer-sep">•</span>
         <span data-i18n="footerDisclaimer">لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.</span>
       </div>
       <div class="footer-meta">
-        <span class="mono" id="footerSyncUtc">UTC --</span>
+        <span class="mono" id="footerSyncUtc">KSA --</span>
       </div>
     </footer>
   </div>
 
-  <!-- UPGRADED 4-LENS EXECUTIVE BRIEF & CALIBRATION MODAL -->
+  <!-- UPGRADED v3.0 CUMULATIVE & 4-LENS EXECUTIVE BRIEF MODAL -->
   <div class="modal-backdrop" id="briefModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="briefModalTitle">
     <div class="modal-dialog modal-xl">
       <div class="modal-header">
         <div>
-          <h2 id="briefModalTitle" data-i18n="briefModalTitle">تقرير غرفة العمليات — تحليل الزوايا الأربع</h2>
+          <h2 id="briefModalTitle" data-i18n="briefModalTitle">تقرير غرفة العمليات v3.0 — التحليل التراكمي والزوايا الأربع</h2>
           <p class="modal-subtitle" id="briefModalMeta">--</p>
         </div>
         <div class="modal-header-right">
-          <a class="cmd-btn cmd-btn-compact" href="./reports/marsad-latest-brief.pdf" target="_blank" rel="noopener" title="Download PDF">PDF</a>
-          <a class="cmd-btn cmd-btn-compact" href="./reports/marsad-latest-data.xlsx" download="marsad-latest-data.xlsx" title="Download Excel">XLSX</a>
+          <a class="cmd-btn cmd-btn-compact" href="./reports/marsad-cumulative-intel.xlsx" download="marsad-cumulative-intel.xlsx" title="Download Cumulative Excel">XLSX</a>
+          <a class="cmd-btn cmd-btn-compact" href="./reports/marsad-map.png" target="_blank" rel="noopener" title="View Tactical Map PNG">PNG</a>
           <button type="button" class="icon-close-btn" data-close-modal="briefModal" aria-label="Close">✕</button>
         </div>
       </div>
@@ -286,6 +315,12 @@
         <!-- Hero Overall Synthesis -->
         <section class="modal-section">
           <div class="synthesis-hero" id="overallSynthesisCard"></div>
+        </section>
+
+        <!-- What Changed Since Last Run (v3.0 Cumulative Delta) -->
+        <section class="modal-section" id="whatChangedSection">
+          <h3 class="section-heading" data-i18n="whatChangedTitle">ما تغيّر عن القراءة السابقة</h3>
+          <div class="what-changed-card" id="whatChangedCard"></div>
         </section>
 
         <!-- Mandatory 4-Lens Interactive Color-Coded Grid -->
@@ -296,7 +331,7 @@
 
         <!-- Calibration & Continuity -->
         <section class="modal-section">
-          <h3 class="section-heading" data-i18n="calibrationTitle">تطور المشهد ومعايرة التوقعات السابقة</h3>
+          <h3 class="section-heading" data-i18n="calibrationTitle">تطور المشهد وتقييم دقة التوقعات التراكمية</h3>
           <div class="calibration-card" id="calibrationCard"></div>
         </section>
 

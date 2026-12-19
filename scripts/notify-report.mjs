@@ -2,12 +2,31 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  CUMULATIVE_XLSX_PATH,
+  DRIVE_FOLDER_URL,
+  GEMINI_4_MODEL_SET,
+  LATEST_JSON_PATH,
+  LIVE_SHEET_URL,
+  LIVE_SITE_URL,
+  MAP_PNG_PATH,
+  REPORTS_DIR,
+  formatKsaDateTime,
+  formatKsaShortTime
+} from "./schema.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, "..");
-const LATEST_JSON_PATH = join(ROOT_DIR, "site", "data", "latest.json");
-const REPORTS_DIR = join(ROOT_DIR, "site", "reports");
-const LIVE_SITE_URL = "https://marsad-intel.pages.dev";
+
+const GULF_ENERGY_CHOKEPOINT_RE =
+  /hormuz|bab[\s_-]*el[\s_-]*mandeb|red[\s_-]*sea|suez|persian[\s_-]*gulf|arabian[\s_-]*gulf|gulf|riyadh|saudi|uae|qatar|kuwait|bahrain|oman|aramco|fujairah|ras[\s_-]*tanura|هرمز|باب\s*المندب|البحر\s*الأحمر|السويس|الخليج|الرياض|السعودية|الإمارات|قطر|الكويت|البحرين|عُمان|عمان|أرامكو|الفجيرة|رأس\s*تنورة/i;
+
+const GEN4_LABELS = Object.freeze({
+  "gemini-4-carbon": "Gemini 4 Carbon",
+  "gemini-4-neon": "Gemini 4 Neon",
+  "gemini-helium": "Gemini Helium",
+  "gemini-4-hydrogen": "Gemini 4 Hydrogen"
+});
 
 export function escapeHtml(str) {
   return String(str ?? "")
@@ -15,6 +34,146 @@ export function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function safeHttpUrl(url) {
+  const clean = String(url || "").trim();
+  return /^https?:\/\//i.test(clean) ? clean : `${LIVE_SITE_URL}/`;
+}
+
+function truncateText(text, maxLen) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  return clean.slice(0, Math.max(1, maxLen - 1)).trimEnd() + "…";
+}
+
+function getEventTier(ev) {
+  const raw = String(
+    ev?.sourceTier ||
+      ev?.sources?.[0]?.sourceTier ||
+      ev?.sources?.[0]?.source_tier ||
+      "T2"
+  )
+    .toUpperCase()
+    .trim();
+  return raw === "T1" || raw === "T2" || raw === "T3" ? raw : "T2";
+}
+
+function tierRank(ev) {
+  const tier = getEventTier(ev);
+  if (tier === "T1") return 1;
+  if (tier === "T2") return 2;
+  return 3;
+}
+
+function getEventCorroborationCount(ev) {
+  return Math.max(
+    1,
+    Number(ev?.corroborationCount ?? ev?.source_count ?? ev?.sources?.length ?? 1)
+  );
+}
+
+function getGlobalTension(data) {
+  return Math.max(
+    0,
+    Math.min(100, Math.round(Number(data?.tension_index ?? data?.run_snapshot?.globalTension) || 50))
+  );
+}
+
+function getGulfTension(data) {
+  const raw =
+    data?.gulf_tension ??
+    data?.run_snapshot?.gulfTension ??
+    data?.tension_index ??
+    50;
+  return Math.max(0, Math.min(100, Math.round(Number(raw) || 50)));
+}
+
+function formatDeltaStr(delta) {
+  const d = Math.round(Number(delta) || 0);
+  if (d > 0) return `▲ +${d}`;
+  if (d < 0) return `▼ ${d}`;
+  return "• 0";
+}
+
+function formatGen4EngineLabel(telemetry) {
+  if (!telemetry || telemetry.aiMode === "heuristic_fallback") {
+    return "الوضع المحلي الذكي";
+  }
+  const passModels = telemetry.passModels || {};
+  const candidates = [
+    passModels.pass3,
+    passModels.pass2,
+    passModels.pass1,
+    ...(Array.isArray(telemetry.modelsUsed) ? telemetry.modelsUsed : []),
+    telemetry.activeDeepModel,
+    telemetry.activeFastModel
+  ];
+  const validGen4 = candidates.find((m) => GEMINI_4_MODEL_SET.has(String(m || "").trim()));
+  const tierSuffix =
+    telemetry.apiTierMode === "paid_gen4"
+      ? "Paid Gen-4"
+      : telemetry.apiTierMode === "free_gen4"
+        ? "Free Gen-4"
+        : "Gen-4";
+  if (validGen4) {
+    return `${GEN4_LABELS[validGen4]} (${tierSuffix})`;
+  }
+  return telemetry.aiMode === "gemini_live" ? `Gemini Gen-4 (${tierSuffix})` : "الوضع المحلي الذكي";
+}
+
+/**
+ * Deterministic top hotspot selector matching marsad-map.png pins 1..5 verbatim.
+ */
+export function selectTopHotspots(events, limit = 5) {
+  return [...(events || [])]
+    .sort(
+      (a, b) =>
+        (Number(b?.severity) || 0) - (Number(a?.severity) || 0) ||
+        (Number(b?.corroborationCount || b?.source_count || 1)) -
+          (Number(a?.corroborationCount || a?.source_count || 1)) ||
+        tierRank(a) - tierRank(b)
+    )
+    .slice(0, Math.max(0, limit));
+}
+
+/**
+ * Triggers high-priority escalation banner if global tension jumped >= 8
+ * OR any confirmed (corroboration >= 2 or T1) Gulf/Energy chokepoint S5 event is active.
+ */
+export function isHighPriorityEscalation(data) {
+  if ((Number(data?.tension_delta) || 0) >= 8) {
+    return true;
+  }
+  const events = Array.isArray(data?.events) ? data.events : [];
+  return events.some((ev) => {
+    const sev = Number(ev?.severity) || 0;
+    if (sev < 5) return false;
+    const corr = getEventCorroborationCount(ev);
+    const tier = getEventTier(ev);
+    const confirmed = corr >= 2 || tier === "T1";
+    if (!confirmed) return false;
+
+    const hay = [
+      ev?.location_id,
+      ev?.chokepoint_id,
+      ev?.location_ar,
+      ev?.location_en,
+      ev?.title_ar,
+      ev?.title_en
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const isChokepoint = Boolean(ev?.is_chokepoint || ev?.chokepoint_id);
+    const isGulfEnergy =
+      ev?.category === "energy" && (ev?.region === "mena" || GULF_ENERGY_CHOKEPOINT_RE.test(hay));
+    const isGulfChokepoint = GULF_ENERGY_CHOKEPOINT_RE.test(
+      `${ev?.location_id || ""} ${ev?.chokepoint_id || ""} ${ev?.location_ar || ""} ${ev?.location_en || ""}`
+    );
+
+    return isChokepoint || isGulfEnergy || isGulfChokepoint;
+  });
 }
 
 function resolveNodemailer() {
@@ -34,28 +193,302 @@ function resolveNodemailer() {
 }
 
 export function formatKsaTimestamp(isoString) {
-  const dt = new Date(isoString || Date.now());
-  const ksa = new Date(dt.getTime() + 3 * 3600 * 1000);
-  const y = ksa.getUTCFullYear();
-  const m = String(ksa.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(ksa.getUTCDate()).padStart(2, "0");
-  const hh = String(ksa.getUTCHours()).padStart(2, "0");
-  const mm = String(ksa.getUTCMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${hh}:${mm} بتوقيت السعودية`;
+  return formatKsaDateTime(isoString);
+}
+
+/**
+ * Message 1: Telegram sendPhoto caption — strictly <= 950 characters.
+ */
+export function buildTelegramPhotoCaption(data) {
+  const MAX_CAPTION_LEN = 950;
+  const escalated = isHighPriorityEscalation(data);
+  const globalTension = getGlobalTension(data);
+  const gulfTension = getGulfTension(data);
+  const deltaStr = formatDeltaStr(data?.tension_delta);
+  const ksaStamp =
+    data?.run_snapshot?.timestampKsa || formatKsaDateTime(data?.meta?.updated_at);
+  const top5 = selectTopHotspots(data?.events || [], 5);
+
+  const buildCandidate = (hotspotCount, maxTitleLen) => {
+    const lines = [];
+    if (escalated) {
+      lines.push("🚨 <b>تصعيد حرج</b>");
+    }
+    lines.push("🛰️ <b>مرصد v3.0 | خريطة الموقف التكتيكي</b>");
+    lines.push(
+      `التوتر العالمي: <b>${globalTension}/100</b> (${escapeHtml(deltaStr)}) • الخليج: <b>${gulfTension}/100</b>`
+    );
+    lines.push(`🕒 ${escapeHtml(ksaStamp)}`);
+
+    const slice = top5.slice(0, hotspotCount);
+    if (slice.length) {
+      lines.push("");
+      lines.push("📍 <b>أبرز البؤر على الخريطة:</b>");
+      slice.forEach((ev, idx) => {
+        const sev = Math.max(1, Math.min(5, Math.round(Number(ev?.severity) || 2)));
+        const tier = getEventTier(ev);
+        const loc = truncateText(ev?.location_ar || ev?.location_en || "دولي", 24);
+        const title = truncateText(ev?.title_ar || ev?.title_en || "", maxTitleLen);
+        lines.push(
+          `${idx + 1}. <b>[S${sev}|${tier}] ${escapeHtml(loc)}:</b> ${escapeHtml(title)}`
+        );
+      });
+    }
+    return lines.join("\n");
+  };
+
+  const attempts = [
+    [5, 80],
+    [5, 62],
+    [5, 46],
+    [4, 60],
+    [4, 42],
+    [3, 40]
+  ];
+
+  for (const [count, titleLen] of attempts) {
+    const candidate = buildCandidate(count, titleLen);
+    if (candidate.length <= MAX_CAPTION_LEN) {
+      return candidate;
+    }
+  }
+
+  // Last-resort safe cap without breaking HTML tags
+  const fallback = buildCandidate(3, 30);
+  if (fallback.length <= MAX_CAPTION_LEN) return fallback;
+  return fallback.slice(0, MAX_CAPTION_LEN - 1).replace(/<[^>]*$/, "").trimEnd() + "…";
+}
+
+function extractWhatChangedBullets(data) {
+  const wc = data?.what_changed_since_last_run;
+  if (Array.isArray(wc?.bullets_ar) && wc.bullets_ar.length) {
+    return wc.bullets_ar.map((b) => truncateText(b, 220)).filter(Boolean).slice(0, 4);
+  }
+  if (typeof wc?.ar === "string" && wc.ar.trim()) {
+    return [truncateText(wc.ar, 320)];
+  }
+  const cal = data?.calibration_review?.summary_ar;
+  if (typeof cal === "string" && cal.trim()) {
+    return [truncateText(cal, 320)];
+  }
+  const synth = data?.overall_synthesis?.ar;
+  if (typeof synth === "string" && synth.trim()) {
+    return [truncateText(synth, 320)];
+  }
+  return ["رصد مستمر للمتغيرات الإقليمية وأسواق الطاقة والشحن العالمي."];
+}
+
+function extractCumulativeSummaryBullets(data) {
+  const bullets = [];
+  if (Array.isArray(data?.executive_brief) && data.executive_brief.length) {
+    for (const item of data.executive_brief) {
+      const txt = typeof item === "string" ? item : item?.ar || item?.en;
+      if (txt && bullets.length < 3) {
+        bullets.push(truncateText(txt, 210));
+      }
+    }
+  }
+
+  if (bullets.length < 3 && data?.overall_synthesis?.ar) {
+    const synth = truncateText(data.overall_synthesis.ar, 220);
+    if (!bullets.includes(synth)) bullets.push(synth);
+  }
+
+  const lensKeys = ["economic", "military_strategic", "diplomatic_political", "social"];
+  for (const key of lensKeys) {
+    if (bullets.length >= 3) break;
+    const lens = data?.four_lenses?.[key];
+    const txt = truncateText(lens?.headline_ar || lens?.analysis_ar || "", 180);
+    if (txt) bullets.push(txt);
+  }
+
+  return bullets.slice(0, 3);
+}
+
+function extractForecastAccuracy(data) {
+  const raw =
+    data?.cumulative?.forecastAccuracyPct ??
+    data?.calibration_review?.forecastAccuracyPct ??
+    data?.meta?.forecast_accuracy_pct;
+  if (raw !== null && raw !== undefined && Number.isFinite(Number(raw))) {
+    return `${Math.round(Number(raw))}%`;
+  }
+  const grades = Array.isArray(data?.forecast_grades) ? data.forecast_grades : [];
+  const graded = grades.filter((g) => ["VERIFIED", "PARTIAL", "REFUTED"].includes(String(g?.status || "").toUpperCase()));
+  if (graded.length) {
+    const score = graded.reduce((acc, g) => {
+      const st = String(g.status).toUpperCase();
+      return acc + (st === "VERIFIED" ? 1 : st === "PARTIAL" ? 0.5 : 0);
+    }, 0);
+    return `${Math.round((score / graded.length) * 100)}%`;
+  }
+  return "0% (بانتظار التقييم)";
+}
+
+/**
+ * Safely splits atomic HTML blocks into messages strictly <= maxLen chars.
+ */
+function chunkHtmlBlocks(blocks, maxLen = 3900) {
+  const chunks = [];
+  let current = "";
+
+  for (const rawBlock of blocks) {
+    const block = String(rawBlock || "").trim();
+    if (!block) continue;
+
+    if (!current) {
+      if (block.length <= maxLen) {
+        current = block;
+      } else {
+        // Split long single block on newline boundaries cleanly
+        const subLines = block.split("\n");
+        let sub = "";
+        for (const line of subLines) {
+          const safeLine =
+            line.length <= maxLen
+              ? line
+              : line.slice(0, maxLen - 1).replace(/<[^>]*$/, "").trimEnd() + "…";
+          if (!sub) {
+            sub = safeLine;
+          } else if (sub.length + 1 + safeLine.length <= maxLen) {
+            sub += `\n${safeLine}`;
+          } else {
+            chunks.push(sub);
+            sub = safeLine;
+          }
+        }
+        current = sub;
+      }
+      continue;
+    }
+
+    if (current.length + 2 + block.length <= maxLen) {
+      current += `\n\n${block}`;
+    } else {
+      chunks.push(current);
+      if (block.length <= maxLen) {
+        current = block;
+      } else {
+        current = block.slice(0, maxLen - 1).replace(/<[^>]*$/, "").trimEnd() + "…";
+      }
+    }
+  }
+
+  if (current) {
+    chunks.push(current);
+  }
+
+  return chunks.length ? chunks : ["🛰️ <b>مرصد v3.0</b> — لا توجد بيانات متاحة حالياً."];
+}
+
+/**
+ * Message 2+: Structured Arabic HTML briefing messages, auto-chunked at <= 3900 chars.
+ */
+export function buildTelegramBriefMessages(data) {
+  const escalated = isHighPriorityEscalation(data);
+  const globalTension = getGlobalTension(data);
+  const gulfTension = getGulfTension(data);
+  const deltaStr = formatDeltaStr(data?.tension_delta);
+  const ksaStamp =
+    data?.run_snapshot?.timestampKsa || formatKsaDateTime(data?.meta?.updated_at);
+  const engineLabel = formatGen4EngineLabel(data?.telemetry);
+
+  const headerLines = [];
+  if (escalated) {
+    headerLines.push("🚨 <b>تصعيد حرج — تنبيه أولوية قصوى</b>");
+  }
+  headerLines.push("🛰️ <b>مرصد v3.0 | التقرير الاستخباراتي التراكمي</b>");
+  headerLines.push(
+    `التوتر العالمي: <b>${globalTension}/100</b> (${escapeHtml(deltaStr)}) | الخليج: <b>${gulfTension}/100</b>`
+  );
+  headerLines.push(`المحرك: ${escapeHtml(engineLabel)} • ${escapeHtml(ksaStamp)}`);
+
+  // Section 1: What Changed Since Last Run
+  const changedBullets = extractWhatChangedBullets(data).map((b) => `• ${escapeHtml(b)}`);
+  const changedBlock = [
+    "🔄 <b>ما تغيّر عن القراءة السابقة</b>",
+    ...changedBullets
+  ].join("\n");
+
+  // Section 2: Verified Events (top 6 matching pins 1..5 first)
+  const verifiedEvents = selectTopHotspots(data?.events || [], 6);
+  const eventBlocks = ["📍 <b>الأحداث الموثقة</b>"];
+  verifiedEvents.forEach((ev, idx) => {
+    const sev = Math.max(1, Math.min(5, Math.round(Number(ev?.severity) || 2)));
+    const loc = truncateText(ev?.location_ar || ev?.location_en || "دولي", 28);
+    const title = truncateText(ev?.title_ar || ev?.title_en || "", 125);
+    const tier = getEventTier(ev);
+    const srcName = truncateText(
+      ev?.sourceName || ev?.sources?.[0]?.source_ar || ev?.sources?.[0]?.source_en || "مصدر دولي",
+      36
+    );
+    const url = safeHttpUrl(ev?.sourceUrl || ev?.sources?.[0]?.url);
+    const ksaTime =
+      ev?.publishedTimeKsaShort ||
+      formatKsaShortTime(ev?.publishedAtUtc || ev?.published_at || data?.meta?.updated_at);
+    const corrCount = getEventCorroborationCount(ev);
+    const corrBadge = corrCount >= 2 ? `✅ مؤكد (${corrCount} مصادر)` : "⚠️ مصدر واحد";
+
+    eventBlocks.push(
+      `${idx + 1}. <b>[S${sev}] ${escapeHtml(loc)}:</b> ${escapeHtml(title)}\n` +
+        `   <a href="${escapeHtml(url)}">[${escapeHtml(srcName)} — ${escapeHtml(tier)}]</a> • ${escapeHtml(ksaTime)} • ${corrBadge}`
+    );
+  });
+
+  // Section 3: Cumulative Analysis & Forecast Accuracy
+  const summaryBullets = extractCumulativeSummaryBullets(data).map((b) => `• ${escapeHtml(b)}`);
+  const forecastAcc = extractForecastAccuracy(data);
+  const cumulativeBlock = [
+    "📊 <b>ملخص التحليل التراكمي وتقييم التوقعات</b>",
+    ...summaryBullets,
+    `🎯 دقة التوقعات التراكمية: <b>${escapeHtml(forecastAcc)}</b>`
+  ].join("\n");
+
+  const blocks = [
+    headerLines.join("\n"),
+    changedBlock,
+    eventBlocks.join("\n"),
+    cumulativeBlock
+  ];
+
+  return chunkHtmlBlocks(blocks, 3900);
+}
+
+export function buildTelegramBriefHtml(data) {
+  return buildTelegramBriefMessages(data)[0];
+}
+
+export function buildTelegramInlineKeyboard(sheetUrl = LIVE_SHEET_URL || DRIVE_FOLDER_URL) {
+  return {
+    inline_keyboard: [
+      [{ text: "🌐 غرفة العمليات الحية", url: `${LIVE_SITE_URL}/` }],
+      [{ text: "📊 ملف التحليل التراكمي (Drive/Sheets)", url: sheetUrl || DRIVE_FOLDER_URL }]
+    ]
+  };
 }
 
 export function buildEmailSubject(data) {
-  const tension = data?.tension_index ?? 50;
+  const globalTension = getGlobalTension(data);
+  const gulfTension = getGulfTension(data);
+  const escalated = isHighPriorityEscalation(data);
   const date = (data?.meta?.updated_at || new Date().toISOString()).slice(0, 10);
-  return `مرصد | تقرير الوضع — مؤشر التوتر ${tension}/100 (${date})`;
+  const prefix = escalated ? "🚨 تصعيد حرج | " : "";
+  return `${prefix}مرصد v3.0 | التوتر العالمي ${globalTension}/100 • الخليج ${gulfTension}/100 (${date})`;
 }
 
 export function buildArabicEmailHtml(data) {
-  const tension = data?.tension_index ?? 50;
-  const delta = Number(data?.tension_delta) || 0;
-  const deltaStr = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : "• 0";
-  const tensionColor = tension >= 80 ? "#ef4444" : tension >= 65 ? "#f59e0b" : "#06b6d4";
-  const utcStamp = (data?.meta?.updated_at || new Date().toISOString()).replace("T", " ").slice(0, 16) + " UTC";
+  const globalTension = getGlobalTension(data);
+  const gulfTension = getGulfTension(data);
+  const deltaStr = formatDeltaStr(data?.tension_delta);
+  const tensionColor = globalTension >= 80 ? "#ef4444" : globalTension >= 65 ? "#f59e0b" : "#06b6d4";
+  const ksaStamp =
+    data?.run_snapshot?.timestampKsa || formatKsaDateTime(data?.meta?.updated_at);
+  const escalated = isHighPriorityEscalation(data);
+  const forecastAcc = extractForecastAccuracy(data);
+
+  const changedHtml = extractWhatChangedBullets(data)
+    .map((b) => `<li style="margin-bottom:5px;">${escapeHtml(b)}</li>`)
+    .join("");
 
   const lenses = [
     { key: "economic", label: "الزاوية الاقتصادية", color: "#10b981" },
@@ -80,24 +513,27 @@ export function buildArabicEmailHtml(data) {
     })
     .join("");
 
-  const top5 = [...(data?.events || [])]
-    .sort((a, b) => (b.severity - a.severity) || (b.source_count - a.source_count))
-    .slice(0, 5);
-
+  const top5 = selectTopHotspots(data?.events || [], 5);
   const top5Html = top5
-    .map((e, i) => {
-      const url = e.sources?.[0]?.url || LIVE_SITE_URL;
-      const src = e.sources?.[0]?.source_ar || "المصدر";
-      const badgeColor = e.severity >= 5 ? "#dc2626" : e.severity === 4 ? "#d97706" : "#0284c7";
+    .map((ev, i) => {
+      const url = safeHttpUrl(ev?.sourceUrl || ev?.sources?.[0]?.url);
+      const src = ev?.sourceName || ev?.sources?.[0]?.source_ar || ev?.sources?.[0]?.source_en || "المصدر";
+      const tier = getEventTier(ev);
+      const corrCount = getEventCorroborationCount(ev);
+      const corrBadge = corrCount >= 2 ? `✅ مؤكد (${corrCount} مصادر)` : "⚠️ مصدر واحد";
+      const ksaShort = ev?.publishedTimeKsaShort || formatKsaShortTime(ev?.publishedAtUtc || ev?.published_at);
+      const badgeColor = ev.severity >= 5 ? "#dc2626" : ev.severity === 4 ? "#d97706" : "#0284c7";
       return `
         <tr>
           <td style="padding:9px 12px;background:#0e1726;border-bottom:1px solid #1e293b;">
-            <span style="display:inline-block;background:${badgeColor};color:#ffffff;font-family:monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;">S${e.severity}</span>
-            <span style="font-size:12px;color:#38bdf8;font-weight:700;">${escapeHtml(e.location_ar || "")}</span>
-            <div style="font-size:13px;font-weight:700;color:#f8fafc;margin:4px 0 3px;">${i + 1}. ${escapeHtml(e.title_ar || "")}</div>
-            <div style="font-size:12px;color:#94a3b8;line-height:1.5;">${escapeHtml(e.summary_ar || "")}</div>
-            <div style="margin-top:5px;font-size:11px;">
-              <a href="${escapeHtml(url)}" style="color:#38bdf8;text-decoration:none;">المصدر: ${escapeHtml(src)} ↗</a>
+            <span style="display:inline-block;background:${badgeColor};color:#ffffff;font-family:monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;">S${ev.severity}</span>
+            <span style="display:inline-block;background:#1e293b;color:#34d399;font-family:monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;">${escapeHtml(tier)}</span>
+            <span style="font-size:12px;color:#38bdf8;font-weight:700;">${escapeHtml(ev.location_ar || "")}</span>
+            <div style="font-size:13px;font-weight:700;color:#f8fafc;margin:4px 0 3px;">${i + 1}. ${escapeHtml(ev.title_ar || "")}</div>
+            <div style="font-size:12px;color:#94a3b8;line-height:1.5;">${escapeHtml(ev.summary_ar || "")}</div>
+            <div style="margin-top:5px;font-size:11px;color:#94a3b8;">
+              <a href="${escapeHtml(url)}" style="color:#38bdf8;text-decoration:none;">[${escapeHtml(src)} — ${escapeHtml(tier)}] ↗</a>
+              • ${escapeHtml(ksaShort)} • ${escapeHtml(corrBadge)}
             </div>
           </td>
         </tr>
@@ -115,19 +551,20 @@ export function buildArabicEmailHtml(data) {
         <table role="presentation" width="660" cellpadding="0" cellspacing="0" style="max-width:660px;width:100%;background:#0b1220;border:1px solid #1e293b;border-radius:12px;overflow:hidden;">
           <tr>
             <td style="padding:20px 22px;background:linear-gradient(135deg,#070d18,#10203a);border-bottom:2px solid #06b6d4;">
-              <div style="font-size:20px;font-weight:700;color:#ffffff;">مرصد | Marsad Intel v2.2</div>
-              <div style="font-size:12px;color:#94a3b8;margin-top:3px;">تقرير غرفة العمليات العالمية والأسواق • ${escapeHtml(utcStamp)}</div>
+              ${escalated ? `<div style="display:inline-block;padding:4px 10px;border-radius:6px;background:#7f1d1d;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;">🚨 تصعيد حرج — تنبيه أولوية قصوى</div>` : ""}
+              <div style="font-size:20px;font-weight:700;color:#ffffff;">مرصد | Marsad Intel v3.0</div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:3px;">التقرير الاستخباراتي التراكمي • ${escapeHtml(ksaStamp)}</div>
               <div style="margin-top:12px;display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(239,68,68,0.16);border:1px solid ${tensionColor};color:${tensionColor};font-size:13px;font-weight:700;">
-                مؤشر التوتر: ${tension}/100 (${escapeHtml(deltaStr)}) — ${escapeHtml(data?.tension_level_ar || "")}
+                العالمي: ${globalTension}/100 (${escapeHtml(deltaStr)}) • الخليج: ${gulfTension}/100 • دقة التوقعات: ${escapeHtml(forecastAcc)}
               </div>
             </td>
           </tr>
           <tr>
             <td style="padding:16px 22px 8px;">
-              <div style="font-size:14px;font-weight:700;color:#06b6d4;margin-bottom:8px;">التحليل العام لغرفة العمليات</div>
-              <div style="padding:12px 14px;background:#111a2b;border:1px solid #1e3a5f;border-radius:8px;font-size:13px;color:#f1f5f9;line-height:1.7;">
-                ${escapeHtml(data?.overall_synthesis?.ar || "")}
-              </div>
+              <div style="font-size:14px;font-weight:700;color:#06b6d4;margin-bottom:8px;">ما تغيّر عن القراءة السابقة</div>
+              <ul style="margin:0;padding:12px 24px 12px 14px;background:#111a2b;border:1px solid #1e3a5f;border-radius:8px;font-size:13px;color:#f1f5f9;line-height:1.7;">
+                ${changedHtml}
+              </ul>
             </td>
           </tr>
           <tr>
@@ -140,7 +577,7 @@ export function buildArabicEmailHtml(data) {
           </tr>
           <tr>
             <td style="padding:8px 22px 14px;">
-              <div style="font-size:14px;font-weight:700;color:#06b6d4;margin-bottom:8px;">أبرز 5 أحداث حرجة</div>
+              <div style="font-size:14px;font-weight:700;color:#06b6d4;margin-bottom:8px;">الأحداث الموثقة (أبرز 5 بؤر)</div>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #1e293b;border-radius:8px;overflow:hidden;">
                 ${top5Html}
               </table>
@@ -148,15 +585,15 @@ export function buildArabicEmailHtml(data) {
           </tr>
           <tr>
             <td style="padding:14px 22px 20px;background:#080e1a;border-top:1px solid #1e293b;">
-              <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-bottom:10px;">روابط غرفة العمليات والتقارير المحدثة</div>
+              <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-bottom:10px;">روابط غرفة العمليات والتحليل التراكمي</div>
               <div style="line-height:2;">
-                <a href="${LIVE_SITE_URL}" style="display:inline-block;padding:6px 12px;margin:2px 0 2px 6px;background:#06b6d4;color:#04111d;font-size:12px;font-weight:700;border-radius:6px;text-decoration:none;">غرفة العمليات الحية</a>
-                <a href="${LIVE_SITE_URL}/reports/marsad-latest-brief.pdf" style="display:inline-block;padding:6px 12px;margin:2px 0 2px 6px;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:700;border-radius:6px;text-decoration:none;border:1px solid #334155;">التقرير PDF</a>
-                <a href="${LIVE_SITE_URL}/reports/marsad-latest-data.xlsx" style="display:inline-block;padding:6px 12px;margin:2px 0 2px 6px;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:700;border-radius:6px;text-decoration:none;border:1px solid #334155;">ملف Excel</a>
+                <a href="${LIVE_SITE_URL}/" style="display:inline-block;padding:6px 12px;margin:2px 0 2px 6px;background:#06b6d4;color:#04111d;font-size:12px;font-weight:700;border-radius:6px;text-decoration:none;">غرفة العمليات الحية</a>
+                <a href="${LIVE_SITE_URL}/reports/marsad-cumulative-intel.xlsx" style="display:inline-block;padding:6px 12px;margin:2px 0 2px 6px;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:700;border-radius:6px;text-decoration:none;border:1px solid #334155;">ملف التحليل التراكمي (.xlsx)</a>
+                <a href="${escapeHtml(LIVE_SHEET_URL || DRIVE_FOLDER_URL)}" style="display:inline-block;padding:6px 12px;margin:2px 0 2px 6px;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:700;border-radius:6px;text-decoration:none;border:1px solid #334155;">جدول البيانات التراكمي (Drive/Sheets)</a>
                 <a href="${LIVE_SITE_URL}/reports/marsad-map.png" style="display:inline-block;padding:6px 12px;margin:2px 0 2px 6px;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:700;border-radius:6px;text-decoration:none;border:1px solid #334155;">خريطة الموقف PNG</a>
               </div>
               <div style="font-size:11px;color:#64748b;margin-top:12px;">
-                مرصد (Marsad Intel) — لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.
+                مرصد (Marsad Intel v3.0) — لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.
               </div>
             </td>
           </tr>
@@ -168,98 +605,10 @@ export function buildArabicEmailHtml(data) {
 </html>`;
 }
 
-function truncateText(text, maxLen) {
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
-  if (clean.length <= maxLen) return clean;
-  return clean.slice(0, maxLen - 1).trimEnd() + "…";
-}
-
-export function buildTelegramInlineKeyboard() {
-  return {
-    inline_keyboard: [
-      [
-        { text: "🛰️ فتح غرفة العمليات", url: `${LIVE_SITE_URL}/` }
-      ],
-      [
-        { text: "📄 التقرير PDF (عند الطلب)", url: `${LIVE_SITE_URL}/reports/marsad-latest-brief.pdf` },
-        { text: "🗺️ الخريطة", url: `${LIVE_SITE_URL}/reports/marsad-map.png` }
-      ]
-    ]
-  };
-}
-
-/**
- * Clean, scannable Arabic Telegram HTML briefing message (<= 4096 chars, zero auto-PDF downloads).
- */
-export function buildTelegramBriefHtml(data) {
-  const tension = data?.tension_index ?? 50;
-  const delta = Number(data?.tension_delta) || 0;
-  const deltaStr = delta > 0 ? `▲ +${delta}` : delta < 0 ? `▼ ${delta}` : "• 0";
-  const ksaTime = formatKsaTimestamp(data?.meta?.updated_at);
-  const aiMode = data?.telemetry?.aiMode === "gemini_live"
-    ? `Gemini Live (${data?.telemetry?.activeDeepModel || data?.telemetry?.activeFastModel || "gemini"})`
-    : "الوضع المحلي الذكي";
-
-  const synthesis = truncateText(data?.overall_synthesis?.ar || "", 460);
-
-  const econ = truncateText(data?.four_lenses?.economic?.headline_ar || data?.four_lenses?.economic?.analysis_ar || "", 150);
-  const mil = truncateText(data?.four_lenses?.military_strategic?.headline_ar || data?.four_lenses?.military_strategic?.analysis_ar || "", 150);
-  const soc = truncateText(data?.four_lenses?.social?.headline_ar || data?.four_lenses?.social?.analysis_ar || "", 150);
-  const dip = truncateText(data?.four_lenses?.diplomatic_political?.headline_ar || data?.four_lenses?.diplomatic_political?.analysis_ar || "", 150);
-
-  const arrowMap = { up: "↑", down: "↓", volatile: "⇄", neutral: "—" };
-  const sectorShort = {
-    oil_energy: "النفط",
-    global_shipping: "الشحن",
-    gold: "الذهب",
-    global_markets: "الأسواق",
-    mena_gulf: "الخليج"
-  };
-  const matrixLine = (data?.macro_matrix || [])
-    .filter((m) => sectorShort[m.sector_id])
-    .map((m) => `${sectorShort[m.sector_id]} ${arrowMap[m.direction] || "—"}`)
-    .join(" | ");
-
-  const top5 = [...(data?.events || [])]
-    .sort((a, b) => (b.severity - a.severity) || (b.source_count - a.source_count))
-    .slice(0, 5)
-    .map((e, idx) => {
-      const url = /^https?:\/\//i.test(e.sources?.[0]?.url || "") ? e.sources[0].url : LIVE_SITE_URL;
-      const title = truncateText(e.title_ar || e.title_en || "", 115);
-      const loc = escapeHtml(e.location_ar || e.location_en || "");
-      return `${idx + 1}. <b>[S${e.severity}] ${loc}:</b> ${escapeHtml(title)} — <a href="${escapeHtml(url)}">المصدر</a>`;
-    })
-    .join("\n");
-
-  const lines = [
-    `🛰️ <b>مرصد | تقرير الوضع</b>`,
-    `مؤشر التوتر: <b>${tension}/100</b> (${escapeHtml(deltaStr)}) — ${escapeHtml(data?.tension_level_ar || "")}`,
-    `المحرك: ${escapeHtml(aiMode)} • ${escapeHtml(ksaTime)}`,
-    ``,
-    `📌 <b>التحليل العام:</b>`,
-    escapeHtml(synthesis),
-    ``,
-    `🔎 <b>الزوايا الأربع:</b>`,
-    `💰 <b>اقتصادي:</b> ${escapeHtml(econ)}`,
-    `⚔️ <b>عسكري/استراتيجي:</b> ${escapeHtml(mil)}`,
-    `👥 <b>اجتماعي:</b> ${escapeHtml(soc)}`,
-    `🏛️ <b>دبلوماسي:</b> ${escapeHtml(dip)}`,
-    ``,
-    `📊 <b>الأسواق والخليج:</b> ${escapeHtml(matrixLine || "متابعة مستمرة")}`,
-    ``,
-    `🔥 <b>أبرز 5 أحداث حرجة:</b>`,
-    top5
-  ];
-
-  const full = lines.join("\n");
-  if (full.length <= 4096) return full;
-  // Safe truncation preserving valid HTML
-  return full.slice(0, 4080).replace(/<[^>]*$/, "").trimEnd() + "…";
-}
-
 export async function dispatchReports({
   latestJsonPath = LATEST_JSON_PATH,
   reportsDir = REPORTS_DIR,
+  mapPngPath = null,
   gmailUser = process.env.GMAIL_USER || "",
   gmailAppPassword = process.env.GMAIL_APP_PASSWORD || "",
   reportToEmail = process.env.REPORT_TO_EMAIL || "",
@@ -279,20 +628,30 @@ export async function dispatchReports({
   }
 
   const data = JSON.parse(readFileSync(latestJsonPath, "utf8"));
-  const pdfPath = join(reportsDir, "marsad-latest-brief.pdf");
-  const mapPath = join(reportsDir, "marsad-map.png");
+  const resolvedMapPath = mapPngPath || (reportsDir ? join(reportsDir, "marsad-map.png") : MAP_PNG_PATH);
+  const cumulativeXlsxPath = reportsDir
+    ? join(reportsDir, "marsad-cumulative-intel.xlsx")
+    : CUMULATIVE_XLSX_PATH;
 
-  // Channel A: Optional Gmail SMTP (nodemailer)
+  // Channel A: Optional Gmail SMTP (nodemailer) — map PNG attachment + cumulative dashboard/Excel links
   if (gmailUser && gmailAppPassword) {
     const to = reportToEmail || gmailUser;
     const subject = buildEmailSubject(data);
     const html = buildArabicEmailHtml(data);
     const attachments = [];
-    if (existsSync(pdfPath)) {
-      attachments.push({ filename: "marsad-latest-brief.pdf", path: pdfPath, contentType: "application/pdf" });
+    if (existsSync(resolvedMapPath)) {
+      attachments.push({
+        filename: "marsad-map.png",
+        path: resolvedMapPath,
+        contentType: "image/png"
+      });
     }
-    if (existsSync(mapPath)) {
-      attachments.push({ filename: "marsad-map.png", path: mapPath, contentType: "image/png" });
+    if (existsSync(cumulativeXlsxPath)) {
+      attachments.push({
+        filename: "marsad-cumulative-intel.xlsx",
+        path: cumulativeXlsxPath,
+        contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
     }
 
     try {
@@ -310,8 +669,16 @@ export async function dispatchReports({
         html,
         attachments
       });
-      console.log(`[Marsad Notify] Gmail SMTP sent to ${to} (${info?.messageId || "ok"}, ${attachments.length} attachments).`);
-      results.email = { skipped: false, ok: true, to, messageId: info?.messageId || "ok", attachmentsCount: attachments.length };
+      console.log(
+        `[Marsad Notify] Gmail SMTP sent to ${to} (${info?.messageId || "ok"}, ${attachments.length} attachments).`
+      );
+      results.email = {
+        skipped: false,
+        ok: true,
+        to,
+        messageId: info?.messageId || "ok",
+        attachmentsCount: attachments.length
+      };
     } catch (err) {
       console.error(`[Marsad Notify] Gmail SMTP error: ${err.message}`);
       results.email = { skipped: false, ok: false, error: err.message };
@@ -320,34 +687,94 @@ export async function dispatchReports({
     console.log("[Marsad Notify] Gmail SMTP skipped (GMAIL_USER / GMAIL_APP_PASSWORD not configured).");
   }
 
-  // Channel B: Telegram Bot API — Clean formatted HTML message + inline keyboard buttons (zero auto-PDF upload)
+  // Channel B: Telegram Image-First Delivery — Message 1: sendPhoto (PNG) + Message 2+: sendMessage (HTML + Inline Keyboard)
   if (telegramBotToken && telegramChatId) {
-    try {
-      const text = buildTelegramBriefHtml(data);
-      const reply_markup = buildTelegramInlineKeyboard();
-      const tgUrl = `https://api.telegram.org/bot${encodeURIComponent(telegramBotToken)}/sendMessage`;
+    const encodedToken = encodeURIComponent(telegramBotToken);
+    let photoSent = false;
+    let photoMessageId = null;
+    const messageIds = [];
 
-      const res = await fetchImpl(tgUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+    try {
+      // Message 1: Direct multipart/form-data upload of local marsad-map.png
+      if (existsSync(resolvedMapPath)) {
+        const caption = buildTelegramPhotoCaption(data);
+        const form = new FormData();
+        form.append("chat_id", String(telegramChatId));
+        form.append(
+          "photo",
+          new Blob([readFileSync(resolvedMapPath)], { type: "image/png" }),
+          "marsad-map.png"
+        );
+        form.append("caption", caption);
+        form.append("parse_mode", "HTML");
+
+        const photoUrl = `https://api.telegram.org/bot${encodedToken}/sendPhoto`;
+        const photoRes = await fetchImpl(photoUrl, {
+          method: "POST",
+          body: form,
+          signal: AbortSignal.timeout(30000)
+        });
+        const photoBody = await photoRes.json().catch(() => ({}));
+        if (!photoRes.ok || photoBody.ok === false) {
+          console.error(
+            `[Marsad Notify] Telegram sendPhoto warning: HTTP ${photoRes.status}: ${photoBody.description || "Telegram photo error"}`
+          );
+        } else {
+          photoSent = true;
+          photoMessageId = photoBody?.result?.message_id || null;
+          console.log(
+            `[Marsad Notify] Telegram map photo sent to chat ${telegramChatId} (msg_id=${photoMessageId || "ok"}, caption=${caption.length} chars).`
+          );
+        }
+      } else {
+        console.log(`[Marsad Notify] Tactical map not found at ${resolvedMapPath}; sending HTML briefing only.`);
+      }
+
+      // Message 2+: Structured HTML briefing (auto-chunked at <= 3900 chars) + inline keyboard on final message
+      const messages = buildTelegramBriefMessages(data);
+      const reply_markup = buildTelegramInlineKeyboard();
+      const msgUrl = `https://api.telegram.org/bot${encodedToken}/sendMessage`;
+
+      for (let i = 0; i < messages.length; i++) {
+        const isFinal = i === messages.length - 1;
+        const payload = {
           chat_id: String(telegramChatId),
-          text,
+          text: messages[i],
           parse_mode: "HTML",
           disable_web_page_preview: true,
-          reply_markup
-        }),
-        signal: AbortSignal.timeout(30000)
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok || body.ok === false) {
-        throw new Error(`HTTP ${res.status}: ${body.description || "Telegram error"}`);
+          ...(isFinal ? { reply_markup } : {})
+        };
+
+        const res = await fetchImpl(msgUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(30000)
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok || body.ok === false) {
+          throw new Error(`HTTP ${res.status}: ${body.description || "Telegram error"}`);
+        }
+        messageIds.push(body?.result?.message_id || null);
       }
-      console.log(`[Marsad Notify] Telegram briefing message sent to chat ${telegramChatId} (msg_id=${body?.result?.message_id || "ok"}).`);
-      results.telegram = { skipped: false, ok: true, messageId: body?.result?.message_id };
+
+      const lastMessageId = messageIds[messageIds.length - 1] || null;
+      console.log(
+        `[Marsad Notify] Telegram HTML briefing sent to chat ${telegramChatId} (${messages.length} msg(s), last_id=${lastMessageId || "ok"}).`
+      );
+      results.telegram = {
+        skipped: false,
+        ok: true,
+        photoSent,
+        photoMessageId,
+        messageIds,
+        messageId: lastMessageId,
+        chunksCount: messages.length,
+        escalationAlert: isHighPriorityEscalation(data)
+      };
     } catch (err) {
       console.error(`[Marsad Notify] Telegram error: ${err.message}`);
-      results.telegram = { skipped: false, ok: false, error: err.message };
+      results.telegram = { skipped: false, ok: false, photoSent, error: err.message };
     }
   } else {
     console.log("[Marsad Notify] Telegram skipped (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not configured).");

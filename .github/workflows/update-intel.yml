@@ -6,12 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       force_deep_brief:
-        description: "Force Tier-2 4-Lens Deep Brief & Memory Calibration"
+        description: "Force 3-Pass Gen-4 Longitudinal Brief & Self-Critique"
         required: false
         type: boolean
         default: true
       force_reports:
-        description: "Force PDF Brief, Excel Workbook & Simplified Map PNG generation"
+        description: "Force Cumulative Excel Workbook & Tactical Map PNG generation"
+        required: false
+        type: boolean
+        default: true
+      skip_pdf:
+        description: "Skip optional legacy PDF generation (recommended for fast image-first CI)"
         required: false
         type: boolean
         default: true
@@ -26,7 +31,7 @@ concurrency:
 jobs:
   ingest-report-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -38,12 +43,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run Marsad Intel v2.0 ingestion & 2-tier Gemini pipeline
+      - name: Run Marsad Intel v3.0 3-Pass Gen-4 ingestion & cumulative archive
         id: ingest
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_FAST_MODEL: ${{ secrets.GEMINI_FAST_MODEL }}
-          GEMINI_DEEP_MODEL: ${{ secrets.GEMINI_DEEP_MODEL }}
+          MARSAD_API_TIER: ${{ secrets.MARSAD_API_TIER }}
           FORCE_DEEP_BRIEF: ${{ github.event.inputs.force_deep_brief || 'false' }}
           FORCE_REPORTS: ${{ github.event.inputs.force_reports || 'false' }}
         run: |
@@ -55,7 +59,9 @@ jobs:
             const deepRan = Boolean(d?.telemetry?.ranDeepThisCycle);
             const hasSev5 = (d?.events || []).some((e) => Number(e.severity) >= 5);
             const sixHour = new Date().getUTCHours() % 6 === 0;
-            const missingReports = !fs.existsSync("site/reports/marsad-latest-brief.pdf");
+            const missingReports =
+              !fs.existsSync("site/reports/marsad-cumulative-intel.xlsx") ||
+              !fs.existsSync("site/reports/marsad-map.png");
             console.log(force || deepRan || hasSev5 || sixHour || missingReports ? "true" : "false");
           ')
           echo "should_report=${SHOULD_REPORT}" >> "$GITHUB_OUTPUT"
@@ -69,24 +75,14 @@ jobs:
             /tmp/marsad-report-deps/node_modules/.bin/playwright install chromium
           fi
 
-      - name: Generate PDF Brief, Excel Workbook & Simplified Map PNG
+      - name: Generate 5-Tab Cumulative Excel Workbook & Tactical Map PNG
         if: steps.ingest.outputs.should_report == 'true'
         env:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps
+          SKIP_PDF: ${{ github.event.inputs.skip_pdf || 'true' }}
         run: node scripts/generate-reports.mjs
 
-      - name: Dispatch Situation Report (Telegram Briefing / Optional Email)
-        if: steps.ingest.outputs.should_report == 'true'
-        env:
-          REPORT_DEPS_DIR: /tmp/marsad-report-deps
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: node scripts/notify-report.mjs
-
-      - name: Optional Personal Google Drive Webhook Sync
+      - name: Sync Cumulative Intel & Archive to Google Drive (when webhook configured)
         if: steps.ingest.outputs.should_report == 'true'
         env:
           GAS_DRIVE_WEBHOOK_URL: ${{ secrets.GAS_DRIVE_WEBHOOK_URL }}
@@ -98,7 +94,7 @@ jobs:
             echo "Optional Drive webhook secrets not set; skipping webhook sync cleanly."
           fi
 
-      - name: Commit updated intelligence data & reports
+      - name: Commit updated intelligence data, cumulative archives & reports
         run: |
           git config user.name "marsad-intel-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -106,12 +102,12 @@ jobs:
           if git diff --cached --quiet; then
             echo "No data or report changes to commit."
           else
-            git commit -m "chore(intel): update v2.0 intelligence feed and reports [skip ci]"
+            git commit -m "chore(intel): update v3.0 cumulative feed and reports [skip ci]"
             git pull --rebase origin main
             git push origin main
           fi
 
-      - name: Deploy to Cloudflare Pages (when credentials are configured)
+      - name: Deploy site to Cloudflare Pages (when credentials are configured)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -124,3 +120,14 @@ jobs:
           else
             echo "Cloudflare secrets not configured in GitHub Actions; skipping Pages deploy."
           fi
+
+      - name: Dispatch Image-First Telegram Briefing & Optional Email (after live deploy)
+        if: steps.ingest.outputs.should_report == 'true'
+        env:
+          REPORT_DEPS_DIR: /tmp/marsad-report-deps
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/notify-report.mjs

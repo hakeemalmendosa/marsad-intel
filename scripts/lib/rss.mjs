@@ -1,4 +1,13 @@
+import {
+  formatKsaDateTime,
+  formatKsaShortTime,
+  computeAgeMinutes,
+  getFreshnessTag,
+  normalizeSourceTier
+} from "../schema.mjs";
+
 export const MAX_SNIPPET_LENGTH = 200;
+export const MAX_BREAKING_AGE_HOURS = 48;
 
 const HTML_ENTITIES = {
   amp: "&",
@@ -184,7 +193,7 @@ export function decodeHtmlEntities(input) {
     .replace(/&([a-zA-Z]+);/g, (match, name) => HTML_ENTITIES[name.toLowerCase()] ?? match);
 }
 
-export const MAX_THINK_TANK_AGE_DAYS = 30;
+export const MAX_THINK_TANK_AGE_DAYS = 7;
 
 export function isWithinAgeDays(isoString, maxDays = MAX_THINK_TANK_AGE_DAYS, nowMs = Date.now()) {
   if (!isoString) return false;
@@ -193,6 +202,47 @@ export function isWithinAgeDays(isoString, maxDays = MAX_THINK_TANK_AGE_DAYS, no
   const ageMs = nowMs - ts;
   // Reject items older than maxDays or absurdly far in future
   return ageMs <= maxDays * 24 * 3600 * 1000 && ageMs >= -48 * 3600 * 1000;
+}
+
+export function filterStaleAndUndatedItems(
+  items,
+  { maxAgeHours = MAX_BREAKING_AGE_HOURS, nowMs = Date.now() } = {}
+) {
+  const kept = [];
+  let droppedStale = 0;
+  let droppedUndated = 0;
+  const maxAgeMs = maxAgeHours * 3600 * 1000;
+
+  for (const item of items || []) {
+    if (!item) continue;
+    const iso = item.publishedAtUtc ?? item.published_at ?? null;
+    const ts = iso ? new Date(iso).getTime() : Number.NaN;
+    if (item.hasValidDate === false || !iso || !Number.isFinite(ts)) {
+      droppedUndated++;
+      continue;
+    }
+    const ageMs = nowMs - ts;
+    if (ageMs > maxAgeMs || ageMs < -48 * 3600 * 1000) {
+      droppedStale++;
+      continue;
+    }
+    const ageMinutes =
+      item.ageMinutes !== undefined && item.ageMinutes !== null
+        ? item.ageMinutes
+        : computeAgeMinutes(iso, nowMs);
+    kept.push({
+      ...item,
+      hasValidDate: true,
+      publishedAtUtc: iso,
+      published_at: iso,
+      publishedAtKsa: item.publishedAtKsa || formatKsaDateTime(iso),
+      publishedTimeKsaShort: item.publishedTimeKsaShort || formatKsaShortTime(iso),
+      ageMinutes,
+      freshness: item.freshness || getFreshnessTag(ageMinutes)
+    });
+  }
+
+  return { kept, droppedStale, droppedUndated };
 }
 
 export function stripWordPressBoilerplate(input) {
@@ -253,26 +303,59 @@ function extractLink(block) {
   return "";
 }
 
+/**
+ * Parse raw RSS/Atom/GDELT date string into strict ISO-8601 UTC.
+ * NEVER fabricates `new Date()` when missing or invalid — returns null so undated items are flagged.
+ */
 export function parseDateToIso(rawDate) {
-  if (!rawDate) return new Date().toISOString();
+  if (!rawDate) return null;
   const cleaned = cleanText(rawDate);
+  if (!cleaned) return null;
+
   const gdeltMatch = cleaned.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/i);
   if (gdeltMatch) {
     const [, y, m, d, hh, mm, ss] = gdeltMatch;
     const dt = new Date(`${y}-${m}-${d}T${hh}:${mm}:${ss}Z`);
-    if (!Number.isNaN(dt.getTime())) return dt.toISOString();
+    if (Number.isFinite(dt.getTime()) && dt.getUTCFullYear() >= 1990) {
+      return dt.toISOString();
+    }
+    return null;
   }
+
   const parsed = new Date(cleaned);
-  if (!Number.isNaN(parsed.getTime())) {
+  if (Number.isFinite(parsed.getTime()) && parsed.getUTCFullYear() >= 1990) {
     return parsed.toISOString();
   }
-  return new Date().toISOString();
+  return null;
 }
 
-export function parseRssXml(xml, feedMeta) {
+function buildProvenanceFields(rawDate, sourceTierInput, defaultTier = "T2", nowMs = Date.now()) {
+  const publishedAtUtc = parseDateToIso(rawDate);
+  const hasValidDate = Boolean(publishedAtUtc);
+  const ingestedAtUtc = new Date(nowMs).toISOString();
+  const ageMinutes = hasValidDate ? computeAgeMinutes(publishedAtUtc, nowMs) : null;
+  const freshness = getFreshnessTag(ageMinutes);
+  const sourceTier = normalizeSourceTier(sourceTierInput, defaultTier);
+
+  return {
+    sourceTier,
+    hasValidDate,
+    publishedAtUtc,
+    published_at: publishedAtUtc,
+    publishedAtKsa: hasValidDate ? formatKsaDateTime(publishedAtUtc) : "",
+    publishedTimeKsaShort: hasValidDate ? formatKsaShortTime(publishedAtUtc) : "",
+    ingestedAtUtc,
+    ingestedAtKsa: formatKsaDateTime(ingestedAtUtc),
+    ageMinutes,
+    freshness
+  };
+}
+
+export function parseRssXml(xml, feedMeta, { nowMs = Date.now() } = {}) {
   if (!xml || typeof xml !== "string") return [];
   const items = [];
   const blocks = xml.match(/<item\b[\s\S]*?<\/item>|<entry\b[\s\S]*?<\/entry>/gi) || [];
+  const defaultTier = feedMeta?.id === "gdelt-global" ? "T3" : "T2";
 
   for (const block of blocks) {
     const title = cleanText(extractTag(block, ["title"]), 240);
@@ -281,8 +364,13 @@ export function parseRssXml(xml, feedMeta) {
 
     const rawDesc = extractTag(block, ["description", "summary", "media:description"]);
     const snippet = cleanText(rawDesc, MAX_SNIPPET_LENGTH);
-    const rawDate = extractTag(block, ["pubDate", "published", "updated", "dc:date"]);
-    const published_at = parseDateToIso(rawDate);
+    const rawDate = extractTag(block, ["pubDate", "isoDate", "published", "updated", "dc:date"]);
+    const provenance = buildProvenanceFields(
+      rawDate,
+      feedMeta?.sourceTier || feedMeta?.source_tier,
+      defaultTier,
+      nowMs
+    );
 
     items.push({
       source_id: feedMeta.id,
@@ -295,18 +383,19 @@ export function parseRssXml(xml, feedMeta) {
       title,
       snippet,
       url,
-      published_at
+      ...provenance
     });
   }
   return items;
 }
 
-export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchImpl = fetch } = {}) {
+export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchImpl = fetch, nowMs } = {}) {
   const started = Date.now();
+  const sourceTier = normalizeSourceTier(feed?.sourceTier || feed?.source_tier, "T2");
   try {
     const res = await fetchImpl(feed.url, {
       headers: {
-        "User-Agent": userAgent || "MarsadIntelBot/2.0",
+        "User-Agent": userAgent || "MarsadIntelBot/3.0",
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5"
       },
       signal: AbortSignal.timeout(timeoutMs)
@@ -320,6 +409,7 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
           id: feed.id,
           name_ar: feed.name_ar,
           name_en: feed.name_en,
+          sourceTier,
           region_bias: feed.region_bias,
           is_analysis: Boolean(feed.is_analysis),
           status: "error",
@@ -331,7 +421,7 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
       };
     }
     const xml = await res.text();
-    const items = parseRssXml(xml, feed);
+    const items = parseRssXml(xml, feed, { nowMs: nowMs ?? Date.now() });
     return {
       ok: items.length > 0,
       feed,
@@ -340,6 +430,7 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
         id: feed.id,
         name_ar: feed.name_ar,
         name_en: feed.name_en,
+        sourceTier,
         region_bias: feed.region_bias,
         is_analysis: Boolean(feed.is_analysis),
         status: items.length > 0 ? "ok" : "empty",
@@ -357,6 +448,7 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
         id: feed.id,
         name_ar: feed.name_ar,
         name_en: feed.name_en,
+        sourceTier,
         region_bias: feed.region_bias,
         is_analysis: Boolean(feed.is_analysis),
         status: "error",
@@ -369,12 +461,13 @@ export async function fetchRssFeed(feed, { userAgent, timeoutMs = 10000, fetchIm
   }
 }
 
-export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 10000, fetchImpl = fetch } = {}) {
+export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 10000, fetchImpl = fetch, nowMs } = {}) {
   const started = Date.now();
+  const sourceTier = normalizeSourceTier(gdeltConfig?.sourceTier || gdeltConfig?.source_tier, "T3");
   try {
     const res = await fetchImpl(gdeltConfig.url, {
       headers: {
-        "User-Agent": userAgent || "MarsadIntelBot/2.0",
+        "User-Agent": userAgent || "MarsadIntelBot/3.0",
         "Accept": "application/json"
       },
       signal: AbortSignal.timeout(timeoutMs)
@@ -387,6 +480,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
           id: gdeltConfig.id,
           name_ar: gdeltConfig.name_ar,
           name_en: gdeltConfig.name_en,
+          sourceTier,
           region_bias: gdeltConfig.region_bias,
           is_analysis: false,
           status: res.status === 429 ? "rate_limited" : "error",
@@ -409,6 +503,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
           id: gdeltConfig.id,
           name_ar: gdeltConfig.name_ar,
           name_en: gdeltConfig.name_en,
+          sourceTier,
           region_bias: gdeltConfig.region_bias,
           is_analysis: false,
           status: "error",
@@ -419,26 +514,35 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
         }
       };
     }
+    const effectiveNowMs = nowMs ?? Date.now();
     const rawArticles = Array.isArray(parsed?.articles) ? parsed.articles : [];
     const items = rawArticles
       .filter((a) => a?.title && a?.url && /^https?:\/\//i.test(a.url))
       .slice(0, 30)
-      .map((a) => ({
-        source_id: gdeltConfig.id,
-        source_ar: a.domain ? `GDELT (${a.domain})` : gdeltConfig.name_ar,
-        source_en: a.domain ? `GDELT (${a.domain})` : gdeltConfig.name_en,
-        region_bias: gdeltConfig.region_bias,
-        lang: "en",
-        is_analysis: false,
-        default_lens: "geopolitics",
-        title: cleanText(a.title, 240),
-        snippet: cleanText(
-          a.sourcecountry ? `GDELT global spike monitor — ${a.sourcecountry}` : "GDELT 2.0 global event spike",
-          MAX_SNIPPET_LENGTH
-        ),
-        url: a.url,
-        published_at: parseDateToIso(a.seendate)
-      }));
+      .map((a) => {
+        const provenance = buildProvenanceFields(
+          a.seendate || a.isoDate || a.published || a.pubDate,
+          gdeltConfig?.sourceTier || gdeltConfig?.source_tier,
+          "T3",
+          effectiveNowMs
+        );
+        return {
+          source_id: gdeltConfig.id,
+          source_ar: a.domain ? `GDELT (${a.domain})` : gdeltConfig.name_ar,
+          source_en: a.domain ? `GDELT (${a.domain})` : gdeltConfig.name_en,
+          region_bias: gdeltConfig.region_bias,
+          lang: "en",
+          is_analysis: false,
+          default_lens: "geopolitics",
+          title: cleanText(a.title, 240),
+          snippet: cleanText(
+            a.sourcecountry ? `GDELT global spike monitor — ${a.sourcecountry}` : "GDELT 2.0 global event spike",
+            MAX_SNIPPET_LENGTH
+          ),
+          url: a.url,
+          ...provenance
+        };
+      });
 
     return {
       ok: items.length > 0,
@@ -447,6 +551,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
         id: gdeltConfig.id,
         name_ar: gdeltConfig.name_ar,
         name_en: gdeltConfig.name_en,
+        sourceTier,
         region_bias: gdeltConfig.region_bias,
         is_analysis: false,
         status: items.length > 0 ? "ok" : "empty",
@@ -463,6 +568,7 @@ export async function fetchGdeltArticles(gdeltConfig, { userAgent, timeoutMs = 1
         id: gdeltConfig.id,
         name_ar: gdeltConfig.name_ar,
         name_en: gdeltConfig.name_en,
+        sourceTier,
         region_bias: gdeltConfig.region_bias,
         is_analysis: false,
         status: "error",
