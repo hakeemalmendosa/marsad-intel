@@ -265,33 +265,50 @@ export function getCorroborationCount(ev) {
   );
 }
 
-export function formatKsaClientTime(isoString, lang = "ar") {
-  if (!isoString) return "--";
+const RIYADH_CLIENT_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Riyadh",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23"
+});
+
+function getClientRiyadhParts(isoString) {
+  if (!isoString) return null;
   const dt = new Date(isoString);
-  if (!Number.isFinite(dt.getTime())) return "--";
-  const ksa = new Date(dt.getTime() + 3 * 3600 * 1000);
-  const y = ksa.getUTCFullYear();
-  const m = String(ksa.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(ksa.getUTCDate()).padStart(2, "0");
-  const h24 = ksa.getUTCHours();
-  const min = String(ksa.getUTCMinutes()).padStart(2, "0");
-  if (lang === "ar") {
-    const period = h24 < 12 ? "ص" : "م";
-    const h12 = String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, "0");
-    return `${y}-${m}-${d} ${h12}:${min} ${period} بتوقيت الرياض`;
+  if (!Number.isFinite(dt.getTime())) return null;
+  const parts = {};
+  for (const p of RIYADH_CLIENT_FMT.formatToParts(dt)) {
+    if (p.type !== "literal") parts[p.type] = p.value;
   }
-  const hh = String(h24).padStart(2, "0");
-  return `${y}-${m}-${d} ${hh}:${min} KSA`;
+  const h24 = Number(parts.hour) % 24;
+  return {
+    y: parts.year,
+    m: parts.month,
+    d: parts.day,
+    h24,
+    hh: String(h24).padStart(2, "0"),
+    min: parts.minute
+  };
+}
+
+export function formatKsaClientTime(isoString, lang = "ar") {
+  const p = getClientRiyadhParts(isoString);
+  if (!p) return "--";
+  if (lang === "ar") {
+    const period = p.h24 < 12 ? "ص" : "م";
+    const h12 = String(p.h24 % 12 === 0 ? 12 : p.h24 % 12).padStart(2, "0");
+    return `${p.y}-${p.m}-${p.d} ${h12}:${p.min} ${period} بتوقيت الرياض`;
+  }
+  return `${p.y}-${p.m}-${p.d} ${p.hh}:${p.min} KSA`;
 }
 
 export function formatKsaClientShort(isoString, lang = "ar") {
-  if (!isoString) return "--";
-  const dt = new Date(isoString);
-  if (!Number.isFinite(dt.getTime())) return "--";
-  const ksa = new Date(dt.getTime() + 3 * 3600 * 1000);
-  const hh = String(ksa.getUTCHours()).padStart(2, "0");
-  const mm = String(ksa.getUTCMinutes()).padStart(2, "0");
-  return lang === "ar" ? `${hh}:${mm} بتوقيت الرياض` : `${hh}:${mm} KSA`;
+  const p = getClientRiyadhParts(isoString);
+  if (!p) return "--";
+  return lang === "ar" ? `${p.hh}:${p.min} بتوقيت الرياض` : `${p.hh}:${p.min} KSA`;
 }
 
 export function formatRelativeAge(isoString, lang = "ar") {

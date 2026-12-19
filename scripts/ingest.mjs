@@ -557,10 +557,11 @@ export async function runIngestion({
     bullets_en: []
   };
 
+  const completedAt = new Date();
   const runSnapshot = createRunSnapshot({
-    timestampUtc: startedAt.toISOString(),
-    timestampKsa: formatKsaDateTime(startedAt),
-    timestampKsaSortable: formatKsaSortable(startedAt),
+    timestampUtc: completedAt.toISOString(),
+    timestampKsa: formatKsaDateTime(completedAt),
+    timestampKsaSortable: formatKsaSortable(completedAt),
     globalTension,
     gulfTension,
     tensionDelta,
@@ -590,7 +591,7 @@ export async function runIngestion({
       calibration_review: pipelineResult.calibration_review
     },
     finalEvents,
-    startedAt.toISOString()
+    completedAt.toISOString()
   );
 
   const modelErrors = (Array.isArray(pipelineResult.modelErrors) ? pipelineResult.modelErrors : []).slice(
@@ -624,9 +625,10 @@ export async function runIngestion({
       schema_version: "3.0.0",
       project: "Marsad Intel (مرصد)",
       run_id: runSnapshot.runId,
-      updated_at: startedAt.toISOString(),
+      started_at: startedAt.toISOString(),
+      updated_at: completedAt.toISOString(),
       updated_at_ksa: runSnapshot.timestampKsa,
-      updated_time_ksa_short: formatKsaShortTime(startedAt),
+      updated_time_ksa_short: formatKsaShortTime(completedAt),
       updated_at_ksa_sortable: runSnapshot.timestampKsaSortable,
       window_hours: MAX_BREAKING_AGE_HOURS,
       think_tank_window_days: MAX_THINK_TANK_AGE_DAYS,

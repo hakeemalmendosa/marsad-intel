@@ -88,10 +88,17 @@ describe("v3.0 Strict Gemini 4-Family Allowlist & Schema Contract", () => {
     }
   });
 
-  it("formats Asia/Riyadh KSA timestamps, freshness tags, and deterministic SHA-256 fingerprints", () => {
+  it("formats Asia/Riyadh KSA timestamps (morning, afternoon, noon, midnight), freshness tags, and deterministic SHA-256 fingerprints", () => {
     const iso = "2026-12-19T01:15:00Z";
     assert.equal(formatKsaDateTime(iso), "2026-12-19 04:15 ص بتوقيت الرياض");
     assert.equal(formatKsaShortTime(iso), "04:15 بتوقيت الرياض");
+    // Explicit morning & afternoon Asia/Riyadh (UTC+3) assertions
+    assert.equal(formatKsaDateTime("2026-12-19T06:00:00Z"), "2026-12-19 09:00 ص بتوقيت الرياض");
+    assert.equal(formatKsaDateTime("2026-12-19T11:30:00Z"), "2026-12-19 02:30 م بتوقيت الرياض");
+    assert.equal(formatKsaShortTime("2026-12-19T11:30:00Z"), "14:30 بتوقيت الرياض");
+    // Noon (12:00 م) & midnight (12:00 ص next day) boundary checks
+    assert.equal(formatKsaDateTime("2026-12-19T09:00:00Z"), "2026-12-19 12:00 م بتوقيت الرياض");
+    assert.equal(formatKsaDateTime("2026-12-19T21:00:00Z"), "2026-12-20 12:00 ص بتوقيت الرياض");
     const age = computeAgeMinutes(iso, new Date("2026-12-19T02:00:00Z").getTime());
     assert.equal(age, 45);
     assert.equal(getFreshnessTag(age).code, "breaking");

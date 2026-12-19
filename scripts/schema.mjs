@@ -72,49 +72,62 @@ export function assertAllowedGemini4Model(modelId) {
 export const SOURCE_TIERS = Object.freeze(["T1", "T2", "T3"]);
 export const FORECAST_STATUSES = Object.freeze(["PENDING", "VERIFIED", "PARTIAL", "REFUTED"]);
 
+const RIYADH_PARTS_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Riyadh",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23"
+});
+
+function getRiyadhParts(isoOrDate) {
+  const dt = new Date(isoOrDate || Date.now());
+  if (!Number.isFinite(dt.getTime())) return null;
+  const parts = {};
+  for (const p of RIYADH_PARTS_FMT.formatToParts(dt)) {
+    if (p.type !== "literal") parts[p.type] = p.value;
+  }
+  const h24 = Number(parts.hour) % 24;
+  return {
+    y: parts.year,
+    m: parts.month,
+    d: parts.day,
+    h24,
+    hh24: String(h24).padStart(2, "0"),
+    min: parts.minute
+  };
+}
+
 /**
  * Format an ISO timestamp in Asia/Riyadh (UTC+3), e.g.:
- * "2026-12-19 04:15 ص بتوقيت الرياض"
+ * "2026-12-19 02:30 م بتوقيت الرياض"
  */
 export function formatKsaDateTime(isoOrDate) {
-  const dt = new Date(isoOrDate || Date.now());
-  if (!Number.isFinite(dt.getTime())) return "";
-  const ksa = new Date(dt.getTime() + 3 * 3600 * 1000);
-  const y = ksa.getUTCFullYear();
-  const m = String(ksa.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(ksa.getUTCDate()).padStart(2, "0");
-  const h24 = ksa.getUTCHours();
-  const period = h24 < 12 ? "ص" : "م";
-  const h12 = String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, "0");
-  const min = String(ksa.getUTCMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${h12}:${min} ${period} بتوقيت الرياض`;
+  const p = getRiyadhParts(isoOrDate);
+  if (!p) return "";
+  const period = p.h24 < 12 ? "ص" : "م";
+  const h12 = String(p.h24 % 12 === 0 ? 12 : p.h24 % 12).padStart(2, "0");
+  return `${p.y}-${p.m}-${p.d} ${h12}:${p.min} ${period} بتوقيت الرياض`;
 }
 
 /**
- * Compact 24h Riyadh timestamp for Telegram bullets & badges: "04:15 بتوقيت الرياض"
+ * Compact 24h Riyadh timestamp for Telegram bullets & badges: "14:30 بتوقيت الرياض"
  */
 export function formatKsaShortTime(isoOrDate) {
-  const dt = new Date(isoOrDate || Date.now());
-  if (!Number.isFinite(dt.getTime())) return "";
-  const ksa = new Date(dt.getTime() + 3 * 3600 * 1000);
-  const hh = String(ksa.getUTCHours()).padStart(2, "0");
-  const mm = String(ksa.getUTCMinutes()).padStart(2, "0");
-  return `${hh}:${mm} بتوقيت الرياض`;
+  const p = getRiyadhParts(isoOrDate);
+  if (!p) return "";
+  return `${p.hh24}:${p.min} بتوقيت الرياض`;
 }
 
 /**
- * ISO-like KSA sortable stamp for CSV/Excel rows: "2026-12-19 04:15 KSA"
+ * ISO-like KSA sortable stamp for CSV/Excel rows: "2026-12-19 14:30 KSA"
  */
 export function formatKsaSortable(isoOrDate) {
-  const dt = new Date(isoOrDate || Date.now());
-  if (!Number.isFinite(dt.getTime())) return "";
-  const ksa = new Date(dt.getTime() + 3 * 3600 * 1000);
-  const y = ksa.getUTCFullYear();
-  const m = String(ksa.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(ksa.getUTCDate()).padStart(2, "0");
-  const hh = String(ksa.getUTCHours()).padStart(2, "0");
-  const mm = String(ksa.getUTCMinutes()).padStart(2, "0");
-  return `${y}-${m}-${d} ${hh}:${mm} KSA`;
+  const p = getRiyadhParts(isoOrDate);
+  if (!p) return "";
+  return `${p.y}-${p.m}-${p.d} ${p.hh24}:${p.min} KSA`;
 }
 
 export function computeAgeMinutes(publishedAtUtc, nowMs = Date.now()) {

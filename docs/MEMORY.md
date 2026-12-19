@@ -26,5 +26,7 @@
 
 ## Delivery & Automation (`.github/workflows/update-intel.yml`)
 - **Schedule:** `cron: "17 * * * *"` (preserved strictly; `timeout-minutes: 15`; zero `secrets.*` in YAML `if:`).
+- **API Tier Variable:** GitHub repo variable `MARSAD_API_TIER=free` set (and workflow defaults to `'free'` when unset) → skips paid `gemini-4-neon`/`gemini-4-carbon` 429 retries and runs directly on `gemini-helium` (`MEDIUM` → `HIGH` → `XHIGH`).
+- **KSA Time Formatting:** Canonical `Intl.DateTimeFormat(..., { timeZone: "Asia/Riyadh" })` across `scripts/schema.mjs` & `site/js/i18n.js`; `meta.updated_at` reflects exact completion/publish time.
 - **Telegram (`scripts/notify-report.mjs`):** Image-first `sendPhoto` (`marsad-map.png`, caption `<= 950` chars, `🚨 تصعيد حرج` trigger) + HTML `sendMessage` (`<= 3,900` chars auto-chunked, `[Source — T1/T2]` links, KSA time, corroboration badge, 2 inline buttons). **Zero PDF attachments.**
-- **Active GitHub Secrets:** `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (optional: `MARSAD_API_TIER`, `GMAIL_*`, `GAS_DRIVE_*`).
+- **Active GitHub Secrets & Vars:** Secrets: `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Repo Variable: `MARSAD_API_TIER=free`. Optional (not yet configured): `GAS_DRIVE_WEBHOOK_URL`, `GAS_DRIVE_SECRET`, `GMAIL_*`.

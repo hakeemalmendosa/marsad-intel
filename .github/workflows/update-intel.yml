@@ -47,7 +47,7 @@ jobs:
         id: ingest
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MARSAD_API_TIER: ${{ secrets.MARSAD_API_TIER }}
+          MARSAD_API_TIER: ${{ vars.MARSAD_API_TIER || secrets.MARSAD_API_TIER || 'free' }}
           FORCE_DEEP_BRIEF: ${{ github.event.inputs.force_deep_brief || 'false' }}
           FORCE_REPORTS: ${{ github.event.inputs.force_reports || 'false' }}
         run: |
