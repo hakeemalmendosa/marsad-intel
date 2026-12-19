@@ -1,75 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T01:41:53.300Z",
+  "updated_at": "2026-12-19T01:57:11.065Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-15T12:48:02.839Z",
-      "tension_index": 77,
-      "tension_delta": 3,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Qatari LNG Tanker Struck by Unidentified Projectile in Strait of Hormuz",
-          "title_ar": "إصابة ناقلة غاز قطرية بجسم مجهول في مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "European Leaders Confront Putin Over Ukraine War at G20 Summit",
-          "title_ar": "القادة الأوروبيون يواجهون بوتين بشأن حرب أوكرانيا في قمة العشرين",
-          "severity": 5
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Putin Denies Russian Invasion of Ukraine in G20 Speech",
-          "title_ar": "بوتين ينفي الغزو الروسي لأوكرانيا في كلمة أمام قمة العشرين",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Saudi Arabia intercepts ballistic missile targeting Riyadh",
-          "title_ar": "السضعودية تعلن اعتراض صاروخ بالستي أُطلق باتجاه الرياض",
-          "severity": 5
-        },
-        {
-          "location_en": "Washington, D.C.",
-          "location_ar": "واشنطن",
-          "title_en": "Trump says US could go on the offensive against Iran",
-          "title_ar": "ترامب يشير إلى إمكانية اتخاذ خطوات هجومية ضد إيران",
-          "severity": 5
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "Manila and Moscow Set Talks Over Filipino War Recruits",
-          "title_ar": "مباحثات بين مانيلا وموسكو بشأن المجندين الفلبينيين في الجيش الروسي",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة ردود الفعل البحرية الأمريكية في الخليج العربي ومضيق هرمز خلال الـ24 ساعة القادمة.",
-          "en": "Monitor US naval reaction and rules of engagement in the Strait of Hormuz over 24 hours."
-        },
-        {
-          "ar": "تتبع مخرجات اجتماعات قمة العشرين وتأثيرها على استقرار أسعار النفط العالمية.",
-          "en": "Track G20 summit readouts and their impact on energy market stabilization."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "احتمال قيام واشنطن بفرض حماية عسكرية مباشرة لمرافقة ناقلات النفط والغاز عبر مضيق هرمز.",
-          "en": "High probability of US-led armed maritime escorts for energy tankers in Hormuz.",
-          "confidence": 78
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-16T06:39:08.802Z",
       "tension_index": 79,
@@ -967,6 +901,82 @@
           "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
           "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
           "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-19T01:57:11.065Z",
+      "tension_index": 84,
+      "gulf_tension": 89,
+      "tension_delta": -2,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Oil Jumps Over 5% as Iran Reports Tanker Attacks in Strait of Hormuz",
+          "title_ar": "ارتفاع أسعار النفط بأكثر من 5% مع إعلان إيران استهداف ناقلات في هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis claim strikes on Saudi energy sites as US tightens sanctions on Iran",
+          "title_ar": "الحوثيون يعلنون استهداف منشآت طاقة في السعودية وواشنطن تفرض عقوبات على إيران",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Saudi-led coalition intercepts Houthi drones and missiles amid UN warning on Taiz",
+          "title_ar": "التحالف يعترض مسيّرتين وصاروخين باليستيين باتجاه السعودية وتحذير أممي في تعز",
+          "severity": 5
+        },
+        {
+          "location_en": "Seoul",
+          "location_ar": "سيول",
+          "title_en": "Trump Threatens US Troop Withdrawal From South Korea Over Trade and Costs",
+          "title_ar": "ترامب يهدد بسحب القوات الأمريكية من كوريا الجنوبية ما لم يُبرم اتفاق تجاري وعسكري",
+          "severity": 4
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Ukraine Drones Attack Kerch Rail Bridge Linking Crimea to Russia",
+          "title_ar": "مسيّرات أوكرانية تهاجم جسر كيرتش للسكك الحديدية الرابط بالقرم",
+          "severity": 4
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis Strike Second Power Facility in Saudi Jazan Region in Three Days",
+          "title_ar": "الحوثيون يستهدفون منشأة كهرباء ثانية في منطقة جازان خلال ثلاثة أيام",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مدى امتداد التصعيد الحوثي إلى منشآت النفط الحيوية السعودية ورد فعل التحالف ومنظومات الدفاع الجوي.",
+          "en": "Whether Houthi targeting expands further into core Saudi oil infrastructure and the scale of coalition defensive or retaliatory responses."
+        },
+        {
+          "ar": "ترجمة نداء الثماني دول وقمة برلين إلى مرافقة عسكرية فعلية أو تحالف بحري لحماية الناقلات في هرمز وباب المندب.",
+          "en": "Whether the eight-nation declaration and Berlin summit translate into operational naval escorts in Hormuz and Bab el-Mandeb."
+        },
+        {
+          "ar": "مصير مشروع قانون الدفاع الأمريكي وقيود الرقائق ضد الصين مع تصدر حرب إيران أجندة الكونغرس الجديد.",
+          "en": "The fate of the stalled U.S. defense authorization bill and China chip curbs as the Iran war dominates the new Congress's first 100 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "قد يدفع استمرار استهداف ناقلات الغاز والنفط نحو تشكيل قوة مرافقة بحرية دولية مشتركة لتفادي أزمة إمدادات شتوية خانقة.",
+          "en": "Continued strikes on oil and gas tankers may trigger a multilateral armed maritime escort mission to avert severe winter supply disruptions.",
+          "confidence": 78
+        },
+        {
+          "ar": "قد يستغل الفاعلون الإقليميون والدوليون تعثر التشريعات الأمريكية والضغوط التضخمية الأوروبية لانتزاع تنازلات تفاوضية في ملفات الشرق الأوسط وأوكرانيا.",
+          "en": "Regional and rival powers may leverage U.S. legislative deadlock and European energy inflation to extract bargaining concessions across Middle East and Ukraine tracks.",
+          "confidence": 69
         }
       ]
     }
