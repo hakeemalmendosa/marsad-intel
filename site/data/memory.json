@@ -1,84 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T11:59:45.580Z",
+  "updated_at": "2026-12-19T14:22:12.463Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-17T00:18:35.453Z",
-      "tension_index": 95,
-      "tension_delta": -1,
-      "active_storylines": [
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "G20 Summit Exposes Deep Divisions Between Trump and Europe Over Russia",
-          "title_ar": "قمة العشرين تبرز انقسامات عميقة بين ترامب وأوروبا بشأن روسيا",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iran reports explosions on four tankers in Hormuz as U.S. issues warnings",
-          "title_ar": "الحرس الثوري يعلن انفجار ناقلات بهرمز وواشنطن تحذر من استهداف مصالحها",
-          "severity": 5
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Peacekeepers killed in Israeli artillery shelling in Syria",
-          "title_ar": "مقتل عناصر من قوات حفظ السلام في قصف مدفعي إسرائيلي بسوريا",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Fire breaks out on tanker after striking mine east of Strait of Hormuz",
-          "title_ar": "اندلاع حريق في ناقلة إثر اصطدامها بلغم شرقي مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "New York",
-          "location_ar": "نيويورك",
-          "title_en": "Israel announces UN peacekeepers killed in strike on Syrian facility, opens probe",
-          "title_ar": "إسرائيل تعلن مقتل جنود أمميين بقصف طال منشأة بسوريا وفتح تحقيق",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Two foreign tankers targeted by drones in Iraqi waters",
-          "title_ar": "استهداف ناقلتين أجنبيتين بمسيرات في المياه الإقليمية العراقية",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة الرد العسكري للتحالف على استهداف محطة كهرباء جازان وتأثيره على أمن الملاحة في البحر الأحمر.",
-          "en": "Monitor the coalition military response to the Houthi strike on Jazan's power plant and Red Sea shipping security."
-        },
-        {
-          "ar": "متابعة الإجراءات الأمنية في مضيق هرمز والمياه الإقليمية العراقية واحتمالات تعطل الإمدادات النفطية.",
-          "en": "Track maritime security measures in the Strait of Hormuz and Iraqi waters for potential crude supply disruptions."
-        },
-        {
-          "ar": "مراقبة نتائج التحقيق الإسرائيلي وردود الفعل الأممية والسورية حيال مقتل جنود حفظ السلام.",
-          "en": "Monitor the Israeli probe and UN-Syrian diplomatic trajectory following the peacekeeper deaths."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "تصاعد احتمالات تفعيل مرافقة عسكرية دولية أوسع للناقلات في الخليج وباب المندب إذا استمرت الهجمات لليوم الثالث.",
-          "en": "Increased likelihood of expanded international naval escort operations in the Gulf and Bab el-Mandeb if tanker strikes persist for a third day.",
-          "confidence": 82
-        },
-        {
-          "ar": "استمرار التباين الأمريكي-الأوروبي في الملف الأوكراني سيدفع العواصم الأوروبية لتسريع برامج التسليح المشترك وتحصين البنية التحتية ضد الحرب الهجينة.",
-          "en": "Persistent US-European rifts over Russia will compel European capitals to accelerate joint defense production and hybrid-warfare resilience.",
-          "confidence": 78
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-17T07:22:45.510Z",
       "tension_index": 82,
@@ -979,6 +904,82 @@
           "ar": "تراكم الاحتجاجات المؤيدة لنتنياهو في تل أبيب قد يدفع حكومة آيزنكوت لتجنب أي تنازلات ميدانية في غزة والضفة على المدى القصير.",
           "en": "Escalating Netanyahu-backed protests in Tel Aviv will constrain Eisenkot's government from making near-term concessions in Gaza or the West Bank.",
           "confidence": 72
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-19T14:22:12.463Z",
+      "tension_index": 78,
+      "gulf_tension": 84,
+      "tension_delta": -1,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis Claim Strikes on Saudi Oil, Gas, and Power Facilities",
+          "title_ar": "الحوثيون يعلنون استهداف منشآت نفط وغاز وكهرباء في السعودية",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Hormuz War Insurance Costs Rise for Oil Tankers Amid Widening Attacks",
+          "title_ar": "ارتفاع تكاليف تأمين الحرب لناقلات النفط في مضيق هرمز مع تصاعد الهجمات",
+          "severity": 4
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis Claim Strike on Three Power Stations in Saudi Arabia's Jazan",
+          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء في جازان السعودية",
+          "severity": 4
+        },
+        {
+          "location_en": "Seoul",
+          "location_ar": "سيول",
+          "title_en": "Trump Threatens US Troop Withdrawal From South Korea Without Trade and Cost Deal",
+          "title_ar": "ترامب يهدد بسحب القوات الأمريكية من كوريا الجنوبية ما لم يُبرم اتفاق تجاري وعسكري",
+          "severity": 4
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "US Approves $6 Billion Arms Sale to Israel Bypassing Congress",
+          "title_ar": "الولايات المتحدة تقر صفقة أسلحة بقيمة 6 مليارات دولار لإسرائيل",
+          "severity": 4
+        },
+        {
+          "location_en": "Bosporus Strait",
+          "location_ar": "مضيق البوسفور",
+          "title_en": "Romania Accuses Russia of Black Sea Drone Attacks on Three Merchant Ships",
+          "title_ar": "رومانيا تتهم روسيا بمهاجمة ثلاث سفن تجارية بمسيّرات في البحر الأسود",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "احتمال صدور نتائج أو جدول زمني لمشروع قرارات صلاحيات الحرب في مجلس الشيوخ الأمريكي وتداعيات ذلك على قانون الدفاع وقيود الرقائق.",
+          "en": "Timelines for U.S. Senate Iran war-powers hearings and their spillover onto the stalled defense bill and China chip curbs."
+        },
+        {
+          "ar": "تطور الرد العملياتي للتحالف بقيادة السعودية في اليمن عقب تكرار استهداف محطات الطاقة في جازان.",
+          "en": "Potential escalation from defensive interceptions to retaliatory strikes against Houthi launch sites following repeated Jazan power attacks."
+        },
+        {
+          "ar": "مآل التحقيق الدولي المطالب به حول قصف قوة الأمم المتحدة لمراقبة فض الاشتباك وما قد يترتب عليه من ضغوط أوروبية على حكومة آيزنكوت.",
+          "en": "Diplomatic traction of the Syria-Nepal demand for an international probe into the UNDOF strike and its impact on European policy toward Israel's new government."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "تأسيس آلية مرافقة بحرية أوروبية أو دولية متعددة الأطراف إذا تجاوزت خسائر الشحن أو أقساط التأمين الحربي عتبة التعطيل التجاري الفعلي.",
+          "en": "Multinational maritime escort coordination will emerge if vessel strikes or war-risk insurance premiums cross a commercial-halt threshold.",
+          "confidence": 72
+        },
+        {
+          "ar": "لجوء مصدري الطاقة الخليجيين إلى تقديم مرونة تسعيرية أو لوجستية غير مسبوقة للحفاظ على حصة السوق الآسيوية في عقود عام الفين وسبعة وعشرين.",
+          "en": "Gulf energy exporters will offer logistics or pricing flexibility to retain Asian market share in 2027 term contracts.",
+          "confidence": 68
         }
       ]
     }
