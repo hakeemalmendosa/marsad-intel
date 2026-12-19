@@ -1,80 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T19:12:58.831Z",
+  "updated_at": "2026-12-19T22:21:02.663Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-17T15:11:01.351Z",
-      "tension_index": 84,
-      "tension_delta": 2,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Oil Tanker Catches Fire After Hitting Naval Mine Near Hormuz",
-          "title_ar": "اشتغال النيران في ناقلة نفط إثر اصطدامها بلغم بحري شرق مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Deadly Russian Strikes Hit Kyiv Amid Record Prisoner Swap",
-          "title_ar": "ضربات صاروخية روسية على كييف بالتزامن مع تبادل قياسي للأسرى",
-          "severity": 5
-        },
-        {
-          "location_en": "Baghdad",
-          "location_ar": "بغداد",
-          "title_en": "Oil prices jump following drone attacks on tankers off Iraq",
-          "title_ar": "ارتفاع أسعار النفط إثر هجمات بطائرات مسيرة على ناقلات قرب العراق",
-          "severity": 5
-        },
-        {
-          "location_en": "Djibouti",
-          "location_ar": "جيبوتي",
-          "title_en": "Tanker sinks and casualties reported following attack off Djibouti coast",
-          "title_ar": "غرق ناقلة وقوع إصابات إثر هجوم قبالة سواحل جيبوتي",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Saudi Arabia Condemns Israeli Strike on UN Peacekeepers in Syria",
-          "title_ar": "السعودية تدين قصفاً إسرائيلياً أودى بحياة عناصر من حفظ السلام بسوريا",
-          "severity": 4
-        },
-        {
-          "location_en": "Brussels",
-          "location_ar": "بروكسل",
-          "title_en": "EU Leaders Agree to Advance Ukraine Membership Bid",
-          "title_ar": "قادة الاتحاد الأوروبي يوافقون على التقدم في مفاوضات انضمام أوكرانيا",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة أي رد عسكري دولي مشترك أو تدشين تحالف بحري إضافي لتأمين مضيق هرمز ومضيق باب المندب",
-          "en": "Monitoring international naval coalition reactions or escort mobilizations in Hormuz and the Bab el-Mandeb corridor"
-        },
-        {
-          "ar": "رصد تداعيات استهداف قوات حفظ السلام في جنوب سوريا وتأثيرها على آليات التنسيق العسكري الروسي الإسرائيلي",
-          "en": "Tracking diplomatic and military repercussions of peacekeeper casualties in southern Syria on Russian-Israeli operational deconfliction"
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "احتمال إعلان شركات التأمين البحري العالمية تصنيف مياه الخليج والبحر الأحمر كمناطق حرب قصوى ووقف التغطيات الروتينية",
-          "en": "Likelihood of global marine insurers declaring expanded high-risk war zones, drastically curbing routine commercial coverage",
-          "confidence": 85
-        },
-        {
-          "ar": "احتمال قيام موسكو باختبار خطوط الردع مع الناتو عند حدود دول البلطيق من خلال استفزازات تشويش إلكتروني أو مناوشات هجينة",
-          "en": "Probability of Moscow testing NATO deterrence posture along Baltic frontiers via sustained electronic jamming and hybrid border probes",
-          "confidence": 70
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-17T19:47:23.313Z",
       "tension_index": 75,
@@ -982,6 +911,82 @@
         {
           "ar": "مراقبة تطورات صنعاء (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
           "en": "Monitor Sanaa (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-19T22:21:02.663Z",
+      "tension_index": 91,
+      "gulf_tension": 90,
+      "tension_delta": -7,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Hormuz war insurance costs rise as attacks on tankers widen",
+          "title_ar": "ارتفاع تكاليف التأمين الحربي للناقلات في مضيق هرمز مع اتساع الهجمات",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Yemeni Forces Strike Houthis as Coalition Intercepts Riyadh-Bound Missile",
+          "title_ar": "القوات اليمنية تنفذ عمليات ضد الحوثيين والتحالف يعترض صاروخاً باتجاه الرياض",
+          "severity": 5
+        },
+        {
+          "location_en": "Bosporus Strait",
+          "location_ar": "مضيق البوسفور",
+          "title_en": "Drone Strikes Hit Two Merchant Vessels in Romanian Black Sea Waters",
+          "title_ar": "استهداف سفينتين تجاريتين بمسيّرات في البحر الأسود واستمرار البحث عن قبطان مفقود",
+          "severity": 5
+        },
+        {
+          "location_en": "Belgrade",
+          "location_ar": "بلغراد",
+          "title_en": "US suspects Russia behind deadly Serbia explosives factory blast",
+          "title_ar": "واشنطن تشتبه بوقوف الاستخبارات الروسية وراء انفجار مصنع متفجرات في صربيا",
+          "severity": 4
+        },
+        {
+          "location_en": "Bosporus Strait",
+          "location_ar": "مضيق البوسفور",
+          "title_en": "Romania accuses Russia of Black Sea drone attacks on three ships",
+          "title_ar": "رومانيا تتهم روسيا بشن هجمات بمسيرة ضد ثلاث سفن تجارية في البحر الأسود",
+          "severity": 4
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthis claim attacks on Saudi power plants amid Sanaa strikes",
+          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء سعودية ومقتل سبعة بصنعاء",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات صنعاء (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Sanaa (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق البوسفور (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Bosporus Strait (geopolitics) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [
