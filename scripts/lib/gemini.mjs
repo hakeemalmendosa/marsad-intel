@@ -849,7 +849,7 @@ export async function runFastTriage(clusters, {
       backoffMs,
       fetchImpl,
       temperature: 0.15,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 16384,
       thinkingLevel,
       modelThinkingLevels
     });
@@ -886,7 +886,7 @@ export async function runFastTriage(clusters, {
         backoffMs,
         fetchImpl,
         temperature: 0.15,
-        maxOutputTokens: 8192,
+        maxOutputTokens: 16384,
         thinkingLevel,
         modelThinkingLevels
       });
@@ -1989,10 +1989,10 @@ ${JSON.stringify(topEvents)}`;
     backoffMs,
     fetchImpl,
     temperature: 0.25,
-    maxOutputTokens: 8192,
+    maxOutputTokens: 32768,
     thinkingLevel,
     modelThinkingLevels,
-    timeoutMs: 80000
+    timeoutMs: 110000
   });
 
   if (!result.ok || !result.data) {
@@ -2365,10 +2365,10 @@ async function runAdversarialAuditPass(pass2Draft, events, {
     backoffMs,
     fetchImpl,
     temperature: 0.15,
-    maxOutputTokens: 8192,
+    maxOutputTokens: 32768,
     thinkingLevel,
     modelThinkingLevels,
-    timeoutMs: 80000
+    timeoutMs: 110000
   });
 
   if (!res.ok || !res.data) {
