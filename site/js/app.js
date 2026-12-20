@@ -211,6 +211,7 @@ function getGulfTensionValue(data) {
 
 function getForecastAccuracyValue(data) {
   const raw =
+    data?.cumulative_summary?.forecastAccuracyPct ??
     data?.cumulative?.forecastAccuracyPct ??
     data?.calibration_review?.forecastAccuracyPct ??
     data?.meta?.forecast_accuracy_pct;

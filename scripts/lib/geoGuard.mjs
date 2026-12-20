@@ -21,7 +21,7 @@ export const EXTENDED_GEO_TABLE = Object.freeze([
     lat: 44.7866,
     lng: 20.4489,
     region: "europe",
-    aliases: ["serbia", "serbian", "belgrade", "vucic", "kosovo", "pristina", "صربيا", "بلغراد", "كوسوفو", "فوتشيتش"]
+    aliases: ["serbia", "serbian", "belgrade", "vucic", "kosovo", "pristina", "صربيا", "في صربيا", "بصربيا", "بلغراد", "كوسوفو", "فوتشيتش"]
   },
   {
     id: "jazan",

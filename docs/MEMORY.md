@@ -1,32 +1,27 @@
-# Marsad Intel (مرصد) — Persistent Engineering Memory (v3.0)
+# Marsad Intel (مرصد) — Persistent Engineering Memory (v3.5)
 
 ## Live Production Endpoints & IDs
 - **GitHub Repo:** `https://github.com/hakeemalmendosa/marsad-intel` (`main`)
 - **Cloudflare Pages Live UI:** `https://marsad-intel.pages.dev` (Project: `marsad-intel`, Account: `cf1f5e9a39982cfce82575c6fa8fe411`)
-- **Google Drive Folder (`Marsad Intel`):** `https://drive.google.com/drive/folders/1LwXgQ95rytFRfKgvYbLAXL8O5SLI3a0A` (ID: `1LwXgQ95rytFRfKgvYbLAXL8O5SLI3a0A`, Archive subfolder ID: `1vH1J2qnidT-IaANlnSdDAKWSUnVBjVKm`)
+- **Google Drive Folder (`Marsad Intel`):** `https://drive.google.com/drive/folders/1LwXgQ95rytFRfKgvYbLAXL8O5SLI3a0A` (ID: `1LwXgQ95rytFRfKgvYbLAXL8O5SLI3a0A`, Archive ID: `1vH1J2qnidT-IaANlnSdDAKWSUnVBjVKm`, Legacy_v2 ID: `1sku42geTmaXEMBjXVEW2LWNYXIpBXUfD`)
 - **Google Sheets (`Marsad Intel — Live Command Sheet`):** `https://docs.google.com/spreadsheets/d/1A3ZxO2D4jUfYLSWlLkZ796Vz7JSwdL7DGOcZ8LX1_RY/edit`
-- **Google Docs (`Marsad Intel — Executive Brief`):** `https://docs.google.com/document/d/1OPVsDXJM-E7PeNU0_KNG1Wo1H-hgym7h1lCx_8lLsz4/edit`
 
-## Strict Gemini 4-Family Architecture (`scripts/schema.mjs`, `scripts/lib/gemini.mjs`)
-- **Allowed Models ONLY:** `gemini-4-carbon`, `gemini-4-neon`, `gemini-helium`, `gemini-4-hydrogen`.
-- **Forbidden:** All legacy non-Gen-4 families and retired variants (enforced by `assertAllowedGemini4Model` pre-fetch guard).
-- **3-Pass Sequential Pipeline (`MARSAD_API_TIER` = `auto` | `paid` | `free`):**
-  - **Paid / Auto Initial:** Pass 1 `gemini-helium` (`MEDIUM`) → Pass 2 `gemini-4-neon` (`HIGH`) → Pass 3 `gemini-4-carbon` (`MEDIUM`).
-  - **Free Gen-4 Auto-Downgrade:** Triggered cleanly on HTTP `400/403/404/429` paid-tier restriction → Pass 1 `gemini-helium` (`MEDIUM`) → Pass 2 `gemini-helium` (`HIGH`) → Pass 3 `gemini-helium` (`XHIGH`, fallback `gemini-4-hydrogen` `HIGH`).
-- **Post-AI URL Gatekeeper:** `enforceUrlGatekeeper` validates every cited URL verbatim against the pre-AI raw ingested whitelist (`0` hallucinated links allowed).
+## v3.5 Personal Realist Strategic Desk Architecture
+- **Persona & Scope:** Private strategic advisor adopting cold political realism (Dr. Hesham Alghannam school — Gulf/Saudi security, energy pricing, Hormuz/Bab al-Mandab/Red Sea lanes). Explicitly separates «الواقع مقابل الضجيج», dissects actor incentives, distills 1 governing BLUF + 3–4 core dossiers + 3 observable 72h Signposts. No public X/Twitter threads.
+- **Strict Gemini 4-Family Allowlist ONLY:** `gemini-4-carbon`, `gemini-4-neon`, `gemini-helium`, `gemini-4-hydrogen` (`MARSAD_API_TIER=free` default -> `gemini-helium` `MEDIUM` -> `HIGH` -> `XHIGH`, fallback `gemini-4-hydrogen`, `maxOutputTokens: 16384/32768`). Zero Gemini 2.x/3.x/argon anywhere.
+- **Anchored Anti-Whipsaw Scoring (`scripts/lib/gemini.mjs`):** Deltas clamped strictly to `[-6, +6]` in `SCHEDULED_BRIEF` and `[-6, +12]` in `FLASH_CRISIS`, final scores `[15, 98]`. On Pass 2 failure, prior Global/Gulf scores carry forward (`scoreStatus: "carried_forward"`) — NEVER drops to heuristic `70`.
+- **Self-Calibration Loop (`site/data/archive/calibration-memory.json`):** Force-grades overdue `PENDING` forecasts, caps active open forecasts at `<= 8` falsifiable calls (`actor`, `claim`, `horizonHours` 24/48/72, `falsificationCondition`), persists rolling `CalibrationLesson` rules, and injects top 12 lessons into Pass 2 & Pass 3.
 
-## Canonical Storage & Append-Only Ledgers (`site/data/archive/`)
-- `site/data/latest.json` (`schema_version: "3.0.0"`): Active 48h verified events, Global & Gulf Tension, What Changed, 4-Lens Matrix, `researchBriefs` (`<= 7d`), `forecasts`, `runSnapshot`, `urlAudit`.
-- `site/data/archive/runs_history.csv`: Append-only longitudinal run log (never wiped).
-- `site/data/archive/events_ledger.csv`: Append-only deduplicated verified events ledger keyed by SHA-256 `fingerprint`.
-- `site/data/archive/forecasts_ledger.csv`: Append-only forecast ledger + rolling verification accuracy %.
-- `site/data/archive/cumulative-memory.json`: Compact rolling 10-run context + 7-day baseline fed into Pass 2.
-- `site/reports/marsad-cumulative-intel.xlsx`: 5-tab Arabic RTL Excel workbook (also mirrored to `marsad-latest-data.xlsx`).
-- `site/reports/marsad-map.png`: `1600×900` dark tactical map with numbered pins `1..5`, Global/Gulf Tension HUD, and `Asia/Riyadh` KSA timestamp.
+## Quality, Relevance & Hybrid Watchdog Guards (`scripts/lib/`)
+- **Canonical URL Fingerprinting (`schema.mjs`, `dedupe.mjs`):** Strips tracking params (`utm_*`, `fbclid`, `ref`, `ocid`) and SHA-256 hashes canonical `sourceUrl` against `events_ledger.csv` BEFORE tagging `isNewSinceLastRun`.
+- **Realist Relevance Gate & GeoGuard (`scripts/lib/geoGuard.mjs`):** Drops tabloid/celebrity/Epstein/local crime/coal mines before Pass 1; validates headline-vs-coordinates (fixing Western Sahara -> Laayoune, Serbia -> Belgrade) or marks `excludeFromMap: true`.
+- **Hybrid Scheduler & Zero-AI Flash Watchdog (`scripts/lib/flashDetector.mjs`):**
+  - `cron: "0 * * * *"` runs `SCHEDULED_BRIEF` at `10:00 ص` (`07:00 UTC`), `03:00 م` (`12:00 UTC`), and `08:00 م` (`17:00 UTC`) KSA (deduped via `schedule-state.json`).
+  - All other hours run `WATCHDOG_SILENT` (0 Gemini calls, 0 Telegram messages when quiet). Promotes to `FLASH_CRISIS` only on `>= 2` independent sources (`>= 1` T1 or `>= 2` T2) matching kinetic/chokepoint/energy triggers with 6h cooldown (`alerted-flashes.json`).
 
-## Delivery & Automation (`.github/workflows/update-intel.yml`)
-- **Schedule:** `cron: "17 * * * *"` (preserved strictly; `timeout-minutes: 15`; zero `secrets.*` in YAML `if:`).
-- **API Tier Variable:** GitHub repo variable `MARSAD_API_TIER=free` set (and workflow defaults to `'free'` when unset) → skips paid `gemini-4-neon`/`gemini-4-carbon` 429 retries and runs directly on `gemini-helium` (`MEDIUM` → `HIGH` → `XHIGH`).
-- **KSA Time Formatting:** Canonical `Intl.DateTimeFormat(..., { timeZone: "Asia/Riyadh" })` across `scripts/schema.mjs` & `site/js/i18n.js`; `meta.updated_at` reflects exact completion/publish time.
-- **Telegram (`scripts/notify-report.mjs`):** Image-first `sendPhoto` (`marsad-map.png`, caption `<= 950` chars, `🚨 تصعيد حرج` trigger) + HTML `sendMessage` (`<= 3,900` chars auto-chunked, `[Source — T1/T2]` links, KSA time, corroboration badge, 2 inline buttons). **Zero PDF attachments.**
-- **Active GitHub Secrets & Vars:** Secrets: `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GAS_DRIVE_WEBHOOK_URL`, `GAS_DRIVE_SECRET` (verified live: 9 v3.0 files synced). Repo Variable: `MARSAD_API_TIER=free`. Optional: `GMAIL_*`.
+## Storage, Reports, Delivery & CI (`.github/workflows/update-intel.yml`)
+- **Cumulative Ledgers (`site/data/archive/`):** `runs_history.csv` (with `run_mode`, `score_status`, `ma7_global`, `ma7_gulf`), `events_ledger.csv`, `forecasts_ledger.csv`, `cumulative-memory.json`, `calibration-memory.json`.
+- **Reports (`site/reports/`):** 6-tab Arabic RTL `marsad-cumulative-intel.xlsx` (Tab 6: `06_دروس_المعايرة_الذاتية`) + geo-validated `1600×900` `marsad-map.png` (Gulf/Global + `MA7` + Run Mode badge + KSA stamp).
+- **Telegram (`scripts/notify-report.mjs`):** Honors `SKIP_AI_AND_TELEGRAM=true`; **ZERO PDF/`sendDocument`**. `sendPhoto` (`marsad-map.png`, caption `<= 900` chars) + `sendMessage` HTML (3–4 dossiers, 3 72h signposts, accuracy + calibration rule, 2 inline buttons).
+- **Drive Hygiene (`scripts/sync-drive.mjs`):** Syncs 10 authoritative v3.5 files (`marsad-cumulative-intel.xlsx`, `marsad-map.png`, cumulative CSVs, `cumulative-memory.json`, `calibration-memory.json`, `MEMORY.md`, `ARCHIVE_LOG.md`). Legacy v2 files archived in `Legacy_v2/`.
+- **Active GitHub Secrets & Vars:** Secrets: `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GAS_DRIVE_WEBHOOK_URL`, `GAS_DRIVE_SECRET`. Repo Variable: `MARSAD_API_TIER=free`.
