@@ -1,80 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-20T01:16:27.446Z",
+  "updated_at": "2026-12-20T06:39:08.657Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-17T23:41:22.252Z",
-      "tension_index": 77,
-      "tension_delta": 2,
-      "active_storylines": [
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Deadly Russian missile strikes on Kyiv overshadow prisoner exchange",
-          "title_ar": "غارات روسية مميتة على كييف وسط عملية تبادل أسرى",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Oil prices surge as tankers come under attack in the Gulf",
-          "title_ar": "ارتفاع أسعار النفط إثر هجمات طالت ناقلات بالخليج",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iran-linked incidents hit multiple oil tankers in 24 hours",
-          "title_ar": "سلسلة هجمات تستهدف ثماني ناقلات نفط في الخليج",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Oil tanker catches fire after hitting sea mine near Strait of Hormuz",
-          "title_ar": "اشتعال النيران بناقلة نفط إثر اصطدامها بلغم قرب مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Sydney",
-          "location_ar": "سيدني",
-          "title_en": "Ex-US Marine extradited to face Chinese pilot training charges",
-          "title_ar": "تسليم ضابط أمريكي سابق للسلطات لتدريب طيارين صينيين",
-          "severity": 4
-        },
-        {
-          "location_en": "Tokyo",
-          "location_ar": "طوكيو",
-          "title_en": "Japan shelves nuclear-armed US vessel exemptions",
-          "title_ar": "طوكيو تستبعد الإعفاءات المتعلقة بالسفن الأمريكية المسلحة نووياً",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة إمكانية فرض تحالف دولي للمرافقة العسكرية لناقلات النفط في مضيق هرمز",
-          "en": "Monitoring the establishment of international naval escort coalitions across the Strait of Hormuz"
-        },
-        {
-          "ar": "رصد احتمالات انقطاع إمدادات الغاز الطبيعي الروسي تماماً عن شبكات الطاقة الأوروبية الشرقية",
-          "en": "Tracking complete curtailment risks of residual Russian gas to Eastern European grids"
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "لجوء واشنطن وحلفائها لفرض حظر بحري واعتراض شحنات مشبوهة في بحر العرب وخليج عمان",
-          "en": "US and allied deployment of interdiction zones targeting suspicious logistics in the Arabian Sea",
-          "confidence": 80
-        },
-        {
-          "ar": "اضطرار البنك المركزي الأوروبي لتثبيت أسعار الفائدة في الربع القادم خوفاً من ركود عميق",
-          "en": "Probability that mounting recessionary forces compel the ECB to pause further rate increases",
-          "confidence": 70
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-18T05:35:40.894Z",
       "tension_index": 75,
@@ -1013,6 +942,82 @@
           "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
           "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
           "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-20T06:39:08.657Z",
+      "tension_index": 84,
+      "gulf_tension": 89,
+      "tension_delta": 14,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Tanker war insurance costs surge in Hormuz amid widening Iran attacks",
+          "title_ar": "ارتفاع تكاليف تأمين ناقلات النفط في مضيق هرمز مع اتساع الهجمات الإيرانية",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Yemen Escalation as Coalition Intercepts Missile and Drone Toward Riyadh",
+          "title_ar": "تصعيد عسكري في اليمن والتحالف يعترض صاروخا ومسيّرة نحو الرياض",
+          "severity": 5
+        },
+        {
+          "location_en": "Belgrade",
+          "location_ar": "بلغراد",
+          "title_en": "US intelligence suspects Russia behind deadly Serbia factory explosion",
+          "title_ar": "تقديرات استخباراتية أمريكية تتهم روسيا بالوقوف وراء انفجار مصنع في صربيا",
+          "severity": 4
+        },
+        {
+          "location_en": "Sydney",
+          "location_ar": "سيدني",
+          "title_en": "Australia's Home Affairs Department Hit in Wave of Cyber-Attacks",
+          "title_ar": "وزارة الداخلية الأسترالية تتعرض لحادث سيبراني ضمن موجة هجمات",
+          "severity": 4
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Hamas accuses Israeli PM Eisenkot of disregarding Gaza ceasefire",
+          "title_ar": "حماس تتهم رئيس الوزراء الإسرائيلي بتجاهل اتفاق وقف إطلاق النار في غزة",
+          "severity": 4
+        },
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "Cuba accelerates solar power transition amid US oil blockade",
+          "title_ar": "كوبا تسرّع التحول نحو الطاقة الشمسية لمواجهة الحصار النفطي الأمريكي",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "رد الفعل الإقليمي والدولي على تهديد الحوثيين للموانئ السعودية واستهداف محطات الكهرباء في جازان.",
+          "en": "Coalition and international response to Houthi threats against Saudi Red Sea ports and power infrastructure strikes."
+        },
+        {
+          "ar": "احتمال تفعيل حلف شمال الأطلسي أو الاتحاد الأوروبي رداً جماعياً عقب اتهامات رومانيا ونتائج التحقيق الصربي.",
+          "en": "Potential NATO or EU coordinated measures following Romania's Black Sea accusations and Serbia's blast investigation."
+        },
+        {
+          "ar": "تماسك هدنة غزة وقدرة حكومة آيزنكوت على احتواء الضغوط الداخلية والتصعيد الحدودي مع لبنان وسوريا.",
+          "en": "Durability of the Gaza ceasefire and the Eisenkot government's ability to navigate domestic protests alongside Lebanon and Syria friction."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "قد يفضي تلاقي هجمات هرمز وخليج عدن والبحر الأسود إلى إعلان آلية دولية موسّعة لمرافقة السفن التجارية وتأمين الطاقة الشتوية.",
+          "en": "Converging attacks across Hormuz, the Gulf of Aden, and the Black Sea may accelerate an expanded multilateral commercial escort framework.",
+          "confidence": 76
+        },
+        {
+          "ar": "تسارع مسار الممر الالتفافي عبر تركيا وآسيا الوسطى قد يدفع موسكو وطهران لتكثيف الضغط غير المتكافئ على سلاسل الإمداد الأوروبية والبحرية.",
+          "en": "Momentum behind the U.S.-backed Turkiye–Central Asia corridor may incentivize Moscow and Tehran to intensify asymmetric pressure on maritime and supply routes.",
+          "confidence": 68
         }
       ]
     }
