@@ -1,50 +1,9 @@
 {
   "schema_version": "3.5.0",
-  "updated_at": "2026-12-20T11:26:33.860Z",
-  "updated_at_ksa": "2026-12-20 02:26 م بتوقيت الرياض",
-  "totalRuns": 18,
+  "updated_at": "2026-12-20T19:59:13.679Z",
+  "updated_at_ksa": "2026-12-20 10:59 م بتوقيت الرياض",
+  "totalRuns": 19,
   "runs": [
-    {
-      "runId": "run-202612182208",
-      "timestampUtc": "2026-12-18T22:08:59.871Z",
-      "timestampKsa": "2026-12-19 01:08 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-19 01:08 KSA",
-      "runMode": "SCHEDULED_BRIEF",
-      "slotKey": null,
-      "scoreStatus": "live_anchored",
-      "globalTension": 84,
-      "gulfTension": 100,
-      "ma7Global": 78,
-      "ma7Gulf": 97,
-      "tensionDelta": 7,
-      "modelsUsed": [
-        "historical_archive"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "historical_archive",
-      "verifiedCount": 59,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 99,
-      "newEventsCount": 56,
-      "topHotspots": [
-        "مضيق هرمز (S5)",
-        "طهران (S5)",
-        "بروكسل (S4)",
-        "طوكيو (S4)",
-        "براغ (S4)"
-      ],
-      "executiveSummaryAr": "تتضارب وتصاعد التوترات الجيوسياسية بشكل حاد مع استمرار الهجمات على ناقلات النفط في مضيق هرمز، مما أدى إلى صدمة في أسواق الطاقة ورفع أسعار النفط بنسبة 4٪. وفي الوقت نفسه، دفع التضخم الناتج عن أزمة الطاقة البنوك المركزية مثل المركزي الأوروبي لرفع أسعار الفائدة، بالتوازي مع استمرار العمليات العسكرية في أوكرانيا ومناطق الن",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612190141",
       "timestampUtc": "2026-12-19T01:41:53.300Z",
@@ -392,14 +351,14 @@
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
-        "pass2": "gemini-helium",
-        "pass3": "gemini-helium"
+        "pass1": null,
+        "pass2": null,
+        "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 100622,
-        "pass2Ms": 53936,
-        "pass3Ms": 79037
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
       "verifiedCount": 42,
@@ -414,51 +373,51 @@
         "مضيق البوسفور (S4)"
       ],
       "executiveSummaryAr": "اتساع هجمات هرمز ورفع التأمين يدفعان النفط للصعود بأكثر من 5%، مع قصف رأس عيسى وتهديد الموانئ السعودية. ومع انشغال الغرب باتهامات صربيا والبحر الأسود، يتراجع التعويل على غطاء خارجي لأمن الطاقة الخليجي.",
-      "deltaSummaryAr": "تصاعدت مؤشرات الخطر البحري مع تأكيد اتساع الهجمات خارج مضيق هرمز وارتفاع النفط بأكثر من 5% أسبوعياً وسط قفزة في كلفة التأمين، بالتوازي مع تقارير أحادية المصدر عن ثماني ناقلات وبلوغ برنت نحو 90 دولاراً. ميدانياً، نفذ التحالف غارات على صنعاء وميناء رأس عيسى مع معارك في تعز والضالع، مقابل تهديدات وادعاءات حوثية لم تتأكد م"
-    }
-  ],
-  "lastFiveRuns": [
+      "deltaSummaryAr": ""
+    },
     {
-      "runId": "run-202612191422",
-      "timestampUtc": "2026-12-19T14:22:12.463Z",
-      "timestampKsa": "2026-12-19 05:22 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-19 17:22 KSA",
-      "runMode": "SCHEDULED_BRIEF",
+      "runId": "run-202612201959",
+      "timestampUtc": "2026-12-20T19:59:13.679Z",
+      "timestampKsa": "2026-12-20 10:59 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-20 22:59 KSA",
+      "runMode": "FLASH_CRISIS",
       "slotKey": null,
-      "scoreStatus": "live_anchored",
-      "globalTension": 78,
-      "gulfTension": 84,
-      "ma7Global": 80,
+      "scoreStatus": "carried_forward",
+      "globalTension": 83,
+      "gulfTension": 90,
+      "ma7Global": 81,
       "ma7Gulf": 91,
-      "tensionDelta": -1,
+      "tensionDelta": 0,
       "modelsUsed": [
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": null,
+        "pass1": "gemini-helium",
         "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
+        "pass1Ms": 271372,
+        "pass2Ms": 125423,
         "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
-      "verifiedCount": 54,
+      "verifiedCount": 39,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 119,
-      "newEventsCount": 45,
+      "droppedStaleCount": 154,
+      "newEventsCount": 23,
       "topHotspots": [
-        "الرياض (S5)",
-        "سيول (S4)",
-        "مضيق هرمز (S4)",
-        "تل أبيب (S4)",
-        "برلين (S4)"
+        "مضيق البوسفور (S5)",
+        "البصرة (S5)",
+        "جدة (S5)",
+        "بيروت (S4)",
+        "غزة (S4)"
       ],
-      "executiveSummaryAr": "تُظهر القراءة المدققة ترابطاً مباشراً بين اتساع حرب إيران وأمن الملاحة وتكلفة الطاقة والسياسة النقدية الدولية؛ إذ دفعت ذروة هجمات الناقلات في الخليج وارتفاع تكاليف التأمين الحربي في مضيق هرمز أسعار النفط إلى مكاسب أسبوعية تجاوزت 5% عقب قفزة يومية بنحو 4%، ما أسهم في رفع البنك المركزي الأوروبي أسعار الفائدة مجدداً ودفع",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "يرصد مرصد حالياً 58 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و23 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 96/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور مضيق البوسفور (رومانيا تتهم روسيا بمهاجمة ثلاث سفن تجارية بالبحر الأسود) بالتوازي مع تفاعل أسواق الطاقة حول جدة والأسواق العالمية في نيويو",
+      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +13 نقطة إلى 96/100 وتوتر الخليج إلى 98/100 مع رصد 36 تطوراً جديداً."
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612192221",
       "timestampUtc": "2026-12-19T22:21:02.663Z",
@@ -599,14 +558,14 @@
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
-        "pass2": "gemini-helium",
-        "pass3": "gemini-helium"
+        "pass1": null,
+        "pass2": null,
+        "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 100622,
-        "pass2Ms": 53936,
-        "pass3Ms": 79037
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
       "verifiedCount": 42,
@@ -621,7 +580,48 @@
         "مضيق البوسفور (S4)"
       ],
       "executiveSummaryAr": "اتساع هجمات هرمز ورفع التأمين يدفعان النفط للصعود بأكثر من 5%، مع قصف رأس عيسى وتهديد الموانئ السعودية. ومع انشغال الغرب باتهامات صربيا والبحر الأسود، يتراجع التعويل على غطاء خارجي لأمن الطاقة الخليجي.",
-      "deltaSummaryAr": "تصاعدت مؤشرات الخطر البحري مع تأكيد اتساع الهجمات خارج مضيق هرمز وارتفاع النفط بأكثر من 5% أسبوعياً وسط قفزة في كلفة التأمين، بالتوازي مع تقارير أحادية المصدر عن ثماني ناقلات وبلوغ برنت نحو 90 دولاراً. ميدانياً، نفذ التحالف غارات على صنعاء وميناء رأس عيسى مع معارك في تعز والضالع، مقابل تهديدات وادعاءات حوثية لم تتأكد م"
+      "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612201959",
+      "timestampUtc": "2026-12-20T19:59:13.679Z",
+      "timestampKsa": "2026-12-20 10:59 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-20 22:59 KSA",
+      "runMode": "FLASH_CRISIS",
+      "slotKey": null,
+      "scoreStatus": "carried_forward",
+      "globalTension": 83,
+      "gulfTension": 90,
+      "ma7Global": 81,
+      "ma7Gulf": 91,
+      "tensionDelta": 0,
+      "modelsUsed": [
+        "gemini-helium"
+      ],
+      "passModels": {
+        "pass1": "gemini-helium",
+        "pass2": null,
+        "pass3": null
+      },
+      "passLatencies": {
+        "pass1Ms": 271372,
+        "pass2Ms": 125423,
+        "pass3Ms": 0
+      },
+      "apiTierMode": "free_gen4",
+      "verifiedCount": 39,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 154,
+      "newEventsCount": 23,
+      "topHotspots": [
+        "مضيق البوسفور (S5)",
+        "البصرة (S5)",
+        "جدة (S5)",
+        "بيروت (S4)",
+        "غزة (S4)"
+      ],
+      "executiveSummaryAr": "يرصد مرصد حالياً 58 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و23 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 96/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور مضيق البوسفور (رومانيا تتهم روسيا بمهاجمة ثلاث سفن تجارية بالبحر الأسود) بالتوازي مع تفاعل أسواق الطاقة حول جدة والأسواق العالمية في نيويو",
+      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +13 نقطة إلى 96/100 وتوتر الخليج إلى 98/100 مع رصد 36 تطوراً جديداً."
     }
   ],
   "openForecasts": [
@@ -1620,37 +1620,11 @@
   ],
   "gradedForecastsCount": 20,
   "forecastAccuracyPct": 68,
-  "baseline7dGlobal": 81,
+  "baseline7dGlobal": 82,
   "baseline7dGulf": 91,
-  "ma7Global": 81,
+  "ma7Global": 82,
   "ma7Gulf": 91,
   "seenFingerprints": [
-    "034c8eb0b7224a11",
-    "43b7f9fc40141dac",
-    "61ad495613884228",
-    "0b6d16f90ca564d6",
-    "6c2d432371ef518c",
-    "5423a948529f78b2",
-    "a489b7754aba23b9",
-    "ce050f7b8599e54d",
-    "404afdb01b6584f7",
-    "77dfe79791a4b6a1",
-    "6d13ff437bb2613e",
-    "4dd49c2bff1852ca",
-    "e2ea315cf10b73f5",
-    "67889dc68c12418d",
-    "90fa5d5d9d8e556d",
-    "f1201321f1db9cf1",
-    "a898555eb6d20e5f",
-    "69e982bd48afe4fb",
-    "26a75ac207ad532f",
-    "909fefb933460c19",
-    "1874d4b41a5f89f1",
-    "2e5eda9a2bd43aba",
-    "1ab73c082846a2e8",
-    "c080c460536b4bc2",
-    "7a758d1319a8f00d",
-    "2df752c50fd2f305",
     "9d4d50b45e445ed7",
     "57bd1655e827b345",
     "5ee52a47aab2d7b4",
@@ -2221,24 +2195,50 @@
     "650fd21dec2333f5",
     "b17a55c04bc6eca5",
     "d910b53b1895a3b0",
+    "fb447088e038220c",
     "d56c22e5bf51f639",
     "e42d3735a6c7090c",
     "76edef3d64c63dc6",
-    "0279b472cb3436a5"
+    "0279b472cb3436a5",
+    "e2925b7d4b0d5081",
+    "55103d33985a4035",
+    "0b2772c2067b6f89",
+    "b6cf287a8e07d486",
+    "793933dfbd141601",
+    "92667e5b85d6cba2",
+    "4cbe7990d5ba3941",
+    "a0a220e3b5a545f8",
+    "879fa109f23de73d",
+    "102568105a60b29d",
+    "1065cd1c9e57f25d",
+    "b0350aff8b6455ce",
+    "25d3a9d9fffad804",
+    "cb8e4a30203a7e0a",
+    "cad4d94b56a7a28c",
+    "4fe70732b33f800c",
+    "2e07ecb526d95a30",
+    "5f81e251c1603558",
+    "3b0fd4150e5a1232",
+    "950c396077d126e8",
+    "216e7deb22a226e9",
+    "0c5323afc785d9df",
+    "d6d2b1f6f1413a0b",
+    "6072f9e533acce3e",
+    "78a1936a3bf2df47"
   ],
   "activeDossiers": [
-    "تل أبيب",
-    "مضيق البوسفور",
     "واشنطن",
-    "صنعاء",
-    "غزة",
+    "تل أبيب",
     "بلغراد",
+    "بيروت",
+    "غزة",
     "الرياض",
-    "بيروت"
+    "طهران",
+    "صنعاء"
   ],
   "stats": {
-    "runsCount": 18,
-    "eventsLedgerCount": 612,
+    "runsCount": 19,
+    "eventsLedgerCount": 638,
     "forecastsCount": 58,
     "gradedForecastsCount": 20,
     "verifiedForecasts": 8,

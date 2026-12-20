@@ -1,84 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-20T11:26:33.860Z",
+  "updated_at": "2026-12-20T19:59:13.679Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-18T18:12:07.464Z",
-      "tension_index": 97,
-      "tension_delta": 23,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Brent Approaches $90 as Tanker Disruptions Escalate in Strait of Hormuz",
-          "title_ar": "أسعار النفط تتجه لمكاسب أسبوعية إثر استهداف ناقلات في مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Eisenkot Indicates Israeli Forces to Remain in Gaza for Extended Period",
-          "title_ar": "إيزنكوت يعلن استمرار العمليات العسكرية الإسرائيلية وبقاء القوات في غزة",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Record Attacks Hit Eight Oil Tankers in Single Day in Middle East",
-          "title_ar": "استهداف ثماني ناقلات نفط خلال 24 ساعة في الشرق الأوسط",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Gulf Maritime Strikes Hit Record High with 14 Vessels Targeted",
-          "title_ar": "هجمات الملاحة في الخليج تسجل أعلى مستوى منذ بدء الصراع",
-          "severity": 5
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Kyiv Targets Crimean Bridge in Renewed Strike Ahead of Truce",
-          "title_ar": "كييف تجدد استهداف جسر القرم وتعطل الحركة تزامنا مع مساعي الهدنة",
-          "severity": 4
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Eight Nations Including Saudi Arabia Demand Safe Passage in Hormuz and Red Sea",
-          "title_ar": "تحالف دولي يضم السعودية يطالب بحماية حرية الملاحة في هرمز وباب المندب",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات تل أبيب (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Tel Aviv (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-18T22:08:59.871Z",
       "tension_index": 84,
@@ -1038,6 +963,82 @@
           "ar": "سيؤدي انشغال البحرية الأوروبية بالبحر الأسود وتراكم أزمات التحالف الأطلسي إلى تعاظم الاعتماد الخليجي على الردع الذاتي والبدائل البرية.",
           "en": "European naval fixation on the Black Sea and transatlantic strain will reinforce Gulf self-reliance and overland bypass strategies.",
           "confidence": 78
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-20T19:59:13.679Z",
+      "tension_index": 83,
+      "gulf_tension": 90,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Bosporus Strait",
+          "location_ar": "مضيق البوسفور",
+          "title_en": "Romania blames Russia for drone attacks on three Black Sea merchant ships",
+          "title_ar": "رومانيا تتهم روسيا بمهاجمة ثلاث سفن تجارية بالبحر الأسود",
+          "severity": 5
+        },
+        {
+          "location_en": "Basra",
+          "location_ar": "البصرة",
+          "title_en": "Oil tanker struck by unidentified drone in Iraqi territorial waters",
+          "title_ar": "استهداف ناقلة نفط بمسيّرة في المياه الإقليمية العراقية",
+          "severity": 5
+        },
+        {
+          "location_en": "Jeddah",
+          "location_ar": "جدة",
+          "title_en": "Gas station hit in Jeddah; Saudi-led coalition vows firm response",
+          "title_ar": "استهداف محطة غاز في جدة والتحالف يتوعد برد حازم",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Fatal shooting during Hezbollah protest in Beirut amid heightened tensions",
+          "title_ar": "مقتل شخصين وإطلاق نار خلال تظاهرة لحزب الله في بيروت",
+          "severity": 4
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Israeli airstrikes kill Palestinians in central and southern Gaza",
+          "title_ar": "مقتل فلسطينيين بغارات إسرائيلية في وسط وجنوب قطاع غزة",
+          "severity": 4
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Prominent expert and driver killed in car explosion near Tehran",
+          "title_ar": "مقتل خبير بارز وسائقه بانفجار سيارة غرب طهران",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات مضيق البوسفور (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Bosporus Strait (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات جدة (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Jeddah (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات البصرة (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Basra (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }
