@@ -5,6 +5,7 @@ import {
   EXECUTION_MODES,
   SCHEDULE_STATE_PATH,
   canonicalizeUrl,
+  canonicalSourceKey,
   computeEventFingerprint,
   formatKsaDateTime,
   getScheduledSlotMeta,
@@ -165,14 +166,17 @@ function meetsFlashCorroboration(cluster) {
   const sources = Array.isArray(cluster?.sources) ? cluster.sources : [];
   const outletMap = new Map();
   for (const s of sources) {
-    const key = String(s?.source_id || s?.source_en || s?.source_ar || s?.url || "")
-      .toLowerCase()
-      .trim();
+    const key = canonicalSourceKey(s);
     if (!key) continue;
     const tier = normalizeSourceTier(s?.sourceTier || s?.source_tier, "T2");
-    if (!outletMap.has(key)) outletMap.set(key, tier);
+    const prev = outletMap.get(key);
+    if (!prev || (tier === "T1" && prev !== "T1") || (tier === "T2" && prev === "T3")) {
+      outletMap.set(key, tier);
+    }
   }
-  const uniqueCount = Math.max(outletMap.size, Number(cluster?.corroborationCount) || 0);
+  const uniqueCount = sources.length > 0
+    ? outletMap.size
+    : Number(cluster?.corroborationCount) || 0;
   if (uniqueCount < 2) return false;
 
   let t1Count = 0;

@@ -1,7 +1,7 @@
 {
-  "schema_version": "3.5.0",
-  "updated_at": "2026-12-20T08:11:47.605Z",
-  "updated_at_ksa": "2026-12-20 11:11 ص بتوقيت الرياض",
+  "schema_version": "3.5.1",
+  "updated_at": "2026-12-20T11:12:35.055Z",
+  "updated_at_ksa": "2026-12-20 02:12 م بتوقيت الرياض",
   "totalRuns": 17,
   "runs": [
     {
@@ -15,7 +15,7 @@
       "globalTension": 77,
       "gulfTension": 100,
       "ma7Global": 76,
-      "ma7Gulf": 97,
+      "ma7Gulf": 96,
       "tensionDelta": 0,
       "modelsUsed": [
         "historical_archive"
@@ -56,7 +56,7 @@
       "globalTension": 84,
       "gulfTension": 100,
       "ma7Global": 78,
-      "ma7Gulf": 98,
+      "ma7Gulf": 97,
       "tensionDelta": 7,
       "modelsUsed": [
         "historical_archive"
@@ -96,8 +96,8 @@
       "scoreStatus": "live_anchored",
       "globalTension": 86,
       "gulfTension": 90,
-      "ma7Global": 79,
-      "ma7Gulf": 97,
+      "ma7Global": 80,
+      "ma7Gulf": 96,
       "tensionDelta": 2,
       "modelsUsed": [
         "gemini-helium",
@@ -180,7 +180,7 @@
       "globalTension": 78,
       "gulfTension": 84,
       "ma7Global": 80,
-      "ma7Gulf": 94,
+      "ma7Gulf": 93,
       "tensionDelta": -6,
       "modelsUsed": [
         "gemini-helium"
@@ -220,8 +220,8 @@
       "scoreStatus": "live_anchored",
       "globalTension": 79,
       "gulfTension": 85,
-      "ma7Global": 79,
-      "ma7Gulf": 93,
+      "ma7Global": 80,
+      "ma7Gulf": 92,
       "tensionDelta": 1,
       "modelsUsed": [
         "gemini-helium",
@@ -262,8 +262,8 @@
       "scoreStatus": "live_anchored",
       "globalTension": 78,
       "gulfTension": 84,
-      "ma7Global": 79,
-      "ma7Gulf": 92,
+      "ma7Global": 80,
+      "ma7Gulf": 91,
       "tensionDelta": -1,
       "modelsUsed": [
         "gemini-helium"
@@ -303,8 +303,8 @@
       "scoreStatus": "live_anchored",
       "globalTension": 91,
       "gulfTension": 90,
-      "ma7Global": 80,
-      "ma7Gulf": 92,
+      "ma7Global": 81,
+      "ma7Gulf": 91,
       "tensionDelta": 13,
       "modelsUsed": [
         "gemini-helium"
@@ -345,7 +345,7 @@
       "globalTension": 84,
       "gulfTension": 89,
       "ma7Global": 81,
-      "ma7Gulf": 92,
+      "ma7Gulf": 91,
       "tensionDelta": -7,
       "modelsUsed": [
         "gemini-helium"
@@ -386,20 +386,20 @@
       "globalTension": 83,
       "gulfTension": 89,
       "ma7Global": 81,
-      "ma7Gulf": 92,
+      "ma7Gulf": 91,
       "tensionDelta": -1,
       "modelsUsed": [
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
-        "pass2": "gemini-helium",
-        "pass3": "gemini-helium"
+        "pass1": null,
+        "pass2": null,
+        "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 218937,
-        "pass2Ms": 58402,
-        "pass3Ms": 104119
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
       "verifiedCount": 53,
@@ -414,7 +414,7 @@
         "سيول (S4)"
       ],
       "executiveSummaryAr": "المؤشر الفعلي للمخاطر في مضيق هرمز اليوم ليس تصريح واشنطن باستعادة ثمانين بالمئة من التدفقات غير الإيرانية، بل استمرار ارتفاع أقساط التأمين الحربي وصعود النفط بأكثر من خمسة بالمئة مع بلوغ هجمات الشحن أعلى وتيرة منذ اندلاع الحرب وامتدادها خارج المضيق. وبالتوازي مع استهداف منشأة جازان وتهديد موانئ البحر الأحمر وتلويح ترم",
-      "deltaSummaryAr": "لا يُسجل تحول ميداني مزدوج المصدر يفوق مستوى التهديد القائم في هرمز وجازان خلال هذه الدورة؛ بل انحصر التغير الموثق في تثبيت الطابع المقايض للضمانات الأمريكية عبر التلويح بسحب القوات من كوريا الجنوبية، وإبراز القلق الأوروبي تجاه مقترحات أوكرانيا نقلاً عن الصحافة، وتكثيف الاشتباه الأمريكي بمسؤولية روسيا عن انفجار مصنع صر"
+      "deltaSummaryAr": ""
     }
   ],
   "lastFiveRuns": [
@@ -428,8 +428,8 @@
       "scoreStatus": "live_anchored",
       "globalTension": 79,
       "gulfTension": 85,
-      "ma7Global": 79,
-      "ma7Gulf": 93,
+      "ma7Global": 80,
+      "ma7Gulf": 92,
       "tensionDelta": 1,
       "modelsUsed": [
         "gemini-helium",
@@ -470,8 +470,8 @@
       "scoreStatus": "live_anchored",
       "globalTension": 78,
       "gulfTension": 84,
-      "ma7Global": 79,
-      "ma7Gulf": 92,
+      "ma7Global": 80,
+      "ma7Gulf": 91,
       "tensionDelta": -1,
       "modelsUsed": [
         "gemini-helium"
@@ -511,8 +511,8 @@
       "scoreStatus": "live_anchored",
       "globalTension": 91,
       "gulfTension": 90,
-      "ma7Global": 80,
-      "ma7Gulf": 92,
+      "ma7Global": 81,
+      "ma7Gulf": 91,
       "tensionDelta": 13,
       "modelsUsed": [
         "gemini-helium"
@@ -553,7 +553,7 @@
       "globalTension": 84,
       "gulfTension": 89,
       "ma7Global": 81,
-      "ma7Gulf": 92,
+      "ma7Gulf": 91,
       "tensionDelta": -7,
       "modelsUsed": [
         "gemini-helium"
@@ -594,20 +594,20 @@
       "globalTension": 83,
       "gulfTension": 89,
       "ma7Global": 81,
-      "ma7Gulf": 92,
+      "ma7Gulf": 91,
       "tensionDelta": -1,
       "modelsUsed": [
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
-        "pass2": "gemini-helium",
-        "pass3": "gemini-helium"
+        "pass1": null,
+        "pass2": null,
+        "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 218937,
-        "pass2Ms": 58402,
-        "pass3Ms": 104119
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
       "verifiedCount": 53,
@@ -622,40 +622,10 @@
         "سيول (S4)"
       ],
       "executiveSummaryAr": "المؤشر الفعلي للمخاطر في مضيق هرمز اليوم ليس تصريح واشنطن باستعادة ثمانين بالمئة من التدفقات غير الإيرانية، بل استمرار ارتفاع أقساط التأمين الحربي وصعود النفط بأكثر من خمسة بالمئة مع بلوغ هجمات الشحن أعلى وتيرة منذ اندلاع الحرب وامتدادها خارج المضيق. وبالتوازي مع استهداف منشأة جازان وتهديد موانئ البحر الأحمر وتلويح ترم",
-      "deltaSummaryAr": "لا يُسجل تحول ميداني مزدوج المصدر يفوق مستوى التهديد القائم في هرمز وجازان خلال هذه الدورة؛ بل انحصر التغير الموثق في تثبيت الطابع المقايض للضمانات الأمريكية عبر التلويح بسحب القوات من كوريا الجنوبية، وإبراز القلق الأوروبي تجاه مقترحات أوكرانيا نقلاً عن الصحافة، وتكثيف الاشتباه الأمريكي بمسؤولية روسيا عن انفجار مصنع صر"
+      "deltaSummaryAr": ""
     }
   ],
   "openForecasts": [
-    {
-      "forecastId": "fc-20261220-97345a87",
-      "createdAtUtc": "2026-12-20T01:12:50.305Z",
-      "createdAtKsa": "2026-12-20 04:12 KSA",
-      "horizonHours": 72,
-      "actor": "",
-      "claim": "تصاعد التحركات الدبلوماسية والأمنية المرتبطة بتطورات تل أبيب خلال الـ72 ساعة القادمة.",
-      "claim_en": "Diplomatic and security activity tied to Tel Aviv intensifies over the next 72 hours.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 70,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
-    {
-      "forecastId": "fc-20261220-1c1f26da",
-      "createdAtUtc": "2026-12-20T01:12:50.305Z",
-      "createdAtKsa": "2026-12-20 04:12 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "استمرار تسعير الأسواق في بروكسل لعلاوة المخاطر الجيوسياسية والتضخم خلال الـ48 ساعة القادمة.",
-      "claim_en": "Markets in Brussels continue pricing geopolitical risk premiums over the next 48 hours.",
-      "falsificationCondition": "",
-      "region": "europe",
-      "confidence": 68,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
     {
       "forecastId": "fc-20261220-e351ed4c",
       "createdAtUtc": "2026-12-20T06:34:37.806Z",
@@ -1479,9 +1449,9 @@
       "falsificationCondition": "",
       "region": "mena",
       "confidence": 70,
-      "status": "PENDING",
+      "status": "EXPIRED_UNGRADED",
       "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "gradedAtKsa": "2026-12-20 14:12 KSA"
     },
     {
       "forecastId": "fc-20261220-1c1f26da",
@@ -1494,9 +1464,9 @@
       "falsificationCondition": "",
       "region": "europe",
       "confidence": 68,
-      "status": "PENDING",
+      "status": "EXPIRED_UNGRADED",
       "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "gradedAtKsa": "2026-12-20 14:12 KSA"
     },
     {
       "forecastId": "fc-20261220-e351ed4c",
@@ -1619,8 +1589,8 @@
       "gradedAtKsa": ""
     }
   ],
-  "gradedForecastsCount": 18,
   "forecastAccuracyPct": 69,
+  "gradedForecastsCount": 18,
   "baseline7dGlobal": 81,
   "baseline7dGulf": 91,
   "ma7Global": 81,
@@ -2231,10 +2201,7 @@
     "eventsLedgerCount": 589,
     "forecastsCount": 56,
     "gradedForecastsCount": 18,
-    "verifiedForecasts": 8,
-    "partialForecasts": 9,
-    "refutedForecasts": 1,
-    "expiredForecasts": 28,
-    "pendingForecasts": 10
+    "pendingForecasts": 8,
+    "expiredForecasts": 30
   }
 }

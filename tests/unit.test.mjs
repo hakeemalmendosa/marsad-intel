@@ -11,8 +11,11 @@ import {
   assertAllowedGemini4Model,
   formatKsaDateTime,
   formatKsaShortTime,
+  formatKsaTime12Short,
   getScheduledSlotMeta,
   canonicalizeUrl,
+  canonicalSourceKey,
+  deduplicateCorroboratedSources,
   computeAgeMinutes,
   getFreshnessTag,
   computeEventFingerprint,
@@ -31,14 +34,17 @@ import {
   MAX_THINK_TANK_AGE_DAYS
 } from "../scripts/lib/rss.mjs";
 import {
+  computeCorroboration,
   deduplicateAndCluster,
   postAiSemanticDedupe,
+  selectDistinctTopHotspots,
   tagDeltaAgainstArchive
 } from "../scripts/lib/dedupe.mjs";
 import { loadGazetteer, geocodeText, estimateSeverity } from "../scripts/lib/geo.mjs";
 import {
   isRealistRelevant,
   filterRealistRelevance,
+  stripMediaOutletNames,
   validateAndCorrectEventGeo,
   applyGeoGuard
 } from "../scripts/lib/geoGuard.mjs";
@@ -55,6 +61,7 @@ import {
   callGeminiWithFallback,
   runThreePassGen4Pipeline,
   runDeepBrief,
+  buildHeuristicDeepBrief,
   computeAnchoredTension,
   isOverdueForecast,
   isVagueFillerForecast,
@@ -74,7 +81,7 @@ import {
   readForecastsLedger
 } from "../scripts/lib/archive.mjs";
 import { migrateV35Archive } from "../scripts/migrate-v35-archive.mjs";
-import { generateExcelWorkbook } from "../scripts/generate-reports.mjs";
+import { generateExcelWorkbook, selectTopHotspots as selectMapTopHotspots } from "../scripts/generate-reports.mjs";
 import { eventsToCsv, sanitizeCsvCell, UTF8_BOM } from "../scripts/lib/csv.mjs";
 import { buildCsvContent as clientBuildCsv, sanitizeCsvCell as clientSanitizeCsv } from "../site/js/export.js";
 import { curateThinkTankInsights } from "../scripts/ingest.mjs";
@@ -479,7 +486,15 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
         overall_synthesis: { ar: "ملخص الجلسة الأولى" },
         runSnapshot: createRunSnapshot({ runId: "run-202612181200", timestampUtc: "2026-12-18T12:00:00Z", globalTension: 76, gulfTension: 80, verifiedCount: 1 }),
         events: [ev1],
-        forecasts: [createForecastRecord({ forecastId: "fc-1", claim: "استمرار التوتر", status: "PENDING" })]
+        forecasts: [
+          createForecastRecord({
+            forecastId: "fc-1",
+            actor: "الحرس الثوري الإيراني",
+            claim: "استمرار تهديد ناقلات النفط في مضيق هرمز خلال 48 ساعة",
+            falsificationCondition: "مرور 48 ساعة دون أي حادث بحري في هرمز",
+            status: "PENDING"
+          })
+        ]
       };
       updateCumulativeArchive(payload1, { archiveDir: tmpArchive });
 
@@ -491,9 +506,17 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
         tension_delta: 8,
         overall_synthesis: { ar: "ملخص الجلسة الثانية" },
         runSnapshot: createRunSnapshot({ runId: "run-202612190100", timestampUtc: "2026-12-19T01:00:00Z", globalTension: 84, gulfTension: 88, tensionDelta: 8, verifiedCount: 1 }),
-        events: [{ ...ev1, corroborationCount: 4 }],
+        events: [{ ...ev1, corroborationCount: 4, corroboratedSources: ["BBC", "France 24", "Reuters", "Arab News"] }],
         forecast_grades: [{ forecastId: "fc-1", status: "VERIFIED", evidenceUrl: "https://bbc.example/1" }],
-        forecasts: [createForecastRecord({ forecastId: "fc-2", claim: "توقع جديد", status: "PENDING" })]
+        forecasts: [
+          createForecastRecord({
+            forecastId: "fc-2",
+            actor: "أوبك+",
+            claim: "إعلان مشاورات طارئة لضبط إمدادات النفط خلال 72 ساعة",
+            falsificationCondition: "عدم صدور أي بيان أو مشاورات رسمية خلال 72 ساعة",
+            status: "PENDING"
+          })
+        ]
       };
       const out2 = updateCumulativeArchive(payload2, { archiveDir: tmpArchive });
 
@@ -547,7 +570,7 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
     }
   });
 
-  it("sends Telegram map via sendPhoto (caption <= 950) + HTML sendMessage with zero PDF attachments", async () => {
+  it("sends Telegram map via sendPhoto (caption <= 450) + airy HTML sendMessage (<= 2200) with zero PDF attachments", async () => {
     const tmpDir = mkdtempSync(join(tmpdir(), "marsad-tg-"));
     try {
       const sampleData = {
@@ -557,7 +580,7 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
         gulf_tension: 90,
         tension_delta: 9,
         tension_level_ar: "حرج — استنفار عالٍ",
-        forecast_accuracy_pct: 85,
+        cumulative_summary: { forecastAccuracyPct: 85 },
         what_changed_since_last_run: {
           ar: "تصعيد ملحوظ في مضيق هرمز مقارنة بالقراءة السابقة.",
           bullets_ar: ["تصاعد التوتر البحري في هرمز", "ارتفاع علاوة التأمين"]
@@ -576,13 +599,20 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
             region: "mena",
             is_chokepoint: true,
             location_ar: "مضيق هرمز",
+            lat: 26.56,
+            lng: 56.25,
             title_ar: "تطور حرج <مهم> في هرمز & الخليج",
             sourceName: "بي بي سي",
             sourceTier: "T1",
             sourceUrl: "https://example.com/1?a=1&b=2",
             corroborationCount: 3,
+            corroboratedSources: ["BBC", "France 24", "Reuters"],
             publishedAtUtc: "2026-12-19T01:00:00Z",
-            sources: [{ source_ar: "بي بي سي", sourceTier: "T1", url: "https://example.com/1?a=1&b=2" }]
+            sources: [
+              { source_ar: "بي بي سي", source_en: "BBC World", sourceTier: "T1", url: "https://example.com/1?a=1&b=2" },
+              { source_ar: "فرانس 24", source_en: "France 24", sourceTier: "T1", url: "https://example.com/2" },
+              { source_ar: "رويترز", source_en: "Reuters", sourceTier: "T1", url: "https://example.com/3" }
+            ]
           })
         ]
       };
@@ -591,26 +621,27 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
       assert.equal(selectTopHotspots(sampleData.events, 5).length, 1);
 
       const caption = buildTelegramPhotoCaption(sampleData);
-      assert.ok(caption.length <= 900, `v3.5 caption must be <= 900 chars, got ${caption.length}`);
+      assert.ok(caption.length <= 450, `v3.5.1 caption must be <= 450 chars, got ${caption.length}`);
       assert.ok(caption.includes("🚨"));
       assert.ok(caption.includes("الخلاصة الحاكمة"));
       assert.ok(caption.includes("86"));
       assert.ok(caption.includes("90"));
-      assert.ok(caption.includes("بتوقيت الرياض"));
+      assert.ok(caption.includes("متوسط 7أ"));
+      assert.ok(!caption.includes("بؤر الخريطة"), "Photo caption must NOT contain redundant numbered hotspot list");
 
       const msgs = buildTelegramBriefMessages(sampleData);
-      assert.ok(msgs.length >= 1);
-      for (const m of msgs) {
-        assert.ok(m.length <= 3900);
-        assert.ok(!m.includes("<script>"));
-      }
-      assert.ok(msgs[0].includes("قراءة ما وراء الخبر"));
-      assert.ok(msgs[0].includes("الواقع مقابل الضجيج"));
+      assert.equal(msgs.length, 1);
+      assert.ok(msgs[0].length <= 2200, `v3.5.1 brief should fit <= 2200 chars, got ${msgs[0].length}`);
+      assert.ok(!msgs[0].includes("<script>"));
+      assert.ok(msgs[0].includes("1️⃣"));
+      assert.ok(msgs[0].includes("الواقع:"));
+      assert.ok(msgs[0].includes("أثر الخليج:"));
       assert.ok(msgs[0].includes("بي بي سي (T1)"));
-      assert.ok(msgs[0].includes("مؤكد من 3 مصادر"));
-      assert.ok(msgs[0].includes("04:00 بتوقيت الرياض"));
-      assert.ok(msgs[0].includes("ما تراقبه خلال 72 ساعة"));
-      assert.ok(msgs[0].includes("التعلّم الذاتي والمعايرة"));
+      assert.ok(msgs[0].includes("مؤكد (3 مصادر)"));
+      assert.ok(msgs[0].includes("04:00 ص"));
+      assert.ok(msgs[0].includes("🎯 تراقبه خلال 72 ساعة:"));
+      assert.ok(msgs[0].includes("📊 المعايرة:"));
+      assert.ok(msgs[0].includes("85%"));
 
       const kb = buildTelegramInlineKeyboard();
       assert.equal(kb.inline_keyboard.flat().length, 2);
@@ -911,4 +942,306 @@ describe("v3.5 Anchored Anti-Whipsaw Scoring, Carry-Forward Anti-Fallback, Self-
     }
   });
 });
+
+describe("v3.5.1 Surgical Polish — Source Canonicalization, NYT->Belgrade GeoGuard, Tightened Relevance, Distinct Top-5, Forecast Cap & Airy Telegram", () => {
+  it("canonicalizes EN/AR aliases of the same outlet to corroborationCount === 1 and blocks false Flash Crisis triggers", () => {
+    assert.equal(canonicalSourceKey("Sky News Arabia"), "skynewsarabia");
+    assert.equal(canonicalSourceKey("سكاي نيوز عربية"), "skynewsarabia");
+    assert.equal(canonicalSourceKey("https://www.skynewsarabia.com/world/123"), "skynewsarabia");
+    assert.equal(canonicalSourceKey("France 24"), canonicalSourceKey("فرانس 24 عربي"));
+    assert.equal(canonicalSourceKey("BBC World"), canonicalSourceKey("بي بي سي عالمي"));
+    assert.equal(canonicalSourceKey("Arab News"), canonicalSourceKey("عرب نيوز"));
+    assert.equal(canonicalSourceKey("OilPrice.com"), canonicalSourceKey("أويل برايس"));
+    assert.equal(canonicalSourceKey("gCaptain Maritime"), canonicalSourceKey("جي كابتن للشحن"));
+    assert.equal(canonicalSourceKey("CNBC Energy"), canonicalSourceKey("سي إن بي سي طاقة"));
+    assert.equal(canonicalSourceKey("DW World"), canonicalSourceKey("دويتشه فيله"));
+
+    const deduped = deduplicateCorroboratedSources(["Sky News Arabia", "سكاي نيوز عربية"]);
+    assert.equal(deduped.count, 1);
+
+    const corr = computeCorroboration([
+      { source_id: "skynews-en", source_en: "Sky News Arabia", url: "https://www.skynewsarabia.com/1" },
+      { source_id: "skynews-ar", source_ar: "سكاي نيوز عربية", url: "https://www.skynewsarabia.com/2" }
+    ]);
+    assert.equal(corr.corroborationCount, 1);
+
+    // Same outlet EN+AR must NOT falsely satisfy Flash Watchdog >= 2 independent outlets
+    const tmpDir = mkdtempSync(join(tmpdir(), "marsad-canon-flash-"));
+    try {
+      const falseFlash = detectFlashCrisis(
+        [
+          {
+            fingerprint: "fp-same-outlet",
+            isNewSinceLastRun: true,
+            corroborationCount: 2,
+            lead: { title: "Missile strike hits oil tanker in Strait of Hormuz", snippet: "" },
+            sources: [
+              { source_id: "bbc-world", source_en: "BBC World", sourceTier: "T1" },
+              { source_id: "bbc-ar", source_ar: "بي بي سي عربي", sourceTier: "T1" }
+            ]
+          }
+        ],
+        { nowMs: Date.now(), archiveDir: tmpDir }
+      );
+      assert.equal(falseFlash.triggered, false, "Same outlet EN+AR must NOT trigger Flash Crisis");
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("strips media outlet names so 'NYT reports Serbia factory blast' maps strictly to Belgrade (NEVER New York)", () => {
+    assert.ok(!stripMediaOutletNames("NYT reports US suspects Russia behind Serbia factory blast").toLowerCase().includes("nyt"));
+    assert.ok(!stripMediaOutletNames("New York Times: Serbia explosives factory blast").toLowerCase().includes("new york"));
+
+    const geoRes = geocodeText("New York Times reports US suspects Russia behind Serbia explosives factory blast", "", "western");
+    assert.notEqual(geoRes.location_id, "new-york");
+
+    const guarded = validateAndCorrectEventGeo({
+      title_en: "New York Times reports US suspects Russia behind Serbia explosives factory blast",
+      title_ar: "نيويورك تايمز: واشنطن تشتبه بوقوف روسيا خلف انفجار مصنع للمتفجرات في صربيا",
+      location_id: "new-york",
+      location_ar: "نيويورك",
+      location_en: "New York",
+      lat: 40.7128,
+      lng: -74.006
+    });
+    assert.equal(guarded.location_id, "belgrade");
+    assert.equal(guarded.location_ar, "بلغراد");
+    assert.equal(guarded.geoCorrected, true);
+  });
+
+  it("rejects Japanese BBQ bankruptcies, Sellafield cleanup, Nigeria grid collapse, and Cuba solar via tightened relevance gate", () => {
+    const noise = [
+      { title: "Japan BBQ restaurant bankruptcies hit record high amid rising beef costs", snippet: "" },
+      { title: "إفلاس مطاعم الشواء في اليابان يسجل مستوى قياسياً", snippet: "" },
+      { title: "UK Sellafield nuclear site cleanup budget climbs to billions", snippet: "" },
+      { title: "Nigeria suffers nationwide power outage after national grid collapse again", snippet: "" },
+      { title: "Cuba accelerates residential solar transition amid domestic power shortages", snippet: "" }
+    ];
+    for (const item of noise) {
+      assert.equal(isRealistRelevant(item), false, `Expected rejection for: ${item.title}`);
+    }
+    assert.equal(
+      isRealistRelevant({ title: "US intelligence suspects Russian sabotage in Serbia explosives factory blast", snippet: "" }),
+      true
+    );
+    assert.equal(
+      isRealistRelevant({ title: "Hormuz tanker war-risk insurance surges after naval incident", snippet: "" }),
+      true
+    );
+  });
+
+  it("deduplicates duplicate incident reports when selecting Top 5 map pins and emits zero heuristic causal arcs", () => {
+    const events = [
+      createVerifiedEvent({
+        eventId: "e1",
+        severity: 5,
+        location_id: "belgrade",
+        location_ar: "بلغراد",
+        lat: 44.7866,
+        lng: 20.4489,
+        title_en: "US suspects Russian sabotage in Serbia explosives factory blast",
+        title_ar: "واشنطن تشتبه بدور روسي في انفجار مصنع للمتفجرات في صربيا",
+        sourceUrl: "https://cna.example/serbia-1"
+      }),
+      createVerifiedEvent({
+        eventId: "e2",
+        severity: 5,
+        location_id: "belgrade",
+        location_ar: "بلغراد",
+        lat: 44.7866,
+        lng: 20.4489,
+        title_en: "Reports of US suspicion over Russian role in blast at factory near Belgrade",
+        title_ar: "تقارير عن اشتباه أمريكي بدور روسي في انفجار مصنع قرب بلغراد",
+        sourceUrl: "https://france24.example/serbia-2"
+      }),
+      createVerifiedEvent({
+        eventId: "e3",
+        severity: 5,
+        location_id: "sanaa",
+        location_ar: "صنعاء",
+        lat: 15.3694,
+        lng: 44.191,
+        title_en: "Houthis threaten Saudi ports and report airstrikes in Sanaa",
+        title_ar: "الحوثيون يهددون موانئ سعودية ويعلنون غارات في صنعاء",
+        sourceUrl: "https://bbc.example/houthi-1"
+      }),
+      createVerifiedEvent({
+        eventId: "e4",
+        severity: 5,
+        location_id: "sanaa",
+        location_ar: "صنعاء",
+        lat: 15.3694,
+        lng: 44.191,
+        title_en: "Houthis strike Saudi power facility and threaten Red Sea ports",
+        title_ar: "الحوثيون يستهدفون محطة كهرباء سعودية ويهددون موانئ البحر الأحمر",
+        sourceUrl: "https://france24.example/houthi-2"
+      }),
+      createVerifiedEvent({
+        eventId: "e5",
+        severity: 4,
+        location_id: "hormuz",
+        location_ar: "مضيق هرمز",
+        lat: 26.56,
+        lng: 56.25,
+        title_en: "Hormuz tanker insurance costs climb after Gulf attacks",
+        title_ar: "ارتفاع تأمين ناقلات النفط في مضيق هرمز",
+        sourceUrl: "https://gcaptain.example/hormuz-1"
+      }),
+      createVerifiedEvent({
+        eventId: "e6",
+        severity: 4,
+        location_id: "gaza",
+        location_ar: "غزة",
+        lat: 31.5,
+        lng: 34.47,
+        title_en: "Gaza ceasefire talks stall amid new airstrikes",
+        title_ar: "تعثر محادثات الهدنة في غزة وسط غارات جديدة",
+        sourceUrl: "https://guardian.example/gaza-1"
+      }),
+      createVerifiedEvent({
+        eventId: "e7",
+        severity: 4,
+        location_id: "kyiv",
+        location_ar: "كييف",
+        lat: 50.45,
+        lng: 30.52,
+        title_en: "Russian missile barrage hits Ukraine power grid",
+        title_ar: "وابل صواريخ روسي يستهدف شبكة الطاقة في أوكرانيا",
+        sourceUrl: "https://dw.example/ukraine-1"
+      })
+    ];
+
+    const top5Map = selectMapTopHotspots(events, 5);
+    const top5Dedupe = selectDistinctTopHotspots(events, 5);
+    assert.equal(top5Map.length, 5);
+    assert.equal(top5Dedupe.length, 5);
+    assert.equal(top5Map.filter((e) => e.location_id === "belgrade").length, 1, "Must deduplicate Belgrade incident into 1 pin");
+    assert.equal(top5Map.filter((e) => e.location_id === "sanaa").length, 1, "Must deduplicate Sanaa Houthi incident into 1 pin");
+
+    // Verify zero heuristic template causal arcs
+    const heuristic = buildHeuristicDeepBrief(events);
+    assert.deepEqual(heuristic.connections, [], "Heuristic deep brief must NEVER fabricate template causal arcs");
+  });
+
+  it("enforces forecast ledger hard cap <= 8 PENDING and rejects forecasts missing actor or falsificationCondition", () => {
+    const tmpArchive = mkdtempSync(join(tmpdir(), "marsad-fc-cap-"));
+    try {
+      const validForecasts = Array.from({ length: 10 }, (_, i) =>
+        createForecastRecord({
+          forecastId: `fc-cap-${i + 1}`,
+          createdAtUtc: new Date(Date.UTC(2026, 11, 20, i, 0, 0)).toISOString(),
+          actor: `الفاعل ${i + 1}`,
+          claim: `توقع استراتيجي محدد رقم ${i + 1} يتضمن عتبة فعل واضحة خلال 48 ساعة.`,
+          falsificationCondition: `عدم تحقق الفعل المحدد رقم ${i + 1} خلال 48 ساعة.`,
+          status: "PENDING"
+        })
+      );
+      const invalidMissingActor = createForecastRecord({
+        forecastId: "fc-no-actor",
+        actor: "",
+        claim: "توقع بلا فاعل محدد خلال 48 ساعة يجب رفضه تلقائياً.",
+        falsificationCondition: "شرط تكذيب موجود",
+        status: "PENDING"
+      });
+      const invalidMissingFalsif = createForecastRecord({
+        forecastId: "fc-no-falsif",
+        actor: "طهران",
+        claim: "توقع بلا شرط تكذيب خلال 48 ساعة يجب رفضه تلقائياً.",
+        falsificationCondition: "",
+        status: "PENDING"
+      });
+      const legacyFiller = createForecastRecord({
+        forecastId: "fc-filler",
+        actor: "الأسواق",
+        claim: "استمرار تسعير الأسواق في بروكسل لعلاوة المخاطر الجيوسياسية خلال 48 ساعة.",
+        claim_en: "Markets in Brussels continue pricing geopolitical risk premiums over the next 48 hours.",
+        falsificationCondition: "انخفاض التقلبات",
+        status: "PENDING"
+      });
+
+      updateCumulativeArchive(
+        {
+          meta: { updated_at: "2026-12-20T12:00:00Z" },
+          telemetry: { apiTierMode: "free_gen4", modelsUsed: ["gemini-helium"] },
+          tension_index: 82,
+          gulf_tension: 88,
+          events: [],
+          open_forecasts: [...validForecasts, invalidMissingActor, invalidMissingFalsif, legacyFiller]
+        },
+        { archiveDir: tmpArchive }
+      );
+
+      const all = readForecastsLedger(tmpArchive);
+      const pending = all.filter((f) => f.status === "PENDING");
+      assert.equal(pending.length, 8, `Active PENDING must be strictly capped at <= 8, got ${pending.length}`);
+      assert.equal(all.some((f) => f.forecastId === "fc-no-actor"), false, "Must reject forecast missing actor");
+      assert.equal(all.some((f) => f.forecastId === "fc-no-falsif"), false, "Must reject forecast missing falsificationCondition");
+      assert.equal(all.some((f) => f.forecastId === "fc-filler"), false, "Must reject legacy filler forecast");
+      assert.equal(pending.every((f) => Boolean(f.actor) && Boolean(f.falsificationCondition)), true);
+    } finally {
+      rmSync(tmpArchive, { recursive: true, force: true });
+    }
+  });
+
+  it("enforces v3.5.1 airy Telegram layout: photo caption <= 450 chars, 3 dossiers on SCHEDULED_BRIEF (4 on FLASH_CRISIS), <= 2200 chars, 0 PDF", () => {
+    const fourDossiers = Array.from({ length: 4 }, (_, i) => ({
+      title_ar: `ملف استراتيجي رقم ${i + 1}`,
+      reality_vs_noise_short: `الواقع الميداني في الملف ${i + 1} يظهر تحركاً محدوداً بعيداً عن التهويل الإعلامي.`,
+      gulf_impact_short: `أثر مباشر على أمن الخليج وعلاوة مخاطر الطاقة في الملف ${i + 1}.`,
+      source_name: "بي بي سي",
+      source_tier: "T1",
+      source_url: `https://bbc.example/${i + 1}`,
+      published_at: "2026-12-20T08:11:00Z",
+      corroboration_count: 2
+    }));
+
+    const baseScheduled = {
+      meta: { updated_at: "2026-12-20T08:11:00Z", run_mode: EXECUTION_MODES.SCHEDULED_BRIEF },
+      global_tension: 83,
+      gulf_tension: 89,
+      ma7_global: 81,
+      ma7_gulf: 91,
+      bluf: { ar: "المعادلة الإقليمية تحكمها قيود الردع المتبادل. علاوة مخاطر الطاقة تظل المحرك الأهم للخليج." },
+      core_dossiers: fourDossiers,
+      signposts_72h: [
+        { ar: "حركة الناقلات وأقساط التأمين الحربي في هرمز." },
+        { ar: "أي رد ميداني مباشر على تهديدات موانئ البحر الأحمر." },
+        { ar: "مسار خام برنت وإشارات أوبك+ الرسمية." }
+      ],
+      cumulative_summary: { forecastAccuracyPct: 69 },
+      events: []
+    };
+
+    const caption = buildTelegramPhotoCaption(baseScheduled);
+    assert.ok(caption.length <= 450, `Caption must be <= 450 chars, got ${caption.length}`);
+    assert.ok(caption.includes("🧭 قراءة الصباح"));
+    assert.ok(caption.includes("الخليج: <b>89</b> (متوسط 7أ: 91)"));
+    assert.ok(caption.includes("الخلاصة الحاكمة"));
+
+    const schedMsgs = buildTelegramBriefMessages(baseScheduled);
+    assert.equal(schedMsgs.length, 1);
+    assert.ok(schedMsgs[0].length <= 2200, `Scheduled memo must be <= 2200 chars, got ${schedMsgs[0].length}`);
+    assert.ok(schedMsgs[0].includes("1️⃣"));
+    assert.ok(schedMsgs[0].includes("2️⃣"));
+    assert.ok(schedMsgs[0].includes("3️⃣"));
+    assert.ok(!schedMsgs[0].includes("4️⃣"), "SCHEDULED_BRIEF must limit strictly to 3 dossiers");
+
+    const flashMsgs = buildTelegramBriefMessages({
+      ...baseScheduled,
+      meta: { ...baseScheduled.meta, run_mode: EXECUTION_MODES.FLASH_CRISIS }
+    });
+    assert.ok(flashMsgs.join("\n").includes("4️⃣"), "FLASH_CRISIS allows 4 dossiers");
+
+    // Verify formatKsaTime12Short helper
+    assert.equal(formatKsaTime12Short("2026-12-20T08:11:00Z"), "11:11 ص");
+    assert.equal(formatKsaTime12Short("2026-12-20T12:00:00Z"), "03:00 م");
+
+    // Static guard: zero sendDocument / .pdf in scripts/notify-report.mjs
+    const notifySrc = readFileSync(join(process.cwd(), "scripts/notify-report.mjs"), "utf8");
+    assert.ok(!/sendDocument/i.test(notifySrc), "notify-report.mjs must have ZERO sendDocument calls");
+    assert.ok(!/\.pdf/i.test(notifySrc), "notify-report.mjs must have ZERO .pdf references");
+  });
+});
+
 

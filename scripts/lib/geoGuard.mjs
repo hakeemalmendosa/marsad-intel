@@ -119,44 +119,81 @@ const NON_STRATEGIC_REJECT_PATTERNS = [
   /\bcelebrity\b/i,
   /\bpodcast host\b/i,
   /\binfluencer\b/i,
+  // v3.5.1 explicit non-strategic drift rejections
+  /\b(?:bbq|barbecue|yakiniku|ramen|sushi|cafe|restaurant)s?\b.{0,50}\b(?:bankrupt|bankruptcies|closure|closures|insolven|shut)/i,
+  /\b(?:bankrupt|bankruptcies|closure|closures)\b.{0,50}\b(?:bbq|barbecue|yakiniku|restaurant|dining|cafe)s?\b/i,
+  /\bsellafield\b/i,
+  /\bnuclear (?:site )?(?:cleanup|clean-up|decommissioning)\b/i,
+  /\bdecommissioning (?:cost|budget|bill|cleanup)\b/i,
+  /\bnigeria(?:n)?\b.{0,50}\b(?:grid collapse|national grid|power outage|blackout|electricity outage)\b/i,
+  /\b(?:grid collapse|national grid|power outage|blackout)\b.{0,50}\bnigeria(?:n)?\b/i,
+  /\bcuba(?:n)?\b.{0,50}\b(?:solar|rooftop solar|photovoltaic)\b/i,
+  /\b(?:solar|rooftop solar)\b.{0,50}\bcuba(?:n)?\b/i,
+  /\b(?:rooftop|residential|home) solar\b/i,
+  /\bfood truck\b|\bfast food chain\b|\bcoffee chain\b|\btheme park\b/i,
   /إبستين|ابستين/,
   /مهرجان (?:سينمائي|موسيقي|ثقافي|غنائي|ترفيهي)/,
   /منجم فحم/,
-  /جريمة قتل عائلية|سطو مسلح على متجر/
+  /جريمة قتل عائلية|سطو مسلح على متجر/,
+  /مطاعم الشواء|إفلاس مطاعم|افلاس مطاعم|مطاعم في اليابان/,
+  /سيلافيلد|تنظيف موقع نووي|تفكيك محطة نووية قديمة/,
+  /انقطاع.{0,25}الكهرباء.{0,25}نيجيريا|انهيار الشبكة الوطنية.{0,25}نيجيريا/,
+  /الطاقة الشمسية في كوبا|التحول نحو الطاقة الشمسية في كوبا/
 ];
 
-// Positive strategic realism domains (Saudi/Gulf security, MENA deterrence/proxies, energy/shipping, major-power MENA/macro)
-const STRATEGIC_RELEVANCE_PATTERNS = [
-  // Saudi / Gulf / MENA security & chokepoints
-  /\b(saudi|riyadh|jeddah|jazan|aramco|gcc|gulf|uae|abu dhabi|dubai|qatar|doha|kuwait|bahrain|oman|muscat|hormuz|bab[\s-]*el[\s-]*mandeb|bab[\s-]*al[\s-]*mandab|red sea|suez|fujairah)\b/i,
-  /\b(iran|tehran|irgc|israel|tel aviv|jerusalem|gaza|hamas|hezbollah|lebanon|beirut|syria|damascus|iraq|baghdad|yemen|houthi|sanaa|aden|hodeidah|jordan|amman|egypt|cairo|sudan|libya|turkey|ankara)\b/i,
-  // Energy, shipping & maritime
-  /\b(oil|brent|wti|crude|opec|lng|natural gas|pipeline|refinery|tanker|shipping|maritime|freight|war[- ]risk|insurance|chokepoint|blockade|embargo|sanctions?)\b/i,
-  // Deterrence, kinetic military & nuclear
-  /\b(missile|ballistic|drone|airstrike|strike|nuclear|uranium|iaea|ceasefire|deterrence|nato|pentagon|centcom|carrier|navy|troops|military|weapons?|arms sale|defense|defence|war|conflict|escalat|coup)\b/i,
-  // Major power moves & macro shocks impacting energy/GCC
-  /\b(trump|white house|washington|state department|beijing|xi jinping|china|moscow|putin|kremlin|russia|ukraine|kyiv|crimea|kerch|european union|brussels|ecb|federal reserve|fed |interest rate|inflation|tariff|trade war|imf|world bank|sovereign|treasury|dollar|gold price|central bank|recession|semiconductor|taiwan)\b/i,
-  // Arabic equivalents
-  /السعودية|الرياض|جدة|جازان|أرامكو|الخليج|الإمارات|أبوظبي|دبي|قطر|الدوحة|الكويت|البحرين|عمان|هرمز|باب المندب|البحر الأحمر|السويس/,
-  /إيران|طهران|الحرس الثوري|إسرائيل|تل أبيب|غزة|حماس|حزب الله|لبنان|بيروت|سوريا|دمشق|العراق|بغداد|اليمن|الحوثي|صنعاء|عدن|الحديدة|الأردن|مصر|السودان|تركيا/,
-  /النفط|برنت|خام|أوبك|الغاز|ناقلات|ناقلة|الشحن البحري|ممر|تأمين حربي|حصار|عقوبات|مصفاة/,
-  /صاروخ|باليستي|مسيرة|مسيرات|غارة|ضربة|نووي|يورانيوم|هدنة|ردع|الناتو|البنتاغون|سنتكوم|عسكري|حرب|تصعيد|دفاع/,
-  /واشنطن|ترامب|البيت الأبيض|بكين|الصين|موسكو|بوتين|روسيا|أوكرانيا|كييف|الاتحاد الأوروبي|الفيدرالي|المركزي الأوروبي|سعر الفائدة|الفائدة|تضخم|رسوم جمركية|الذهب|الدولار|تايوان|أشباه الموصلات/
+// Positive strategic realism scoring tiers (must score >= 2 to pass)
+const STRATEGIC_TIER_HIGH_PATTERNS = [
+  // Saudi / Gulf / MENA core security & strategic chokepoints (+3)
+  /\b(saudi|riyadh|jeddah|jazan|abqaiq|ras tanura|aramco|gcc|gulf|uae|abu dhabi|dubai|qatar|doha|kuwait|bahrain|oman|muscat|hormuz|bab[\s-]*el[\s-]*mandeb|bab[\s-]*al[\s-]*mandab|red sea|suez|fujairah)\b/i,
+  /\b(iran|tehran|irgc|israel|tel aviv|jerusalem|gaza|hamas|hezbollah|lebanon|beirut|syria|damascus|iraq|baghdad|yemen|houthi|sanaa|aden|hodeidah|jordan|amman|egypt|cairo)\b/i,
+  // Oil, gas, OPEC, maritime chokepoints & war-risk shipping (+3)
+  /\b(oil|brent|wti|crude|opec|lng|natural gas|pipeline|refinery|tanker|shipping|maritime|freight|war[- ]risk|chokepoint|blockade|embargo)\b/i,
+  // Arabic equivalents (+3)
+  /السعودية|الرياض|جدة|جازان|بقيق|رأس تنورة|أرامكو|الخليج|الإمارات|أبوظبي|دبي|قطر|الدوحة|الكويت|البحرين|عمان|هرمز|باب المندب|البحر الأحمر|السويس/,
+  /إيران|طهران|الحرس الثوري|إسرائيل|تل أبيب|غزة|حماس|حزب الله|لبنان|بيروت|سوريا|دمشق|العراق|بغداد|اليمن|الحوثي|صنعاء|عدن|الحديدة|الأردن|مصر/,
+  /النفط|برنت|خام|أوبك|الغاز|ناقلات|ناقلة|الشحن البحري|ممر|تأمين حربي|حصار|مصفاة/
 ];
+
+const STRATEGIC_TIER_CORE_PATTERNS = [
+  // Kinetic military, deterrence, sabotage, intelligence & sanctions (+2)
+  /\b(missile|ballistic|drone|airstrike|strike|nuclear weapon|uranium|iaea|ceasefire|deterrence|nato|pentagon|centcom|carrier|navy|troops|military|weapons?|arms sale|defense|defence|war|conflict|escalat|coup|sanctions?|sabotage|intelligence|explosives? factory|terror|militia|navy|fleet)\b/i,
+  // Systemic central-bank / commodity / trade-war macro shocks (+2)
+  /\b(federal reserve|fed rate|ecb|central bank|interest rate|inflation|tariff|tariffs|trade war|imf|world bank|sovereign debt|treasury yield|gold price|bullion|commodity shock|recession|semiconductor export|taiwan strait|south china sea)\b/i,
+  // Arabic equivalents (+2)
+  /صاروخ|باليستي|مسيرة|مسيرات|غارة|ضربة|نووي|يورانيوم|هدنة|ردع|الناتو|البنتاغون|سنتكوم|عسكري|حرب|تصعيد|دفاع|عقوبات|استخبارات|تخريب|مصنع.{0,15}متفجرات|ميليشيا/,
+  /الفيدرالي|المركزي الأوروبي|بنك مركزي|سعر الفائدة|أسعار الفائدة|تضخم|رسوم جمركية|حرب تجارية|صدمات أسعار السلع|الذهب|الدولار|تايوان|أشباه الموصلات/
+];
+
+const STRATEGIC_TIER_SUPPORT_PATTERNS = [
+  // Major-power capitals/leaders (only +1 alone — must combine with a core/high strategic signal to pass!)
+  /\b(trump|white house|washington|state department|beijing|xi jinping|china|moscow|putin|kremlin|russia|ukraine|kyiv|crimea|kerch|european union|brussels|turkey|ankara|sudan|libya)\b/i,
+  /واشنطن|ترامب|البيت الأبيض|بكين|الصين|موسكو|بوتين|روسيا|أوكرانيا|كييف|الاتحاد الأوروبي|تركيا|السودان|ليبيا/
+];
+
+export const MIN_STRATEGIC_RELEVANCE_SCORE = 2;
+
+export function computeRealistRelevanceScore(item) {
+  if (!item) return 0;
+  if (item.is_analysis) return 5;
+  const text = `${item.title || item.title_en || ""} ${item.title_ar || ""} ${item.snippet || ""}`;
+  if (!text.trim()) return 0;
+  if (NON_STRATEGIC_REJECT_PATTERNS.some((re) => re.test(text))) {
+    return 0;
+  }
+  let score = 0;
+  if (STRATEGIC_TIER_HIGH_PATTERNS.some((re) => re.test(text))) score += 3;
+  if (STRATEGIC_TIER_CORE_PATTERNS.some((re) => re.test(text))) score += 2;
+  if (STRATEGIC_TIER_SUPPORT_PATTERNS.some((re) => re.test(text))) score += 1;
+  return score;
+}
 
 /**
- * Gulf/Saudi Realist Strategic Relevance Gate:
- * Filters non-strategic global noise BEFORE Pass 1 AI calls.
+ * Gulf/Saudi Realist Strategic Relevance Gate (v3.5.1):
+ * Filters non-strategic global noise BEFORE Pass 1 AI calls using both hard reject patterns
+ * and a positive strategic-relevance score (>= 2).
  */
 export function isRealistRelevant(item) {
-  if (!item) return false;
-  if (item.is_analysis) return true; // Curated think tanks already filtered for spam/age
-  const text = `${item.title || item.title_en || ""} ${item.title_ar || ""} ${item.snippet || ""}`;
-  if (!text.trim()) return false;
-  if (NON_STRATEGIC_REJECT_PATTERNS.some((re) => re.test(text))) {
-    return false;
-  }
-  return STRATEGIC_RELEVANCE_PATTERNS.some((re) => re.test(text));
+  return computeRealistRelevanceScore(item) >= MIN_STRATEGIC_RELEVANCE_SCORE;
 }
 
 export function filterRealistRelevance(items = []) {
@@ -170,6 +207,48 @@ export function filterRealistRelevance(items = []) {
     }
   }
   return { kept, dropped: droppedNonStrategic, droppedNonStrategic };
+}
+
+/**
+ * Media / publisher names that contain misleading city names (e.g. "New York Times", "Washington Post",
+ * "London-based", "SCMP") MUST be stripped before geographic entity matching.
+ */
+const MEDIA_OUTLET_STRIP_PATTERNS = [
+  /\b(?:the\s+)?new\s+york\s+times\b/gi,
+  /\bnyt\b/gi,
+  /\b(?:the\s+)?washington\s+post\b/gi,
+  /\b(?:the\s+)?wall\s+street\s+journal\b/gi,
+  /\bwsj\b/gi,
+  /\bfinancial\s+times\b/gi,
+  /\blondon-based\b/gi,
+  /\bparis-based\b/gi,
+  /\bwashington-based\b/gi,
+  /\bnew\s+york-based\b/gi,
+  /\bsouth\s+china\s+morning\s+post\b/gi,
+  /\bscmp\b/gi,
+  /\bbbc(?:\s+world|\s+news|\s+arabic)?\b/gi,
+  /\bal\s+jazeera(?:\s+arabic|\s+english)?\b/gi,
+  /\bfrance\s*24(?:\s+arabic)?\b/gi,
+  /\bsky\s+news\s+arabia\b/gi,
+  /\barab\s+news\b/gi,
+  /\bchannel\s+news\s*asia\b/gi,
+  /\bnikkei\s+asia\b/gi,
+  /\b(?:the\s+)?guardian\b/gi,
+  /\b(?:reuters|associated\s+press|bloomberg|cnbc|dw\s+world|gcaptain|oilprice\.com)\b/gi,
+  /صحيفة\s*نيويورك\s*تايمز|نيويورك\s*تايمز/g,
+  /صحيفة\s*واشنطن\s*بوست|واشنطن\s*بوست/g,
+  /وول\s*ستريت\s*جورنال/g,
+  /فايننشال\s*تايمز/g,
+  /مقره(?:ا)?\s*(?:في\s*)?لندن|مقره(?:ا)?\s*(?:في\s*)?واشنطن|مقره(?:ا)?\s*(?:في\s*)?باريس/g,
+  /بي\s*بي\s*سي|الجزيرة|فرانس\s*24|سكاي\s*نيوز\s*عربية|عرب\s*نيوز|رويترز|بلومبرغ|ساوث\s*تشاينا\s*مورنينغ\s*بوست/g
+];
+
+export function stripMediaOutletNames(text) {
+  let out = String(text || "");
+  for (const re of MEDIA_OUTLET_STRIP_PATTERNS) {
+    out = out.replace(re, " ");
+  }
+  return out.replace(/\s+/g, " ").trim();
 }
 
 let cachedLookupEntries = null;
@@ -210,11 +289,36 @@ function matchAliasInText(text, alias) {
   return text.includes(a);
 }
 
+function hasLocativeContext(text, alias) {
+  const a = String(alias || "").trim();
+  if (!a) return false;
+  const isLatin = /^[a-z0-9\s\-'.]+$/i.test(a);
+  if (isLatin) {
+    const re = new RegExp(`\\b(?:in|at|near|off|inside|across|over|behind|strikes?\\s+on|blast\\s+in|attack\\s+in|hits?)\\s+(?:the\\s+)?${escapeRegex(a)}(?![a-z0-9])`, "i");
+    return re.test(text);
+  }
+  const reAr = new RegExp(`(?:في|قرب|قبالة|داخل|وسط|جنوب|شمال|شرق|غرب|ضد|على|ب)\\s*${escapeRegex(a)}`);
+  return reAr.test(text);
+}
+
+function isDiplomaticSubjectLead(text, alias) {
+  const a = String(alias || "").trim();
+  if (!a) return false;
+  const isLatin = /^[a-z0-9\s\-'.]+$/i.test(a);
+  if (isLatin) {
+    const re = new RegExp(`(?<![a-z0-9])${escapeRegex(a)}\\s+(?:says?|suspects?|warns?|claims?|accuses?|urges?|reports?|believes?|alleges?)\\b`, "i");
+    return re.test(text);
+  }
+  const reAr = new RegExp(`${escapeRegex(a)}\\s+(?:تشتبه|تقول|تحذر|تتهم|تعلن|تدعو|تزعم|تؤكد)`);
+  return reAr.test(text);
+}
+
 /**
- * Find the strongest verified geographic match strictly from headline/entity text.
+ * Find the strongest verified geographic match strictly from headline/entity text,
+ * AFTER stripping publishing/media names ("New York Times", "Washington Post", "London-based", etc.).
  */
 export function inferVerifiedLocationFromHeadline(headlineText) {
-  const text = String(headlineText || "").trim();
+  const text = stripMediaOutletNames(headlineText);
   if (!text) return null;
 
   const entries = getGeoEntries();
@@ -225,8 +329,15 @@ export function inferVerifiedLocationFromHeadline(headlineText) {
     const aliases = [entry.name_en, entry.name_ar, ...(entry.aliases || [])].filter(Boolean);
     for (const alias of aliases) {
       if (matchAliasInText(text, alias)) {
-        // Longer specific aliases (e.g. "western sahara", "strait of hormuz", "belgrade") win
-        const score = alias.length * 10 + (entry.priority || 1) * 5 + (entry.is_chokepoint ? 8 : 0);
+        const lenScore = Math.min(7, alias.length) * 6;
+        const locBonus = hasLocativeContext(text, alias) ? 45 : 0;
+        const subjectPenalty = isDiplomaticSubjectLead(text, alias) ? -35 : 0;
+        const score =
+          lenScore +
+          (entry.priority || 1) * 12 +
+          (entry.is_chokepoint ? 14 : 0) +
+          locBonus +
+          subjectPenalty;
         if (score > bestScore) {
           bestScore = score;
           best = entry;
@@ -244,7 +355,7 @@ function degDistance(lat1, lng1, lat2, lng2) {
 /**
  * Deterministic GeoGuard validator:
  * Detects contradictions between headline entities and assigned coordinates/city labels
- * (e.g. Western Sahara pinned to Riyadh, Serbia pinned to New York), auto-corrects from
+ * (e.g. Western Sahara pinned to Riyadh, Serbia pinned to New York via "NYT"), auto-corrects from
  * verified gazetteer, or excludes invalid unresolvable pins from the map.
  */
 export function validateAndCorrectEventGeo(ev) {

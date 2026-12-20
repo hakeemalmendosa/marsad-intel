@@ -32,6 +32,7 @@ import {
 import {
   deduplicateAndCluster,
   postAiSemanticDedupe,
+  selectDistinctTopHotspots,
   tagDeltaAgainstArchive
 } from "./lib/dedupe.mjs";
 import { loadGazetteer, geocodeText, classifyCategory, estimateSeverity } from "./lib/geo.mjs";
@@ -99,26 +100,12 @@ function tierRank(tier) {
 }
 
 function selectTopHotspotLabels(events = [], limit = 5) {
-  const sorted = [...(events || [])].sort((a, b) => {
-    const sevDiff = (Number(b.severity) || 0) - (Number(a.severity) || 0);
-    if (sevDiff !== 0) return sevDiff;
-    const corrA = Number(a.corroborationCount ?? a.source_count ?? 1) || 1;
-    const corrB = Number(b.corroborationCount ?? b.source_count ?? 1) || 1;
-    if (corrB !== corrA) return corrB - corrA;
-    return tierRank(a.sourceTier) - tierRank(b.sourceTier);
-  });
-
-  const labels = [];
-  const seen = new Set();
-  for (const ev of sorted) {
-    const loc = String(ev.location_ar || ev.location_en || ev.region || "").trim();
-    const label = loc ? `${loc} (S${Number(ev.severity) || 2})` : String(ev.title_ar || "").slice(0, 40);
-    if (!label || seen.has(loc || label)) continue;
-    seen.add(loc || label);
-    labels.push(label);
-    if (labels.length >= limit) break;
-  }
-  return labels;
+  return selectDistinctTopHotspots(events, limit)
+    .map((ev) => {
+      const loc = String(ev.location_ar || ev.location_en || ev.region || "").trim();
+      return loc ? `${loc} (S${Number(ev.severity) || 2})` : String(ev.title_ar || "").slice(0, 40);
+    })
+    .filter(Boolean);
 }
 
 function deconflictCoordinates(events) {
@@ -575,7 +562,7 @@ export async function runIngestion({
         evidenceUrl: fc?.evidenceUrl && urlWhitelist.has(fc.evidenceUrl) ? fc.evidenceUrl : ""
       })
     )
-    .filter((fc) => Boolean(fc.claim));
+    .filter((fc) => Boolean(fc.claim && fc.actor && fc.falsificationCondition));
 
   // Step 10: Build RunSnapshot & telemetry strictly from Gemini 4-family metadata
   const globalTension = Math.max(

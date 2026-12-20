@@ -1,4 +1,10 @@
-import { canonicalizeUrl, computeEventFingerprint, normalizeSourceTier } from "../schema.mjs";
+import {
+  canonicalizeUrl,
+  canonicalSourceKey,
+  computeEventFingerprint,
+  deduplicateCorroboratedSources,
+  normalizeSourceTier
+} from "../schema.mjs";
 
 const TIER_RANK = { T1: 1, T2: 2, T3: 3 };
 
@@ -15,27 +21,17 @@ export function promoteBestSourceTier(tiers = [], fallback = "T2") {
   return best || normalizeSourceTier(fallback, "T2");
 }
 
-function computeCorroboration(sources = []) {
-  const uniqueOutletKeys = new Set();
-  const corroboratedSources = [];
-  const seenLabels = new Set();
-  for (const s of sources) {
-    if (!s) continue;
-    const outletKey = String(s.source_id || s.source_en || s.source_ar || s.url || "")
-      .toLowerCase()
-      .trim();
-    if (outletKey) uniqueOutletKeys.add(outletKey);
-    const label = String(s.source_en || s.source_ar || s.source_id || "").trim();
-    if (label && !seenLabels.has(label.toLowerCase())) {
-      seenLabels.add(label.toLowerCase());
-      corroboratedSources.push(label);
-    }
-  }
-  const corroborationCount = Math.max(
-    1,
-    uniqueOutletKeys.size || corroboratedSources.length || sources.length || 1
-  );
-  return { corroborationCount, corroboratedSources };
+function getSourceCanonicalKey(s) {
+  return canonicalSourceKey(s);
+}
+
+export function computeCorroboration(sources = []) {
+  const deduped = deduplicateCorroboratedSources(sources);
+  const corroborationCount = Math.max(1, deduped.count || 1);
+  return {
+    corroborationCount,
+    corroboratedSources: deduped.sources
+  };
 }
 
 const EN_STOPWORDS = new Set([
@@ -173,6 +169,9 @@ const SPECIFIC_TOPIC_ANCHORS = [
   { id: "gold", unique: false, terms: ["gold price", "bullion", "الذهب", "اسعار الذهب"] },
   { id: "aramco", unique: false, terms: ["aramco", "ارامكو", "أرامكو"] },
   { id: "houthi", unique: false, terms: ["houthi", "houthis", "الحوثي", "الحوثيون", "الحوثيين"] },
+  { id: "saudi_ports_power", unique: false, terms: ["saudi power", "saudi ports", "jazan power", "red sea ports", "موانئ سعوديه", "موانئ سعودية", "محطات كهرباء سعوديه", "محطات كهرباء سعودية", "محطة كهرباء في جازان", "جازان"] },
+  { id: "serbia_factory_blast", unique: true, terms: ["serbia explosives factory", "serbian explosives factory", "factory near belgrade", "serbia factory blast", "explosives factory in serbia", "مصنع للمتفجرات في صربيا", "مصنع للمتفجرات بصربيا", "انفجار مصنع قرب بلغراد", "انفجار مصنع في صربيا"] },
+  { id: "explosives_factory", unique: false, terms: ["explosives factory", "ammunition factory", "munitions plant", "مصنع للمتفجرات", "مصنع متفجرات", "مصنع ذخيره", "مصنع ذخيرة"] },
   { id: "hezbollah", unique: false, terms: ["hezbollah", "حزب الله"] },
   { id: "zaporizhzhia", unique: true, terms: ["zaporizhzhia", "زاباروجيا", "زابوريجيا"] },
   { id: "goldman_sachs", unique: true, terms: ["goldman sachs", "غولدمان ساكس"] }
@@ -277,16 +276,16 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
         break;
       }
 
-      // 3. Cross-lingual clustering: requires SAME location_id AND >= 2 shared SPECIFIC topic anchors within 18h
+      // 3. Same-location incident clustering: requires SAME location_id + (>= 2 shared specific anchors OR >= 3 shared specific tokens) within 24h
       if (
-        item.lang !== cluster.lead.lang &&
         item.location_id &&
         cluster.location_id &&
         item.location_id === cluster.location_id &&
-        Math.abs(itemTime - cluster.leadTime) <= 18 * 3600 * 1000
+        Math.abs(itemTime - cluster.leadTime) <= 24 * 3600 * 1000
       ) {
         const sharedAnchors = countIntersection(itemAnchors, cluster.anchors);
-        if (sharedAnchors >= 2) {
+        const sharedTokens = countIntersection(itemTokens, cluster.tokens);
+        if (sharedAnchors >= 2 || sharedTokens >= 3) {
           matchedCluster = cluster;
           break;
         }
@@ -311,7 +310,11 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
     };
 
     if (matchedCluster) {
-      if (!matchedCluster.sources.some((s) => s.source_id === item.source_id)) {
+      const entryKey = getSourceCanonicalKey(sourceEntry);
+      const alreadyHasOutlet = matchedCluster.sources.some(
+        (s) => s.source_id === item.source_id || (entryKey && getSourceCanonicalKey(s) === entryKey)
+      );
+      if (!alreadyHasOutlet) {
         matchedCluster.sources.push(sourceEntry);
         for (const a of itemAnchors) matchedCluster.anchors.add(a);
         for (const t of itemTokens) matchedCluster.tokens.add(t);
@@ -371,9 +374,105 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
 }
 
 /**
+ * Incident-level similarity predicate (v3.5.1):
+ * Returns true when two events describe the exact same real-world incident
+ * (e.g. Serbia explosives factory blast across CNA + France 24, or Houthi Saudi strikes across BBC + France 24).
+ */
+export function areSameIncident(evA, evB) {
+  if (!evA || !evB) return false;
+  const urlsA = new Set(
+    [evA.canonicalUrl, evA.sourceUrl, ...(evA.sources || []).map((s) => s?.url)]
+      .map((u) => canonicalizeUrl(u))
+      .filter(Boolean)
+  );
+  const urlsB = [evB.canonicalUrl, evB.sourceUrl, ...(evB.sources || []).map((s) => s?.url)]
+    .map((u) => canonicalizeUrl(u))
+    .filter(Boolean);
+  if (urlsB.some((u) => urlsA.has(u))) return true;
+
+  const textA = `${evA.title_en || evA.title || ""} ${evA.title_ar || ""}`;
+  const textB = `${evB.title_en || evB.title || ""} ${evB.title_ar || ""}`;
+  const anchorsA = extractSpecificAnchors(textA);
+  const anchorsB = extractSpecificAnchors(textB);
+  if (hasIncompatibleAnchors(anchorsA, anchorsB)) return false;
+
+  if (hasUniqueAnchorOverlap(anchorsA, anchorsB)) return true;
+
+  const enSim = headlineSimilarity(evA.title_en || evA.title || "", evB.title_en || evB.title || "");
+  const arSim = headlineSimilarity(evA.title_ar || evA.title || "", evB.title_ar || evB.title || "");
+  if (enSim >= 0.44 || arSim >= 0.44) return true;
+
+  const enTokA = tokenize(evA.title_en || evA.title || "", { excludeGenericGeo: true });
+  const enTokB = tokenize(evB.title_en || evB.title || "", { excludeGenericGeo: true });
+  const arTokA = tokenize(evA.title_ar || evA.title || "", { excludeGenericGeo: true });
+  const arTokB = tokenize(evB.title_ar || evB.title || "", { excludeGenericGeo: true });
+  const enSpecOverlap = countIntersection(enTokA, enTokB);
+  const arSpecOverlap = countIntersection(arTokA, arTokB);
+  const sharedAnchors = countIntersection(anchorsA, anchorsB);
+
+  const sameLoc = Boolean(
+    evA.location_id &&
+      evB.location_id &&
+      evA.location_id !== "global" &&
+      evA.location_id === evB.location_id
+  );
+
+  // Same location with overlapping specific anchors or strong token overlap -> same incident
+  if (sameLoc && (sharedAnchors >= 2 || (sharedAnchors >= 1 && (enSpecOverlap >= 1 || arSpecOverlap >= 1)) || enSpecOverlap >= 2 || arSpecOverlap >= 2)) {
+    return true;
+  }
+
+  // Cross-location duplicate of the same specific incident (e.g. one tagged Belgrade, one tagged Serbia/Moscow)
+  if (sharedAnchors >= 2 && (enSpecOverlap >= 2 || arSpecOverlap >= 2)) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Shared Top-N Distinct Incident Hotspot Selector (v3.5.1):
+ * Guarantees that the Top 5 map pins represent 5 distinct real-world incidents
+ * (never 2 copies of Belgrade or 2 copies of Sanaa), excluding GeoGuard-blocked pins.
+ */
+export function selectDistinctTopHotspots(events = [], limit = 5) {
+  const mappable = [...(events || [])].filter(
+    (e) =>
+      e &&
+      !e.excludeFromMap &&
+      e.geoValidated !== false &&
+      Number.isFinite(Number(e.lat)) &&
+      Number.isFinite(Number(e.lng)) &&
+      !(Number(e.lat) === 0 && Number(e.lng) === 0)
+  );
+  const pool = mappable.length > 0 ? mappable : [...(events || [])].filter((e) => e && !e.excludeFromMap);
+
+  const ranked = pool.sort((a, b) => {
+    const sevDiff = (Number(b?.severity) || 0) - (Number(a?.severity) || 0);
+    if (sevDiff !== 0) return sevDiff;
+    const corrB = Number(b?.corroborationCount ?? b?.source_count ?? 1) || 1;
+    const corrA = Number(a?.corroborationCount ?? a?.source_count ?? 1) || 1;
+    if (corrB !== corrA) return corrB - corrA;
+    const rankA = TIER_RANK[normalizeSourceTier(a?.sourceTier || a?.source_tier, "T2")] || 2;
+    const rankB = TIER_RANK[normalizeSourceTier(b?.sourceTier || b?.source_tier, "T2")] || 2;
+    return rankA - rankB;
+  });
+
+  const selected = [];
+  for (const ev of ranked) {
+    if (selected.length >= Math.max(0, limit)) break;
+    if (selected.some((picked) => areSameIncident(picked, ev))) {
+      continue;
+    }
+    selected.push(ev);
+  }
+  return selected;
+}
+
+/**
  * Post-AI semantic deduplication:
  * Merges duplicate clusters that AI translated/normalized into the same underlying event,
- * prunes any stray unrelated sources inside a cluster, and recomputes v3.5 corroboration,
+ * prunes any stray unrelated sources inside a cluster, and recomputes v3.5.1 canonical corroboration,
  * best sourceTier, and canonical-URL sha256 fingerprint.
  */
 export function postAiSemanticDedupe(events) {
@@ -381,57 +480,26 @@ export function postAiSemanticDedupe(events) {
 
   for (const ev of events || []) {
     if (!ev || ev.drop === true) continue;
-    const evEnTok = tokenize(ev.title_en || "", { excludeGenericGeo: true });
-    const evArTok = tokenize(ev.title_ar || "", { excludeGenericGeo: true });
-    const evAnchors = extractSpecificAnchors(`${ev.title_en || ""} ${ev.title_ar || ""}`);
-    const evCanonUrls = new Set(
-      [ev.canonicalUrl, ev.sourceUrl, ...(ev.sources || []).map((s) => s.url)]
-        .map((u) => canonicalizeUrl(u))
-        .filter(Boolean)
-    );
 
     let target = null;
     for (const existing of merged) {
-      // Exact canonical URL overlap -> always merge
-      const exCanonUrls = [existing.canonicalUrl, existing.sourceUrl, ...(existing.sources || []).map((s) => s.url)]
-        .map((u) => canonicalizeUrl(u))
-        .filter(Boolean);
-      if (exCanonUrls.some((u) => evCanonUrls.has(u))) {
-        target = existing;
-        break;
-      }
-
-      const exAnchors = extractSpecificAnchors(`${existing.title_en || ""} ${existing.title_ar || ""}`);
-      if (hasIncompatibleAnchors(evAnchors, exAnchors)) continue;
-
-      const enSim = headlineSimilarity(ev.title_en || "", existing.title_en || "");
-      const arSim = headlineSimilarity(ev.title_ar || "", existing.title_ar || "");
-      const sameLoc = ev.location_id && existing.location_id && ev.location_id === existing.location_id;
-      const sharedAnchors = countIntersection(evAnchors, exAnchors);
-      const uniqueHit = hasUniqueAnchorOverlap(evAnchors, exAnchors);
-
-      const enSpecOverlap = countIntersection(evEnTok, tokenize(existing.title_en || "", { excludeGenericGeo: true }));
-      const arSpecOverlap = countIntersection(evArTok, tokenize(existing.title_ar || "", { excludeGenericGeo: true }));
-
-      if (
-        uniqueHit ||
-        enSim >= 0.46 ||
-        arSim >= 0.46 ||
-        (sameLoc && sharedAnchors >= 2 && (enSpecOverlap >= 2 || arSpecOverlap >= 2))
-      ) {
+      if (areSameIncident(ev, existing)) {
         target = existing;
         break;
       }
     }
 
     if (target) {
-      const seenSrc = new Set(target.sources.map((s) => s.source_id));
+      const seenOutlets = new Set(target.sources.map((s) => getSourceCanonicalKey(s)).filter(Boolean));
+      const seenSrc = new Set(target.sources.map((s) => s.source_id).filter(Boolean));
       const seenCanon = new Set(target.sources.map((s) => canonicalizeUrl(s.url) || s.url));
       for (const s of ev.sources || []) {
         const sCanon = canonicalizeUrl(s.url) || s.url;
-        if (!seenSrc.has(s.source_id) && !seenCanon.has(sCanon)) {
+        const sOutlet = getSourceCanonicalKey(s);
+        if (!seenSrc.has(s.source_id) && (!sOutlet || !seenOutlets.has(sOutlet)) && !seenCanon.has(sCanon)) {
           target.sources.push(s);
-          seenSrc.add(s.source_id);
+          if (s.source_id) seenSrc.add(s.source_id);
+          if (sOutlet) seenOutlets.add(sOutlet);
           seenCanon.add(sCanon);
         }
       }

@@ -1568,94 +1568,8 @@ export function buildHeuristicDeepBrief(
     });
   }
 
+  // v3.5.1: Never fabricate template causal arcs (e.g. Sanaa <-> Belgrade); causal arcs come strictly from verified AI Pass 2/3.
   const connections = [];
-  const usedPairs = new Set();
-
-  function addLink(a, b, label_ar, label_en, rationale_ar, rationale_en) {
-    if (!a || !b || a.id === b.id) return;
-    if (coordDistance(a, b) < 2.5) return;
-    if (isUnrelatedTheaterPair(a.location_id, b.location_id)) return;
-    const key = [a.id, b.id].sort().join("--");
-    if (usedPairs.has(key)) return;
-    usedPairs.add(key);
-    connections.push({
-      id: `link-${connections.length + 1}`,
-      from_event_id: a.id,
-      to_event_id: b.id,
-      from_lat: a.lat,
-      from_lng: a.lng,
-      to_lat: b.lat,
-      to_lng: b.lng,
-      from_location_ar: a.location_ar,
-      from_location_en: a.location_en,
-      to_location_ar: b.location_ar,
-      to_location_en: b.location_en,
-      label_ar,
-      label_en,
-      rationale_ar,
-      rationale_en,
-      confidence: "medium"
-    });
-  }
-
-  if (menaEvents[0] && leadMarket) {
-    addLink(
-      menaEvents[0],
-      leadMarket,
-      "أثر المخاطر الإقليمية على الأسواق",
-      "Regional Risk -> Market Pricing",
-      `تطورات ${menaEvents[0].location_ar} تؤثر مباشرة على علاوة المخاطر وتسعير الأصول في ${leadMarket.location_ar}.`,
-      `Developments in ${menaEvents[0].location_en} directly feed risk premiums and asset pricing in ${leadMarket.location_en}.`
-    );
-  }
-  const energyHub = energyEvents[0];
-  const consumerHub = sorted.find(
-    (e) => e.id !== energyHub?.id && (e.region === "asia" || e.region === "europe") && coordDistance(e, energyHub || { lat: 0, lng: 0 }) >= 5
-  );
-  if (energyHub && consumerHub) {
-    addLink(
-      energyHub,
-      consumerHub,
-      "سلاسل إمداد الطاقة والشحن",
-      "Energy & Maritime Supply Chain",
-      `حركة الطاقة والشحن المرتبطة بـ${energyHub.location_ar} تنعكس على تكاليف الاستيراد والصناعة في ${consumerHub.location_ar}.`,
-      `Energy and maritime flows tied to ${energyHub.location_en} impact import costs and industrial margins in ${consumerHub.location_en}.`
-    );
-  }
-  const americasEv = sorted.find((e) => e.region === "americas");
-  const asiaEv = sorted.find((e) => e.region === "asia" && e.id !== americasEv?.id);
-  if (americasEv && asiaEv) {
-    addLink(
-      americasEv,
-      asiaEv,
-      "السياسة التجارية والتقنية",
-      "Trade & Strategic Tech Spillover",
-      `إشارات السياسة والأسواق في ${americasEv.location_ar} تتقاطع مع سلاسل الإمداد والأسواق الآسيوية في ${asiaEv.location_ar}.`,
-      `Policy and market signals in ${americasEv.location_en} intersect directly with Asian trade and tech chains in ${asiaEv.location_en}.`
-    );
-  }
-  const europeEv = sorted.find((e) => e.region === "europe");
-  const secondMena = menaEvents.find((e) => e.id !== europeEv?.id && coordDistance(e, europeEv || { lat: 0, lng: 0 }) >= 4);
-  if (europeEv && secondMena) {
-    addLink(
-      europeEv,
-      secondMena,
-      "تقاطع الأمن الأوروبي والشرق أوسطي",
-      "Euro-MENA Security & Energy Axis",
-      `التحركات الدبلوماسية والأمنية في ${europeEv.location_ar} ترتبط بملفات الطاقة والاستقرار في ${secondMena.location_ar}.`,
-      `Diplomatic and security shifts in ${europeEv.location_en} link to energy security and stability in ${secondMena.location_en}.`
-    );
-  }
-  if (techEvents[0] && leadMarket) {
-    addLink(
-      techEvents[0],
-      leadMarket,
-      "أسهم التقنية وسلاسل الرقائق",
-      "Tech & Semiconductor Valuation Link",
-      `التطورات التقنية في ${techEvents[0].location_ar} تعيد تسعير توقعات النمو والاستثمار في ${leadMarket.location_ar}.`,
-      `Tech catalysts in ${techEvents[0].location_en} reprice growth and capex expectations in ${leadMarket.location_en}.`
-    );
-  }
 
   const highEnergy = energyEvents.some((e) => e.severity >= 4);
   const chokepointAlert = (events || []).some((e) => e.is_chokepoint && e.severity >= 3);
@@ -1789,9 +1703,12 @@ export function isOverdueForecast(forecast, nowMs = Date.now()) {
 
 const VAGUE_FORECAST_PATTERNS = [
   /تستمر الأسواق في تسعير/i,
+  /استمرار تسعير الأسواق في/i,
   /تواصل الأسواق تقييم/i,
+  /تصاعد التحركات الدبلوماسية والأمنية المرتبطة بتطورات/i,
   /استمرار التوترات في/i,
-  /markets continue pricing/i,
+  /markets (?:in .+ )?continue pricing/i,
+  /diplomatic and security activity tied to/i,
   /investors remain cautious/i,
   /سنغافورة.*بروكسل|بروكسل.*سنغافورة|singapore.*brussels/i
 ];
@@ -1800,6 +1717,12 @@ export function isVagueFillerForecast(claim = "", claimEn = "") {
   const combined = `${claim} ${claimEn}`.trim();
   if (combined.length < 18) return true;
   return VAGUE_FORECAST_PATTERNS.some((re) => re.test(combined));
+}
+
+function clipArabicSentence(text, maxLen = 140) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  return clean.slice(0, maxLen - 1).trimEnd() + "…";
 }
 
 function buildDefaultCoreDossiers(events = []) {
@@ -1811,22 +1734,28 @@ function buildDefaultCoreDossiers(events = []) {
         (Number(b.corroborationCount || b.source_count || 1) - Number(a.corroborationCount || a.source_count || 1))
     )
     .slice(0, 4)
-    .map((e, idx) => ({
-      id: `dossier-${idx + 1}`,
-      title_ar: sanitizeArabicText(e.title_ar, `ملف ${e.location_ar || "استراتيجي"}`),
-      title_en: String(e.title_en || e.location_en || "Strategic Dossier").trim(),
-      signal_vs_noise_ar: sanitizeArabicText(
+    .map((e, idx) => {
+      const fullSignal = sanitizeArabicText(
         e.summary_ar,
         `الواقع الميداني في ${e.location_ar || "المنطقة"} يتركز على تطورات موثقة تستوجب فصلاً دقيقاً عن الخطاب الإعلامي.`
-      ),
-      incentives_and_gulf_impact_ar: `دوافع الأطراف تتقاطع عند أمن الطاقة والملاحة الإقليمية؛ والأثر المباشر على الخليج يتركز في علاوات المخاطر ومسارات الإمداد.`,
-      event_id: e.id || e.eventId || "",
-      source_name: e.sourceName || e.sources?.[0]?.source_ar || e.sources?.[0]?.source_en || "مصدر موثق",
-      source_tier: e.sourceTier || "T2",
-      source_url: e.sourceUrl || e.sources?.[0]?.url || "",
-      published_time_ksa: e.publishedTimeKsaShort || e.publishedAtKsa || "",
-      corroboration_count: Number(e.corroborationCount || e.source_count || 1)
-    }));
+      );
+      const fullGulf = `دوافع الأطراف تتقاطع عند أمن الطاقة والملاحة الإقليمية؛ والأثر المباشر على الخليج يتركز في علاوات المخاطر ومسارات الإمداد.`;
+      return {
+        id: `dossier-${idx + 1}`,
+        title_ar: sanitizeArabicText(e.title_ar, `ملف ${e.location_ar || "استراتيجي"}`),
+        title_en: String(e.title_en || e.location_en || "Strategic Dossier").trim(),
+        reality_vs_noise_short: clipArabicSentence(fullSignal, 138),
+        gulf_impact_short: clipArabicSentence(fullGulf, 138),
+        signal_vs_noise_ar: fullSignal,
+        incentives_and_gulf_impact_ar: fullGulf,
+        event_id: e.id || e.eventId || "",
+        source_name: e.sourceName || e.sources?.[0]?.source_ar || e.sources?.[0]?.source_en || "مصدر موثق",
+        source_tier: e.sourceTier || "T2",
+        source_url: e.sourceUrl || e.sources?.[0]?.url || "",
+        published_time_ksa: e.publishedTimeKsaShort || e.publishedAtKsa || "",
+        corroboration_count: Number(e.corroborationCount || e.source_count || 1)
+      };
+    });
 }
 
 function buildDefaultSignposts(events = []) {
@@ -2059,22 +1988,24 @@ Return STRICT JSON matching this EXACT schema:
   "tension_level_ar": "مرتفع — تصعيد مضبوط",
   "tension_level_en": "Elevated — Managed Escalation",
   "bluf": {
-    "ar": "الخلاصة الحاكمة في جملتين حادتين وباردتين تلخصان المعادلة الاستراتيجية الحقيقية الآن.",
+    "ar": "الخلاصة الحاكمة في جملتين حادتين وباردتين (≤ 220 حرفاً) تلخصان المعادلة الاستراتيجية الحقيقية الآن.",
     "en": "2 sharp realist sentences capturing the governing strategic reality."
   },
   "core_dossiers": [
     {
-      "title_ar": "عنوان ملف استراتيجي مكثف (3-4 ملفات فقط في المجموع)",
+      "title_ar": "عنوان ملف استراتيجي قصير جداً (≤ 55 حرفاً — 3 ملفات في القراءة المجدولة، و4 فقط في الطوارئ)",
       "title_en": "Concise strategic dossier title",
-      "signal_vs_noise_ar": "الواقع مقابل الضجيج: ما الذي تغيّر فعلياً على الأرض مقابل ما هو مجرد تصريحات أو ضجيج إعلامي.",
-      "incentives_and_gulf_impact_ar": "دوافع الأطراف وأثر الخليج: مصالح الفاعلين المباشرة والتداعيات العملية على السعودية والخليج والطاقة والشحن.",
+      "reality_vs_noise_short": "جملة عربية واحدة حادة تفصل الواقع الميداني عن الضجيج الإعلامي (≤ 135 حرفاً لتيليجرام).",
+      "gulf_impact_short": "جملة عربية واحدة مباشرة للأثر على السعودية أو الخليج أو الطاقة والشحن (≤ 135 حرفاً لتيليجرام).",
+      "signal_vs_noise_ar": "التحليل التفصيلي للواقع مقابل الضجيج (للوحة التحكم وملف الإكسل).",
+      "incentives_and_gulf_impact_ar": "التحليل التفصيلي لدوافع الأطراف وأثر الخليج (للوحة التحكم وملف الإكسل).",
       "event_id": "evt-...",
       "source_url": "EXACT verbatim sourceUrl from Active Events below"
     }
   ],
   "signposts_72h": [
     {
-      "ar": "مؤشر مراقبة ملموس وقابل للرصد خلال 72 ساعة (بالضبط 3 مؤشرات)",
+      "ar": "مؤشر مراقبة ملموس في سطر واحد مكثف (≤ 90 حرفاً — بالضبط 3 مؤشرات)",
       "en": "Concrete observable 72-hour signpost"
     }
   ],
@@ -2273,18 +2204,30 @@ ${JSON.stringify(topEvents)}`;
         .map((ds, idx) => {
           const linkedEv = eventById.get(ds?.event_id) || events.find((e) => e.sourceUrl && e.sourceUrl === ds?.source_url) || null;
           const rawUrl = String(ds?.source_url || linkedEv?.sourceUrl || linkedEv?.sources?.[0]?.url || "").trim();
+          const fullSignal = sanitizeArabicText(
+            ds?.signal_vs_noise_ar,
+            linkedEv?.summary_ar || "الوقائع الميدانية الموثقة تتقدم على الضجيج الإعلامي المصاحب."
+          );
+          const fullGulf = sanitizeArabicText(
+            ds?.incentives_and_gulf_impact_ar,
+            "تقاطع مباشر مع حسابات الردع وأمن الطاقة والملاحة في الخليج."
+          );
+          const shortSignal = clipArabicSentence(
+            sanitizeArabicText(ds?.reality_vs_noise_short, fullSignal),
+            140
+          );
+          const shortGulf = clipArabicSentence(
+            sanitizeArabicText(ds?.gulf_impact_short, fullGulf),
+            140
+          );
           return {
             id: `dossier-${idx + 1}`,
             title_ar: sanitizeArabicText(ds?.title_ar, linkedEv?.title_ar || `ملف استراتيجي ${idx + 1}`),
             title_en: String(ds?.title_en || linkedEv?.title_en || `Strategic Dossier ${idx + 1}`).trim(),
-            signal_vs_noise_ar: sanitizeArabicText(
-              ds?.signal_vs_noise_ar,
-              linkedEv?.summary_ar || "الوقائع الميدانية الموثقة تتقدم على الضجيج الإعلامي المصاحب."
-            ),
-            incentives_and_gulf_impact_ar: sanitizeArabicText(
-              ds?.incentives_and_gulf_impact_ar,
-              "تقاطع مباشر مع حسابات الردع وأمن الطاقة والملاحة في الخليج."
-            ),
+            reality_vs_noise_short: shortSignal,
+            gulf_impact_short: shortGulf,
+            signal_vs_noise_ar: fullSignal,
+            incentives_and_gulf_impact_ar: fullGulf,
             event_id: linkedEv?.id || String(ds?.event_id || ""),
             source_name: linkedEv?.sourceName || linkedEv?.sources?.[0]?.source_ar || linkedEv?.sources?.[0]?.source_en || "مصدر موثق",
             source_tier: linkedEv?.sourceTier || "T2",
@@ -2395,19 +2338,32 @@ ${JSON.stringify(topEvents)}`;
         }))
     : [];
 
+  const seenArcEventPairs = new Set();
+  const seenArcLocPairs = new Set();
   const aiConnections = Array.isArray(d.connections)
     ? d.connections
-        .map((c, idx) => {
+        .map((c) => {
           const from = eventById.get(c?.from_event_id);
           const to = eventById.get(c?.to_event_id);
           if (!from || !to || from.id === to.id || coordDistance(from, to) < 1.5) return null;
           if (isUnrelatedTheaterPair(from.location_id, to.location_id)) return null;
+          // Require concrete AI rationale (never fabricate generic filler arcs)
+          if (!c?.rationale_ar || String(c.rationale_ar).trim().length < 15) return null;
+
+          const evPairKey = [from.id, to.id].sort().join("--");
+          const locPairKey = [from.location_id || from.location_en, to.location_id || to.location_en]
+            .map((x) => String(x || "").toLowerCase())
+            .sort()
+            .join("--");
+          if (seenArcEventPairs.has(evPairKey) || seenArcLocPairs.has(locPairKey)) return null;
+          seenArcEventPairs.add(evPairKey);
+          seenArcLocPairs.add(locPairKey);
 
           const fallbackAr = `ارتباط سببي مباشر بين تطورات ${from.location_ar} وتداعياتها الاستراتيجية في ${to.location_ar}.`;
           const fallbackEn = `Direct causal spillover linking developments in ${from.location_en} to strategic and market dynamics in ${to.location_en}.`;
 
           return {
-            id: `link-${idx + 1}`,
+            id: `link-${seenArcEventPairs.size}`,
             from_event_id: from.id,
             to_event_id: to.id,
             from_lat: from.lat,
@@ -2558,18 +2514,20 @@ ${JSON.stringify(topEvents)}`;
         .filter((f) => {
           const claimAr = String(f?.claim || f?.ar || "").trim();
           const claimEn = String(f?.claim_en || f?.en || "").trim();
-          if (!claimAr) return false;
+          const actor = String(f?.actor || "").trim();
+          const falsification = String(f?.falsificationCondition || f?.falsification_condition || "").trim();
+          if (!claimAr || !actor || !falsification) return false;
           if (isVagueFillerForecast(claimAr, claimEn)) return false;
           return true;
         })
         .slice(0, maxNewForecasts)
         .map((f) => ({
-          actor: sanitizeArabicText(f.actor, "الأطراف الإقليمية"),
+          actor: sanitizeArabicText(f.actor, String(f.actor).trim()),
           claim: sanitizeArabicText(f.claim || f.ar, String(f.claim || f.ar)),
           claim_en: String(f.claim_en || f.en || "").trim(),
           falsificationCondition: sanitizeArabicText(
             f.falsificationCondition || f.falsification_condition,
-            "عدم صدور إجراء ميداني أو رسمي موثق ضمن الأفق الزمني المحدد."
+            String(f.falsificationCondition || f.falsification_condition).trim()
           ),
           region: validRegions.has(String(f.region || "").toLowerCase()) ? String(f.region).toLowerCase() : "mena",
           horizonHours: snapHorizon(f.horizonHours),
@@ -2600,7 +2558,8 @@ ${JSON.stringify(topEvents)}`;
     calibration_review,
     calibration_lessons,
     executive_brief: aiBrief.length >= 3 ? aiBrief : heuristic.executive_brief,
-    connections: aiConnections.length >= 2 ? aiConnections : heuristic.connections,
+    // v3.5.1: Strictly AI-verified causal arcs only (omit if < 2 real chains rather than fabricating template links)
+    connections: aiConnections.length >= 2 ? aiConnections : [],
     macro_matrix: mergedMatrix,
     forecast_grades,
     open_forecasts: aiOpenForecasts,
@@ -2662,12 +2621,13 @@ function buildAdversarialAuditPrompt(pass2Draft, events, {
     .slice(-12)
     .map((l) => ({ biasPattern: l.biasPattern, ruleForFutureRuns: l.ruleForFutureRuns }));
 
-  return `أنت المدقق العكسي الصارم لمكتب «مرصد» الاستراتيجي الخاص (Marsad Intel v3.5 — Pass 3 Adversarial Realist Auditor).
+  return `أنت المدقق العكسي الصارم لمكتب «مرصد» الاستراتيجي الخاص (Marsad Intel v3.5.1 — Pass 3 Adversarial Realist Auditor).
 دقق مسودة المرحلة الثانية مقابل المصادر الخام الموثقة ودروس المعايرة الذاتية:
 1. خفّض أي درجة خطورة مبالغ فيها (مثل خبر أحادي المصدر T3 مُصنف S5 أو تصريح روتيني).
 2. احذف أي لغة إعلامية انفعالية أو تهويل تلفزيوني، وشدّد الصياغة العربية إلى واقعية سياسية باردة ومكثفة (فصل قاطع بين الضجيج والفعل الميداني، مع تركيز على مصالح الرياض والخليج والطاقة).
-3. دقق تقييم التوقعات (forecast_grades) مقابل العناوين الخام — أي تقييم بلا رابط موثق من المصادر أدناه يجب تصحيحه، ولا يُسمح بأي رابط مخترع.
-4. حافظ على انضباط مؤشر التوتر المربوط بمتوسط 7 أيام (تعديل طفيف بحد أقصى ±2 إن لزم فقط).
+3. التطابق الثنائي الصارم (عربي + إنجليزي): أي تصحيح وقائعي تجريه (مثل إزالة ادعاء غير موثق أو تخفيض حدة تصريح) يجب تطبيقه على النصين العربي والإنجليزي معاً حتى لا يتناقض ملف الإكسل مع لوحة التحكم.
+4. دقق تقييم التوقعات (forecast_grades) مقابل العناوين الخام — أي تقييم بلا رابط موثق من المصادر أدناه يجب تصحيحه، ولا يُسمح بأي رابط مخترع.
+5. حافظ على انضباط مؤشر التوتر المربوط بمتوسط 7 أيام (تعديل طفيف بحد أقصى ±2 إن لزم فقط).
 
 Return STRICT JSON matching this exact schema:
 {
@@ -2682,24 +2642,37 @@ Return STRICT JSON matching this exact schema:
   "forecast_grade_corrections": [
     { "forecastId": "fc-...", "status": "VERIFIED | PARTIAL | REFUTED | PENDING", "evidenceUrl": "EXACT verbatim URL from raw sources or empty string", "note_ar": "...", "note_en": "..." }
   ],
-  "bluf_ar": "الخلاصة الحاكمة بعد التدقيق في جملتين واقعيتين حادتين وباردتين",
+  "bluf_ar": "الخلاصة الحاكمة بعد التدقيق في جملتين واقعيتين حادتين (≤ 220 حرفاً)",
+  "bluf_en": "Audited 2-sentence realist BLUF matching the Arabic factual corrections",
   "core_dossiers_ar": [
-    { "index": 0, "title_ar": "...", "signal_vs_noise_ar": "...", "incentives_and_gulf_impact_ar": "..." }
+    {
+      "index": 0,
+      "title_ar": "عنوان قصير (≤ 55 حرفاً)",
+      "title_en": "Audited English title",
+      "reality_vs_noise_short": "جملة واحدة حادة (≤ 135 حرفاً)",
+      "gulf_impact_short": "جملة واحدة مباشرة لأثر الخليج (≤ 135 حرفاً)",
+      "signal_vs_noise_ar": "...",
+      "incentives_and_gulf_impact_ar": "..."
+    }
   ],
-  "signposts_72h_ar": ["مؤشر مراقبة 1", "مؤشر مراقبة 2", "مؤشر مراقبة 3"],
+  "signposts_72h_ar": ["مؤشر مراقبة 1 (≤ 90 حرفاً)", "مؤشر مراقبة 2 (≤ 90 حرفاً)", "مؤشر مراقبة 3 (≤ 90 حرفاً)"],
+  "signposts_72h_en": ["Audited signpost 1", "Audited signpost 2", "Audited signpost 3"],
   "what_changed_since_last_run": {
     "ar": "ملخص بارد ومكثف لما تغيّر فعلياً عن القراءة السابقة",
-    "bullets_ar": ["تغير 1", "تغير 2", "تغير 3"]
+    "en": "Audited English summary matching the Arabic factual corrections",
+    "bullets_ar": ["تغير 1", "تغير 2", "تغير 3"],
+    "bullets_en": ["Change 1", "Change 2", "Change 3"]
   },
   "overall_synthesis_ar": "توليفة تنفيذية عربية واقعية بعد التدقيق",
+  "overall_synthesis_en": "Audited English executive synthesis matching Arabic factual truth",
   "executive_brief_ar": [
-    { "index": 0, "tag_ar": "وسم موجز", "ar": "نقطة تنفيذية عربية مكثفة" }
+    { "index": 0, "tag_ar": "وسم موجز", "ar": "نقطة تنفيذية عربية مكثفة", "en": "Matching audited English bullet" }
   ],
   "four_lenses_ar": {
-    "economic": { "headline_ar": "...", "analysis_ar": "..." },
-    "military_strategic": { "headline_ar": "...", "analysis_ar": "..." },
-    "social": { "headline_ar": "...", "analysis_ar": "..." },
-    "diplomatic_political": { "headline_ar": "...", "analysis_ar": "..." }
+    "economic": { "headline_ar": "...", "headline_en": "...", "analysis_ar": "...", "analysis_en": "..." },
+    "military_strategic": { "headline_ar": "...", "headline_en": "...", "analysis_ar": "...", "analysis_en": "..." },
+    "social": { "headline_ar": "...", "headline_en": "...", "analysis_ar": "...", "analysis_en": "..." },
+    "diplomatic_political": { "headline_ar": "...", "headline_en": "...", "analysis_ar": "...", "analysis_en": "..." }
   }
 }
 
@@ -2837,10 +2810,11 @@ async function runAdversarialAuditPass(pass2Draft, events, {
     auditedDraft.gulf_tension_level_en = gu.level_en;
   }
 
-  if (d.bluf_ar && auditedDraft.bluf) {
+  if ((d.bluf_ar || d.bluf_en) && auditedDraft.bluf) {
     auditedDraft.bluf = {
       ...auditedDraft.bluf,
-      ar: sanitizeArabicText(d.bluf_ar, auditedDraft.bluf.ar)
+      ar: d.bluf_ar ? sanitizeArabicText(d.bluf_ar, auditedDraft.bluf.ar) : auditedDraft.bluf.ar,
+      en: d.bluf_en && String(d.bluf_en).trim() ? String(d.bluf_en).trim() : auditedDraft.bluf.en
     };
   }
 
@@ -2850,6 +2824,9 @@ async function runAdversarialAuditPass(pass2Draft, events, {
       const idx = Number(patch?.index);
       if (Number.isInteger(idx) && idx >= 0 && idx < nextDossiers.length) {
         if (patch.title_ar) nextDossiers[idx].title_ar = sanitizeArabicText(patch.title_ar, nextDossiers[idx].title_ar);
+        if (patch.title_en && String(patch.title_en).trim()) {
+          nextDossiers[idx].title_en = String(patch.title_en).trim();
+        }
         if (patch.signal_vs_noise_ar) {
           nextDossiers[idx].signal_vs_noise_ar = sanitizeArabicText(patch.signal_vs_noise_ar, nextDossiers[idx].signal_vs_noise_ar);
         }
@@ -2859,22 +2836,44 @@ async function runAdversarialAuditPass(pass2Draft, events, {
             nextDossiers[idx].incentives_and_gulf_impact_ar
           );
         }
+        if (patch.reality_vs_noise_short) {
+          nextDossiers[idx].reality_vs_noise_short = clipArabicSentence(
+            sanitizeArabicText(patch.reality_vs_noise_short, nextDossiers[idx].reality_vs_noise_short || nextDossiers[idx].signal_vs_noise_ar),
+            140
+          );
+        } else if (patch.signal_vs_noise_ar) {
+          nextDossiers[idx].reality_vs_noise_short = clipArabicSentence(nextDossiers[idx].signal_vs_noise_ar, 140);
+        }
+        if (patch.gulf_impact_short) {
+          nextDossiers[idx].gulf_impact_short = clipArabicSentence(
+            sanitizeArabicText(patch.gulf_impact_short, nextDossiers[idx].gulf_impact_short || nextDossiers[idx].incentives_and_gulf_impact_ar),
+            140
+          );
+        } else if (patch.incentives_and_gulf_impact_ar) {
+          nextDossiers[idx].gulf_impact_short = clipArabicSentence(nextDossiers[idx].incentives_and_gulf_impact_ar, 140);
+        }
       }
     }
     auditedDraft.core_dossiers = nextDossiers;
   }
 
   if (Array.isArray(d.signposts_72h_ar) && d.signposts_72h_ar.length >= 2 && Array.isArray(auditedDraft.signposts_72h)) {
+    const enList = Array.isArray(d.signposts_72h_en) ? d.signposts_72h_en : [];
     auditedDraft.signposts_72h = d.signposts_72h_ar.slice(0, 3).map((txt, idx) => ({
       ar: sanitizeArabicText(txt, auditedDraft.signposts_72h[idx]?.ar || ""),
-      en: auditedDraft.signposts_72h[idx]?.en || ""
+      en: (enList[idx] && String(enList[idx]).trim()) || auditedDraft.signposts_72h[idx]?.en || ""
     }));
   }
 
-  if (d.overall_synthesis_ar) {
+  if (d.overall_synthesis_ar || d.overall_synthesis_en) {
     auditedDraft.overall_synthesis = {
       ...auditedDraft.overall_synthesis,
-      ar: sanitizeArabicText(d.overall_synthesis_ar, auditedDraft.overall_synthesis.ar)
+      ar: d.overall_synthesis_ar
+        ? sanitizeArabicText(d.overall_synthesis_ar, auditedDraft.overall_synthesis.ar)
+        : auditedDraft.overall_synthesis.ar,
+      en: d.overall_synthesis_en && String(d.overall_synthesis_en).trim()
+        ? String(d.overall_synthesis_en).trim()
+        : auditedDraft.overall_synthesis.en
     };
   }
 
@@ -2882,13 +2881,17 @@ async function runAdversarialAuditPass(pass2Draft, events, {
     const wc = d.what_changed_since_last_run;
     auditedDraft.what_changed_since_last_run = {
       ...auditedDraft.what_changed_since_last_run,
-      ar: sanitizeArabicText(wc.ar, auditedDraft.what_changed_since_last_run.ar),
+      ar: wc.ar ? sanitizeArabicText(wc.ar, auditedDraft.what_changed_since_last_run.ar) : auditedDraft.what_changed_since_last_run.ar,
+      en: wc.en && String(wc.en).trim() ? String(wc.en).trim() : auditedDraft.what_changed_since_last_run.en,
       bullets_ar: Array.isArray(wc.bullets_ar) && wc.bullets_ar.length
         ? wc.bullets_ar
             .slice(0, 5)
             .map((b, i) => sanitizeArabicText(b, auditedDraft.what_changed_since_last_run.bullets_ar[i] || ""))
             .filter(Boolean)
-        : auditedDraft.what_changed_since_last_run.bullets_ar
+        : auditedDraft.what_changed_since_last_run.bullets_ar,
+      bullets_en: Array.isArray(wc.bullets_en) && wc.bullets_en.length
+        ? wc.bullets_en.slice(0, 5).map((b) => String(b || "").trim()).filter(Boolean)
+        : auditedDraft.what_changed_since_last_run.bullets_en
     };
   }
 
@@ -2898,6 +2901,7 @@ async function runAdversarialAuditPass(pass2Draft, events, {
       const idx = Number(item?.index);
       if (Number.isInteger(idx) && idx >= 0 && idx < nextBrief.length) {
         if (item.ar) nextBrief[idx].ar = sanitizeArabicText(item.ar, nextBrief[idx].ar);
+        if (item.en && String(item.en).trim()) nextBrief[idx].en = String(item.en).trim();
         if (item.tag_ar) nextBrief[idx].tag_ar = sanitizeArabicText(item.tag_ar, nextBrief[idx].tag_ar);
       }
     }
@@ -2912,7 +2916,9 @@ async function runAdversarialAuditPass(pass2Draft, events, {
         nextLenses[key] = {
           ...nextLenses[key],
           headline_ar: patch.headline_ar ? sanitizeArabicText(patch.headline_ar, nextLenses[key].headline_ar) : nextLenses[key].headline_ar,
-          analysis_ar: patch.analysis_ar ? sanitizeArabicText(patch.analysis_ar, nextLenses[key].analysis_ar) : nextLenses[key].analysis_ar
+          headline_en: patch.headline_en && String(patch.headline_en).trim() ? String(patch.headline_en).trim() : nextLenses[key].headline_en,
+          analysis_ar: patch.analysis_ar ? sanitizeArabicText(patch.analysis_ar, nextLenses[key].analysis_ar) : nextLenses[key].analysis_ar,
+          analysis_en: patch.analysis_en && String(patch.analysis_en).trim() ? String(patch.analysis_en).trim() : nextLenses[key].analysis_en
         };
       }
     }

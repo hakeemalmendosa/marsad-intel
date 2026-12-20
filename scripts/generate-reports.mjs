@@ -30,6 +30,7 @@ import {
   readRunsHistory,
   updateCumulativeArchive
 } from "./lib/archive.mjs";
+import { selectDistinctTopHotspots } from "./lib/dedupe.mjs";
 
 const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
 const NUMERIC_LITERAL_RE = /^-?\d+(\.\d+)?$/;
@@ -81,40 +82,13 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function tierRank(ev) {
-  const t = normalizeSourceTier(ev?.sourceTier || ev?.source_tier || inferSourceTierFromEvent(ev), "T2");
-  if (t === "T1") return 1;
-  if (t === "T2") return 2;
-  if (t === "T3") return 3;
-  return 4;
-}
-
 /**
- * Deterministic geo-validated hotspot ranking matching scripts/notify-report.mjs 1:1
- * so pin numbers 1..5 on marsad-map.png match Telegram captions identically and
- * exclude any event flagged excludeFromMap by GeoGuard.
+ * Deterministic geo-validated, incident-deduplicated hotspot selector (v3.5.1):
+ * Guarantees Top 5 map pins represent 5 distinct real-world incidents matching
+ * scripts/notify-report.mjs 1:1.
  */
 export function selectTopHotspots(events = [], limit = 5) {
-  const mappable = [...(events || [])].filter(
-    (e) =>
-      e &&
-      !e.excludeFromMap &&
-      e.geoValidated !== false &&
-      Number.isFinite(Number(e.lat)) &&
-      Number.isFinite(Number(e.lng)) &&
-      !(Number(e.lat) === 0 && Number(e.lng) === 0)
-  );
-  const pool = mappable.length > 0 ? mappable : [...(events || [])].filter((e) => e && !e.excludeFromMap);
-  return pool
-    .sort((a, b) => {
-      const sevDiff = (Number(b.severity) || 0) - (Number(a.severity) || 0);
-      if (sevDiff !== 0) return sevDiff;
-      const corrB = Number(b.corroborationCount ?? b.source_count ?? 1) || 1;
-      const corrA = Number(a.corroborationCount ?? a.source_count ?? 1) || 1;
-      if (corrB !== corrA) return corrB - corrA;
-      return tierRank(a) - tierRank(b);
-    })
-    .slice(0, limit);
+  return selectDistinctTopHotspots(events, limit);
 }
 
 function resolveExternalModule(pkgNames) {

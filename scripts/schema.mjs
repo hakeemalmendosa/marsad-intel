@@ -177,12 +177,23 @@ export function formatKsaDateTime(isoOrDate) {
 }
 
 /**
- * Compact 24h Riyadh timestamp for Telegram bullets & badges: "14:30 بتوقيت الرياض"
+ * Compact 24h Riyadh timestamp for badges: "14:30 بتوقيت الرياض"
  */
 export function formatKsaShortTime(isoOrDate) {
   const p = getRiyadhParts(isoOrDate);
   if (!p) return "";
   return `${p.hh24}:${p.min} بتوقيت الرياض`;
+}
+
+/**
+ * Ultra-compact 12h Riyadh time for mobile Telegram source lines: "11:11 ص" / "03:00 م"
+ */
+export function formatKsaTime12Short(isoOrDate) {
+  const p = getRiyadhParts(isoOrDate);
+  if (!p) return "";
+  const period = p.h24 < 12 ? "ص" : "م";
+  const h12 = String(p.h24 % 12 === 0 ? 12 : p.h24 % 12).padStart(2, "0");
+  return `${h12}:${p.min} ${period}`;
 }
 
 /**
@@ -323,8 +334,148 @@ export function normalizeSourceTier(tier, fallback = "T2") {
   return SOURCE_TIERS.includes(up) ? up : fallback;
 }
 
+const CANONICAL_OUTLET_PATTERNS = Object.freeze([
+  { key: "skynewsarabia", re: /(?:skynewsarabia|skynews-(?:ar|en)|sky\s*news\s*arabia|سكاي\s*نيوز\s*عربي[ةه])/i },
+  { key: "france24", re: /(?:france24|france\s*24|فرانس\s*24)/i },
+  { key: "bbc", re: /(?:bbci\.co\.uk|bbc\.com|bbc\.co\.uk|bbc-world|bbc-ar|\bbbc\b|بي\s*بي\s*سي)/i },
+  { key: "arabnews", re: /(?:arabnews|arab\s*news|عرب\s*نيوز)/i },
+  { key: "oilprice", re: /(?:oilprice|oil\s*price|أويل\s*برايس|اويل\s*برايس)/i },
+  { key: "gcaptain", re: /(?:gcaptain|جي\s*كابتن)/i },
+  { key: "cnbc", re: /(?:cnbc|سي\s*إن\s*بي\s*سي|سي\s*ان\s*بي\s*سي)/i },
+  { key: "dw", re: /(?:dw\.com|dw-en|\bdw\s*world\b|\bdw\b|دويتشه\s*فيله|دويتشه\s*فيليه)/i },
+  { key: "scmp", re: /(?:scmp|south\s*china\s*morning\s*post|ساوث\s*تشاينا\s*مورنينغ)/i },
+  { key: "guardian", re: /(?:theguardian|guardian|ذا\s*غارديان|الغارديان)/i },
+  { key: "cna", re: /(?:channelnewsasia|cna-asia|channel\s*news\s*asia|\bcna\b|تشانيل\s*نيوز\s*آسيا)/i },
+  { key: "aljazeera", re: /(?:aljazeera|al\s*jazeera|الجزيرة)/i },
+  { key: "cnn", re: /(?:arabic\.cnn\.com|cnn\.com|cnn-ar|\bcnn\b|سي\s*إن\s*إن|سي\s*ان\s*ان)/i },
+  { key: "nikkei", re: /(?:nikkei|نيكي\s*آسيا|نيكي\s*اسيا)/i },
+  { key: "arstechnica", re: /(?:arstechnica|ars\s*technica|آرس\s*تكنيكا|ارس\s*تكنيكا)/i },
+  { key: "reuters", re: /(?:reuters|رويترز)/i },
+  { key: "ap", re: /(?:apnews|associated\s*press|أسوشيتد\s*برس)/i },
+  { key: "bloomberg", re: /(?:bloomberg|بلومبرغ|بلومبيرغ)/i },
+  { key: "ft", re: /(?:ft\.com|financial\s*times|فايننشال\s*تايمز)/i },
+  { key: "nyt", re: /(?:nytimes|new\s*york\s*times|نيويورك\s*تايمز)/i },
+  { key: "wsj", re: /(?:wsj\.com|wall\s*street\s*journal|وول\s*ستريت\s*جورنال)/i },
+  { key: "gdelt", re: /(?:gdelt|مؤشر\s*gdelt)/i },
+  { key: "csis", re: /(?:csis\.org|tt-csis|\bcsis\b)/i },
+  { key: "atlanticcouncil", re: /(?:atlanticcouncil|atlantic\s*council|المجلس\s*الأطلسي)/i },
+  { key: "warontherocks", re: /(?:warontherocks|war\s*on\s*the\s*rocks|وار\s*أون\s*ذا\s*روكس)/i },
+  { key: "rand", re: /(?:rand\.org|tt-rand|rand\s*corporation|مؤسسة\s*راند)/i },
+  { key: "ecfr", re: /(?:ecfr\.eu|tt-ecfr|\becfr\b|المجلس\s*الأوروبي\s*للعلاقات)/i },
+  { key: "crisisgroup", re: /(?:crisisgroup|crisis\s*group|مجموعة\s*الأزمات)/i },
+  { key: "stimson", re: /(?:stimson\.org|tt-stimson|stimson|ستيمسون)/i },
+  { key: "lowy", re: /(?:lowyinstitute|tt-lowy|lowy|معهد\s*لوي)/i },
+  { key: "arabcenterdc", re: /(?:arabcenterdc|arab\s*center\s*washington|المركز\s*العربي\s*واشنطن)/i },
+  { key: "gulfif", re: /(?:gulfif|gulf\s*international\s*forum|منتدى\s*الخليج)/i },
+  { key: "sanaacenter", re: /(?:sanaacenter|sana'?a\s*center|مركز\s*صنعاء)/i },
+  { key: "dawnmena", re: /(?:dawnmena|dawn\s*mena|دون\s*لدراسات)/i },
+  { key: "arabreform", re: /(?:arab-reform|arab\s*reform|مبادرة\s*الإصلاح\s*العربي)/i }
+]);
+
+function matchKnownOutletKey(text = "") {
+  const raw = String(text || "").trim();
+  if (!raw) return "";
+  for (const { key, re } of CANONICAL_OUTLET_PATTERNS) {
+    if (re.test(raw)) return key;
+  }
+  return "";
+}
+
 /**
- * Shared VerifiedEvent contract (v3.5) with canonical URL fingerprinting & GeoGuard status.
+ * v3.5.1 Source Canonicalization:
+ * Maps every English/Arabic outlet alias, feed source_id, source object, and source URL domain
+ * to ONE canonical outlet ID (e.g., "Sky News Arabia" & "سكاي نيوز عربية" -> "skynewsarabia")
+ * so the same outlet is NEVER double-counted as 2 independent corroborating sources.
+ */
+export function canonicalSourceKey(nameOrUrlOrObj = "") {
+  if (nameOrUrlOrObj && typeof nameOrUrlOrObj === "object") {
+    const candidates = [
+      nameOrUrlOrObj.source_en,
+      nameOrUrlOrObj.source_ar,
+      nameOrUrlOrObj.name,
+      nameOrUrlOrObj.url,
+      nameOrUrlOrObj.source_id
+    ].filter(Boolean);
+    for (const c of candidates) {
+      const known = matchKnownOutletKey(c);
+      if (known) return known;
+    }
+    for (const c of candidates) {
+      const resolved = canonicalSourceKey(c);
+      if (resolved) return resolved;
+    }
+    return "";
+  }
+
+  const raw = String(nameOrUrlOrObj || "").trim();
+  if (!raw) return "";
+
+  const known = matchKnownOutletKey(raw);
+  if (known) return known;
+
+  // Fallback for URLs: extract base domain label (e.g. "https://www.middleeasteye.net/..." -> "middleeasteye")
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const host = new URL(raw).hostname.toLowerCase().replace(/^(?:www|m|feeds|rss|arabic|en|english|search)\./, "");
+      const hostKnown = matchKnownOutletKey(host);
+      if (hostKnown) return hostKnown;
+      const parts = host.split(".").filter(Boolean);
+      if (parts.length >= 2) {
+        return parts[parts.length - 2].replace(/[^a-z0-9]/g, "");
+      }
+      return host.replace(/[^a-z0-9]/g, "");
+    } catch {
+      // fall through
+    }
+  }
+
+  return raw
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[^\p{L}\p{N}]+/gu, "")
+    .trim();
+}
+
+/**
+ * Deduplicate an array of source objects or source names strictly by canonicalSourceKey.
+ * Returns { sources: string[], keys: Set<string>, count: number }.
+ */
+export function deduplicateCorroboratedSources(items = []) {
+  const seenKeys = new Map();
+  for (const item of items || []) {
+    if (!item) continue;
+    let label = "";
+    let key = "";
+    if (typeof item === "string") {
+      label = item.trim();
+      key = canonicalSourceKey(label);
+    } else if (typeof item === "object") {
+      label = String(item.source_en || item.source_ar || item.name || item.source_id || "").trim();
+      key = canonicalSourceKey(item);
+    }
+    if (!key) continue;
+    if (!seenKeys.has(key)) {
+      seenKeys.set(key, label || key);
+    } else {
+      const existing = seenKeys.get(key);
+      if (existing === key && label) {
+        seenKeys.set(key, label);
+      }
+    }
+  }
+  const deduped = [...seenKeys.values()];
+  return {
+    sources: deduped,
+    keys: new Set(seenKeys.keys()),
+    count: deduped.length
+  };
+}
+
+/**
+ * Shared VerifiedEvent contract (v3.5.1) with canonical URL fingerprinting, canonical source dedupe & GeoGuard status.
  */
 export function createVerifiedEvent(raw = {}, nowMs = Date.now()) {
   const publishedAtUtc = raw.publishedAtUtc || raw.published_at || new Date(nowMs).toISOString();
@@ -334,13 +485,15 @@ export function createVerifiedEvent(raw = {}, nowMs = Date.now()) {
   const freshness = raw.freshness || getFreshnessTag(ageMinutes);
   const sources = Array.isArray(raw.sources) ? raw.sources : [];
   const primarySrc = sources[0] || {};
-  const corroboratedSources = Array.isArray(raw.corroboratedSources)
+  const rawCorroborated = Array.isArray(raw.corroboratedSources) && raw.corroboratedSources.length
     ? raw.corroboratedSources
-    : [...new Set(sources.map((s) => s.source_en || s.source_ar || s.name).filter(Boolean))];
-  const corroborationCount = Math.max(
-    1,
-    Number(raw.corroborationCount ?? raw.source_count ?? corroboratedSources.length ?? 1)
-  );
+    : sources;
+  const dedupedCorr = deduplicateCorroboratedSources(rawCorroborated);
+  const corroboratedSources = dedupedCorr.sources;
+  const corroborationCount =
+    dedupedCorr.count > 0
+      ? Math.max(1, dedupedCorr.count)
+      : Math.max(1, Number(raw.corroborationCount ?? raw.source_count ?? 1));
   const sourceTier = normalizeSourceTier(
     raw.sourceTier || primarySrc.sourceTier || primarySrc.source_tier,
     "T2"

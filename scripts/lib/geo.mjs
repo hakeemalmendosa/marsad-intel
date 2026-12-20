@@ -73,16 +73,20 @@ const CORPORATE_HEADQUARTER_OVERRIDES = [
   { terms: ["tesla", "spacex", "xai", "openai", "anthropic", "تسلا", "سبيس إكس", "سبيس اكس"], id: "san-francisco" }
 ];
 
+const GEO_MEDIA_STRIP_RE =
+  /\b(?:(?:the\s+)?new\s+york\s+times|nyt|(?:the\s+)?washington\s+post|(?:the\s+)?wall\s+street\s+journal|wsj|financial\s+times|london-based|paris-based|washington-based|new\s+york-based|south\s+china\s+morning\s+post|scmp|bbc(?:\s+world|\s+news|\s+arabic)?|al\s+jazeera(?:\s+arabic|\s+english)?|france\s*24(?:\s+arabic)?|sky\s+news\s+arabia|arab\s+news)\b|نيويورك\s*تايمز|واشنطن\s*بوست|وول\s*ستريت\s*جورنال|فايننشال\s*تايمز/gi;
+
 /**
  * Headline-First Geolocation:
- * Weights headline location matches 3x over snippet mentions, prioritizes explicit
+ * Weights headline location matches 3x over snippet mentions, strips media outlet names
+ * ("New York Times", "Washington Post", "London-based"), prioritizes explicit
  * cities/chokepoints over militia/actor aliases, handles corporate HQ / US tech mergers,
  * and blocks passing snippet references from hijacking strategic chokepoints.
  */
 export function geocodeText(title, snippet = "", fallbackBias = "western") {
   const { index, byId } = loadGazetteer();
-  const titleNorm = normalizeText(title);
-  const snippetNorm = normalizeText(snippet);
+  const titleNorm = normalizeText(String(title || "").replace(GEO_MEDIA_STRIP_RE, " "));
+  const snippetNorm = normalizeText(String(snippet || "").replace(GEO_MEDIA_STRIP_RE, " "));
   const titleHasMaritimeContext = hasChokepointContext(titleNorm);
 
   // Corporate HQ / US tech override when headline explicitly centers on major global firm without a stronger city match

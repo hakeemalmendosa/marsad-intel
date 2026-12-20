@@ -17,6 +17,7 @@ import {
   canonicalizeUrl,
   computeEventFingerprint,
   createCalibrationLesson,
+  deduplicateCorroboratedSources,
   formatKsaDateTime,
   formatKsaSortable,
   normalizeSourceTier
@@ -27,6 +28,7 @@ import {
   RUNS_HISTORY_HEADERS,
   compute7DayBaselines,
   isCorruptedFallbackRun,
+  isLegacyFillerForecast,
   loadCalibrationMemory,
   loadCumulativeMemory,
   parseCsv,
@@ -55,13 +57,14 @@ export function migrateV35Archive({
   const nowKsaSortable = formatKsaSortable(nowIso);
 
   // -------------------------------------------------------------------------
-  // 1. Deduplicate events_ledger.csv by canonical URL
+  // 1. Deduplicate events_ledger.csv by canonical URL & canonicalize outlets
   // -------------------------------------------------------------------------
   const rawEventRows = existsSync(eventsPath)
     ? parseCsv(readFileSync(eventsPath, "utf8"))
     : [];
   const eventsBefore = rawEventRows.length;
   const dedupedByFp = new Map();
+  let outletDoublesFixed = 0;
 
   for (const row of rawEventRows) {
     const canonUrl = canonicalizeUrl(row.source_url || "");
@@ -73,6 +76,15 @@ export function migrateV35Archive({
           locationId: row.location_ar || "global",
           publishedAtUtc: row.published_at_ksa || ""
         });
+
+    const rawRowSources = [
+      ...String(row.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean),
+      row.source_name ? String(row.source_name).trim() : ""
+    ].filter(Boolean);
+    const dedupedRowSources = deduplicateCorroboratedSources(rawRowSources);
+    if (dedupedRowSources.count < Number(row.corroboration_count || 1)) {
+      outletDoublesFixed += 1;
+    }
 
     const prev = dedupedByFp.get(fp);
     if (!prev) {
@@ -86,8 +98,8 @@ export function migrateV35Archive({
         severity: Math.max(1, Math.min(5, Number(row.severity) || 2)),
         source_tier: normalizeSourceTier(row.source_tier, "T2"),
         source_name: row.source_name || "",
-        corroboration_count: Math.max(1, Number(row.corroboration_count) || 1),
-        corroborated_sources: row.corroborated_sources || row.source_name || "",
+        corroboration_count: Math.max(1, dedupedRowSources.count || Number(row.corroboration_count) || 1),
+        corroborated_sources: dedupedRowSources.sources.join(" | "),
         is_new_since_last_run: row.is_new_since_last_run || "false",
         title_ar: row.title_ar || "",
         summary_ar: row.summary_ar || "",
@@ -95,13 +107,10 @@ export function migrateV35Archive({
         last_seen_ksa: row.last_seen_ksa || row.ingested_at_ksa || ""
       });
     } else {
-      const mergedSources = [
-        ...new Set([
-          ...String(prev.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean),
-          ...String(row.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean),
-          row.source_name ? String(row.source_name).trim() : ""
-        ].filter(Boolean))
-      ];
+      const mergedDeduped = deduplicateCorroboratedSources([
+        ...String(prev.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean),
+        ...rawRowSources
+      ]);
       const prevIngMs = parseKsaSortableToMs(prev.ingested_at_ksa);
       const curIngMs = parseKsaSortableToMs(row.ingested_at_ksa);
       const prevLastMs = parseKsaSortableToMs(prev.last_seen_ksa);
@@ -115,12 +124,8 @@ export function migrateV35Archive({
         source_tier: tierRank(row.source_tier) < tierRank(prev.source_tier)
           ? normalizeSourceTier(row.source_tier, "T2")
           : prev.source_tier,
-        corroboration_count: Math.max(
-          Number(prev.corroboration_count) || 1,
-          Number(row.corroboration_count) || 1,
-          mergedSources.length || 1
-        ),
-        corroborated_sources: mergedSources.join(" | "),
+        corroboration_count: Math.max(1, mergedDeduped.count || 1),
+        corroborated_sources: mergedDeduped.sources.join(" | "),
         title_ar: prev.title_ar || row.title_ar || "",
         summary_ar: (row.summary_ar || "").length > (prev.summary_ar || "").length ? row.summary_ar : prev.summary_ar,
         source_url: prev.source_url || row.source_url || ""
@@ -262,12 +267,12 @@ export function migrateV35Archive({
     };
   });
 
-  // Also expire vague filler PENDING rows or overflow above MAX_OPEN_FORECASTS (8)
+  // Also expire vague/legacy filler PENDING rows or overflow above MAX_OPEN_FORECASTS (8)
   const remainingPendingIndices = [];
   for (let i = 0; i < updatedForecasts.length; i++) {
     const fc = updatedForecasts[i];
     if (fc.status !== "PENDING") continue;
-    if (isVagueFillerForecast(fc.claim, fc.claim_en)) {
+    if (isVagueFillerForecast(fc.claim, fc.claim_en) || isLegacyFillerForecast(fc.claim, fc.claim_en)) {
       fc.status = "EXPIRED_UNGRADED";
       fc.graded_at_ksa = nowKsaSortable;
       staleForecastsExpired += 1;
@@ -293,7 +298,7 @@ export function migrateV35Archive({
   // -------------------------------------------------------------------------
   const rebuiltMemory = loadCumulativeMemory(archiveDir);
   const fullMem = {
-    schema_version: "3.5.0",
+    schema_version: "3.5.1",
     updated_at: nowIso,
     updated_at_ksa: formatKsaDateTime(nowIso),
     totalRuns: cleanRuns.length,
@@ -339,6 +344,7 @@ export function migrateV35Archive({
     eventsBefore,
     eventsAfter,
     duplicateEventsRemoved,
+    outletDoublesFixed,
     runsBefore,
     runsAfter: cleanRuns.length,
     corruptedRunsPruned,

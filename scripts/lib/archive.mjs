@@ -11,12 +11,77 @@ import {
   createForecastRecord,
   createRunSnapshot,
   createVerifiedEvent,
+  deduplicateCorroboratedSources,
   formatKsaDateTime,
   formatKsaSortable,
   isAllowedGemini4Model,
   normalizeSourceTier
 } from "../schema.mjs";
 import { UTF8_BOM, sanitizeCsvCell } from "./csv.mjs";
+
+export const MAX_ACTIVE_PENDING_FORECASTS = 8;
+
+const LEGACY_FILLER_FORECAST_PATTERNS = [
+  /تستمر الأسواق في تسعير/i,
+  /استمرار تسعير الأسواق في/i,
+  /تواصل الأسواق تقييم/i,
+  /تصاعد التحركات الدبلوماسية والأمنية المرتبطة بتطورات/i,
+  /استمرار التوترات في/i,
+  /markets (?:in .+ )?continue pricing/i,
+  /diplomatic and security activity tied to/i,
+  /investors remain cautious/i,
+  /سنغافورة.*بروكسل|بروكسل.*سنغافورة|singapore.*brussels/i
+];
+
+export function isLegacyFillerForecast(claim = "", claimEn = "") {
+  const combined = `${claim} ${claimEn}`.trim();
+  if (combined.length < 18) return true;
+  return LEGACY_FILLER_FORECAST_PATTERNS.some((re) => re.test(combined));
+}
+
+export function enforceForecastCapAndHygiene(forecastsById, nowKsaSortable = "") {
+  const stamp = nowKsaSortable || formatKsaSortable(new Date());
+  const pendingList = [];
+
+  for (const [fid, rec] of forecastsById.entries()) {
+    if (String(rec.status || "").toUpperCase() !== "PENDING") continue;
+    if (isLegacyFillerForecast(rec.claim, rec.claim_en)) {
+      forecastsById.set(
+        fid,
+        createForecastRecord({
+          ...rec,
+          status: "EXPIRED_UNGRADED",
+          gradedAtKsa: stamp
+        })
+      );
+      continue;
+    }
+    pendingList.push(rec);
+  }
+
+  if (pendingList.length > MAX_ACTIVE_PENDING_FORECASTS) {
+    // Expire incomplete schema rows (missing actor or falsificationCondition) first, then oldest
+    pendingList.sort((a, b) => {
+      const aComplete = a.actor && a.falsificationCondition ? 1 : 0;
+      const bComplete = b.actor && b.falsificationCondition ? 1 : 0;
+      if (aComplete !== bComplete) return aComplete - bComplete;
+      return new Date(a.createdAtUtc || 0).getTime() - new Date(b.createdAtUtc || 0).getTime();
+    });
+
+    const overflow = pendingList.length - MAX_ACTIVE_PENDING_FORECASTS;
+    for (let i = 0; i < overflow; i++) {
+      const rec = pendingList[i];
+      forecastsById.set(
+        rec.forecastId,
+        createForecastRecord({
+          ...rec,
+          status: "EXPIRED_UNGRADED",
+          gradedAtKsa: stamp
+        })
+      );
+    }
+  }
+}
 
 export const RUNS_HISTORY_HEADERS = Object.freeze([
   "run_id",
@@ -629,12 +694,15 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
         .split("|")
         .map((s) => s.trim())
         .filter(Boolean);
-      const mergedSources = [...new Set([...prevSources, ...(ev.corroboratedSources || [])])];
-      const mergedCount = Math.max(
-        Number(existing.corroboration_count) || 1,
-        Number(ev.corroborationCount) || 1,
-        mergedSources.length || 1
-      );
+      const dedupedMerged = deduplicateCorroboratedSources([
+        ...prevSources,
+        ...(ev.corroboratedSources || [])
+      ]);
+      const mergedSources = dedupedMerged.sources;
+      const mergedCount =
+        dedupedMerged.count > 0
+          ? Math.max(1, dedupedMerged.count)
+          : Math.max(Number(existing.corroboration_count) || 1, Number(ev.corroborationCount) || 1);
       const mergedSev = Math.max(Number(existing.severity) || 1, Number(ev.severity) || 1);
       const mergedTier = bestTier(existing.source_tier, ev.sourceTier);
 
@@ -654,6 +722,13 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
       });
     } else {
       newEventsCount++;
+      const dedupedNew = deduplicateCorroboratedSources(
+        ev.corroboratedSources?.length ? ev.corroboratedSources : [ev.sourceName]
+      );
+      const newCount =
+        ev.corroboratedSources?.length > 0
+          ? Math.max(1, dedupedNew.count)
+          : Math.max(1, Number(ev.corroborationCount) || 1);
       state.eventsByFp.set(fp, {
         fingerprint: fp,
         event_id: ev.eventId,
@@ -664,8 +739,8 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
         severity: ev.severity,
         source_tier: ev.sourceTier,
         source_name: ev.sourceName,
-        corroboration_count: ev.corroborationCount,
-        corroborated_sources: (ev.corroboratedSources || []).join(" | "),
+        corroboration_count: newCount,
+        corroborated_sources: dedupedNew.sources.join(" | "),
         is_new_since_last_run: ev.isNewSinceLastRun === false ? "false" : "true",
         title_ar: ev.title_ar || ev.title || "",
         summary_ar: ev.summary_ar || ev.summary || "",
@@ -732,6 +807,12 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
       createdAtKsa: rawFc?.createdAtKsa || rawFc?.created_at_ksa || tsKsaSortable
     });
 
+    // v3.5.1 Strict Forecast Schema Gate on live runs: require non-empty actor & falsificationCondition and reject filler
+    if (!isHistoricalBootstrap && rec.status === "PENDING") {
+      if (isLegacyFillerForecast(rec.claim, rec.claim_en)) continue;
+      if (!rec.actor || !rec.falsificationCondition) continue;
+    }
+
     if (state.forecastsById.has(rec.forecastId)) {
       const existing = state.forecastsById.get(rec.forecastId);
       if (existing.status === "PENDING" && rec.status !== "PENDING") {
@@ -742,6 +823,11 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
     if (existingClaims.has(normClaim)) continue;
     existingClaims.add(normClaim);
     state.forecastsById.set(rec.forecastId, rec);
+  }
+
+  // v3.5.1 Always enforce hard <= 8 active PENDING cap & purge legacy filler AFTER appending
+  if (!isHistoricalBootstrap) {
+    enforceForecastCapAndHygiene(state.forecastsById, tsKsaSortable);
   }
 
   // Build and record RunSnapshot (deduped by runId) with MA7 moving averages
@@ -820,6 +906,11 @@ function loadRawStateFromDisk(archiveDir = ARCHIVE_DIR) {
         ? computeEventFingerprint({ sourceUrl: canonUrl })
         : row.fingerprint;
       const prev = eventsByFp.get(fp);
+      const rawMergedSources = [
+        ...String(prev?.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean),
+        ...String(row.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean)
+      ];
+      const dedupedDisk = deduplicateCorroboratedSources(rawMergedSources);
       const next = {
         fingerprint: fp,
         event_id: row.event_id || prev?.event_id || "",
@@ -830,17 +921,11 @@ function loadRawStateFromDisk(archiveDir = ARCHIVE_DIR) {
         severity: Math.max(Number(row.severity) || 2, Number(prev?.severity) || 0),
         source_tier: prev ? bestTier(prev.source_tier, row.source_tier) : normalizeSourceTier(row.source_tier, "T2"),
         source_name: row.source_name || prev?.source_name || "",
-        corroboration_count: Math.max(
-          1,
-          Number(row.corroboration_count) || 1,
-          Number(prev?.corroboration_count) || 1
-        ),
-        corroborated_sources: [
-          ...new Set([
-            ...String(prev?.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean),
-            ...String(row.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean)
-          ])
-        ].join(" | "),
+        corroboration_count:
+          dedupedDisk.count > 0
+            ? Math.max(1, dedupedDisk.count)
+            : Math.max(1, Number(row.corroboration_count) || 1, Number(prev?.corroboration_count) || 1),
+        corroborated_sources: dedupedDisk.sources.join(" | "),
         is_new_since_last_run: row.is_new_since_last_run || "false",
         title_ar: row.title_ar || prev?.title_ar || "",
         summary_ar: row.summary_ar || prev?.summary_ar || "",
