@@ -1,71 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-20T19:59:13.679Z",
+  "updated_at": "2026-12-20T23:17:40.417Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-18T22:08:59.871Z",
-      "tension_index": 84,
-      "tension_delta": -13,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Oil Tanker Attacks Spread Beyond Strait of Hormuz, Fueling Price Rises",
-          "title_ar": "تصاعد الهجمات على ناقلات النفط في مضيق هرمز وارتفاع الأسعار",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Crude prices jump 4% as Gulf tanker attacks escalate tensions",
-          "title_ar": "قفزة بأسعار النفط 4% إثر تصاعد الهجمات على ناقلات النفط بالخليج العربي",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "ECB hikes interest rates further amid energy inflation from Iran conflict",
-          "title_ar": "المركزي الأوروبي يرفع الفائدة وسط صدمة أسعار الطاقة الناجمة عن توترات إيران",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Merchant shipping attacks in the Gulf reach wartime highs",
-          "title_ar": "هجمات السفن التجارية في الخليج تسجل مستويات قياسية غير مسبوقة",
-          "severity": 5
-        },
-        {
-          "location_en": "Brussels",
-          "location_ar": "بروكسل",
-          "title_en": "ICC Unseals Arrest Warrants for Venezuelan Officials",
-          "title_ar": "المحكمة الجنائية الدولية تصدر مذكرات توقيف بحق مسؤولين فنزويليين",
-          "severity": 4
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Tanker War Insurance Costs Surge Following Persian Gulf Attacks",
-          "title_ar": "ارتفاع تكاليف التأمين البحري للناقلات في الخليج العربي",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة استقرار أسواق الطاقة وتأثيرات الهجمات البحرية المستمرة.",
-          "en": "Monitor energy market stability and impacts of ongoing maritime attacks."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة مرتفعة طالما استمرت التهديدات للملاحة.",
-          "en": "Energy market risk premiums remain elevated as long as threats to navigation persist.",
-          "confidence": 80
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-19T01:36:12.047Z",
       "tension_index": 82,
@@ -1027,6 +965,82 @@
         {
           "ar": "مراقبة تطورات البصرة (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
           "en": "Monitor Basra (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-20T23:17:40.417Z",
+      "tension_index": 83,
+      "gulf_tension": 90,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Taiz",
+          "location_ar": "تعز",
+          "title_en": "Houthis strike Saudi gas company in Jeddah as coalition vows firm response",
+          "title_ar": "الحوثيون يهاجمون شركة غاز سعودية في جدة والتحالف يتوعد برد حازم",
+          "severity": 5
+        },
+        {
+          "location_en": "Basra",
+          "location_ar": "البصرة",
+          "title_en": "Oil tanker targeted by drone in Iraqi territorial waters without damage",
+          "title_ar": "استهداف ناقلة نفط بطائرة مسيرة في المياه الإقليمية العراقية دون خسائر",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Lebanese army arrests shooter in Cola district after Hezbollah protest",
+          "title_ar": "الجيش اللبناني يوقف مطلق النار بمنطقة الكولا عقب احتجاجات حزب الله",
+          "severity": 4
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Two killed in car blast near Tehran amid Iranian media assassination claims",
+          "title_ar": "مقتل شخصين في انفجار سيارة قرب طهران ووسائل إعلام تتحدث عن اغتيال",
+          "severity": 4
+        },
+        {
+          "location_en": "New Delhi",
+          "location_ar": "نيودلهي",
+          "title_en": "Strait of Hormuz crisis reshapes India's energy import strategy",
+          "title_ar": "أزمة مضيق هرمز تعيد رسم خريطة واردات الطاقة في الهند",
+          "severity": 4
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Lebanon PM Orders Beirut Waste Relocation After Landfill Protests",
+          "title_ar": "سلام يأمر بنقل نفايات بيروت بعد احتجاجات الكوستا برافا",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات جدة (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Jeddah (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات البصرة (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Basra (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات جدة (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Jeddah (energy) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [
