@@ -1,71 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-20T06:39:08.657Z",
+  "updated_at": "2026-12-20T08:11:47.605Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-18T05:35:40.894Z",
-      "tension_index": 75,
-      "tension_delta": -2,
-      "active_storylines": [
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Oil prices surge as Iran escalates attacks on Middle East tankers",
-          "title_ar": "قفزة بأسعار النفط إثر استهداف ناقلات بالخليج",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iran hits multiple oil tankers in single-day escalation",
-          "title_ar": "إيران تستهدف عدة ناقلات نفط في يوم واحد",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Oil tanker catches fire east of the Strait of Hormuz",
-          "title_ar": "اشتعال النيران في ناقلة نفط شرقي مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Tokyo",
-          "location_ar": "طوكيو",
-          "title_en": "Bank of Japan hikes interest rates to 31-year high",
-          "title_ar": "بنك اليابان يرفع أسعار الفائدة إلى أعلى مستوى في 31 عاماً",
-          "severity": 5
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Egypt signs deal to train new civil police force for Gaza",
-          "title_ar": "اتفاق مصري لتدريب قوة شرطة مدنية جديدة في قطاع غزة",
-          "severity": 4
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "Western skepticism over US envoys' approach to Russia",
-          "title_ar": "تشكيك غربي بموقف المبعوثين الأمريكيين بشأن روسيا",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة فعالية التحالفات والاجتماعات الدولية في برلين لتأمين الملاحة.",
-          "en": "Monitoring the efficacy of international coalition talks in Berlin for maritime security."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "احتمالية لجوء الولايات المتحدة وحلفائها لفرض حظر بحري شامل أو مرافقة عسكرية مسلحة لحماية ناقلات النفط.",
-          "en": "Probability that US-led coalitions implement armed naval escorts or expanded interdiction zones.",
-          "confidence": 82
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-18T12:59:06.922Z",
       "tension_index": 74,
@@ -1018,6 +956,78 @@
           "ar": "تسارع مسار الممر الالتفافي عبر تركيا وآسيا الوسطى قد يدفع موسكو وطهران لتكثيف الضغط غير المتكافئ على سلاسل الإمداد الأوروبية والبحرية.",
           "en": "Momentum behind the U.S.-backed Turkiye–Central Asia corridor may incentivize Moscow and Tehran to intensify asymmetric pressure on maritime and supply routes.",
           "confidence": 68
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-20T08:11:47.605Z",
+      "tension_index": 83,
+      "gulf_tension": 89,
+      "tension_delta": -1,
+      "active_storylines": [
+        {
+          "location_en": "New York",
+          "location_ar": "نيويورك",
+          "title_en": "US suspects Russian military intelligence behind deadly Serbia factory blast",
+          "title_ar": "واشنطن تشتبه بوقوف الاستخبارات الروسية خلف انفجار مصنع للمتفجرات في صربيا",
+          "severity": 4
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Hormuz tanker war-risk insurance costs surge after latest attacks",
+          "title_ar": "ارتفاع تكاليف تأمين ناقلات النفط في مضيق هرمز مع اتساع الهجمات",
+          "severity": 4
+        },
+        {
+          "location_en": "Belgrade",
+          "location_ar": "بلغراد",
+          "title_en": "US suspects Russian spies behind deadly plant blast near Belgrade",
+          "title_ar": "تقارير عن اشتباه أمريكي بدور روسي في انفجار مصنع قرب بلغراد",
+          "severity": 4
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthis threaten Saudi Red Sea ports after deadly strikes on Sanaa",
+          "title_ar": "الحوثيون يهددون باستهداف موانئ سعودية ويعلنون مقتل 10 في غارات بصنعاء",
+          "severity": 4
+        },
+        {
+          "location_en": "Khartoum",
+          "location_ar": "الخرطوم",
+          "title_en": "Sudan army drone strike on refugee camp kills 13 civilians",
+          "title_ar": "مقتل 13 مدنيا في غارة بمسيرة للجيش السوداني على مخيم للنازحين",
+          "severity": 4
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthis claim strikes on three Saudi power plants after Sanaa raids",
+          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء سعودية بعد غارات على صنعاء",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مدى تحول تهديد الحوثيين باستهداف موانئ البحر الأحمر السعودية إلى ضربة تشغيلية موثقة.",
+          "en": "Whether Houthi threats against Saudi Red Sea ports convert into verified operational strikes."
+        },
+        {
+          "ar": "إمكانية لجوء موسكو أو طهران لإجراءات رد غير متكافئ ضد الممر الالتفافي عبر تركيا وآسيا الوسطى.",
+          "en": "Potential asymmetric pushback by Moscow or Tehran against the U.S.-backed Turkiye-Central Asia corridor."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "تميل العواصم الخليجية إلى إبقاء قنوات الاحتواء مفتوحة مع واشنطن وأطراف المنطقة لتقليص كلفة الحرب على سلاسل الطاقة والبنية التحتية دون الانجرار لتصعيد شامل.",
+          "en": "Gulf capitals favor sustained containment channels with Washington and regional actors to cap energy and infrastructure costs without sliding into total escalation.",
+          "confidence": 79
+        },
+        {
+          "ar": "تتجه العلاقة عبر الأطلسي إلى إعادة تسعير أمني طويل الأمد يضعف قدرة الغرب على تنسيق استجابة بحرية موحدة.",
+          "en": "Transatlantic relations are undergoing a structural security repricing that dilutes coordinated Western maritime enforcement.",
+          "confidence": 72
         }
       ]
     }

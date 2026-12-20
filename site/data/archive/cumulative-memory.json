@@ -1,50 +1,9 @@
 {
   "schema_version": "3.5.0",
-  "updated_at": "2026-12-20T08:00:30.194Z",
-  "updated_at_ksa": "2026-12-20 11:00 ص بتوقيت الرياض",
-  "totalRuns": 16,
+  "updated_at": "2026-12-20T08:11:47.605Z",
+  "updated_at_ksa": "2026-12-20 11:11 ص بتوقيت الرياض",
+  "totalRuns": 17,
   "runs": [
-    {
-      "runId": "run-202612151248",
-      "timestampUtc": "2026-12-15T12:48:02.839Z",
-      "timestampKsa": "2026-12-15 03:48 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-15 15:48 KSA",
-      "runMode": "SCHEDULED_BRIEF",
-      "slotKey": null,
-      "scoreStatus": "live_anchored",
-      "globalTension": 77,
-      "gulfTension": 89,
-      "ma7Global": 76,
-      "ma7Gulf": 96,
-      "tensionDelta": 3,
-      "modelsUsed": [
-        "historical_archive"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "historical_archive",
-      "verifiedCount": 55,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 88,
-      "newEventsCount": 55,
-      "topHotspots": [
-        "مضيق هرمز (S5)",
-        "موسكو (S5)",
-        "كييف (S5)",
-        "الرياض (S5)",
-        "واشنطن (S5)"
-      ],
-      "executiveSummaryAr": "تسارع منحنى التصعيد الميداني والبحري عقب استهداف ناقلة غاز قطرية في مضيق هرمز واعترض صاروخ باليستي فوق العاصمة السعودية الرياض. تتزامن هذه التطورات الخطيرة مع تصريحات أمريكية حادة تشير إلى خيارات هجومية ضد إيران، بينما تهيمن حالة من الاستقطاب على قمة قادة العشرين بشأن الحرب في أوكرانيا وضغوط الرسوم الجمركية.",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612172341",
       "timestampUtc": "2026-12-17T23:41:22.252Z",
@@ -415,50 +374,50 @@
       ],
       "executiveSummaryAr": "تتقاطع اليوم حرب إيران وتداعياتها الإقليمية مع أزمة الممرات البحرية الأوروبية لتشكل حلقة تصعيد مترابطة تمتد من مضيق هرمز وباب المندب إلى البحر الأسود، وهو ما ينسجم مع تقدير مركز الديمقراطية للعالم العربي بأن الحرب على إيران لا يمكن فصلها عن شبكة صراعات الشرق الأوسط الممتدة. ميدانياً، يدفع بلوغ هجمات الملاحة في الخليج أ",
       "deltaSummaryAr": ""
-    }
-  ],
-  "lastFiveRuns": [
+    },
     {
-      "runId": "run-202612190803",
-      "timestampUtc": "2026-12-19T08:03:27.373Z",
-      "timestampKsa": "2026-12-19 11:03 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-19 11:03 KSA",
+      "runId": "run-202612200811",
+      "timestampUtc": "2026-12-20T08:11:47.605Z",
+      "timestampKsa": "2026-12-20 11:11 ص بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-20 11:11 KSA",
       "runMode": "SCHEDULED_BRIEF",
       "slotKey": null,
       "scoreStatus": "live_anchored",
-      "globalTension": 78,
-      "gulfTension": 84,
-      "ma7Global": 80,
-      "ma7Gulf": 94,
-      "tensionDelta": -6,
+      "globalTension": 83,
+      "gulfTension": 89,
+      "ma7Global": 81,
+      "ma7Gulf": 92,
+      "tensionDelta": -1,
       "modelsUsed": [
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
+        "pass1": "gemini-helium",
+        "pass2": "gemini-helium",
+        "pass3": "gemini-helium"
       },
       "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
+        "pass1Ms": 218937,
+        "pass2Ms": 58402,
+        "pass3Ms": 104119
       },
       "apiTierMode": "free_gen4",
-      "verifiedCount": 54,
+      "verifiedCount": 53,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 117,
-      "newEventsCount": 41,
+      "droppedStaleCount": 131,
+      "newEventsCount": 7,
       "topHotspots": [
-        "سيول (S4)",
+        "نيويورك (S4)",
         "مضيق هرمز (S4)",
-        "تل أبيب (S4)",
-        "كييف (S4)",
-        "فرانكفورت (S4)"
+        "بلغراد (S4)",
+        "صنعاء (S4)",
+        "سيول (S4)"
       ],
-      "executiveSummaryAr": "يتقاطع المشهد الدولي حالياً عند ثلاث بؤر ضغط مترابطة: مخاطر الممرات البحرية والطاقة في الخليج، واتساع الضربات اللوجستية في محيط البحر الأسود، وتصاعد هشاشة الردع في شرق آسيا. وتظهر التطورات الموثقة انتقال كلفة التصعيد الإيراني مباشرة إلى السياسة النقدية الأوروبية عبر رفع البنك المركزي الأوروبي أسعار الفائدة لمواجهة تضخم",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "المؤشر الفعلي للمخاطر في مضيق هرمز اليوم ليس تصريح واشنطن باستعادة ثمانين بالمئة من التدفقات غير الإيرانية، بل استمرار ارتفاع أقساط التأمين الحربي وصعود النفط بأكثر من خمسة بالمئة مع بلوغ هجمات الشحن أعلى وتيرة منذ اندلاع الحرب وامتدادها خارج المضيق. وبالتوازي مع استهداف منشأة جازان وتهديد موانئ البحر الأحمر وتلويح ترم",
+      "deltaSummaryAr": "لا يُسجل تحول ميداني مزدوج المصدر يفوق مستوى التهديد القائم في هرمز وجازان خلال هذه الدورة؛ بل انحصر التغير الموثق في تثبيت الطابع المقايض للضمانات الأمريكية عبر التلويح بسحب القوات من كوريا الجنوبية، وإبراز القلق الأوروبي تجاه مقترحات أوكرانيا نقلاً عن الصحافة، وتكثيف الاشتباه الأمريكي بمسؤولية روسيا عن انفجار مصنع صر"
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612191159",
       "timestampUtc": "2026-12-19T11:59:45.580Z",
@@ -623,6 +582,47 @@
       ],
       "executiveSummaryAr": "تتقاطع اليوم حرب إيران وتداعياتها الإقليمية مع أزمة الممرات البحرية الأوروبية لتشكل حلقة تصعيد مترابطة تمتد من مضيق هرمز وباب المندب إلى البحر الأسود، وهو ما ينسجم مع تقدير مركز الديمقراطية للعالم العربي بأن الحرب على إيران لا يمكن فصلها عن شبكة صراعات الشرق الأوسط الممتدة. ميدانياً، يدفع بلوغ هجمات الملاحة في الخليج أ",
       "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612200811",
+      "timestampUtc": "2026-12-20T08:11:47.605Z",
+      "timestampKsa": "2026-12-20 11:11 ص بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-20 11:11 KSA",
+      "runMode": "SCHEDULED_BRIEF",
+      "slotKey": null,
+      "scoreStatus": "live_anchored",
+      "globalTension": 83,
+      "gulfTension": 89,
+      "ma7Global": 81,
+      "ma7Gulf": 92,
+      "tensionDelta": -1,
+      "modelsUsed": [
+        "gemini-helium"
+      ],
+      "passModels": {
+        "pass1": "gemini-helium",
+        "pass2": "gemini-helium",
+        "pass3": "gemini-helium"
+      },
+      "passLatencies": {
+        "pass1Ms": 218937,
+        "pass2Ms": 58402,
+        "pass3Ms": 104119
+      },
+      "apiTierMode": "free_gen4",
+      "verifiedCount": 53,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 131,
+      "newEventsCount": 7,
+      "topHotspots": [
+        "نيويورك (S4)",
+        "مضيق هرمز (S4)",
+        "بلغراد (S4)",
+        "صنعاء (S4)",
+        "سيول (S4)"
+      ],
+      "executiveSummaryAr": "المؤشر الفعلي للمخاطر في مضيق هرمز اليوم ليس تصريح واشنطن باستعادة ثمانين بالمئة من التدفقات غير الإيرانية، بل استمرار ارتفاع أقساط التأمين الحربي وصعود النفط بأكثر من خمسة بالمئة مع بلوغ هجمات الشحن أعلى وتيرة منذ اندلاع الحرب وامتدادها خارج المضيق. وبالتوازي مع استهداف منشأة جازان وتهديد موانئ البحر الأحمر وتلويح ترم",
+      "deltaSummaryAr": "لا يُسجل تحول ميداني مزدوج المصدر يفوق مستوى التهديد القائم في هرمز وجازان خلال هذه الدورة؛ بل انحصر التغير الموثق في تثبيت الطابع المقايض للضمانات الأمريكية عبر التلويح بسحب القوات من كوريا الجنوبية، وإبراز القلق الأوروبي تجاه مقترحات أوكرانيا نقلاً عن الصحافة، وتكثيف الاشتباه الأمريكي بمسؤولية روسيا عن انفجار مصنع صر"
     }
   ],
   "openForecasts": [
@@ -742,6 +742,36 @@
       "falsificationCondition": "",
       "region": "mena",
       "confidence": 68,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261220-8c42875d",
+      "createdAtUtc": "2026-12-20T08:11:47.605Z",
+      "createdAtKsa": "2026-12-20 11:11 KSA",
+      "horizonHours": 48,
+      "actor": "",
+      "claim": "تميل العواصم الخليجية إلى إبقاء قنوات الاحتواء مفتوحة مع واشنطن وأطراف المنطقة لتقليص كلفة الحرب على سلاسل الطاقة والبنية التحتية دون الانجرار لتصعيد شامل.",
+      "claim_en": "Gulf capitals favor sustained containment channels with Washington and regional actors to cap energy and infrastructure costs without sliding into total escalation.",
+      "falsificationCondition": "",
+      "region": "mena",
+      "confidence": 79,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261220-7160e328",
+      "createdAtUtc": "2026-12-20T08:11:47.605Z",
+      "createdAtKsa": "2026-12-20 11:11 KSA",
+      "horizonHours": 48,
+      "actor": "",
+      "claim": "تتجه العلاقة عبر الأطلسي إلى إعادة تسعير أمني طويل الأمد يضعف قدرة الغرب على تنسيق استجابة بحرية موحدة.",
+      "claim_en": "Transatlantic relations are undergoing a structural security repricing that dilutes coordinated Western maritime enforcement.",
+      "falsificationCondition": "",
+      "region": "mena",
+      "confidence": 72,
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
@@ -1557,14 +1587,44 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261220-8c42875d",
+      "createdAtUtc": "2026-12-20T08:11:47.605Z",
+      "createdAtKsa": "2026-12-20 11:11 KSA",
+      "horizonHours": 48,
+      "actor": "",
+      "claim": "تميل العواصم الخليجية إلى إبقاء قنوات الاحتواء مفتوحة مع واشنطن وأطراف المنطقة لتقليص كلفة الحرب على سلاسل الطاقة والبنية التحتية دون الانجرار لتصعيد شامل.",
+      "claim_en": "Gulf capitals favor sustained containment channels with Washington and regional actors to cap energy and infrastructure costs without sliding into total escalation.",
+      "falsificationCondition": "",
+      "region": "mena",
+      "confidence": 79,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261220-7160e328",
+      "createdAtUtc": "2026-12-20T08:11:47.605Z",
+      "createdAtKsa": "2026-12-20 11:11 KSA",
+      "horizonHours": 48,
+      "actor": "",
+      "claim": "تتجه العلاقة عبر الأطلسي إلى إعادة تسعير أمني طويل الأمد يضعف قدرة الغرب على تنسيق استجابة بحرية موحدة.",
+      "claim_en": "Transatlantic relations are undergoing a structural security repricing that dilutes coordinated Western maritime enforcement.",
+      "falsificationCondition": "",
+      "region": "mena",
+      "confidence": 72,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
-  "forecastAccuracyPct": 69,
   "gradedForecastsCount": 18,
+  "forecastAccuracyPct": 69,
   "baseline7dGlobal": 81,
-  "baseline7dGulf": 92,
+  "baseline7dGulf": 91,
   "ma7Global": 81,
-  "ma7Gulf": 92,
+  "ma7Gulf": 91,
   "seenFingerprints": [
     "592f6fa0ce592774",
     "2100588038386a4d",
@@ -2112,6 +2172,7 @@
     "d4249f617d47ef92",
     "2c6fa155de738cb9",
     "34287b31ae58d089",
+    "7dad62ddf4638fd7",
     "7b4f8de7074b7a31",
     "0963b5f69f378b8f",
     "adeb2fbfc7f10e5b",
@@ -2129,6 +2190,7 @@
     "e28113948c7af1ab",
     "a7def801e86143db",
     "7b8c3f8956d52ceb",
+    "6488683f46303650",
     "77cf979b6debb0ff",
     "09a1ae9c95f7167c",
     "eb4997f37121a302",
@@ -2141,30 +2203,38 @@
     "3e32b40ac3b6fdf2",
     "66b9536b446070b9",
     "5983d718d7c402ca",
+    "58df2e4f9c97834b",
     "66cd48d4ee836a1a",
     "1571ccb1c13e2069",
     "b502f9a31bea6072",
     "8d966011410b8ed9",
     "033f6328c2088874",
     "12e47ccb25f7d350",
-    "6f8f349a6d311e18"
+    "6f8f349a6d311e18",
+    "226f8a19455a944c",
+    "e55acfd166515c71",
+    "1183030c1a4a723c",
+    "46c1e90fd3d32d53"
   ],
   "activeDossiers": [
     "تل أبيب",
-    "واشنطن",
     "غزة",
+    "واشنطن",
     "مضيق البوسفور",
     "صنعاء",
     "بلغراد",
     "كييف",
-    "الرياض"
+    "بكين"
   ],
   "stats": {
-    "runsCount": 16,
-    "eventsLedgerCount": 582,
-    "forecastsCount": 54,
+    "runsCount": 17,
+    "eventsLedgerCount": 589,
+    "forecastsCount": 56,
     "gradedForecastsCount": 18,
-    "pendingForecasts": 8,
-    "expiredForecasts": 28
+    "verifiedForecasts": 8,
+    "partialForecasts": 9,
+    "refutedForecasts": 1,
+    "expiredForecasts": 28,
+    "pendingForecasts": 10
   }
 }
