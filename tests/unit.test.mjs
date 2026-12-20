@@ -6,16 +6,20 @@ import { join } from "node:path";
 
 import {
   GEMINI_4_ALLOWLIST,
+  EXECUTION_MODES,
   isAllowedGemini4Model,
   assertAllowedGemini4Model,
   formatKsaDateTime,
   formatKsaShortTime,
+  getScheduledSlotMeta,
+  canonicalizeUrl,
   computeAgeMinutes,
   getFreshnessTag,
   computeEventFingerprint,
   createVerifiedEvent,
   createRunSnapshot,
-  createForecastRecord
+  createForecastRecord,
+  createCalibrationLesson
 } from "../scripts/schema.mjs";
 import {
   isNoiseItem,
@@ -33,11 +37,27 @@ import {
 } from "../scripts/lib/dedupe.mjs";
 import { loadGazetteer, geocodeText, estimateSeverity } from "../scripts/lib/geo.mjs";
 import {
+  isRealistRelevant,
+  filterRealistRelevance,
+  validateAndCorrectEventGeo,
+  applyGeoGuard
+} from "../scripts/lib/geoGuard.mjs";
+import {
+  resolveExecutionDecision,
+  recordScheduledSlotRun,
+  detectFlashCrisis,
+  recordAlertedFlashes
+} from "../scripts/lib/flashDetector.mjs";
+import {
   parseGeminiJson,
   sanitizeArabicText,
   createModelSession,
   callGeminiWithFallback,
   runThreePassGen4Pipeline,
+  runDeepBrief,
+  computeAnchoredTension,
+  isOverdueForecast,
+  isVagueFillerForecast,
   enforceUrlGatekeeper,
   shouldRunDeepBrief,
   updateMemory,
@@ -45,15 +65,20 @@ import {
 } from "../scripts/lib/gemini.mjs";
 import {
   loadCumulativeMemory,
+  loadCalibrationMemory,
+  loadKnownCanonicalUrlHashes,
+  updateCalibrationMemory,
   updateCumulativeArchive,
   readRunsHistory,
   readEventsLedger,
   readForecastsLedger
 } from "../scripts/lib/archive.mjs";
+import { migrateV35Archive } from "../scripts/migrate-v35-archive.mjs";
+import { generateExcelWorkbook } from "../scripts/generate-reports.mjs";
 import { eventsToCsv, sanitizeCsvCell, UTF8_BOM } from "../scripts/lib/csv.mjs";
 import { buildCsvContent as clientBuildCsv, sanitizeCsvCell as clientSanitizeCsv } from "../site/js/export.js";
 import { curateThinkTankInsights } from "../scripts/ingest.mjs";
-import { syncReportsToDrive } from "../scripts/sync-drive.mjs";
+import { syncReportsToDrive, buildDriveSyncManifest } from "../scripts/sync-drive.mjs";
 import {
   dispatchReports,
   selectTopHotspots,
@@ -407,8 +432,9 @@ describe("v3.0 3-Pass Gen-4 Pipeline, Auto Free-Tier Downgrade & URL Gatekeeper"
     assert.equal(res.passModels.pass1, "gemini-helium");
     assert.equal(res.passModels.pass2, "gemini-helium");
     assert.equal(res.passModels.pass3, "gemini-helium");
-    assert.equal(res.global_tension, 83);
-    assert.equal(res.gulf_tension, 88);
+    // v3.5 anchored tension clamps scheduled delta strictly to [-6, +6] from prior 74/76 -> 80/82
+    assert.equal(res.global_tension, 80);
+    assert.equal(res.gulf_tension, 82);
     assert.equal(res.urlAudit.rejectedUrlsCount >= 1, true, "Hallucinated forecast URL must be caught and stripped");
     assert.equal(res.forecast_grades[0].evidenceUrl, "", "Hallucinated URL must be wiped");
 
@@ -434,7 +460,6 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
     try {
       const ev1 = createVerifiedEvent({
         eventId: "evt-1",
-        fingerprint: "aaaa1111bbbb2222",
         title_ar: "حدث في هرمز",
         location_ar: "مضيق هرمز",
         region: "mena",
@@ -482,7 +507,7 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
 
       const mem = loadCumulativeMemory(tmpArchive);
       assert.equal(mem.runs.length, 2);
-      assert.equal(mem.seenFingerprints.includes("aaaa1111bbbb2222"), true);
+      assert.equal(mem.seenFingerprints.includes(ev1.fingerprint), true);
     } finally {
       rmSync(tmpArchive, { recursive: true, force: true });
     }
@@ -566,10 +591,11 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
       assert.equal(selectTopHotspots(sampleData.events, 5).length, 1);
 
       const caption = buildTelegramPhotoCaption(sampleData);
-      assert.ok(caption.length <= 950, `Caption must be <= 950 chars, got ${caption.length}`);
+      assert.ok(caption.length <= 900, `v3.5 caption must be <= 900 chars, got ${caption.length}`);
       assert.ok(caption.includes("🚨"));
-      assert.ok(caption.includes("86/100"));
-      assert.ok(caption.includes("90/100"));
+      assert.ok(caption.includes("الخلاصة الحاكمة"));
+      assert.ok(caption.includes("86"));
+      assert.ok(caption.includes("90"));
       assert.ok(caption.includes("بتوقيت الرياض"));
 
       const msgs = buildTelegramBriefMessages(sampleData);
@@ -578,10 +604,13 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
         assert.ok(m.length <= 3900);
         assert.ok(!m.includes("<script>"));
       }
-      assert.ok(msgs[0].includes("ما تغيّر عن القراءة السابقة"));
-      assert.ok(msgs[0].includes("بي بي سي — T1"));
-      assert.ok(msgs[0].includes("مؤكد (3 مصادر)"));
+      assert.ok(msgs[0].includes("قراءة ما وراء الخبر"));
+      assert.ok(msgs[0].includes("الواقع مقابل الضجيج"));
+      assert.ok(msgs[0].includes("بي بي سي (T1)"));
+      assert.ok(msgs[0].includes("مؤكد من 3 مصادر"));
       assert.ok(msgs[0].includes("04:00 بتوقيت الرياض"));
+      assert.ok(msgs[0].includes("ما تراقبه خلال 72 ساعة"));
+      assert.ok(msgs[0].includes("التعلّم الذاتي والمعايرة"));
 
       const kb = buildTelegramInlineKeyboard();
       assert.equal(kb.inline_keyboard.flat().length, 2);
@@ -612,6 +641,22 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
       assert.ok(endpoints[1].endsWith("/sendMessage"), "Second Telegram call must be /sendMessage");
       assert.ok(endpoints.every((u) => !u.includes("sendDocument")), "Must NEVER call /sendDocument");
 
+      // SKIP_AI_AND_TELEGRAM=true exits cleanly without sending
+      const skippedEndpoints = [];
+      const skipRes = await dispatchReports({
+        latestJsonPath: latestPath,
+        reportsDir: tmpDir,
+        skipAiAndTelegram: true,
+        telegramBotToken: "123:tok",
+        telegramChatId: "777",
+        fetchImpl: async (u) => {
+          skippedEndpoints.push(u);
+          return { ok: true, status: 200, json: async () => ({ ok: true }) };
+        }
+      });
+      assert.equal(skipRes.telegram.skipped, true);
+      assert.equal(skippedEndpoints.length, 0);
+
       assert.ok(buildEmailSubject(sampleData).includes("86/100"));
       assert.ok(buildArabicEmailHtml(sampleData).includes("marsad-cumulative-intel.xlsx"));
 
@@ -628,3 +673,242 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
     }
   });
 });
+
+describe("v3.5 Canonical URL Fingerprinting, Realist Relevance Gate & GeoGuard", () => {
+  it("normalizes tracking params and hashes canonical URL identically across Arabic rewordings", () => {
+    const u1 = "https://www.bbc.com/news/world-middle-east-999/?utm_source=twitter&fbclid=abc#top";
+    const u2 = "http://bbc.com/news/world-middle-east-999";
+    assert.equal(canonicalizeUrl(u1), canonicalizeUrl(u2));
+
+    const fp1 = computeEventFingerprint({ sourceUrl: u1, title: "انفجار ناقلة نفط في هرمز" });
+    const fp2 = computeEventFingerprint({ sourceUrl: u2, title: "طهران تعلن استهداف ناقلة بمضيق هرمز" });
+    assert.equal(fp1, fp2, "Same article with different Arabic wording MUST produce identical canonical URL hash");
+
+    const tagged = tagDeltaAgainstArchive(
+      [{ id: "e1", sourceUrl: u1, title_ar: "عنوان مختلف" }],
+      new Set([fp2])
+    );
+    assert.equal(tagged[0].isNewSinceLastRun, false);
+  });
+
+  it("filters non-strategic tabloid/crime noise while retaining Gulf/energy/MENA strategic events", () => {
+    const items = [
+      { title: "Epstein files release sparks celebrity backlash in Hollywood", snippet: "", region_bias: "western" },
+      { title: "Coal mine accident in remote provincial town kills 3", snippet: "", region_bias: "asian_global" },
+      { title: "Tanker struck by drone near Strait of Hormuz as Brent oil surges 4%", snippet: "", region_bias: "markets_energy" },
+      { title: "Saudi Arabia and OPEC+ weigh emergency crude supply adjustment", snippet: "", region_bias: "arabic_mena" }
+    ];
+    const { kept, dropped } = filterRealistRelevance(items);
+    assert.equal(dropped, 2);
+    assert.equal(kept.length, 2);
+    assert.equal(isRealistRelevant({ title: "Epstein court filing released", snippet: "" }), false);
+    assert.equal(isRealistRelevant({ title: "Houthi missile targets Red Sea vessel near Bab el-Mandeb", snippet: "" }), true);
+  });
+
+  it("corrects Western Sahara -> Laayoune (NOT Riyadh) and Serbia -> Belgrade (NOT New York)", () => {
+    const wsFix = validateAndCorrectEventGeo({
+      title_en: "UN envoy holds talks over Western Sahara ceasefire",
+      title_ar: "مبعوث أممي يبحث وقف إطلاق النار في الصحراء الغربية",
+      location_id: "riyadh",
+      location_ar: "الرياض",
+      location_en: "Riyadh",
+      lat: 24.7136,
+      lng: 46.6753
+    });
+    assert.equal(wsFix.geoCorrected, true);
+    assert.equal(wsFix.location_id, "laayoune");
+    assert.equal(wsFix.location_ar, "الصحراء الغربية");
+
+    const serbiaFix = validateAndCorrectEventGeo({
+      title_en: "US intelligence suspects Russian sabotage in Serbia explosives factory blast",
+      title_ar: "الاستخبارات الأمريكية تشتبه بتورط روسيا في انفجار مصنع للمتفجرات بصربيا",
+      location_id: "new-york",
+      location_ar: "نيويورك",
+      location_en: "New York",
+      lat: 40.7128,
+      lng: -74.006
+    });
+    assert.equal(serbiaFix.geoCorrected, true);
+    assert.equal(serbiaFix.location_id, "belgrade");
+    assert.equal(serbiaFix.location_ar, "بلغراد");
+
+    const guarded = applyGeoGuard([wsFix, serbiaFix]);
+    assert.equal(guarded.events.every((e) => e.geoValidated === true), true);
+  });
+});
+
+describe("v3.5 Hybrid Scheduler & Zero-AI Flash Crisis Watchdog", () => {
+  it("routes 10:00/15:00/20:00 KSA to SCHEDULED_BRIEF once per slot and all other hours to WATCHDOG_SILENT", () => {
+    const tmpDir = mkdtempSync(join(tmpdir(), "marsad-sched-"));
+    try {
+      // 07:00 UTC = 10:00 ص KSA
+      const morningUtc = new Date("2026-12-20T07:00:00Z").getTime();
+      const d1 = resolveExecutionDecision({ cliMode: "auto", nowMs: morningUtc, archiveDir: tmpDir });
+      assert.equal(d1.mode, EXECUTION_MODES.SCHEDULED_BRIEF);
+      assert.equal(d1.slot.slotKey, "2026-12-20_H10");
+
+      // Record slot execution -> second trigger in same hour falls back to WATCHDOG_SILENT
+      recordScheduledSlotRun(d1.slot.slotKey, { nowMs: morningUtc, archiveDir: tmpDir });
+      const d1Repeat = resolveExecutionDecision({ cliMode: "auto", nowMs: morningUtc + 600000, archiveDir: tmpDir });
+      assert.equal(d1Repeat.mode, EXECUTION_MODES.WATCHDOG_SILENT);
+
+      // 09:00 UTC = 12:00 م KSA (non-scheduled hour)
+      const quietUtc = new Date("2026-12-20T09:00:00Z").getTime();
+      const dQuiet = resolveExecutionDecision({ cliMode: "auto", nowMs: quietUtc, archiveDir: tmpDir });
+      assert.equal(dQuiet.mode, EXECUTION_MODES.WATCHDOG_SILENT);
+
+      // 17:00 UTC = 08:00 م KSA
+      const eveningUtc = new Date("2026-12-20T17:00:00Z").getTime();
+      const slotEve = getScheduledSlotMeta(eveningUtc);
+      assert.equal(slotEve.slotKey, "2026-12-20_H20");
+      assert.ok(slotEve.labelAr.includes("المساء"));
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("triggers FLASH_CRISIS only on corroborated critical kinetic/chokepoint shocks and enforces 6h cooldown", () => {
+    const tmpDir = mkdtempSync(join(tmpdir(), "marsad-flash-"));
+    const nowMs = new Date("2026-12-20T09:00:00Z").getTime();
+    try {
+      // Single-source uncorroborated alert must NOT trigger flash
+      const singleRes = detectFlashCrisis(
+        [
+          {
+            fingerprint: "fp-single",
+            isNewSinceLastRun: true,
+            corroborationCount: 1,
+            sourceTier: "T1",
+            lead: { title: "Missile strike hits tanker in Strait of Hormuz", snippet: "" },
+            sources: [{ source_id: "bbc", sourceTier: "T1" }]
+          }
+        ],
+        { nowMs, archiveDir: tmpDir }
+      );
+      assert.equal(singleRes.triggered, false);
+
+      // Corroborated 2-source (T1+T2) Hormuz tanker strike MUST trigger flash
+      const crisisCluster = {
+        fingerprint: "fp-hormuz-crisis",
+        isNewSinceLastRun: true,
+        corroborationCount: 2,
+        sourceTier: "T1",
+        lead: { title: "Missile strike hits oil tanker in Strait of Hormuz", snippet: "Shipping halted" },
+        sources: [
+          { source_id: "bbc", sourceTier: "T1" },
+          { source_id: "aj", sourceTier: "T2" }
+        ]
+      };
+      const hit = detectFlashCrisis([crisisCluster], { nowMs, archiveDir: tmpDir });
+      assert.equal(hit.triggered, true);
+      assert.equal(hit.triggeredClusters.length, 1);
+
+      // Recording alert enforces 6h dedupe cooldown
+      recordAlertedFlashes(hit.triggeredClusters, { nowMs, archiveDir: tmpDir });
+      const repeatHit = detectFlashCrisis([crisisCluster], { nowMs: nowMs + 2 * 3600 * 1000, archiveDir: tmpDir });
+      assert.equal(repeatHit.triggered, false);
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("v3.5 Anchored Anti-Whipsaw Scoring, Carry-Forward Anti-Fallback, Self-Calibration & 6-Tab Excel", () => {
+  it("clamps tension deltas strictly and carries forward prior score (never drops to 70) on Pass 2 failure", async () => {
+    const schedUp = computeAnchoredTension({ prevScore: 82, proposedDelta: 20, runMode: EXECUTION_MODES.SCHEDULED_BRIEF });
+    assert.equal(schedUp.score, 88);
+    assert.equal(schedUp.delta, 6);
+
+    const schedDown = computeAnchoredTension({ prevScore: 82, proposedDelta: -18, runMode: EXECUTION_MODES.SCHEDULED_BRIEF });
+    assert.equal(schedDown.score, 76);
+    assert.equal(schedDown.delta, -6);
+
+    const flashUp = computeAnchoredTension({ prevScore: 82, proposedDelta: 15, runMode: EXECUTION_MODES.FLASH_CRISIS });
+    assert.equal(flashUp.score, 94);
+    assert.equal(flashUp.delta, 12);
+
+    // Carry-forward anti-fallback when Pass 2 fails (HTTP 500)
+    const cfRes = await runDeepBrief(
+      [createVerifiedEvent({ title_ar: "حدث", sourceUrl: "https://ex.com/1", severity: 4 })],
+      {
+        apiKey: "fake-key",
+        cumulativeMemory: {
+          runs: [{ runId: "r1", timestampUtc: "2026-12-20T06:00:00Z", globalTension: 85, gulfTension: 91 }],
+          baseline7dGlobal: 83,
+          baseline7dGulf: 90
+        },
+        paceMs: 0,
+        backoffMs: [0],
+        fetchImpl: async () => ({ ok: false, status: 500, text: async () => "server error" })
+      }
+    );
+    assert.equal(cfRes.scoreStatus, "carried_forward");
+    assert.equal(cfRes.global_tension, 85, "Must carry forward prior 85 instead of dropping to 70");
+    assert.equal(cfRes.gulf_tension, 91);
+
+    // Overdue forecast detection & vague forecast rejection
+    assert.equal(
+      isOverdueForecast({ status: "PENDING", createdAtUtc: "2026-12-10T00:00:00Z", horizonHours: 48 }, new Date("2026-12-20T00:00:00Z").getTime()),
+      true
+    );
+    assert.equal(isVagueFillerForecast("تستمر الأسواق في تسعير المخاطر في سنغافورة وبروكسل", ""), true);
+  });
+
+  it("persists calibration-memory.json, runs v3.5 archive migration, and builds 6-tab Excel with Tab 6", async () => {
+    const tmpArchive = mkdtempSync(join(tmpdir(), "marsad-v35-cal-"));
+    try {
+      const cal = updateCalibrationMemory(
+        [
+          createCalibrationLesson({
+            forecastId: "fc-99",
+            outcome: "PARTIAL",
+            biasPattern: "تضخيم التصعيد",
+            ruleForFutureRuns: "ربط التوقعات بعتبة فعل مزدوج المصدر."
+          })
+        ],
+        { archiveDir: tmpArchive, forecastAccuracyPct: 75 }
+      );
+      assert.equal(cal.lessons.length, 1);
+      const reloaded = loadCalibrationMemory(tmpArchive);
+      assert.equal(reloaded.lessons.length, 1);
+      assert.equal(reloaded.forecastAccuracyPct, 75);
+
+      // Verify manifest includes calibration-memory.json and NOT redundant marsad-latest-data.xlsx
+      const manifestNames = buildDriveSyncManifest().map((m) => m.name);
+      assert.ok(manifestNames.includes("calibration-memory.json"));
+      assert.ok(manifestNames.includes("marsad-cumulative-intel.xlsx"));
+      assert.ok(!manifestNames.includes("marsad-latest-data.xlsx"));
+
+      // Verify 6-tab Excel generation includes 06_دروس_المعايرة_الذاتية
+      const xlsxPath = join(tmpArchive, "marsad-cumulative-intel.xlsx");
+      await generateExcelWorkbook(
+        {
+          meta: { updated_at: "2026-12-20T07:00:00Z", run_mode: EXECUTION_MODES.SCHEDULED_BRIEF },
+          global_tension: 82,
+          gulf_tension: 90,
+          tension_delta: 0,
+          bluf: { ar: "خلاصة حاكمة واقعية.", en: "Realist BLUF." },
+          overall_synthesis: { ar: "توليفة تنفيذية.", en: "Executive synthesis." },
+          events: []
+        },
+        xlsxPath,
+        {
+          runsHistory: [createRunSnapshot({ globalTension: 82, gulfTension: 90, ma7Global: 81, ma7Gulf: 91 })],
+          eventsLedger: [],
+          forecastsLedger: [],
+          memory: { baseline7dGlobal: 81, baseline7dGulf: 91 },
+          calibrationMemory: reloaded
+        }
+      );
+      assert.equal(existsSync(xlsxPath), true);
+
+      // Verify migration runs idempotently on clean archive
+      const mig = migrateV35Archive({ archiveDir: tmpArchive });
+      assert.equal(typeof mig.duplicateEventsRemoved, "number");
+      assert.equal(loadKnownCanonicalUrlHashes(tmpArchive).size, 0);
+    } finally {
+      rmSync(tmpArchive, { recursive: true, force: true });
+    }
+  });
+});
+

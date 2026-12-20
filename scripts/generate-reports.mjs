@@ -6,6 +6,7 @@ import {
   ARCHIVE_DIR,
   BRIEF_PDF_PATH,
   CUMULATIVE_XLSX_PATH,
+  EXECUTION_MODES,
   LATEST_JSON_PATH,
   LEGACY_XLSX_PATH,
   LIVE_SITE_URL,
@@ -15,11 +16,13 @@ import {
   formatKsaDateTime,
   formatKsaShortTime,
   formatKsaSortable,
+  getScheduledSlotMeta,
   normalizeSourceTier
 } from "./schema.mjs";
 import {
   deriveGulfTension,
   inferSourceTierFromEvent,
+  loadCalibrationMemory,
   loadCumulativeMemory,
   parseKsaSortableToMs,
   readEventsLedger,
@@ -44,7 +47,8 @@ const FORECAST_STATUS_AR = Object.freeze({
   VERIFIED: "متحقق ✅",
   PARTIAL: "متحقق جزئياً 🟡",
   REFUTED: "غير متحقق ❌",
-  PENDING: "قيد المتابعة ⏳"
+  PENDING: "قيد المتابعة ⏳",
+  EXPIRED_UNGRADED: "منتهي (غير مقيم) ⌛"
 });
 
 export function safeExcelValue(val) {
@@ -86,11 +90,22 @@ function tierRank(ev) {
 }
 
 /**
- * Deterministic hotspot ranking matching scripts/notify-report.mjs 1:1
- * so pin numbers 1..5 on marsad-map.png match Telegram captions identically.
+ * Deterministic geo-validated hotspot ranking matching scripts/notify-report.mjs 1:1
+ * so pin numbers 1..5 on marsad-map.png match Telegram captions identically and
+ * exclude any event flagged excludeFromMap by GeoGuard.
  */
 export function selectTopHotspots(events = [], limit = 5) {
-  return [...(events || [])]
+  const mappable = [...(events || [])].filter(
+    (e) =>
+      e &&
+      !e.excludeFromMap &&
+      e.geoValidated !== false &&
+      Number.isFinite(Number(e.lat)) &&
+      Number.isFinite(Number(e.lng)) &&
+      !(Number(e.lat) === 0 && Number(e.lng) === 0)
+  );
+  const pool = mappable.length > 0 ? mappable : [...(events || [])].filter((e) => e && !e.excludeFromMap);
+  return pool
     .sort((a, b) => {
       const sevDiff = (Number(b.severity) || 0) - (Number(a.severity) || 0);
       if (sevDiff !== 0) return sevDiff;
@@ -285,13 +300,13 @@ export function buildMapHtml(data, { memory = null } = {}) {
     </g>`;
   }).join("\n");
 
-  const events = Array.isArray(data.events) ? data.events : [];
+  const events = (Array.isArray(data.events) ? data.events : []).filter((e) => e && !e.excludeFromMap);
   const topHotspots = selectTopHotspots(events, 5);
   const topIds = new Set(topHotspots.map((e) => e.id || e.eventId || e.fingerprint));
 
-  // Subtle dots for remaining active events
+  // Subtle dots for remaining active geo-validated events
   const backgroundMarkers = events
-    .filter((e) => !topIds.has(e.id || e.eventId || e.fingerprint))
+    .filter((e) => !topIds.has(e.id || e.eventId || e.fingerprint) && e.geoValidated !== false)
     .map((e) => {
       const [x, y] = projectPoint(Number(e.lat) || 0, Number(e.lng) || 0, mapX, mapY, mapW, mapH);
       const sev = Number(e.severity) || 2;
@@ -327,11 +342,26 @@ export function buildMapHtml(data, { memory = null } = {}) {
 
   const globalTension = Math.round(Number(data.global_tension ?? data.tension_index ?? 50));
   const gulfTension = deriveGulfTension(data);
+  const ma7Global = Math.round(
+    Number(data.ma7_global ?? data.run_snapshot?.ma7Global ?? memory?.ma7Global ?? memory?.baseline7dGlobal ?? globalTension)
+  );
+  const ma7Gulf = Math.round(
+    Number(data.ma7_gulf ?? data.run_snapshot?.ma7Gulf ?? memory?.ma7Gulf ?? memory?.baseline7dGulf ?? gulfTension)
+  );
   const deltaInfo = formatDeltaBadge(data.tension_delta ?? 0);
+  const gulfDeltaInfo = formatDeltaBadge(data.gulf_tension_delta ?? 0);
   const globalPal = tensionPalette(globalTension);
   const gulfPal = tensionPalette(gulfTension);
-  const ksaStamp = formatKsaDateTime(data.meta?.updated_at || new Date().toISOString());
-  const baseline7d = memory?.baseline7dGlobal ? `متوسط 7 أيام: ${memory.baseline7dGlobal}` : "";
+  const updatedIso = data.meta?.updated_at || new Date().toISOString();
+  const ksaStamp = formatKsaDateTime(updatedIso);
+
+  const runMode = data.meta?.run_mode || data.run_snapshot?.runMode || EXECUTION_MODES.SCHEDULED_BRIEF;
+  const slotMeta = getScheduledSlotMeta(updatedIso);
+  const isFlash = runMode === EXECUTION_MODES.FLASH_CRISIS;
+  const modeBadgeLabel = isFlash ? "🚨 تنبيه طارئ" : `🧭 ${slotMeta.labelAr}`;
+  const modeBadgeStyle = isFlash
+    ? "color:#fecaca; background:rgba(220,38,38,0.28); border:1px solid rgba(248,113,113,0.65);"
+    : "color:#a5f3fc; background:rgba(6,182,212,0.16); border:1px solid rgba(34,211,238,0.45);";
 
   const sidebarCards = topHotspots
     .map((e, i) => {
@@ -395,6 +425,12 @@ export function buildMapHtml(data, { memory = null } = {}) {
       background: rgba(34, 211, 238, 0.14); padding: 3px 9px; border-radius: 999px;
       border: 1px solid rgba(34, 211, 238, 0.38);
     }
+    .map-mode-pill {
+      position: absolute; top: 32px; right: 620px; z-index: 4;
+      padding: 9px 16px; border-radius: 12px;
+      font-size: 15.5px; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    }
     .map-focus-tag {
       position: absolute; bottom: 86px; left: 36px; z-index: 4;
       padding: 8px 16px; border-radius: 10px;
@@ -419,7 +455,7 @@ export function buildMapHtml(data, { memory = null } = {}) {
       margin-bottom: 10px; padding-bottom: 8px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.22);
     }
-    .legend-title { font-size: 19px; font-weight: 700; color: #f8fafc; white-space: nowrap; }
+    .legend-title { font-size: 18.5px; font-weight: 700; color: #f8fafc; white-space: nowrap; }
     .ksa-stamp {
       font-size: 13.5px; font-weight: 700; color: #38bdf8;
       background: rgba(56, 189, 248, 0.13); border: 1px solid rgba(56, 189, 248, 0.38);
@@ -437,10 +473,10 @@ export function buildMapHtml(data, { memory = null } = {}) {
     .kpi-num { font-size: 36px; font-weight: 800; line-height: 1; }
     .kpi-denom { font-size: 16px; font-weight: 600; color: #94a3b8; }
     .delta-pill {
-      font-size: 16px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      font-size: 15px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
       border: 1.5px solid; white-space: nowrap; direction: ltr; unicode-bidi: isolate;
     }
-    .kpi-sub { font-size: 13px; color: #94a3b8; font-weight: 600; }
+    .kpi-sub { font-size: 13.5px; color: #cbd5e1; font-weight: 600; }
 
     .cards-wrap {
       flex: 1; display: flex; flex-direction: column; gap: 10px;
@@ -500,11 +536,13 @@ export function buildMapHtml(data, { memory = null } = {}) {
   <div class="map-brand">
     <span class="brand-dot"></span>
     <span class="brand-title mono">MARSAD INTEL</span>
-    <span class="brand-ver mono">v3.0</span>
+    <span class="brand-ver mono">v3.5</span>
   </div>
 
+  <div class="map-mode-pill" style="${modeBadgeStyle}">${escapeHtml(modeBadgeLabel)}</div>
+
   <div class="map-focus-tag">
-    نطاق التركيز الاستراتيجي: الخليج العربي • هرمز • البحر الأحمر • ${events.length} حدثاً موثقاً
+    مكتب الواقعية الاستراتيجية: الخليج • هرمز • البحر الأحمر • ${events.length} حدثاً موثقاً
   </div>
 
   <svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
@@ -543,33 +581,33 @@ export function buildMapHtml(data, { memory = null } = {}) {
   <aside class="right-rail">
     <section class="legend-box">
       <div class="legend-head">
-        <div class="legend-title">مرصد — الموقف التكتيكي</div>
+        <div class="legend-title">مرصد — المكتب الاستراتيجي</div>
         <div class="ksa-stamp">${escapeHtml(ksaStamp)}</div>
       </div>
       <div class="kpi-grid">
+        <div class="kpi-tile" style="background:${gulfPal.glow}; border:1.5px solid ${gulfPal.border};">
+          <span class="kpi-lbl">مؤشر الخليج والمنطقة</span>
+          <div class="kpi-row">
+            <div><span class="kpi-num mono" style="color:${gulfPal.color};">${gulfTension}</span><span class="kpi-denom mono">/100</span></div>
+            <span class="delta-pill mono" style="color:${gulfDeltaInfo.color}; background:${gulfDeltaInfo.bg}; border-color:${gulfDeltaInfo.border};">${escapeHtml(gulfDeltaInfo.text)}</span>
+          </div>
+          <span class="kpi-sub">متوسط 7 أيام: <strong class="mono" style="color:#ffffff;">${ma7Gulf}</strong> • هرمز وباب المندب</span>
+        </div>
         <div class="kpi-tile" style="background:${globalPal.glow}; border:1.5px solid ${globalPal.border};">
           <span class="kpi-lbl">مؤشر التوتر العالمي</span>
           <div class="kpi-row">
             <div><span class="kpi-num mono" style="color:${globalPal.color};">${globalTension}</span><span class="kpi-denom mono">/100</span></div>
             <span class="delta-pill mono" style="color:${deltaInfo.color}; background:${deltaInfo.bg}; border-color:${deltaInfo.border};">${escapeHtml(deltaInfo.text)}</span>
           </div>
-          <span class="kpi-sub">${escapeHtml(data.tension_level_ar || "مرتفع")}${baseline7d ? ` • ${escapeHtml(baseline7d)}` : ""}</span>
-        </div>
-        <div class="kpi-tile" style="background:${gulfPal.glow}; border:1.5px solid ${gulfPal.border};">
-          <span class="kpi-lbl">مؤشر توتر الخليج والمنطقة</span>
-          <div class="kpi-row">
-            <div><span class="kpi-num mono" style="color:${gulfPal.color};">${gulfTension}</span><span class="kpi-denom mono">/100</span></div>
-            <span class="badge mono" style="color:${gulfPal.color}; background:rgba(7,13,25,0.65); border-color:${gulfPal.border};">GULF</span>
-          </div>
-          <span class="kpi-sub">هرمز • باب المندب • الطاقة والشحن</span>
+          <span class="kpi-sub">متوسط 7 أيام: <strong class="mono" style="color:#ffffff;">${ma7Global}</strong> • ${escapeHtml(data.tension_level_ar || "مرتفع")}</span>
         </div>
       </div>
     </section>
 
     <section class="cards-wrap">
       <div class="cards-header">
-        <span>أبرز 5 بؤر ساخنة مرقمة على الخريطة</span>
-        <span class="cards-count mono">TOP 5 / ${events.length}</span>
+        <span>أبرز ${topHotspots.length} بؤر استراتيجية مدققة جغرافياً</span>
+        <span class="cards-count mono">GEO-VERIFIED ${topHotspots.length} / ${events.length}</span>
       </div>
       ${sidebarCards}
     </section>
@@ -843,21 +881,21 @@ function styleLinkCell(cell) {
 }
 
 /**
- * Generates the 5-tab Arabic RTL Cumulative Intelligence Workbook (marsad-cumulative-intel.xlsx).
+ * Generates the 6-tab Arabic RTL Cumulative Intelligence Workbook (marsad-cumulative-intel.xlsx).
  */
 export async function generateExcelWorkbook(
   data,
   outPath,
-  { runsHistory = [], eventsLedger = [], forecastsLedger = [], memory = null } = {}
+  { runsHistory = [], eventsLedger = [], forecastsLedger = [], memory = null, calibrationMemory = null } = {}
 ) {
   const ExcelJS = resolveExternalModule(["exceljs"]);
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Marsad Intel v3.0 (مرصد)";
+  workbook.creator = "Marsad Intel v3.5 (مرصد)";
   workbook.created = new Date(data.meta?.updated_at || Date.now());
   workbook.modified = new Date();
 
   // =========================================================================
-  // Sheet 1: 01_ملخص_الجلسات_التراكمي (Longitudinal Runs History)
+  // Sheet 1: 01_ملخص_الجلسات_التراكمي (Longitudinal Runs History + MA7)
   // =========================================================================
   const s1 = workbook.addWorksheet("01_ملخص_الجلسات_التراكمي", {
     views: [{ rightToLeft: true, state: "frozen", ySplit: 1 }]
@@ -866,8 +904,12 @@ export async function generateExcelWorkbook(
     { header: "معرف الجلسة", key: "run_id", width: 20 },
     { header: "التوقيت (الرياض)", key: "timestamp_ksa", width: 22 },
     { header: "التوقيت (UTC)", key: "timestamp_utc", width: 22 },
-    { header: "التوتر العالمي", key: "global_tension", width: 15 },
+    { header: "نمط التشغيل", key: "run_mode", width: 18 },
+    { header: "حالة المؤشر", key: "score_status", width: 16 },
+    { header: "التوتر العالمي", key: "global_tension", width: 14 },
     { header: "توتر الخليج", key: "gulf_tension", width: 14 },
+    { header: "متوسط 7 أيام (عالمي)", key: "ma7_global", width: 18 },
+    { header: "متوسط 7 أيام (خليج)", key: "ma7_gulf", width: 18 },
     { header: "التغير (Δ)", key: "tension_delta", width: 12 },
     { header: "وضع المحرك", key: "api_tier_mode", width: 18 },
     { header: "النماذج المستخدمة", key: "models_used", width: 32 },
@@ -888,8 +930,12 @@ export async function generateExcelWorkbook(
       run_id: safeExcelValue(r.runId),
       timestamp_ksa: safeExcelValue(r.timestampKsaSortable || formatKsaSortable(r.timestampUtc)),
       timestamp_utc: safeExcelValue(r.timestampUtc),
+      run_mode: safeExcelValue(r.runMode || EXECUTION_MODES.SCHEDULED_BRIEF),
+      score_status: safeExcelValue(r.scoreStatus || "live_anchored"),
       global_tension: Number(r.globalTension) || 50,
       gulf_tension: Number(r.gulfTension) || 50,
+      ma7_global: Number(r.ma7Global ?? r.globalTension) || 50,
+      ma7_gulf: Number(r.ma7Gulf ?? r.gulfTension) || 50,
       tension_delta: Number(r.tensionDelta) || 0,
       api_tier_mode: safeExcelValue(r.apiTierMode || "free_gen4"),
       models_used: safeExcelValue((r.modelsUsed || []).join(" | ")),
@@ -913,7 +959,7 @@ export async function generateExcelWorkbook(
       color: { argb: dVal > 0 ? "FFB91C1C" : dVal < 0 ? "FF15803D" : "FF475569" }
     };
   }
-  s1.autoFilter = { from: "A1", to: "M1" };
+  s1.autoFilter = { from: "A1", to: "Q1" };
 
   // =========================================================================
   // Sheet 2: 02_سجل_الأحداث_الموثقة (Cumulative Verified Events Ledger)
@@ -1323,9 +1369,89 @@ export async function generateExcelWorkbook(
     });
   }
 
+  // BLUF & Signposts (v3.5)
+  if (data.bluf?.ar) {
+    s5.addRow({
+      section: "الخلاصة الحاكمة (BLUF)",
+      ar: safeExcelValue(data.bluf.ar),
+      en: safeExcelValue(data.bluf.en || ""),
+      meta: "BLUF"
+    });
+  }
+  for (const ds of data.core_dossiers || []) {
+    s5.addRow({
+      section: safeExcelValue(`ملف حاكم: ${ds.title_ar || ""}`),
+      ar: safeExcelValue(`الواقع مقابل الضجيج: ${ds.signal_vs_noise_ar || ""} | أثر الخليج: ${ds.incentives_and_gulf_impact_ar || ""}`),
+      en: safeExcelValue(ds.title_en || ""),
+      meta: safeExcelValue(ds.source_tier || "T2")
+    });
+  }
+  for (const sp of data.signposts_72h || []) {
+    s5.addRow({
+      section: "مؤشر مراقبة (72 ساعة)",
+      ar: safeExcelValue(sp.ar || sp),
+      en: safeExcelValue(sp.en || ""),
+      meta: "Signpost 72h"
+    });
+  }
+
   s5.eachRow((r, idx) => {
     if (idx > 1) r.alignment = { vertical: "top", horizontal: "right", wrapText: true };
   });
+
+  // =========================================================================
+  // Sheet 6: 06_دروس_المعايرة_الذاتية (v3.5 Self-Calibration Lessons)
+  // =========================================================================
+  const s6 = workbook.addWorksheet("06_دروس_المعايرة_الذاتية", {
+    views: [{ rightToLeft: true, state: "frozen", ySplit: 2 }]
+  });
+  s6.columns = [
+    { header: "معرف الدرس", key: "lesson_id", width: 22 },
+    { header: "تاريخ التسجيل (الرياض)", key: "created_at_ksa", width: 26 },
+    { header: "معرف التوقع المرتبط", key: "forecast_id", width: 22 },
+    { header: "نتيجة التوقع", key: "outcome", width: 18 },
+    { header: "نمط التحيز أو الدقة المرصود", key: "bias_pattern", width: 48 },
+    { header: "القاعدة الإلزامية للدورات القادمة", key: "rule_for_future_runs", width: 58 }
+  ];
+
+  const lessons = Array.isArray(calibrationMemory?.lessons)
+    ? calibrationMemory.lessons
+    : Array.isArray(data.calibration_lessons)
+      ? data.calibration_lessons
+      : [];
+
+  s6.mergeCells("A1:F1");
+  const calBanner = s6.getCell("A1");
+  calBanner.value = `سجل التعلم الذاتي والمعايرة المستمرة (v3.5) — دقة التوقعات التراكمية: ${accPct}%  |  عدد الدروس النشطة: ${lessons.length}  |  تُحقن أحدث 12 قاعدة تلقائياً في المرحلة الثانية والثالثة`;
+  calBanner.font = { name: "Arial", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
+  calBanner.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+  calBanner.alignment = { vertical: "middle", horizontal: "right" };
+  s6.getRow(1).height = 28;
+
+  const calHeader = s6.addRow({
+    lesson_id: "معرف الدرس",
+    created_at_ksa: "تاريخ التسجيل (الرياض)",
+    forecast_id: "معرف التوقع المرتبط",
+    outcome: "نتيجة التوقع",
+    bias_pattern: "نمط التحيز أو الدقة المرصود",
+    rule_for_future_runs: "القاعدة الإلزامية للدورات القادمة"
+  });
+  styleHeaderRow(calHeader);
+
+  const lessonsNewest = [...lessons].reverse();
+  for (const l of lessonsNewest) {
+    const row = s6.addRow({
+      lesson_id: safeExcelValue(l.lessonId || ""),
+      created_at_ksa: safeExcelValue(l.createdAtKsa || ""),
+      forecast_id: safeExcelValue(l.forecastId || "—"),
+      outcome: FORECAST_STATUS_AR[l.outcome] || l.outcome || "—",
+      bias_pattern: safeExcelValue(l.biasPattern || ""),
+      rule_for_future_runs: safeExcelValue(l.ruleForFutureRuns || "")
+    });
+    row.alignment = { vertical: "top", horizontal: "right", wrapText: true };
+    styleForecastStatusCell(row.getCell("outcome"), l.outcome);
+  }
+  s6.autoFilter = { from: "A2", to: "F2" };
 
   await workbook.xlsx.writeFile(outPath);
 }
@@ -1358,22 +1484,24 @@ export async function generateReports({
   const eventsLedger = readEventsLedger(archiveDir);
   const forecastsLedger = readForecastsLedger(archiveDir);
   const memory = loadCumulativeMemory(archiveDir);
+  const calibrationMemory = loadCalibrationMemory(archiveDir);
 
   const mapPngPath = join(reportsDir, "marsad-map.png");
   const briefPdfPath = join(reportsDir, "marsad-latest-brief.pdf");
   const cumulativeExcelPath = join(reportsDir, "marsad-cumulative-intel.xlsx");
   const legacyExcelPath = join(reportsDir, "marsad-latest-data.xlsx");
 
-  // 1. 5-Tab Cumulative Excel Workbook (.xlsx) + legacy mirror copy
+  // 1. 6-Tab Cumulative Excel Workbook (.xlsx) + local web mirror copy
   await generateExcelWorkbook(data, cumulativeExcelPath, {
     runsHistory,
     eventsLedger,
     forecastsLedger,
-    memory
+    memory,
+    calibrationMemory
   });
   copyFileSync(cumulativeExcelPath, legacyExcelPath);
   console.log(
-    `[Marsad Reports] Generated 5-tab Cumulative Excel -> ${cumulativeExcelPath} (mirrored to ${legacyExcelPath})`
+    `[Marsad Reports] Generated 6-tab Cumulative Excel -> ${cumulativeExcelPath} (${calibrationMemory.lessons.length} calibration lessons)`
   );
 
   // 2. High-readability Tactical Map PNG (1600x900) + optional secondary PDF via Playwright Chromium

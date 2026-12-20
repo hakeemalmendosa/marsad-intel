@@ -19,6 +19,7 @@ const state = {
   theme: "dark",
   data: null,
   runsHistory: [],
+  calibrationMemory: null,
   filteredEvents: [],
   selectedEventId: null,
   sidebarTab: "events",
@@ -41,6 +42,8 @@ const el = {
   html: document.documentElement,
   tensionBadge: document.getElementById("tensionBadge"),
   tensionBadgeText: document.getElementById("tensionBadgeText"),
+  runModeBadge: document.getElementById("runModeBadge"),
+  runModeBadgeText: document.getElementById("runModeBadgeText"),
   liveAgeText: document.getElementById("liveAgeText"),
   liveAgeBadge: document.getElementById("liveAgeBadge"),
   modelBadge: document.getElementById("modelBadge"),
@@ -100,6 +103,7 @@ const el = {
   whatChangedCard: document.getElementById("whatChangedCard"),
   fourLensesGrid: document.getElementById("fourLensesGrid"),
   calibrationCard: document.getElementById("calibrationCard"),
+  calibrationLessonsWrap: document.getElementById("calibrationLessonsWrap"),
   macroMatrixGrid: document.getElementById("macroMatrixGrid"),
   modalConnectionsGrid: document.getElementById("modalConnectionsGrid"),
   healthModal: document.getElementById("healthModal"),
@@ -296,9 +300,15 @@ function renderHeaderTelemetry() {
   const t = DICT[state.lang];
   const { meta, telemetry } = state.data;
 
-  // Global + Gulf Tension Pill
+  // Global + Gulf Tension Pill with MA7 tooltip
   const globalTension = getGlobalTensionValue(state.data);
   const gulfTension = getGulfTensionValue(state.data);
+  const ma7Global = Math.round(
+    Number(state.data.ma7_global ?? state.data.cumulative_summary?.ma7Global ?? globalTension)
+  );
+  const ma7Gulf = Math.round(
+    Number(state.data.ma7_gulf ?? state.data.cumulative_summary?.ma7Gulf ?? gulfTension)
+  );
   const delta = Number(state.data.tension_delta) || 0;
   el.tensionBadgeText.textContent = t.tensionWithGulfLabel(globalTension, gulfTension, delta);
   el.tensionBadge.classList.remove("tension-critical", "tension-high", "tension-normal");
@@ -307,8 +317,20 @@ function renderHeaderTelemetry() {
     peak >= 80 ? "tension-critical" : peak >= 65 ? "tension-high" : "tension-normal"
   );
   el.tensionBadge.title = state.lang === "ar"
-    ? (state.data.tension_level_ar || "")
-    : (state.data.tension_level_en || "");
+    ? `${state.data.tension_level_ar || ""} • متوسط 7 أيام: العالمي ${ma7Global} | الخليج ${ma7Gulf}`
+    : `${state.data.tension_level_en || ""} • 7d MA: Global ${ma7Global} | Gulf ${ma7Gulf}`;
+
+  // v3.5 Run Mode Badge
+  if (el.runModeBadge && el.runModeBadgeText) {
+    const runMode = meta?.run_mode || state.data.run_snapshot?.runMode || "SCHEDULED_BRIEF";
+    const isFlash = runMode === "FLASH_CRISIS";
+    const slotLabelAr = meta?.slot_label_ar || "قراءة استراتيجية";
+    el.runModeBadgeText.textContent = isFlash
+      ? (state.lang === "ar" ? "🚨 طارئ" : "🚨 FLASH")
+      : (state.lang === "ar" ? `🧭 ${slotLabelAr}` : "🧭 SCHEDULED");
+    el.runModeBadge.classList.toggle("run-mode-flash", isFlash);
+    el.runModeBadge.title = `${runMode} • MA7 ${ma7Gulf}/${ma7Global}`;
+  }
 
   const ksaShort = formatKsaClientShort(meta.updated_at, state.lang);
   el.liveAgeText.textContent = `${formatRelativeAge(meta.updated_at, state.lang)} • ${ksaShort}`;
@@ -364,11 +386,11 @@ function renderCumulativeTrend() {
   const avgSource = sevenDayRows.length ? sevenDayRows : recent;
 
   const avgGlobal = Math.round(
-    Number(state.data?.cumulative?.baseline7dGlobal) ||
+    Number(state.data?.ma7_global ?? state.data?.cumulative_summary?.ma7Global ?? state.data?.cumulative?.baseline7dGlobal) ||
       avgSource.reduce((acc, r) => acc + r.globalTension, 0) / Math.max(1, avgSource.length)
   );
   const avgGulf = Math.round(
-    Number(state.data?.cumulative?.baseline7dGulf) ||
+    Number(state.data?.ma7_gulf ?? state.data?.cumulative_summary?.ma7Gulf ?? state.data?.cumulative?.baseline7dGulf) ||
       avgSource.reduce((acc, r) => acc + r.gulfTension, 0) / Math.max(1, avgSource.length)
   );
 
@@ -548,7 +570,8 @@ function renderThinkTanks() {
 
 function renderMap() {
   if (!mapEngine || !state.data) return;
-  mapEngine.renderEvents(state.filteredEvents, state.lang);
+  const mappable = state.filteredEvents.filter((ev) => !ev.excludeFromMap && ev.geoValidated !== false);
+  mapEngine.renderEvents(mappable, state.lang);
   mapEngine.renderChokepoints(state.data.chokepoints || [], state.lang);
   const connections = state.data.connections || [];
   el.linksCount.textContent = String(connections.length);
@@ -799,6 +822,31 @@ function renderBriefModal() {
     <p class="cal-summary">${escapeHtml(calSummary || "")}</p>
     ${hyps ? `<div class="hyp-heading">${escapeHtml(t.hypothesesTitle)}</div><div class="hyp-list">${hyps}</div>` : ""}
   `;
+
+  if (el.calibrationLessonsWrap) {
+    const lessons = (
+      Array.isArray(state.calibrationMemory?.lessons) && state.calibrationMemory.lessons.length
+        ? state.calibrationMemory.lessons
+        : Array.isArray(state.data.calibration_lessons)
+          ? state.data.calibration_lessons
+          : []
+    ).slice(-6).reverse();
+
+    if (lessons.length) {
+      const heading = state.lang === "ar" ? "دروس المعايرة الذاتية النشطة" : "Active Self-Calibration Lessons";
+      el.calibrationLessonsWrap.innerHTML = `
+        <div class="cal-lessons-title">◈ ${escapeHtml(heading)} (${lessons.length})</div>
+        ${lessons.map((l) => `
+          <div class="cal-lesson-item">
+            <div class="cal-lesson-rule">${escapeHtml(l.ruleForFutureRuns || "")}</div>
+            <div class="cal-lesson-meta">${escapeHtml(l.biasPattern || "")}${l.createdAtKsa ? ` • ${escapeHtml(l.createdAtKsa)}` : ""}</div>
+          </div>
+        `).join("")}
+      `;
+    } else {
+      el.calibrationLessonsWrap.innerHTML = "";
+    }
+  }
 
   // 4. Macro Matrix
   el.macroMatrixGrid.innerHTML = (macro_matrix || [])
@@ -1142,9 +1190,10 @@ async function init() {
   applyTheme();
 
   try {
-    const [latestRes, historyRes] = await Promise.allSettled([
+    const [latestRes, historyRes, calRes] = await Promise.allSettled([
       fetch("./data/latest.json", { cache: "no-cache" }),
-      fetch("./data/archive/runs_history.csv", { cache: "no-cache" })
+      fetch("./data/archive/runs_history.csv", { cache: "no-cache" }),
+      fetch("./data/archive/calibration-memory.json", { cache: "no-cache" })
     ]);
 
     if (latestRes.status !== "fulfilled" || !latestRes.value.ok) {
@@ -1156,6 +1205,10 @@ async function init() {
     if (historyRes.status === "fulfilled" && historyRes.value.ok) {
       const csvText = await historyRes.value.text();
       state.runsHistory = parseRunsHistoryCsv(csvText);
+    }
+
+    if (calRes.status === "fulfilled" && calRes.value.ok) {
+      state.calibrationMemory = await calRes.value.json().catch(() => null);
     }
 
     applyLanguage();

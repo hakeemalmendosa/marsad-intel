@@ -12,6 +12,9 @@ export const REPORTS_DIR = join(SITE_DIR, "reports");
 export const LATEST_JSON_PATH = join(SITE_DATA_DIR, "latest.json");
 export const LEGACY_MEMORY_JSON_PATH = join(SITE_DATA_DIR, "memory.json");
 export const CUMULATIVE_MEMORY_PATH = join(ARCHIVE_DIR, "cumulative-memory.json");
+export const CALIBRATION_MEMORY_PATH = join(ARCHIVE_DIR, "calibration-memory.json");
+export const SCHEDULE_STATE_PATH = join(ARCHIVE_DIR, "schedule-state.json");
+export const ALERTED_FLASHES_PATH = join(ARCHIVE_DIR, "alerted-flashes.json");
 export const RUNS_HISTORY_CSV_PATH = join(ARCHIVE_DIR, "runs_history.csv");
 export const EVENTS_LEDGER_CSV_PATH = join(ARCHIVE_DIR, "events_ledger.csv");
 export const FORECASTS_LEDGER_CSV_PATH = join(ARCHIVE_DIR, "forecasts_ledger.csv");
@@ -70,7 +73,27 @@ export function assertAllowedGemini4Model(modelId) {
 }
 
 export const SOURCE_TIERS = Object.freeze(["T1", "T2", "T3"]);
-export const FORECAST_STATUSES = Object.freeze(["PENDING", "VERIFIED", "PARTIAL", "REFUTED"]);
+export const FORECAST_STATUSES = Object.freeze([
+  "PENDING",
+  "VERIFIED",
+  "PARTIAL",
+  "REFUTED",
+  "EXPIRED_UNGRADED"
+]);
+
+/**
+ * v3.5 Execution Modes:
+ * - SCHEDULED_BRIEF: 3 daily KSA strategic briefings (10:00 ص, 03:00 م, 08:00 م = 07:00, 12:00, 17:00 UTC)
+ * - WATCHDOG_SILENT: Hourly RSS/GDELT scan with 0 AI calls when no critical flash event triggers
+ * - FLASH_CRISIS: Promoted immediately when watchdog confirms a critical Gulf/energy/military event
+ */
+export const EXECUTION_MODES = Object.freeze({
+  SCHEDULED_BRIEF: "SCHEDULED_BRIEF",
+  WATCHDOG_SILENT: "WATCHDOG_SILENT",
+  FLASH_CRISIS: "FLASH_CRISIS"
+});
+
+export const SCHEDULED_KSA_HOURS = Object.freeze([10, 15, 20]);
 
 const RIYADH_PARTS_FMT = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Riyadh",
@@ -82,7 +105,7 @@ const RIYADH_PARTS_FMT = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23"
 });
 
-function getRiyadhParts(isoOrDate) {
+export function getRiyadhParts(isoOrDate) {
   const dt = new Date(isoOrDate || Date.now());
   if (!Number.isFinite(dt.getTime())) return null;
   const parts = {};
@@ -97,6 +120,47 @@ function getRiyadhParts(isoOrDate) {
     h24,
     hh24: String(h24).padStart(2, "0"),
     min: parts.minute
+  };
+}
+
+/**
+ * Determine KSA briefing slot metadata for a given UTC/Date timestamp.
+ * 07:00 UTC -> 10:00 ص (H10), 12:00 UTC -> 03:00 م (H15), 17:00 UTC -> 08:00 م (H20).
+ */
+export function getScheduledSlotMeta(isoOrDate = new Date()) {
+  const p = getRiyadhParts(isoOrDate);
+  if (!p) {
+    return {
+      ksaDate: "",
+      ksaHour: 0,
+      slotKey: null,
+      isScheduledHour: false,
+      labelAr: "قراءة استراتيجية",
+      labelEn: "Strategic Briefing"
+    };
+  }
+  const ksaDate = `${p.y}-${p.m}-${p.d}`;
+  const h = p.h24;
+  const isScheduledHour = SCHEDULED_KSA_HOURS.includes(h);
+  let labelAr = "قراءة استراتيجية";
+  let labelEn = "Strategic Briefing";
+  if (h === 10 || (h >= 6 && h < 13)) {
+    labelAr = "قراءة الصباح الاستراتيجية";
+    labelEn = "Morning Strategic Brief";
+  } else if (h === 15 || (h >= 13 && h < 18)) {
+    labelAr = "قراءة العصر الاستراتيجية";
+    labelEn = "Afternoon Strategic Brief";
+  } else {
+    labelAr = "قراءة المساء الاستراتيجية";
+    labelEn = "Evening Strategic Brief";
+  }
+  return {
+    ksaDate,
+    ksaHour: h,
+    slotKey: isScheduledHour ? `${ksaDate}_H${String(h).padStart(2, "0")}` : null,
+    isScheduledHour,
+    labelAr,
+    labelEn
   };
 }
 
@@ -147,15 +211,91 @@ export function getFreshnessTag(ageMinutes) {
   return { code: "stale", ar: "أرشيفي", en: "Stale" };
 }
 
+const TRACKING_PARAM_EXACT = new Set([
+  "fbclid",
+  "gclid",
+  "dclid",
+  "msclkid",
+  "ref",
+  "ref_src",
+  "ref_url",
+  "ocid",
+  "mc_cid",
+  "mc_eid",
+  "igshid",
+  "taid",
+  "s",
+  "share",
+  "feature",
+  "src",
+  "source",
+  "cmpid",
+  "smid",
+  "partner",
+  "ns_mchannel",
+  "ns_campaign",
+  "ns_source",
+  "ns_linkname",
+  "at_medium",
+  "at_campaign",
+  "at_custom1",
+  "at_custom2",
+  "at_custom3",
+  "at_custom4"
+]);
+
 /**
- * Deterministic sha256 fingerprint across normalized title/location/date-bucket
- * so cumulative ledgers deduplicate cleanly across consecutive hourly runs.
+ * Canonicalize an article URL so tracking query parameters, trailing slashes,
+ * fragments, and www prefixes never create false-new duplicate fingerprints.
+ */
+export function canonicalizeUrl(rawUrl) {
+  const raw = String(rawUrl || "").trim();
+  if (!raw || !/^https?:\/\//i.test(raw)) return "";
+  try {
+    const parsed = new URL(raw);
+    const protocol = "https:";
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    const cleanPath = (parsed.pathname || "/")
+      .replace(/\/{2,}/g, "/")
+      .replace(/\/+$/, "") || "/";
+
+    const keptParams = [];
+    for (const [k, v] of parsed.searchParams.entries()) {
+      const lowerKey = k.toLowerCase();
+      if (lowerKey.startsWith("utm_") || TRACKING_PARAM_EXACT.has(lowerKey)) {
+        continue;
+      }
+      keptParams.push([k, v]);
+    }
+    keptParams.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+    const qs = keptParams.length
+      ? "?" + keptParams.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&")
+      : "";
+
+    return `${protocol}//${host}${cleanPath}${qs}`;
+  } catch {
+    return raw.split("#")[0].replace(/\/+$/, "").toLowerCase();
+  }
+}
+
+/**
+ * v3.5 Deterministic SHA-256 Event Fingerprint:
+ * - PRIMARY: Hashes the canonicalized original sourceUrl so translating/rewording
+ *   an Arabic headline across consecutive runs NEVER produces duplicate events.
+ * - FALLBACK (only if no valid HTTP(S) URL exists): Hashes normalized title + location + 48h bucket.
  */
 export function computeEventFingerprint({
+  sourceUrl = "",
+  url = "",
   title = "",
   locationId = "",
   publishedAtUtc = ""
 } = {}) {
+  const canon = canonicalizeUrl(sourceUrl || url);
+  if (canon) {
+    return createHash("sha256").update(`url:${canon}`).digest("hex").slice(0, 16);
+  }
+
   const normTitle = String(title)
     .toLowerCase()
     .replace(/[\u064B-\u065F\u0670]/g, "")
@@ -184,7 +324,7 @@ export function normalizeSourceTier(tier, fallback = "T2") {
 }
 
 /**
- * Shared VerifiedEvent contract (v3.0) with backward-compatible v2.x dashboard keys.
+ * Shared VerifiedEvent contract (v3.5) with canonical URL fingerprinting & GeoGuard status.
  */
 export function createVerifiedEvent(raw = {}, nowMs = Date.now()) {
   const publishedAtUtc = raw.publishedAtUtc || raw.published_at || new Date(nowMs).toISOString();
@@ -206,6 +346,7 @@ export function createVerifiedEvent(raw = {}, nowMs = Date.now()) {
     "T2"
   );
   const sourceUrl = String(raw.sourceUrl || primarySrc.url || "").trim();
+  const canonicalUrl = canonicalizeUrl(raw.canonicalUrl || sourceUrl);
   const sourceName = String(
     raw.sourceName || primarySrc.source_ar || primarySrc.source_en || "مصدر دولي"
   ).trim();
@@ -215,23 +356,29 @@ export function createVerifiedEvent(raw = {}, nowMs = Date.now()) {
   const summaryEn = String(raw.summary_en || raw.summary || "").trim();
   const locationId = String(raw.location_id || "global").trim();
   const fingerprint =
-    raw.fingerprint ||
-    computeEventFingerprint({
-      title: titleEn || titleAr,
-      locationId,
-      publishedAtUtc
-    });
+    canonicalUrl
+      ? computeEventFingerprint({ sourceUrl: canonicalUrl })
+      : raw.fingerprint ||
+        computeEventFingerprint({
+          sourceUrl,
+          title: titleEn || titleAr,
+          locationId,
+          publishedAtUtc
+        });
   const eventId = String(raw.eventId || raw.id || `evt-${fingerprint.slice(0, 8)}`);
 
   return {
-    // v3.0 canonical VerifiedEvent contract
+    // v3.5 canonical VerifiedEvent contract
     eventId,
     fingerprint,
+    canonicalUrl,
     title: titleAr || titleEn,
     summary: summaryAr || summaryEn,
     region: String(raw.region || "global"),
     lat: Number(raw.lat) || 0,
     lng: Number(raw.lng) || 0,
+    geoValidated: raw.geoValidated !== undefined ? Boolean(raw.geoValidated) : true,
+    excludeFromMap: Boolean(raw.excludeFromMap),
     sourceName,
     sourceTier,
     sourceUrl,
@@ -273,7 +420,7 @@ export function createVerifiedEvent(raw = {}, nowMs = Date.now()) {
 }
 
 /**
- * Shared RunSnapshot contract (v3.0) for longitudinal runs_history.csv & cumulative-memory.json.
+ * Shared RunSnapshot contract (v3.5) with MA7 moving averages, runMode, and scoreStatus.
  */
 export function createRunSnapshot(raw = {}) {
   const tsUtc = raw.timestampUtc || new Date().toISOString();
@@ -287,14 +434,27 @@ export function createRunSnapshot(raw = {}) {
     Math.min(100, Math.round(Number(raw.gulfTension ?? globalTension) || 50))
   );
   const tensionDelta = Math.round(Number(raw.tensionDelta) || 0);
+  const ma7Global = Math.max(
+    0,
+    Math.min(100, Math.round(Number(raw.ma7Global ?? globalTension) || globalTension))
+  );
+  const ma7Gulf = Math.max(
+    0,
+    Math.min(100, Math.round(Number(raw.ma7Gulf ?? gulfTension) || gulfTension))
+  );
 
   return {
     runId,
     timestampUtc: tsUtc,
     timestampKsa: tsKsa,
     timestampKsaSortable: raw.timestampKsaSortable || formatKsaSortable(tsUtc),
+    runMode: String(raw.runMode || EXECUTION_MODES.SCHEDULED_BRIEF),
+    slotKey: raw.slotKey || null,
+    scoreStatus: String(raw.scoreStatus || "live_anchored"),
     globalTension,
     gulfTension,
+    ma7Global,
+    ma7Gulf,
     tensionDelta,
     modelsUsed: Array.isArray(raw.modelsUsed) ? [...new Set(raw.modelsUsed.filter(Boolean))] : [],
     passModels: raw.passModels || { pass1: null, pass2: null, pass3: null },
@@ -311,7 +471,7 @@ export function createRunSnapshot(raw = {}) {
 }
 
 /**
- * Shared ForecastRecord contract (v3.0) for forecasts_ledger.csv & Pass-2 self-calibration.
+ * Shared ForecastRecord contract (v3.5) supporting falsificationCondition & EXPIRED_UNGRADED.
  */
 export function createForecastRecord(raw = {}) {
   const createdAtUtc = raw.createdAtUtc || new Date().toISOString();
@@ -325,12 +485,39 @@ export function createForecastRecord(raw = {}) {
     createdAtUtc,
     createdAtKsa: raw.createdAtKsa || formatKsaDateTime(createdAtUtc),
     horizonHours: Math.max(6, Math.min(336, Math.round(Number(raw.horizonHours) || 48))),
+    actor: String(raw.actor || "").trim(),
     claim,
     claim_en: String(raw.claim_en || raw.en || "").trim(),
+    falsificationCondition: String(raw.falsificationCondition || raw.falsification_condition || "").trim(),
     region: String(raw.region || "mena"),
     confidence: Math.max(0, Math.min(100, Math.round(Number(raw.confidence) || 70))),
     status,
     evidenceUrl: /^https?:\/\//i.test(raw.evidenceUrl || "") ? raw.evidenceUrl : "",
     gradedAtKsa: raw.gradedAtKsa || (status === "PENDING" ? "" : formatKsaDateTime(new Date()))
+  };
+}
+
+/**
+ * v3.5 CalibrationLesson contract stored in site/data/archive/calibration-memory.json.
+ */
+export function createCalibrationLesson(raw = {}) {
+  const createdAtUtc = raw.createdAtUtc || new Date().toISOString();
+  const forecastId = String(raw.forecastId || raw.forecast_id || "").trim();
+  const ruleForFutureRuns = String(raw.ruleForFutureRuns || raw.rule_for_future_runs || raw.rule || "").trim();
+  const hash = createHash("sha256")
+    .update(`${forecastId}|${ruleForFutureRuns || raw.biasPattern || ""}`)
+    .digest("hex")
+    .slice(0, 8);
+  const outcomeUp = String(raw.outcome || "PARTIAL").toUpperCase().trim();
+  const outcome = FORECAST_STATUSES.includes(outcomeUp) ? outcomeUp : "PARTIAL";
+
+  return {
+    lessonId: String(raw.lessonId || `lsn-${createdAtUtc.slice(0, 10).replace(/-/g, "")}-${hash}`),
+    createdAtUtc,
+    createdAtKsa: raw.createdAtKsa || formatKsaDateTime(createdAtUtc),
+    forecastId,
+    outcome,
+    biasPattern: String(raw.biasPattern || raw.bias_pattern || "تقدير عام يحتاج معايرة").trim(),
+    ruleForFutureRuns: ruleForFutureRuns || "تقييد التوقعات بمؤشرات قابلة للتحقق المباشر وربطها بمصدر موثق."
   };
 }

@@ -2,8 +2,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import {
   ARCHIVE_DIR,
+  CALIBRATION_MEMORY_PATH,
+  EXECUTION_MODES,
   FORECAST_STATUSES,
+  canonicalizeUrl,
   computeEventFingerprint,
+  createCalibrationLesson,
   createForecastRecord,
   createRunSnapshot,
   createVerifiedEvent,
@@ -18,8 +22,12 @@ export const RUNS_HISTORY_HEADERS = Object.freeze([
   "run_id",
   "timestamp_ksa",
   "timestamp_utc",
+  "run_mode",
+  "score_status",
   "global_tension",
   "gulf_tension",
+  "ma7_global",
+  "ma7_gulf",
   "tension_delta",
   "api_tier_mode",
   "models_used",
@@ -57,8 +65,10 @@ export const FORECASTS_LEDGER_HEADERS = Object.freeze([
   "region",
   "confidence",
   "status",
+  "actor",
   "claim",
   "claim_en",
+  "falsification_condition",
   "evidence_url",
   "graded_at_ksa"
 ]);
@@ -340,8 +350,27 @@ function getArchivePaths(archiveDir = ARCHIVE_DIR) {
     runsCsvPath: join(archiveDir, "runs_history.csv"),
     eventsCsvPath: join(archiveDir, "events_ledger.csv"),
     forecastsCsvPath: join(archiveDir, "forecasts_ledger.csv"),
-    memoryJsonPath: join(archiveDir, "cumulative-memory.json")
+    memoryJsonPath: join(archiveDir, "cumulative-memory.json"),
+    calibrationJsonPath: archiveDir === ARCHIVE_DIR
+      ? CALIBRATION_MEMORY_PATH
+      : join(archiveDir, "calibration-memory.json")
   };
+}
+
+export function isCorruptedFallbackRun(run = {}) {
+  const scoreStatus = String(run.scoreStatus || run.score_status || "").toLowerCase();
+  if (scoreStatus === "corrupted") return true;
+  const g = Number(run.globalTension ?? run.global_tension);
+  const v = Number(run.verifiedCount ?? run.verified_count);
+  const tier = String(run.apiTierMode || run.api_tier_mode || "").toLowerCase();
+  const modelsStr = Array.isArray(run.modelsUsed) ? run.modelsUsed.join("|") : String(run.models_used || "");
+  const summary = String(run.executiveSummaryAr || run.executive_summary_ar || "");
+  if (g === 70 && v === 0) return true;
+  if (tier === "heuristic_fallback" || modelsStr.includes("heuristic_fallback")) return true;
+  if (summary.includes("يرصد مرصد حالياً") && (summary.includes("0 بؤر حرجة") || g === 70 || g >= 96)) {
+    return true;
+  }
+  return false;
 }
 
 function runRowToSnapshot(row) {
@@ -355,13 +384,20 @@ function runRowToSnapshot(row) {
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const globalTension = Number(row.global_tension) || 50;
+  const gulfTension = Number(row.gulf_tension) || globalTension;
+
   return createRunSnapshot({
     runId: row.run_id,
     timestampUtc: tsUtc,
     timestampKsa: formatKsaDateTime(tsUtc),
     timestampKsaSortable: row.timestamp_ksa || formatKsaSortable(tsUtc),
-    globalTension: Number(row.global_tension) || 50,
-    gulfTension: Number(row.gulf_tension) || Number(row.global_tension) || 50,
+    runMode: row.run_mode || EXECUTION_MODES.SCHEDULED_BRIEF,
+    scoreStatus: row.score_status || "live_anchored",
+    globalTension,
+    gulfTension,
+    ma7Global: Number(row.ma7_global) || globalTension,
+    ma7Gulf: Number(row.ma7_gulf) || gulfTension,
     tensionDelta: Number(row.tension_delta) || 0,
     apiTierMode: row.api_tier_mode || "free_gen4",
     modelsUsed,
@@ -378,8 +414,12 @@ function snapshotToRunRow(snap) {
     run_id: snap.runId,
     timestamp_ksa: snap.timestampKsaSortable || formatKsaSortable(snap.timestampUtc),
     timestamp_utc: snap.timestampUtc,
+    run_mode: snap.runMode || EXECUTION_MODES.SCHEDULED_BRIEF,
+    score_status: snap.scoreStatus || "live_anchored",
     global_tension: snap.globalTension,
     gulf_tension: snap.gulfTension,
+    ma7_global: snap.ma7Global ?? snap.globalTension,
+    ma7_gulf: snap.ma7Gulf ?? snap.gulfTension,
     tension_delta: snap.tensionDelta,
     api_tier_mode: snap.apiTierMode || "free_gen4",
     models_used: (snap.modelsUsed || []).join(" | "),
@@ -400,8 +440,10 @@ function forecastRowToRecord(row) {
     region: row.region || "mena",
     confidence: Number(row.confidence) || 70,
     status: row.status || "PENDING",
+    actor: row.actor || "",
     claim: row.claim || "",
     claim_en: row.claim_en || "",
+    falsificationCondition: row.falsification_condition || "",
     evidenceUrl: row.evidence_url || "",
     gradedAtKsa: row.graded_at_ksa || ""
   });
@@ -416,8 +458,10 @@ function forecastRecordToRow(rec) {
     region: rec.region,
     confidence: rec.confidence,
     status: rec.status,
+    actor: rec.actor || "",
     claim: rec.claim,
     claim_en: rec.claim_en || "",
+    falsification_condition: rec.falsificationCondition || "",
     evidence_url: rec.evidenceUrl || "",
     graded_at_ksa: rec.gradedAtKsa || ""
   };
@@ -430,7 +474,8 @@ function computeForecastStats(forecasts = []) {
   const verified = graded.filter((f) => f.status === "VERIFIED").length;
   const partial = graded.filter((f) => f.status === "PARTIAL").length;
   const refuted = graded.filter((f) => f.status === "REFUTED").length;
-  const pending = forecasts.length - graded.length;
+  const expired = forecasts.filter((f) => String(f.status || "").toUpperCase() === "EXPIRED_UNGRADED").length;
+  const pending = forecasts.filter((f) => String(f.status || "").toUpperCase() === "PENDING").length;
   const forecastAccuracyPct =
     graded.length > 0 ? Math.round(((verified + 0.5 * partial) / graded.length) * 100) : 0;
 
@@ -440,30 +485,37 @@ function computeForecastStats(forecasts = []) {
     verified,
     partial,
     refuted,
+    expired,
     pending,
     forecastAccuracyPct
   };
 }
 
-function compute7DayBaselines(runs = []) {
-  if (!runs.length) {
-    return { baseline7dGlobal: 50, baseline7dGulf: 50 };
+export function compute7DayBaselines(runs = []) {
+  const cleanRuns = (runs || []).filter((r) => !isCorruptedFallbackRun(r));
+  const sourceRuns = cleanRuns.length > 0 ? cleanRuns : (runs || []);
+  if (!sourceRuns.length) {
+    return { baseline7dGlobal: 55, baseline7dGulf: 55, ma7Global: 55, ma7Gulf: 55 };
   }
   const latestMs = Math.max(
-    ...runs.map((r) => new Date(r.timestampUtc || 0).getTime()).filter(Number.isFinite),
+    ...sourceRuns.map((r) => new Date(r.timestampUtc || 0).getTime()).filter(Number.isFinite),
     Date.now()
   );
   const cutoffMs = latestMs - 7 * 24 * 3600 * 1000;
-  const recent = runs.filter((r) => {
+  const recent = sourceRuns.filter((r) => {
     const ms = new Date(r.timestampUtc || 0).getTime();
     return Number.isFinite(ms) && ms >= cutoffMs;
   });
-  const pool = recent.length > 0 ? recent : runs.slice(-7);
-  const avgGlobal = pool.reduce((acc, r) => acc + (Number(r.globalTension) || 50), 0) / pool.length;
-  const avgGulf = pool.reduce((acc, r) => acc + (Number(r.gulfTension) || 50), 0) / pool.length;
+  const pool = recent.length > 0 ? recent : sourceRuns.slice(-7);
+  const avgGlobal = pool.reduce((acc, r) => acc + (Number(r.globalTension) || 55), 0) / pool.length;
+  const avgGulf = pool.reduce((acc, r) => acc + (Number(r.gulfTension) || 55), 0) / pool.length;
+  const ma7Global = Math.round(avgGlobal);
+  const ma7Gulf = Math.round(avgGulf);
   return {
-    baseline7dGlobal: Math.round(avgGlobal),
-    baseline7dGulf: Math.round(avgGulf)
+    baseline7dGlobal: ma7Global,
+    baseline7dGulf: ma7Gulf,
+    ma7Global,
+    ma7Gulf
   };
 }
 
@@ -536,16 +588,16 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
         const allowed = (Array.isArray(rawModels) ? rawModels : []).filter((m) =>
           isAllowedGemini4Model(m)
         );
-        return allowed.length > 0 ? [...new Set(allowed)] : ["heuristic_fallback"];
+        return allowed.length > 0 ? [...new Set(allowed)] : ["carried_forward"];
       })();
 
   const apiTierMode = isHistoricalBootstrap
     ? "historical_archive"
     : rawSnap.apiTierMode ||
       payload.telemetry?.apiTierMode ||
-      (payload.telemetry?.aiMode === "gemini_live" ? "free_gen4" : "heuristic_fallback");
+      (payload.telemetry?.aiMode === "gemini_live" ? "free_gen4" : "carried_forward");
 
-  // Process verified events into events_ledger map
+  // Process verified events into events_ledger map using canonical URL fingerprint
   let newEventsCount = 0;
   const events = Array.isArray(payload.events) ? payload.events : [];
   for (const rawEv of events) {
@@ -559,13 +611,15 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
       new Date(tsUtc).getTime() || Date.now()
     );
 
-    const fp =
-      ev.fingerprint ||
-      computeEventFingerprint({
-        title: ev.title_en || ev.title_ar,
-        locationId: ev.location_id,
-        publishedAtUtc: ev.publishedAtUtc
-      });
+    const canonUrl = canonicalizeUrl(ev.sourceUrl || ev.sources?.[0]?.url || "");
+    const fp = canonUrl
+      ? computeEventFingerprint({ sourceUrl: canonUrl })
+      : ev.fingerprint ||
+        computeEventFingerprint({
+          title: ev.title_en || ev.title_ar,
+          locationId: ev.location_id,
+          publishedAtUtc: ev.publishedAtUtc
+        });
 
     const pubKsaSortable = formatKsaSortable(ev.publishedAtUtc || tsUtc);
     const existing = state.eventsByFp.get(fp);
@@ -586,6 +640,7 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
 
       state.eventsByFp.set(fp, {
         ...existing,
+        fingerprint: fp,
         severity: mergedSev,
         source_tier: mergedTier,
         source_name: existing.source_name || ev.sourceName,
@@ -689,14 +744,31 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
     state.forecastsById.set(rec.forecastId, rec);
   }
 
-  // Build and record RunSnapshot (deduped by runId)
+  // Build and record RunSnapshot (deduped by runId) with MA7 moving averages
+  const baselinesWithCurrent = compute7DayBaselines([
+    ...priorRuns,
+    {
+      timestampUtc: tsUtc,
+      globalTension,
+      gulfTension,
+      scoreStatus: rawSnap.scoreStatus || payload.score_status || "live_anchored",
+      apiTierMode,
+      verifiedCount: rawSnap.verifiedCount ?? events.length
+    }
+  ]);
+
   const snapshot = createRunSnapshot({
     runId: rawSnap.runId || payload.meta?.run_id || undefined,
     timestampUtc: tsUtc,
     timestampKsa: rawSnap.timestampKsa || formatKsaDateTime(tsUtc),
     timestampKsaSortable: tsKsaSortable,
+    runMode: rawSnap.runMode || payload.meta?.run_mode || EXECUTION_MODES.SCHEDULED_BRIEF,
+    slotKey: rawSnap.slotKey || payload.meta?.slot_key || null,
+    scoreStatus: rawSnap.scoreStatus || payload.score_status || "live_anchored",
     globalTension,
     gulfTension,
+    ma7Global: rawSnap.ma7Global ?? payload.ma7_global ?? baselinesWithCurrent.ma7Global,
+    ma7Gulf: rawSnap.ma7Gulf ?? payload.ma7_gulf ?? baselinesWithCurrent.ma7Gulf,
     tensionDelta,
     apiTierMode,
     modelsUsed,
@@ -715,7 +787,7 @@ function mergePayloadIntoState(state, payload, { isHistoricalBootstrap = false }
         ? rawSnap.topHotspots
         : selectTopHotspotLabels(events, 5),
     executiveSummaryAr:
-      rawSnap.executiveSummaryAr || payload.overall_synthesis?.ar || "",
+      rawSnap.executiveSummaryAr || payload.bluf?.ar || payload.overall_synthesis?.ar || "",
     deltaSummaryAr:
       rawSnap.deltaSummaryAr ||
       payload.what_changed_since_last_run?.ar ||
@@ -742,25 +814,40 @@ function loadRawStateFromDisk(archiveDir = ARCHIVE_DIR) {
 
   if (existsSync(eventsCsvPath)) {
     for (const row of parseCsv(readFileSync(eventsCsvPath, "utf8"))) {
-      if (!row.fingerprint) continue;
-      eventsByFp.set(row.fingerprint, {
-        fingerprint: row.fingerprint,
-        event_id: row.event_id || "",
-        published_at_ksa: row.published_at_ksa || "",
-        ingested_at_ksa: row.ingested_at_ksa || "",
-        region: row.region || "global",
-        location_ar: row.location_ar || "دولي",
-        severity: Number(row.severity) || 2,
-        source_tier: normalizeSourceTier(row.source_tier, "T2"),
-        source_name: row.source_name || "",
-        corroboration_count: Math.max(1, Number(row.corroboration_count) || 1),
-        corroborated_sources: row.corroborated_sources || "",
+      if (!row.fingerprint && !row.source_url) continue;
+      const canonUrl = canonicalizeUrl(row.source_url || "");
+      const fp = canonUrl
+        ? computeEventFingerprint({ sourceUrl: canonUrl })
+        : row.fingerprint;
+      const prev = eventsByFp.get(fp);
+      const next = {
+        fingerprint: fp,
+        event_id: row.event_id || prev?.event_id || "",
+        published_at_ksa: row.published_at_ksa || prev?.published_at_ksa || "",
+        ingested_at_ksa: prev?.ingested_at_ksa || row.ingested_at_ksa || "",
+        region: row.region || prev?.region || "global",
+        location_ar: row.location_ar || prev?.location_ar || "دولي",
+        severity: Math.max(Number(row.severity) || 2, Number(prev?.severity) || 0),
+        source_tier: prev ? bestTier(prev.source_tier, row.source_tier) : normalizeSourceTier(row.source_tier, "T2"),
+        source_name: row.source_name || prev?.source_name || "",
+        corroboration_count: Math.max(
+          1,
+          Number(row.corroboration_count) || 1,
+          Number(prev?.corroboration_count) || 1
+        ),
+        corroborated_sources: [
+          ...new Set([
+            ...String(prev?.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean),
+            ...String(row.corroborated_sources || "").split("|").map((s) => s.trim()).filter(Boolean)
+          ])
+        ].join(" | "),
         is_new_since_last_run: row.is_new_since_last_run || "false",
-        title_ar: row.title_ar || "",
-        summary_ar: row.summary_ar || "",
-        source_url: row.source_url || "",
-        last_seen_ksa: row.last_seen_ksa || row.ingested_at_ksa || ""
-      });
+        title_ar: row.title_ar || prev?.title_ar || "",
+        summary_ar: row.summary_ar || prev?.summary_ar || "",
+        source_url: row.source_url || prev?.source_url || "",
+        last_seen_ksa: row.last_seen_ksa || row.ingested_at_ksa || prev?.last_seen_ksa || ""
+      };
+      eventsByFp.set(fp, next);
     }
   }
 
@@ -789,15 +876,15 @@ function buildMemoryObject(state) {
 
   const openForecasts = allForecasts.filter((f) => f.status === "PENDING");
   const fcStats = computeForecastStats(allForecasts);
-  const { baseline7dGlobal, baseline7dGulf } = compute7DayBaselines(runs);
-  const seenFingerprints = eventsRows.slice(-300).map((e) => e.fingerprint);
+  const { baseline7dGlobal, baseline7dGulf, ma7Global, ma7Gulf } = compute7DayBaselines(runs);
+  const seenFingerprints = eventsRows.slice(-600).map((e) => e.fingerprint);
   const activeDossiers = extractActiveDossiers(runs, eventsRows);
   const lastTenRuns = runs.slice(-10);
   const lastFiveRuns = runs.slice(-5);
   const latestTs = runs.length > 0 ? runs[runs.length - 1].timestampUtc : new Date().toISOString();
 
   return {
-    schema_version: "3.0.0",
+    schema_version: "3.5.0",
     updated_at: latestTs,
     updated_at_ksa: formatKsaDateTime(latestTs),
     totalRuns: runs.length,
@@ -809,6 +896,8 @@ function buildMemoryObject(state) {
     forecastAccuracyPct: fcStats.forecastAccuracyPct,
     baseline7dGlobal,
     baseline7dGulf,
+    ma7Global,
+    ma7Gulf,
     seenFingerprints,
     activeDossiers,
     stats: {
@@ -819,6 +908,7 @@ function buildMemoryObject(state) {
       verifiedForecasts: fcStats.verified,
       partialForecasts: fcStats.partial,
       refutedForecasts: fcStats.refuted,
+      expiredForecasts: fcStats.expired,
       pendingForecasts: fcStats.pending
     }
   };
@@ -902,6 +992,91 @@ function bootstrapIfNeeded(archiveDir = ARCHIVE_DIR) {
 }
 
 /**
+ * Load all known canonical URL fingerprints from events_ledger.csv BEFORE tagging isNewSinceLastRun.
+ */
+export function loadKnownCanonicalUrlHashes(archiveDir = ARCHIVE_DIR) {
+  const { eventsCsvPath } = getArchivePaths(archiveDir);
+  const hashes = new Set();
+  if (!existsSync(eventsCsvPath)) return hashes;
+  for (const row of parseCsv(readFileSync(eventsCsvPath, "utf8"))) {
+    if (row.fingerprint) hashes.add(String(row.fingerprint).trim());
+    const canon = canonicalizeUrl(row.source_url || "");
+    if (canon) {
+      hashes.add(computeEventFingerprint({ sourceUrl: canon }));
+    }
+  }
+  return hashes;
+}
+
+/**
+ * v3.5 Self-Calibration Memory (site/data/archive/calibration-memory.json).
+ */
+export function loadCalibrationMemory(archiveDir = ARCHIVE_DIR) {
+  const { calibrationJsonPath } = getArchivePaths(archiveDir);
+  if (!existsSync(calibrationJsonPath)) {
+    return {
+      schema_version: "3.5.0",
+      updated_at: null,
+      updated_at_ksa: "",
+      forecastAccuracyPct: 0,
+      lessons: []
+    };
+  }
+  try {
+    const parsed = JSON.parse(readFileSync(calibrationJsonPath, "utf8"));
+    return {
+      schema_version: "3.5.0",
+      updated_at: parsed.updated_at || null,
+      updated_at_ksa: parsed.updated_at_ksa || "",
+      forecastAccuracyPct: Number(parsed.forecastAccuracyPct) || 0,
+      lessons: Array.isArray(parsed.lessons) ? parsed.lessons : []
+    };
+  } catch {
+    return {
+      schema_version: "3.5.0",
+      updated_at: null,
+      updated_at_ksa: "",
+      forecastAccuracyPct: 0,
+      lessons: []
+    };
+  }
+}
+
+export function updateCalibrationMemory(
+  newLessons = [],
+  { archiveDir = ARCHIVE_DIR, forecastAccuracyPct = null, nowIso = new Date().toISOString() } = {}
+) {
+  mkdirSync(archiveDir, { recursive: true });
+  const { calibrationJsonPath } = getArchivePaths(archiveDir);
+  const existing = loadCalibrationMemory(archiveDir);
+  const byId = new Map();
+  for (const l of existing.lessons || []) {
+    if (l?.lessonId) byId.set(l.lessonId, l);
+  }
+  for (const raw of newLessons || []) {
+    if (!raw) continue;
+    const rec = createCalibrationLesson({
+      ...raw,
+      createdAtUtc: raw.createdAtUtc || nowIso
+    });
+    byId.set(rec.lessonId, rec);
+  }
+  const lessons = [...byId.values()].slice(-50);
+  const payload = {
+    schema_version: "3.5.0",
+    updated_at: nowIso,
+    updated_at_ksa: formatKsaDateTime(nowIso),
+    forecastAccuracyPct:
+      forecastAccuracyPct !== null && Number.isFinite(Number(forecastAccuracyPct))
+        ? Math.round(Number(forecastAccuracyPct))
+        : existing.forecastAccuracyPct,
+    lessons
+  };
+  writeFileSync(calibrationJsonPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
+  return payload;
+}
+
+/**
  * Load compact longitudinal memory for Pass 2 & delta detection.
  * Automatically bootstraps historical runs from daily YYYY-MM-DD.json archives if CSVs do not yet exist.
  */
@@ -917,6 +1092,8 @@ export function loadCumulativeMemory(archiveDir = ARCHIVE_DIR) {
     gradedForecastsCount: memory.gradedForecastsCount,
     baseline7dGlobal: memory.baseline7dGlobal,
     baseline7dGulf: memory.baseline7dGulf,
+    ma7Global: memory.ma7Global,
+    ma7Gulf: memory.ma7Gulf,
     seenFingerprints: memory.seenFingerprints,
     activeDossiers: memory.activeDossiers
   };

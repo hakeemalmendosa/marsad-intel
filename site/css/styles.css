@@ -2683,3 +2683,52 @@ body {
   }
 }
 
+
+/* ================= v3.5 RUN MODE PILL & CALIBRATION LESSONS ================= */
+.run-mode-pill {
+  background: rgba(6, 182, 212, 0.14);
+  border-color: rgba(34, 211, 238, 0.35);
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.run-mode-pill.run-mode-flash {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fca5a5;
+}
+
+.calibration-lessons-wrap {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-lessons-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  margin-bottom: 2px;
+}
+
+.cal-lesson-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid var(--accent-cyan);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.cal-lesson-rule {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cal-lesson-meta {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}

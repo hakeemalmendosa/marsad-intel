@@ -54,6 +54,12 @@ export function buildDriveSyncManifest({
       archive: false
     },
     {
+      name: "calibration-memory.json",
+      path: join(archiveDir, "calibration-memory.json"),
+      mimeType: "application/json",
+      archive: false
+    },
+    {
       name: "MEMORY.md",
       path: join(docsDir, "MEMORY.md"),
       mimeType: "text/markdown",

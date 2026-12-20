@@ -1,4 +1,4 @@
-import { computeEventFingerprint, normalizeSourceTier } from "../schema.mjs";
+import { canonicalizeUrl, computeEventFingerprint, normalizeSourceTier } from "../schema.mjs";
 
 const TIER_RANK = { T1: 1, T2: 2, T3: 3 };
 
@@ -236,9 +236,9 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
       const ts = iso ? new Date(iso).getTime() : Number.NaN;
       if (iso && !Number.isFinite(ts)) return false;
       if (Number.isFinite(ts) && now - ts > maxAgeMs) return false;
-      const canonicalUrl = item.url.split("#")[0].replace(/\/$/, "");
-      if (seenUrls.has(canonicalUrl)) return false;
-      seenUrls.add(canonicalUrl);
+      const canonUrl = canonicalizeUrl(item.url) || item.url.split("#")[0].replace(/\/$/, "");
+      if (seenUrls.has(canonUrl)) return false;
+      seenUrls.add(canonUrl);
       return true;
     })
     .sort(
@@ -335,7 +335,10 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
       c.lead.sourceTier || c.lead.source_tier,
       ...c.sources.map((s) => s.sourceTier || s.source_tier)
     ]);
+    const primaryUrl = c.lead.url || c.sources[0]?.url || "";
+    const canonicalUrl = canonicalizeUrl(primaryUrl);
     const fingerprint = computeEventFingerprint({
+      sourceUrl: canonicalUrl || primaryUrl,
       title: c.lead.title,
       locationId: c.location_id || c.lead.location_id || "global",
       publishedAtUtc
@@ -344,6 +347,8 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
     return {
       cluster_id: `evt-${idx + 1}`,
       fingerprint,
+      canonicalUrl,
+      sourceUrl: primaryUrl,
       sourceTier,
       corroborationCount,
       corroboratedSources,
@@ -368,8 +373,8 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
 /**
  * Post-AI semantic deduplication:
  * Merges duplicate clusters that AI translated/normalized into the same underlying event,
- * prunes any stray unrelated sources inside a cluster, and recomputes v3.0 corroboration,
- * best sourceTier, and deterministic sha256 fingerprint.
+ * prunes any stray unrelated sources inside a cluster, and recomputes v3.5 corroboration,
+ * best sourceTier, and canonical-URL sha256 fingerprint.
  */
 export function postAiSemanticDedupe(events) {
   const merged = [];
@@ -379,9 +384,23 @@ export function postAiSemanticDedupe(events) {
     const evEnTok = tokenize(ev.title_en || "", { excludeGenericGeo: true });
     const evArTok = tokenize(ev.title_ar || "", { excludeGenericGeo: true });
     const evAnchors = extractSpecificAnchors(`${ev.title_en || ""} ${ev.title_ar || ""}`);
+    const evCanonUrls = new Set(
+      [ev.canonicalUrl, ev.sourceUrl, ...(ev.sources || []).map((s) => s.url)]
+        .map((u) => canonicalizeUrl(u))
+        .filter(Boolean)
+    );
 
     let target = null;
     for (const existing of merged) {
+      // Exact canonical URL overlap -> always merge
+      const exCanonUrls = [existing.canonicalUrl, existing.sourceUrl, ...(existing.sources || []).map((s) => s.url)]
+        .map((u) => canonicalizeUrl(u))
+        .filter(Boolean);
+      if (exCanonUrls.some((u) => evCanonUrls.has(u))) {
+        target = existing;
+        break;
+      }
+
       const exAnchors = extractSpecificAnchors(`${existing.title_en || ""} ${existing.title_ar || ""}`);
       if (hasIncompatibleAnchors(evAnchors, exAnchors)) continue;
 
@@ -406,14 +425,14 @@ export function postAiSemanticDedupe(events) {
     }
 
     if (target) {
-      // Merge sources without duplicate source_id or URL
       const seenSrc = new Set(target.sources.map((s) => s.source_id));
-      const seenUrl = new Set(target.sources.map((s) => s.url));
+      const seenCanon = new Set(target.sources.map((s) => canonicalizeUrl(s.url) || s.url));
       for (const s of ev.sources || []) {
-        if (!seenSrc.has(s.source_id) && !seenUrl.has(s.url)) {
+        const sCanon = canonicalizeUrl(s.url) || s.url;
+        if (!seenSrc.has(s.source_id) && !seenCanon.has(sCanon)) {
           target.sources.push(s);
           seenSrc.add(s.source_id);
-          seenUrl.add(s.url);
+          seenCanon.add(sCanon);
         }
       }
       target.severity = Math.max(Number(target.severity) || 1, Number(ev.severity) || 1);
@@ -445,7 +464,6 @@ export function postAiSemanticDedupe(events) {
     }
   }
 
-  // Prune stray unrelated sources inside multi-source clusters
   return merged.map((ev, idx) => {
     const leadAnchors = extractSpecificAnchors(`${ev.title_en || ""} ${ev.title_ar || ""}`);
     const leadEnTok = tokenize(ev.title_en || "", { excludeGenericGeo: true });
@@ -454,7 +472,7 @@ export function postAiSemanticDedupe(events) {
     let cleanedSources = ev.sources;
     if (cleanedSources.length > 1) {
       cleanedSources = cleanedSources.filter((s, sIdx) => {
-        if (sIdx === 0) return true; // Always retain primary source
+        if (sIdx === 0) return true;
         const sAnchors = extractSpecificAnchors(s.title || "");
         if (hasIncompatibleAnchors(leadAnchors, sAnchors)) return false;
         if (hasUniqueAnchorOverlap(leadAnchors, sAnchors)) return true;
@@ -476,7 +494,10 @@ export function postAiSemanticDedupe(events) {
       cleanedSources[0]?.publishedAtUtc ||
       cleanedSources[0]?.published_at ||
       "";
+    const primaryUrl = ev.sourceUrl || cleanedSources[0]?.url || "";
+    const canonicalUrl = canonicalizeUrl(primaryUrl);
     const fingerprint = computeEventFingerprint({
+      sourceUrl: canonicalUrl || primaryUrl,
       title: ev.title_en || ev.title_ar || ev.title || "",
       locationId: ev.location_id || "global",
       publishedAtUtc
@@ -486,6 +507,8 @@ export function postAiSemanticDedupe(events) {
       ...ev,
       id: `evt-${idx + 1}`,
       fingerprint,
+      canonicalUrl,
+      sourceUrl: primaryUrl,
       sourceTier,
       corroborationCount,
       corroboratedSources,
@@ -499,7 +522,8 @@ export function postAiSemanticDedupe(events) {
 }
 
 /**
- * Tag each event against previously archived fingerprints for longitudinal delta tracking.
+ * Tag each event against previously archived canonical URL hashes & URLs from events_ledger.csv.
+ * Eliminates the v3.0 duplicate bug where the same article logged 5-9x as "جديد".
  */
 export function tagDeltaAgainstArchive(events, previousFingerprintsSet) {
   const seenSet =
@@ -509,17 +533,38 @@ export function tagDeltaAgainstArchive(events, previousFingerprintsSet) {
 
   return (events || []).map((ev) => {
     const publishedAtUtc = ev.publishedAtUtc || ev.published_at || "";
-    const fingerprint =
-      ev.fingerprint ||
-      computeEventFingerprint({
-        title: ev.title_en || ev.title_ar || ev.title || "",
-        locationId: ev.location_id || "global",
-        publishedAtUtc
-      });
-    const seenBefore = seenSet.has(fingerprint);
+    const primaryUrl = ev.sourceUrl || ev.sources?.[0]?.url || "";
+    const canonicalUrl = canonicalizeUrl(ev.canonicalUrl || primaryUrl);
+    const fingerprint = canonicalUrl
+      ? computeEventFingerprint({ sourceUrl: canonicalUrl })
+      : ev.fingerprint ||
+        computeEventFingerprint({
+          sourceUrl: primaryUrl,
+          title: ev.title_en || ev.title_ar || ev.title || "",
+          locationId: ev.location_id || "global",
+          publishedAtUtc
+        });
+
+    let seenBefore =
+      seenSet.has(fingerprint) ||
+      (ev.fingerprint && seenSet.has(ev.fingerprint)) ||
+      (canonicalUrl && seenSet.has(canonicalUrl));
+    if (!seenBefore && Array.isArray(ev.sources)) {
+      for (const s of ev.sources) {
+        const sCanon = canonicalizeUrl(s?.url);
+        if (!sCanon) continue;
+        const sFp = computeEventFingerprint({ sourceUrl: sCanon });
+        if (seenSet.has(sFp) || seenSet.has(sCanon)) {
+          seenBefore = true;
+          break;
+        }
+      }
+    }
+
     return {
       ...ev,
       fingerprint,
+      canonicalUrl,
       isNewSinceLastRun: !seenBefore,
       deltaStatus: seenBefore ? "updateToExisting" : "new"
     };

@@ -5,6 +5,8 @@ import {
   isAllowedGemini4Model,
   PAID_PASS_PLAN,
   FREE_PASS_PLAN,
+  EXECUTION_MODES,
+  createCalibrationLesson,
   computeAgeMinutes
 } from "../schema.mjs";
 
@@ -1745,15 +1747,115 @@ export function buildHeuristicDeepBrief(
   };
 }
 
+export const MAX_OPEN_FORECASTS = 8;
+export const MAX_SCHEDULED_DELTA = 6;
+export const MAX_FLASH_DELTA_UP = 12;
+export const MIN_ANCHORED_TENSION = 15;
+export const MAX_ANCHORED_TENSION = 98;
+
 /**
- * Pass 2 — Cumulative Longitudinal Analysis (Gen-4):
- * Paid/auto chain: gemini-4-neon (HIGH) -> gemini-helium (HIGH) -> gemini-4-hydrogen (HIGH).
- * Free chain: gemini-helium (HIGH) -> gemini-4-hydrogen (HIGH).
+ * v3.5 Anchored Anti-Whipsaw Tension Calculator:
+ * - SCHEDULED_BRIEF: delta clamped strictly to [-6, +6]
+ * - FLASH_CRISIS: delta clamped to [-6, +12]
+ * - Final score clamped to [15, 98]
+ */
+export function computeAnchoredTension({
+  prevScore = 55,
+  proposedDelta = 0,
+  runMode = EXECUTION_MODES.SCHEDULED_BRIEF
+} = {}) {
+  const base = Number.isFinite(Number(prevScore))
+    ? Math.max(MIN_ANCHORED_TENSION, Math.min(MAX_ANCHORED_TENSION, Math.round(Number(prevScore))))
+    : 55;
+  const maxUp = runMode === EXECUTION_MODES.FLASH_CRISIS ? MAX_FLASH_DELTA_UP : MAX_SCHEDULED_DELTA;
+  const maxDown = -MAX_SCHEDULED_DELTA;
+  const rawDelta = Number.isFinite(Number(proposedDelta)) ? Math.round(Number(proposedDelta)) : 0;
+  const clampedDelta = Math.max(maxDown, Math.min(maxUp, rawDelta));
+  const nextScore = Math.max(MIN_ANCHORED_TENSION, Math.min(MAX_ANCHORED_TENSION, base + clampedDelta));
+  return {
+    score: nextScore,
+    delta: nextScore - base,
+    clampedDelta
+  };
+}
+
+export function isOverdueForecast(forecast, nowMs = Date.now()) {
+  if (!forecast || String(forecast.status || "PENDING").toUpperCase() !== "PENDING") return false;
+  const createdMs = new Date(forecast.createdAtUtc || forecast.created_at_utc || 0).getTime();
+  if (!Number.isFinite(createdMs) || createdMs <= 0) return false;
+  const horizonMs = Math.max(6, Number(forecast.horizonHours || forecast.horizon_hours) || 48) * 3600 * 1000;
+  return nowMs > createdMs + horizonMs;
+}
+
+const VAGUE_FORECAST_PATTERNS = [
+  /تستمر الأسواق في تسعير/i,
+  /تواصل الأسواق تقييم/i,
+  /استمرار التوترات في/i,
+  /markets continue pricing/i,
+  /investors remain cautious/i,
+  /سنغافورة.*بروكسل|بروكسل.*سنغافورة|singapore.*brussels/i
+];
+
+export function isVagueFillerForecast(claim = "", claimEn = "") {
+  const combined = `${claim} ${claimEn}`.trim();
+  if (combined.length < 18) return true;
+  return VAGUE_FORECAST_PATTERNS.some((re) => re.test(combined));
+}
+
+function buildDefaultCoreDossiers(events = []) {
+  return [...(events || [])]
+    .filter((e) => e && !e.excludeFromMap)
+    .sort(
+      (a, b) =>
+        (Number(b.severity) || 0) - (Number(a.severity) || 0) ||
+        (Number(b.corroborationCount || b.source_count || 1) - Number(a.corroborationCount || a.source_count || 1))
+    )
+    .slice(0, 4)
+    .map((e, idx) => ({
+      id: `dossier-${idx + 1}`,
+      title_ar: sanitizeArabicText(e.title_ar, `ملف ${e.location_ar || "استراتيجي"}`),
+      title_en: String(e.title_en || e.location_en || "Strategic Dossier").trim(),
+      signal_vs_noise_ar: sanitizeArabicText(
+        e.summary_ar,
+        `الواقع الميداني في ${e.location_ar || "المنطقة"} يتركز على تطورات موثقة تستوجب فصلاً دقيقاً عن الخطاب الإعلامي.`
+      ),
+      incentives_and_gulf_impact_ar: `دوافع الأطراف تتقاطع عند أمن الطاقة والملاحة الإقليمية؛ والأثر المباشر على الخليج يتركز في علاوات المخاطر ومسارات الإمداد.`,
+      event_id: e.id || e.eventId || "",
+      source_name: e.sourceName || e.sources?.[0]?.source_ar || e.sources?.[0]?.source_en || "مصدر موثق",
+      source_tier: e.sourceTier || "T2",
+      source_url: e.sourceUrl || e.sources?.[0]?.url || "",
+      published_time_ksa: e.publishedTimeKsaShort || e.publishedAtKsa || "",
+      corroboration_count: Number(e.corroborationCount || e.source_count || 1)
+    }));
+}
+
+function buildDefaultSignposts(events = []) {
+  const top = [...(events || [])].sort((a, b) => (Number(b.severity) || 0) - (Number(a.severity) || 0)).slice(0, 3);
+  const out = top.map((e) => ({
+    ar: `مراقبة أي تغيّر ميداني أو رسمي في ملف ${e.location_ar || "الخليج"} خلال 72 ساعة وتأثيره على الشحن وأسعار الخام.`,
+    en: `Monitor concrete operational or diplomatic shifts in ${e.location_en || "the Gulf"} over the next 72 hours.`
+  }));
+  while (out.length < 3) {
+    out.push({
+      ar: "مراقبة أسعار التأمين البحري وحركة الناقلات في هرمز وباب المندب خلال 72 ساعة.",
+      en: "Track maritime war-risk insurance premiums and tanker transit volumes across Hormuz and Bab al-Mandab."
+    });
+  }
+  return out.slice(0, 3);
+}
+
+/**
+ * Pass 2 — Cumulative Longitudinal Analysis (Gen-4 v3.5 Personal Realist Strategic Desk):
+ * Enforces Dr. Hesham Alghannam realist tone, anchored anti-whipsaw scoring, forced overdue
+ * forecast grading, and self-calibration lesson generation.
  */
 export async function runDeepBrief(events, {
   thinkTankInsights = [],
   previousMemory = null,
   cumulativeMemory = null,
+  calibrationLessons = [],
+  runMode = EXECUTION_MODES.SCHEDULED_BRIEF,
+  nowMs = Date.now(),
   urlWhitelist = null,
   apiKey = process.env.GEMINI_API_KEY,
   deepModel = process.env.GEMINI_DEEP_MODEL || DEFAULT_DEEP_MODEL,
@@ -1767,6 +1869,59 @@ export async function runDeepBrief(events, {
   fetchImpl = fetch
 } = {}) {
   const heuristic = buildHeuristicDeepBrief(events, thinkTankInsights, previousMemory, cumulativeMemory);
+  const prior = getPriorTensionSnapshot(cumulativeMemory, previousMemory);
+  const ma7Global = Number.isFinite(Number(cumulativeMemory?.baseline7dGlobal))
+    ? Math.round(Number(cumulativeMemory.baseline7dGlobal))
+    : (prior?.globalTension ?? heuristic.global_tension);
+  const ma7Gulf = Number.isFinite(Number(cumulativeMemory?.baseline7dGulf))
+    ? Math.round(Number(cumulativeMemory.baseline7dGulf))
+    : (prior?.gulfTension ?? heuristic.gulf_tension);
+
+  const prevGlobalAnchor = Number.isFinite(Number(prior?.globalTension))
+    ? Math.max(MIN_ANCHORED_TENSION, Math.min(MAX_ANCHORED_TENSION, Math.round(Number(prior.globalTension))))
+    : ma7Global;
+  const prevGulfAnchor = Number.isFinite(Number(prior?.gulfTension))
+    ? Math.max(MIN_ANCHORED_TENSION, Math.min(MAX_ANCHORED_TENSION, Math.round(Number(prior.gulfTension))))
+    : ma7Gulf;
+
+  const defaultDossiers = buildDefaultCoreDossiers(events);
+  const defaultSignposts = buildDefaultSignposts(events);
+
+  const buildCarriedForwardOutput = (attempts, modelErrors, reason) => {
+    const cfGlobal = prevGlobalAnchor;
+    const cfGulf = prevGulfAnchor;
+    const gl = tensionLevelFromIndex(cfGlobal);
+    const gu = tensionLevelFromIndex(cfGulf);
+    return {
+      ...heuristic,
+      global_tension: cfGlobal,
+      gulf_tension: cfGulf,
+      tension_index: cfGlobal,
+      tension_delta: 0,
+      gulf_tension_delta: 0,
+      ma7Global,
+      ma7Gulf,
+      scoreStatus: "carried_forward",
+      delta_justification_ar: "تم ترحيل المؤشر السابق بدقة دون هبوط اصطناعي بسبب تعذر التحديث التحليلي في هذه الدورة.",
+      tension_level_ar: gl.level_ar,
+      tension_level_en: gl.level_en,
+      gulf_tension_level_ar: gu.level_ar,
+      gulf_tension_level_en: gu.level_en,
+      bluf: {
+        ar: heuristic.overall_synthesis?.ar || "ترحيل القراءة الاستراتيجية السابقة لحين اكتمال التحديث التحليلي المباشر.",
+        en: heuristic.overall_synthesis?.en || "Prior strategic assessment carried forward pending live Gen-4 synthesis."
+      },
+      core_dossiers: defaultDossiers,
+      signposts_72h: defaultSignposts,
+      calibration_lessons: [],
+      activeDeepModel: "carried_forward",
+      aiMode: "carried_forward",
+      attempts,
+      modelErrors,
+      carryForwardReason: reason
+    };
+  };
+
   const activeSession = session || createModelSession({
     paceMs: paceMs ?? DEFAULT_PACE_MS,
     backoffMs: backoffMs ?? DEFAULT_BACKOFF_MS
@@ -1777,13 +1932,11 @@ export async function runDeepBrief(events, {
     : buildModelChain(deepModel, DEEP_FALLBACK_CHAIN, activeSession.winningDeepModel);
 
   if (!apiKey || !events?.length) {
-    return {
-      ...heuristic,
-      activeDeepModel: "heuristic",
-      aiMode: "heuristic_fallback",
-      attempts: [{ tier, model: models[0], status: 0, reason: "GEMINI_API_KEY not configured" }],
-      modelErrors: [{ tier, model: models[0], status: 0, reason: "GEMINI_API_KEY not configured" }]
-    };
+    return buildCarriedForwardOutput(
+      [{ tier, model: models[0], status: 0, reason: !apiKey ? "GEMINI_API_KEY not configured" : "No events" }],
+      [{ tier, model: models[0], status: 0, reason: !apiKey ? "GEMINI_API_KEY not configured" : "No events" }],
+      !apiKey ? "missing_api_key" : "empty_events"
+    );
   }
 
   const topEvents = [...events]
@@ -1801,10 +1954,13 @@ export async function runDeepBrief(events, {
       severity: e.severity,
       region: e.region,
       location_id: e.location_id,
+      location_ar: e.location_ar,
       location_en: e.location_en,
       lat: e.lat,
       lng: e.lng,
+      sourceName: e.sourceName || e.sources?.[0]?.source_ar || e.sources?.[0]?.source_en || "",
       sourceTier: e.sourceTier || "T2",
+      publishedTimeKsaShort: e.publishedTimeKsaShort || "",
       corroborationCount: e.corroborationCount || e.source_count || 1,
       isNewSinceLastRun: e.isNewSinceLastRun !== false,
       sourceUrl: e.sourceUrl || e.sources?.[0]?.url || ""
@@ -1829,6 +1985,7 @@ export async function runDeepBrief(events, {
   ).map((r) => ({
     runId: r.runId,
     timestampKsa: r.timestampKsa || r.timestampUtc,
+    runMode: r.runMode || EXECUTION_MODES.SCHEDULED_BRIEF,
     globalTension: r.globalTension,
     gulfTension: r.gulfTension,
     tensionDelta: r.tensionDelta,
@@ -1836,85 +1993,136 @@ export async function runDeepBrief(events, {
     executiveSummaryAr: r.executiveSummaryAr || ""
   }));
 
-  const openForecasts = (
+  const rawOpenForecasts = (
     Array.isArray(cumulativeMemory?.openForecasts) ? cumulativeMemory.openForecasts : []
-  )
-    .filter((f) => f && f.forecastId)
-    .slice(0, 10)
+  ).filter((f) => f && f.forecastId && String(f.status || "PENDING").toUpperCase() === "PENDING");
+
+  const overdueForecasts = rawOpenForecasts.filter((f) => isOverdueForecast(f, nowMs));
+  const activeOpenForecasts = rawOpenForecasts.filter((f) => !isOverdueForecast(f, nowMs));
+
+  const openForecasts = [...overdueForecasts, ...activeOpenForecasts]
+    .slice(0, 14)
     .map((f) => ({
       forecastId: f.forecastId,
+      createdAtUtc: f.createdAtUtc || "",
       claim: f.claim,
       claim_en: f.claim_en || "",
+      actor: f.actor || "",
+      falsificationCondition: f.falsificationCondition || "",
       region: f.region || "mena",
       horizonHours: f.horizonHours || 48,
       confidence: f.confidence || 70,
-      status: f.status || "PENDING"
+      status: f.status || "PENDING",
+      isOverdue: isOverdueForecast(f, nowMs)
     }));
 
+  const rollingLessons = (Array.isArray(calibrationLessons) ? calibrationLessons : [])
+    .slice(-12)
+    .map((l) => ({
+      lessonId: l.lessonId,
+      outcome: l.outcome,
+      biasPattern: l.biasPattern,
+      ruleForFutureRuns: l.ruleForFutureRuns
+    }));
+
+  const maxDeltaUp = runMode === EXECUTION_MODES.FLASH_CRISIS ? MAX_FLASH_DELTA_UP : MAX_SCHEDULED_DELTA;
+
   const memoryContext = {
+    runMode,
+    prevGlobalAnchor,
+    prevGulfAnchor,
+    ma7Global,
+    ma7Gulf,
+    allowedGlobalDeltaRange: [-MAX_SCHEDULED_DELTA, maxDeltaUp],
+    allowedGulfDeltaRange: [-MAX_SCHEDULED_DELTA, maxDeltaUp],
     lastFiveRuns,
-    baseline7dGlobal: cumulativeMemory?.baseline7dGlobal ?? null,
-    baseline7dGulf: cumulativeMemory?.baseline7dGulf ?? null,
     forecastAccuracyPct: cumulativeMemory?.forecastAccuracyPct ?? null,
     activeDossiers: (cumulativeMemory?.activeDossiers || []).slice(0, 8),
+    openForecastsCount: activeOpenForecasts.length,
+    overdueForecastsCount: overdueForecasts.length,
     openForecasts,
-    legacyPreviousCycle: !lastFiveRuns.length && previousMemory?.cycles?.length
-      ? previousMemory.cycles[previousMemory.cycles.length - 1]
-      : null
+    rollingCalibrationLessons: rollingLessons
   };
 
-  const prompt = `You are the Chief Intelligence Officer of Marsad Intel (مرصد) v3.0 — Pass 2 (Cumulative Longitudinal Analysis).
-Synthesize the active verified events, recent think-tank analyses, and rolling cumulative memory (last 5 runs, 7-day Global & Gulf tension baselines, and open forecasts) into STRICT JSON matching this exact schema:
+  const prompt = `أنت المستشار الاستراتيجي الخاص لمكتب «مرصد» (Marsad Intel v3.5 — Personal Realist Strategic Desk) — المرحلة الثانية (التحليل الطولي الواقعي).
+تُكتب هذه المذكرة بصفة خاصة وحصرية لمستخدم واحد يتبنى مدرسة الواقعية السياسية الرصينة (منهج د. هشام الغنام في تحليل أمن الخليج والطاقة وتوازنات القوى):
+- برودة تحليلية صارمة: صفر تهويل إعلامي، صفر لغة نشرات أخبار تلفزيونية، صفر مجاملات أو عموميات إنشائية.
+- فصل قاطع بين «الضجيج الإعلامي / الخطاب التكتيكي» (Noise/Rhetoric) وبين «الفعل الميداني والاستراتيجي الصلب» (Hard Signal).
+- تفكيك الدوافع والمصالح الصلبة للفاعلين الرئيسيين (الرياض، واشنطن، طهران، تل أبيب، بكين، موسكو) وأثرها المباشر على أمن السعودية والخليج، تسعير الطاقة، والممرات البحرية (هرمز، باب المندب، البحر الأحمر).
+- تطبيق الدروس السابقة من rollingCalibrationLessons بوضوح لتفادي الأخطاء والتحيزات المتكررة.
+
+Return STRICT JSON matching this EXACT schema:
 {
-  "global_tension": 72,
-  "gulf_tension": 76,
-  "tension_level_ar": "مرتفع — تصعيد نشط",
-  "tension_level_en": "Elevated Tension",
+  "global_delta": 0,
+  "gulf_delta": 1,
+  "delta_justification_ar": "جملة واحدة هيكلية تبرر مقدار التغير المحسوب (أو الثبات) مقارنة بالقراءة السابقة ومتوسط 7 أيام.",
+  "tension_level_ar": "مرتفع — تصعيد مضبوط",
+  "tension_level_en": "Elevated — Managed Escalation",
+  "bluf": {
+    "ar": "الخلاصة الحاكمة في جملتين حادتين وباردتين تلخصان المعادلة الاستراتيجية الحقيقية الآن.",
+    "en": "2 sharp realist sentences capturing the governing strategic reality."
+  },
+  "core_dossiers": [
+    {
+      "title_ar": "عنوان ملف استراتيجي مكثف (3-4 ملفات فقط في المجموع)",
+      "title_en": "Concise strategic dossier title",
+      "signal_vs_noise_ar": "الواقع مقابل الضجيج: ما الذي تغيّر فعلياً على الأرض مقابل ما هو مجرد تصريحات أو ضجيج إعلامي.",
+      "incentives_and_gulf_impact_ar": "دوافع الأطراف وأثر الخليج: مصالح الفاعلين المباشرة والتداعيات العملية على السعودية والخليج والطاقة والشحن.",
+      "event_id": "evt-...",
+      "source_url": "EXACT verbatim sourceUrl from Active Events below"
+    }
+  ],
+  "signposts_72h": [
+    {
+      "ar": "مؤشر مراقبة ملموس وقابل للرصد خلال 72 ساعة (بالضبط 3 مؤشرات)",
+      "en": "Concrete observable 72-hour signpost"
+    }
+  ],
   "what_changed_since_last_run": {
-    "ar": "2-sentence crisp Arabic executive summary of what materially changed since the prior run",
-    "en": "2-sentence crisp English executive summary of what materially changed since the prior run",
-    "bullets_ar": ["Delta bullet 1 pure AR", "Delta bullet 2 pure AR", "Delta bullet 3 pure AR"],
-    "bullets_en": ["Delta bullet 1 EN", "Delta bullet 2 EN", "Delta bullet 3 EN"]
+    "ar": "جملتان باردتان توضحان ما تغيّر فعلياً منذ القراءة السابقة.",
+    "en": "2 crisp sentences explaining what materially changed since the prior run.",
+    "bullets_ar": ["تغير 1", "تغير 2", "تغير 3"],
+    "bullets_en": ["Change 1", "Change 2", "Change 3"]
   },
   "overall_synthesis": {
-    "ar": "Sharp 2-3 sentence pure Arabic executive synthesis uniting breaking events, think-tank analysis, and causal dynamics",
-    "en": "Sharp 2-3 sentence English executive synthesis uniting breaking events, think-tank analysis, and causal dynamics"
+    "ar": "توليفة تنفيذية واقعية (2-3 جمل) تربط الأحداث الحية بقراءات مراكز الأبحاث وسلاسل السببية.",
+    "en": "2-3 sentence realist executive synthesis."
   },
   "four_lenses": {
     "economic": {
       "risk_level": "critical | high | elevated | moderate",
-      "headline_ar": "Crisp pure Arabic headline",
-      "headline_en": "Crisp English headline",
-      "analysis_ar": "2-3 sentence pure Arabic analysis (energy, inflation, trade, Gulf/global markets, fiscal)",
-      "analysis_en": "2-3 sentence English analysis",
-      "signals_ar": ["Signal 1 pure AR", "Signal 2 pure AR"],
-      "signals_en": ["Signal 1 EN", "Signal 2 EN"]
+      "headline_ar": "عنوان اقتصادي مكثف",
+      "headline_en": "Concise economic headline",
+      "analysis_ar": "تحليل واقعي في جملتين: النفط، الشحن، التضخم، أسواق الخليج والمالية العامة.",
+      "analysis_en": "2-sentence economic analysis",
+      "signals_ar": ["إشارة 1", "إشارة 2"],
+      "signals_en": ["Signal 1", "Signal 2"]
     },
     "military_strategic": {
       "risk_level": "critical | high | elevated | moderate",
       "headline_ar": "...", "headline_en": "...",
-      "analysis_ar": "Escalation dynamics, chokepoints, deterrence, force posture",
+      "analysis_ar": "ديناميكيات الردع، الممرات البحرية، التموضع العسكري، وحدود التصعيد المحسوب.",
       "analysis_en": "...",
       "signals_ar": ["..."], "signals_en": ["..."]
     },
     "social": {
       "risk_level": "critical | high | elevated | moderate",
       "headline_ar": "...", "headline_en": "...",
-      "analysis_ar": "Public sentiment, humanitarian/displacement pressure, cost-of-living & domestic stability",
+      "analysis_ar": "الضغوط المعيشية والداخلية والجيواقتصادية المؤثرة على استقرار الدول المعنية.",
       "analysis_en": "...",
       "signals_ar": ["..."], "signals_en": ["..."]
     },
     "diplomatic_political": {
       "risk_level": "critical | high | elevated | moderate",
       "headline_ar": "...", "headline_en": "...",
-      "analysis_ar": "Alliances, mediation, sanctions, domestic politics & international law",
+      "analysis_ar": "إعادة التموضع الدبلوماسي، الوساطات، العقوبات، وموازنات التحالفات.",
       "analysis_en": "...",
       "signals_ar": ["..."], "signals_en": ["..."]
     }
   },
   "calibration_review": {
-    "summary_ar": "Evaluation of how the landscape evolved vs prior runs & 7-day baseline (pure Arabic)",
-    "summary_en": "Evaluation of how the landscape evolved vs prior runs & 7-day baseline (English)",
+    "summary_ar": "تقييم موجز لتطور المشهد مقارنة بمتوسط 7 أيام ودروس المعايرة المطبقة.",
+    "summary_en": "Concise landscape calibration summary vs 7-day average.",
     "confirmed": [{ "ar": "...", "en": "..." }],
     "shifted": [{ "ar": "...", "en": "..." }],
     "invalidated": [{ "ar": "...", "en": "..." }],
@@ -1922,15 +2130,15 @@ Synthesize the active verified events, recent think-tank analyses, and rolling c
     "open_hypotheses": [{ "ar": "...", "en": "...", "confidence": 75 }]
   },
   "executive_brief": [
-    { "tag_ar": "2-3 Arabic words", "tag_en": "2-3 English words", "severity": 4, "ar": "...", "en": "..." }
+    { "tag_ar": "وسم مكثف", "tag_en": "Tag", "severity": 4, "ar": "...", "en": "..." }
   ],
   "connections": [
     {
       "from_event_id": "evt-1", "to_event_id": "evt-2",
-      "label_ar": "Short pure Arabic causal arc title",
-      "label_en": "Short English causal arc title",
-      "rationale_ar": "1-2 sentence pure Arabic causal explanation (REQUIRED)",
-      "rationale_en": "1-2 sentence English causal explanation (REQUIRED, NEVER empty)",
+      "label_ar": "عنوان رابط سببي حقيقي",
+      "label_en": "Causal arc title",
+      "rationale_ar": "تفسير سببي واقعي في جملة (مطلوب)",
+      "rationale_en": "1-sentence causal explanation (REQUIRED, NEVER empty)",
       "confidence": "high | medium"
     }
   ],
@@ -1938,39 +2146,48 @@ Synthesize the active verified events, recent think-tank analyses, and rolling c
     {
       "sector_id": "oil_energy | global_shipping | gold | global_markets | mena_gulf",
       "direction": "up | down | volatile | neutral",
-      "rationale_ar": "1-line specific Arabic rationale tied to today's live events (REQUIRED)",
-      "rationale_en": "1-line specific English rationale tied to today's live events (REQUIRED, NEVER empty)"
+      "rationale_ar": "تبرير واقعي في سطر واحد مرتبط بأحداث اليوم (مطلوب)",
+      "rationale_en": "1-line specific English rationale (REQUIRED)"
     }
   ],
   "forecast_grades": [
     {
       "forecastId": "fc-...",
       "status": "VERIFIED | PARTIAL | REFUTED | PENDING",
-      "evidenceUrl": "EXACT verbatim sourceUrl from Active Events or Think-Tank Analyses below, or empty string if PENDING",
-      "note_ar": "1-sentence pure Arabic grading rationale",
-      "note_en": "1-sentence English grading rationale"
+      "evidenceUrl": "EXACT verbatim sourceUrl from Active Events or Think-Tank Analyses, or empty string",
+      "note_ar": "تعليل التقييم في جملة",
+      "note_en": "1-sentence grading rationale"
+    }
+  ],
+  "calibration_lessons": [
+    {
+      "forecastId": "fc-...",
+      "outcome": "VERIFIED | PARTIAL | REFUTED",
+      "biasPattern": "نمط التحيز أو سبب دقة/انحراف التقدير السابق",
+      "ruleForFutureRuns": "قاعدة تحليلية صارمة ومحددة تُطبق في الدورات القادمة"
     }
   ],
   "open_forecasts": [
     {
-      "claim": "Specific, testable Arabic forecast for the next 24-96 hours",
-      "claim_en": "Specific, testable English forecast for the next 24-96 hours",
+      "actor": "الفاعل المحدد (مثل: طهران / أوبك+ / واشنطن / الحوثيون)",
+      "claim": "توقع محدد وقابل للتكذيب بوضوح يتضمن حداً أو فعلاً ملموساً خلال 24-72 ساعة",
+      "claim_en": "Specific falsifiable forecast with actor and concrete threshold",
+      "falsificationCondition": "الشرط الملموس الذي يُعد التوقع دونه خاطئاً (مطلوب)",
       "region": "mena | europe | asia | americas | global",
       "horizonHours": 48,
-      "confidence": 75
+      "confidence": 70
     }
   ]
 }
 
 CRITICAL RULES:
-- EVERY *_ar field must be 100% pure Modern Standard Arabic (zero foreign scripts, zero English sentences).
-- EVERY connection MUST have BOTH non-empty rationale_ar AND non-empty rationale_en.
-- NEVER invent weak/forced links between unrelated theaters (e.g. DO NOT link Kabul/Pakistan to Pyongyang, Lagos to Kyiv/Pyongyang, Sydney to Kabul, Boston to Pyongyang). Only link events with genuine geopolitical, energy, shipping, or market causality.
-- EVERY macro_matrix sector MUST have BOTH non-empty rationale_ar AND non-empty rationale_en reflecting today's events.
-- Grade EVERY forecast in Cumulative Memory's openForecasts array. For forecast_grades[].evidenceUrl, copy an EXACT verbatim URL from Active Events or Think-Tank Analyses ONLY — NEVER fabricate or guess a URL. Use "" if status is PENDING or no direct URL proves it.
-- Emit 3 to 5 concrete, falsifiable open_forecasts with realistic confidence (50-90) and horizonHours (24-168).
+1. ANCHORED TENSION SCORING: Do NOT invent raw absolute tension jumps! Anchor strictly to prevGlobalAnchor (${prevGlobalAnchor}) and prevGulfAnchor (${prevGulfAnchor}) with 7-day moving averages ma7Global (${ma7Global}) and ma7Gulf (${ma7Gulf}). Return ONLY integer global_delta and gulf_delta within [-${MAX_SCHEDULED_DELTA}, +${maxDeltaUp}].
+2. CORE DOSSIERS & SIGNPOSTS: Emit EXACTLY 3 to 4 core_dossiers (highest strategic relevance to Saudi/Gulf security, energy, and regional balance) and EXACTLY 3 concrete signposts_72h. Every core_dossier.source_url MUST be copied verbatim from Active Events.
+3. FORCE-GRADE OVERDUE FORECASTS: EVERY openForecast with "isOverdue": true MUST be graded as VERIFIED, PARTIAL, or REFUTED (NEVER leave an overdue forecast as PENDING). Whenever ANY forecast is graded VERIFIED/PARTIAL/REFUTED, emit a corresponding calibration_lessons entry explaining why the prior call succeeded or drifted.
+4. DISCIPLINED FORECAST CAP: Keep total active open forecasts <= ${MAX_OPEN_FORECASTS}. Emit only 1-3 new high-conviction, falsifiable open_forecasts with actor + concrete threshold + horizonHours (24/48/72) + falsificationCondition. NEVER emit generic filler like "markets continue pricing" or "tensions remain elevated".
+5. PURE ARABIC & VERBATIM URLS: Every *_ar field MUST be 100% pure Modern Standard Arabic (zero foreign scripts, zero English leaks). NEVER invent URLs or weak unrelated-theater connections.
 
-Cumulative Memory (Last 5 Runs, 7-Day Baselines & Open Forecasts):
+Cumulative Memory, Anchors, Overdue Forecasts & Calibration Lessons:
 ${JSON.stringify(memoryContext)}
 
 Think-Tank Analyses (Top 12 Fresh <= 7d):
@@ -1988,7 +2205,7 @@ ${JSON.stringify(topEvents)}`;
     paceMs,
     backoffMs,
     fetchImpl,
-    temperature: 0.25,
+    temperature: 0.22,
     maxOutputTokens: 32768,
     thinkingLevel,
     modelThinkingLevels,
@@ -1996,13 +2213,7 @@ ${JSON.stringify(topEvents)}`;
   });
 
   if (!result.ok || !result.data) {
-    return {
-      ...heuristic,
-      activeDeepModel: "heuristic",
-      aiMode: "heuristic_fallback",
-      attempts: result.attempts,
-      modelErrors: result.modelErrors
-    };
+    return buildCarriedForwardOutput(result.attempts, result.modelErrors, "pass2_failed");
   }
 
   activeSession.winningDeepModel = result.modelUsed;
@@ -2010,27 +2221,92 @@ ${JSON.stringify(topEvents)}`;
   const eventById = new Map(events.map((e) => [e.id, e]));
   const validDirections = new Set(["up", "down", "volatile", "neutral"]);
   const validRisk = new Set(["critical", "high", "elevated", "moderate"]);
-  const prior = getPriorTensionSnapshot(cumulativeMemory, previousMemory);
 
-  const rawGlobal = Number(d.global_tension ?? d.tension_index);
-  const global_tension = Number.isFinite(rawGlobal) && rawGlobal >= 0 && rawGlobal <= 100
-    ? Math.round(rawGlobal)
-    : heuristic.global_tension;
+  // Anchored Anti-Whipsaw Tension Computation
+  const proposedGlobalDelta = Number.isFinite(Number(d.global_delta))
+    ? Number(d.global_delta)
+    : Number.isFinite(Number(d.global_tension ?? d.tension_index))
+      ? Number(d.global_tension ?? d.tension_index) - prevGlobalAnchor
+      : 0;
 
-  const rawGulf = Number(d.gulf_tension);
-  const gulf_tension = Number.isFinite(rawGulf) && rawGulf >= 0 && rawGulf <= 100
-    ? Math.round(rawGulf)
-    : heuristic.gulf_tension;
+  const proposedGulfDelta = Number.isFinite(Number(d.gulf_delta))
+    ? Number(d.gulf_delta)
+    : Number.isFinite(Number(d.gulf_tension))
+      ? Number(d.gulf_tension) - prevGulfAnchor
+      : 0;
 
-  const tension_delta = prior && Number.isFinite(prior.globalTension)
-    ? global_tension - prior.globalTension
-    : 0;
-  const gulf_tension_delta = prior && Number.isFinite(prior.gulfTension)
-    ? gulf_tension - prior.gulfTension
-    : 0;
+  const anchoredGlobal = computeAnchoredTension({
+    prevScore: prevGlobalAnchor,
+    proposedDelta: proposedGlobalDelta,
+    runMode
+  });
+  const anchoredGulf = computeAnchoredTension({
+    prevScore: prevGulfAnchor,
+    proposedDelta: proposedGulfDelta,
+    runMode
+  });
+
+  const global_tension = anchoredGlobal.score;
+  const gulf_tension = anchoredGulf.score;
+  const tension_delta = anchoredGlobal.delta;
+  const gulf_tension_delta = anchoredGulf.delta;
+  const delta_justification_ar = sanitizeArabicText(
+    d.delta_justification_ar,
+    tension_delta === 0
+      ? "استقرار المسار العام قرب متوسط السبعة أيام دون صدمة هيكلية جديدة."
+      : `تعديل مضبوط بمقدار (${tension_delta > 0 ? "+" : ""}${tension_delta}) استناداً إلى الوقائع الميدانية الموثقة في هذه الدورة.`
+  );
 
   const globalLevel = tensionLevelFromIndex(global_tension);
   const gulfLevel = tensionLevelFromIndex(gulf_tension);
+
+  const bluf = {
+    ar: sanitizeArabicText(d.bluf?.ar, sanitizeArabicText(d.overall_synthesis?.ar, heuristic.overall_synthesis.ar)),
+    en: d.bluf?.en && String(d.bluf.en).trim()
+      ? String(d.bluf.en).trim()
+      : (d.overall_synthesis?.en ? String(d.overall_synthesis.en).trim() : heuristic.overall_synthesis.en)
+  };
+
+  const aiDossiers = Array.isArray(d.core_dossiers)
+    ? d.core_dossiers
+        .slice(0, 4)
+        .map((ds, idx) => {
+          const linkedEv = eventById.get(ds?.event_id) || events.find((e) => e.sourceUrl && e.sourceUrl === ds?.source_url) || null;
+          const rawUrl = String(ds?.source_url || linkedEv?.sourceUrl || linkedEv?.sources?.[0]?.url || "").trim();
+          return {
+            id: `dossier-${idx + 1}`,
+            title_ar: sanitizeArabicText(ds?.title_ar, linkedEv?.title_ar || `ملف استراتيجي ${idx + 1}`),
+            title_en: String(ds?.title_en || linkedEv?.title_en || `Strategic Dossier ${idx + 1}`).trim(),
+            signal_vs_noise_ar: sanitizeArabicText(
+              ds?.signal_vs_noise_ar,
+              linkedEv?.summary_ar || "الوقائع الميدانية الموثقة تتقدم على الضجيج الإعلامي المصاحب."
+            ),
+            incentives_and_gulf_impact_ar: sanitizeArabicText(
+              ds?.incentives_and_gulf_impact_ar,
+              "تقاطع مباشر مع حسابات الردع وأمن الطاقة والملاحة في الخليج."
+            ),
+            event_id: linkedEv?.id || String(ds?.event_id || ""),
+            source_name: linkedEv?.sourceName || linkedEv?.sources?.[0]?.source_ar || linkedEv?.sources?.[0]?.source_en || "مصدر موثق",
+            source_tier: linkedEv?.sourceTier || "T2",
+            source_url: rawUrl,
+            published_time_ksa: linkedEv?.publishedTimeKsaShort || linkedEv?.publishedAtKsa || "",
+            corroboration_count: Number(linkedEv?.corroborationCount || linkedEv?.source_count || 1)
+          };
+        })
+        .filter((ds) => ds.title_ar && ds.signal_vs_noise_ar)
+    : [];
+  const core_dossiers = aiDossiers.length >= 2 ? aiDossiers.slice(0, 4) : defaultDossiers;
+
+  const aiSignposts = Array.isArray(d.signposts_72h)
+    ? d.signposts_72h
+        .filter((s) => s?.ar || typeof s === "string")
+        .slice(0, 3)
+        .map((s) => ({
+          ar: sanitizeArabicText(typeof s === "string" ? s : s.ar, "مراقبة التطورات الميدانية خلال 72 ساعة."),
+          en: typeof s === "string" ? "" : String(s.en || "").trim()
+        }))
+    : [];
+  const signposts_72h = aiSignposts.length >= 2 ? aiSignposts.slice(0, 3) : defaultSignposts;
 
   const rawChanged = d.what_changed_since_last_run || {};
   const what_changed_since_last_run = {
@@ -2194,29 +2470,110 @@ ${JSON.stringify(topEvents)}`;
     }
   }
   const forecast_grades = openForecasts.length
-    ? openForecasts.map((f) =>
-        aiGradesById.get(f.forecastId) || {
-          forecastId: f.forecastId,
-          status: "PENDING",
-          evidenceUrl: "",
-          note_ar: "لا يزال التوقع قيد المراقبة.",
-          note_en: "Forecast remains pending confirmation.",
-          urlVerified: false
+    ? openForecasts.map((f) => {
+        const graded = aiGradesById.get(f.forecastId);
+        if (graded && graded.status !== "PENDING") return graded;
+        if (f.isOverdue) {
+          const createdMs = new Date(f.createdAtUtc || 0).getTime();
+          const expireThresholdMs = (Math.max(6, Number(f.horizonHours) || 48) + 24) * 3600 * 1000;
+          if (Number.isFinite(createdMs) && createdMs > 0 && nowMs > createdMs + expireThresholdMs) {
+            return {
+              forecastId: f.forecastId,
+              status: "EXPIRED_UNGRADED",
+              evidenceUrl: "",
+              note_ar: "انتهت المهلة الزمنية للتوقع دون مؤشر حسم مباشر وأُغلق تنظيفاً للأرشيف.",
+              note_en: "Forecast horizon elapsed without decisive evidence; closed as expired.",
+              urlVerified: false
+            };
+          }
         }
-      )
+        return (
+          graded || {
+            forecastId: f.forecastId,
+            status: "PENDING",
+            evidenceUrl: "",
+            note_ar: "لا يزال التوقع قيد المراقبة.",
+            note_en: "Forecast remains pending confirmation.",
+            urlVerified: false
+          }
+        );
+      })
     : [...aiGradesById.values()];
 
+  const gradedThisRun = forecast_grades.filter((g) =>
+    ["VERIFIED", "PARTIAL", "REFUTED"].includes(g.status)
+  );
+  const rawLessons = Array.isArray(d.calibration_lessons) ? d.calibration_lessons : [];
+  const lessonsByFc = new Map();
+  for (const rawL of rawLessons) {
+    if (!rawL || (!rawL.ruleForFutureRuns && !rawL.rule_for_future_runs && !rawL.biasPattern)) continue;
+    const lesson = createCalibrationLesson({
+      forecastId: rawL.forecastId || rawL.forecast_id || "",
+      outcome: rawL.outcome || "PARTIAL",
+      biasPattern: sanitizeArabicText(rawL.biasPattern || rawL.bias_pattern, "انحراف تقديري يحتاج ضبطاً."),
+      ruleForFutureRuns: sanitizeArabicText(
+        rawL.ruleForFutureRuns || rawL.rule_for_future_runs,
+        "تقييد التوقعات القادمة بعتبة فعل ملموس ومصدر موثق."
+      ),
+      createdAtUtc: new Date(nowMs).toISOString()
+    });
+    lessonsByFc.set(lesson.forecastId || lesson.lessonId, lesson);
+  }
+  for (const g of gradedThisRun) {
+    if (!lessonsByFc.has(g.forecastId)) {
+      lessonsByFc.set(
+        g.forecastId,
+        createCalibrationLesson({
+          forecastId: g.forecastId,
+          outcome: g.status,
+          biasPattern:
+            g.status === "VERIFIED"
+              ? "انضباط جيد في ربط التوقع بمؤشرات ميدانية صلبة"
+              : g.status === "REFUTED"
+                ? "مبالغة في تقدير وتيرة التصعيد مقارنة بسقف الردع الفعلي"
+                : "تحقق جزئي يتطلب تضييق الإطار الزمني والشرط القابل للتكذيب",
+          ruleForFutureRuns:
+            g.status === "VERIFIED"
+              ? "الاستمرار في صياغة توقعات محددة الفاعل والمهلة الزمنية (24-72س) بعيداً عن الخطاب الإعلامي."
+              : "عدم ترجيح قفزات تصعيدية إلا بوجود مؤشرات ميدانية مزدوجة المصدر وشرط تكذيب واضح.",
+          createdAtUtc: new Date(nowMs).toISOString()
+        })
+      );
+    }
+  }
+  const calibration_lessons = [...lessonsByFc.values()].slice(0, 6);
+
+  const remainingPendingCount = forecast_grades.filter((g) => g.status === "PENDING").length;
+  const maxNewForecasts = Math.max(0, Math.min(3, MAX_OPEN_FORECASTS - remainingPendingCount));
+
   const validRegions = new Set(["mena", "europe", "asia", "americas", "africa", "global"]);
+  const validHorizons = [24, 48, 72];
+  const snapHorizon = (h) => {
+    const n = Number(h) || 48;
+    return validHorizons.reduce((best, cur) => (Math.abs(cur - n) < Math.abs(best - n) ? cur : best), 48);
+  };
+
   const aiOpenForecasts = Array.isArray(d.open_forecasts)
     ? d.open_forecasts
-        .filter((f) => (f?.claim || f?.ar) && (f?.claim_en || f?.en))
-        .slice(0, 5)
+        .filter((f) => {
+          const claimAr = String(f?.claim || f?.ar || "").trim();
+          const claimEn = String(f?.claim_en || f?.en || "").trim();
+          if (!claimAr) return false;
+          if (isVagueFillerForecast(claimAr, claimEn)) return false;
+          return true;
+        })
+        .slice(0, maxNewForecasts)
         .map((f) => ({
+          actor: sanitizeArabicText(f.actor, "الأطراف الإقليمية"),
           claim: sanitizeArabicText(f.claim || f.ar, String(f.claim || f.ar)),
           claim_en: String(f.claim_en || f.en || "").trim(),
+          falsificationCondition: sanitizeArabicText(
+            f.falsificationCondition || f.falsification_condition,
+            "عدم صدور إجراء ميداني أو رسمي موثق ضمن الأفق الزمني المحدد."
+          ),
           region: validRegions.has(String(f.region || "").toLowerCase()) ? String(f.region).toLowerCase() : "mena",
-          horizonHours: Math.max(6, Math.min(336, Math.round(Number(f.horizonHours) || 48))),
-          confidence: Math.max(0, Math.min(100, Math.round(Number(f.confidence) || 70)))
+          horizonHours: snapHorizon(f.horizonHours),
+          confidence: Math.max(45, Math.min(90, Math.round(Number(f.confidence) || 70)))
         }))
     : [];
 
@@ -2226,19 +2583,27 @@ ${JSON.stringify(topEvents)}`;
     tension_index: global_tension,
     tension_delta,
     gulf_tension_delta,
+    ma7Global,
+    ma7Gulf,
+    scoreStatus: "live_anchored",
+    delta_justification_ar,
     tension_level_ar: sanitizeArabicText(d.tension_level_ar, globalLevel.level_ar),
     tension_level_en: d.tension_level_en ? String(d.tension_level_en).trim() : globalLevel.level_en,
     gulf_tension_level_ar: gulfLevel.level_ar,
     gulf_tension_level_en: gulfLevel.level_en,
+    bluf,
+    core_dossiers,
+    signposts_72h,
     what_changed_since_last_run,
     overall_synthesis,
     four_lenses,
     calibration_review,
+    calibration_lessons,
     executive_brief: aiBrief.length >= 3 ? aiBrief : heuristic.executive_brief,
     connections: aiConnections.length >= 2 ? aiConnections : heuristic.connections,
     macro_matrix: mergedMatrix,
     forecast_grades,
-    open_forecasts: aiOpenForecasts.length >= 3 ? aiOpenForecasts : heuristic.open_forecasts,
+    open_forecasts: aiOpenForecasts,
     activeDeepModel: result.modelUsed,
     aiMode: "gemini_live",
     attempts: result.attempts,
@@ -2246,7 +2611,10 @@ ${JSON.stringify(topEvents)}`;
   };
 }
 
-function buildAdversarialAuditPrompt(pass2Draft, events) {
+function buildAdversarialAuditPrompt(pass2Draft, events, {
+  calibrationLessons = [],
+  runMode = EXECUTION_MODES.SCHEDULED_BRIEF
+} = {}) {
   const verifiedSourcesSummary = [...events]
     .sort((a, b) => (b.severity - a.severity) || ((b.corroborationCount || 1) - (a.corroborationCount || 1)))
     .slice(0, 25)
@@ -2268,8 +2636,16 @@ function buildAdversarialAuditPrompt(pass2Draft, events) {
     }));
 
   const compactDraft = {
+    runMode,
     global_tension: pass2Draft.global_tension,
     gulf_tension: pass2Draft.gulf_tension,
+    tension_delta: pass2Draft.tension_delta,
+    gulf_tension_delta: pass2Draft.gulf_tension_delta,
+    ma7Global: pass2Draft.ma7Global,
+    ma7Gulf: pass2Draft.ma7Gulf,
+    bluf: pass2Draft.bluf,
+    core_dossiers: pass2Draft.core_dossiers,
+    signposts_72h: pass2Draft.signposts_72h,
     what_changed_since_last_run: pass2Draft.what_changed_since_last_run,
     overall_synthesis: pass2Draft.overall_synthesis,
     executive_brief: pass2Draft.executive_brief,
@@ -2282,33 +2658,42 @@ function buildAdversarialAuditPrompt(pass2Draft, events) {
     forecast_grades: pass2Draft.forecast_grades
   };
 
-  return `You are the Adversarial Red-Team Quality & Verification Auditor for Marsad Intel (مرصد) v3.0 — Pass 3.
-Critically audit the Pass 2 intelligence draft against the raw verified source headlines and URLs below.
-1. Check every event severity score: downgrade any over-hyped severity (e.g. uncorroborated single-source T3 rumor marked S5, or routine earnings/statement marked S4-S5).
-2. Flag any exaggerated, unsupported, or hallucinated claim in the Pass 2 draft.
-3. Verify forecast_grades against raw headlines — if a grade lacks genuine supporting evidence in the provided URLs, revert it to PENDING with evidenceUrl: "".
-4. Sharpen all Arabic executive prose to crisp, authoritative, concise intelligence-briefing Modern Standard Arabic (zero fluff, zero English sentences, zero foreign script leakage).
+  const recentLessons = (Array.isArray(calibrationLessons) ? calibrationLessons : [])
+    .slice(-12)
+    .map((l) => ({ biasPattern: l.biasPattern, ruleForFutureRuns: l.ruleForFutureRuns }));
+
+  return `أنت المدقق العكسي الصارم لمكتب «مرصد» الاستراتيجي الخاص (Marsad Intel v3.5 — Pass 3 Adversarial Realist Auditor).
+دقق مسودة المرحلة الثانية مقابل المصادر الخام الموثقة ودروس المعايرة الذاتية:
+1. خفّض أي درجة خطورة مبالغ فيها (مثل خبر أحادي المصدر T3 مُصنف S5 أو تصريح روتيني).
+2. احذف أي لغة إعلامية انفعالية أو تهويل تلفزيوني، وشدّد الصياغة العربية إلى واقعية سياسية باردة ومكثفة (فصل قاطع بين الضجيج والفعل الميداني، مع تركيز على مصالح الرياض والخليج والطاقة).
+3. دقق تقييم التوقعات (forecast_grades) مقابل العناوين الخام — أي تقييم بلا رابط موثق من المصادر أدناه يجب تصحيحه، ولا يُسمح بأي رابط مخترع.
+4. حافظ على انضباط مؤشر التوتر المربوط بمتوسط 7 أيام (تعديل طفيف بحد أقصى ±2 إن لزم فقط).
 
 Return STRICT JSON matching this exact schema:
 {
-  "global_tension": 72,
-  "gulf_tension": 76,
+  "global_tension_adjust": 0,
+  "gulf_tension_adjust": 0,
   "severity_adjustments": [
     { "id": "evt-1", "severity": 4, "reason_ar": "تخفيض الدرجة لأن الخبر من مصدر واحد غير مؤكد", "reason_en": "Downgraded single-source uncorroborated alert" }
   ],
   "audit_flags": [
-    { "target": "overall_synthesis | event | forecast", "issue_ar": "ملاحظة تدقيق موجزة", "issue_en": "Concise audit note", "action": "adjusted | retained | downgraded" }
+    { "target": "bluf | core_dossiers | overall_synthesis | event | forecast", "issue_ar": "ملاحظة تدقيق موجزة", "issue_en": "Concise audit note", "action": "adjusted | retained | downgraded" }
   ],
   "forecast_grade_corrections": [
     { "forecastId": "fc-...", "status": "VERIFIED | PARTIAL | REFUTED | PENDING", "evidenceUrl": "EXACT verbatim URL from raw sources or empty string", "note_ar": "...", "note_en": "..." }
   ],
+  "bluf_ar": "الخلاصة الحاكمة بعد التدقيق في جملتين واقعيتين حادتين وباردتين",
+  "core_dossiers_ar": [
+    { "index": 0, "title_ar": "...", "signal_vs_noise_ar": "...", "incentives_and_gulf_impact_ar": "..." }
+  ],
+  "signposts_72h_ar": ["مؤشر مراقبة 1", "مؤشر مراقبة 2", "مؤشر مراقبة 3"],
   "what_changed_since_last_run": {
-    "ar": "Sharpened crisp Arabic executive delta summary",
-    "bullets_ar": ["Crisp Arabic bullet 1", "Crisp Arabic bullet 2", "Crisp Arabic bullet 3"]
+    "ar": "ملخص بارد ومكثف لما تغيّر فعلياً عن القراءة السابقة",
+    "bullets_ar": ["تغير 1", "تغير 2", "تغير 3"]
   },
-  "overall_synthesis_ar": "Sharpened crisp Arabic executive synthesis",
+  "overall_synthesis_ar": "توليفة تنفيذية عربية واقعية بعد التدقيق",
   "executive_brief_ar": [
-    { "index": 0, "tag_ar": "وسم موجز", "ar": "Sharpened crisp Arabic executive bullet" }
+    { "index": 0, "tag_ar": "وسم موجز", "ar": "نقطة تنفيذية عربية مكثفة" }
   ],
   "four_lenses_ar": {
     "economic": { "headline_ar": "...", "analysis_ar": "..." },
@@ -2317,6 +2702,9 @@ Return STRICT JSON matching this exact schema:
     "diplomatic_political": { "headline_ar": "...", "analysis_ar": "..." }
   }
 }
+
+Active Calibration Lessons (enforce strictly):
+${JSON.stringify(recentLessons)}
 
 Pass 2 Draft:
 ${JSON.stringify(compactDraft)}
@@ -2329,6 +2717,8 @@ async function runAdversarialAuditPass(pass2Draft, events, {
   models,
   thinkingLevel,
   modelThinkingLevels,
+  calibrationLessons = [],
+  runMode = EXECUTION_MODES.SCHEDULED_BRIEF,
   apiKey,
   session,
   paceMs,
@@ -2344,21 +2734,21 @@ async function runAdversarialAuditPass(pass2Draft, events, {
       severityAdjustmentsCount: 0,
       flagsCount: 0,
       flags: [],
-      notes_ar: "لم يُنفّذ التدقيق العكسي (وضع الاحتياطي).",
-      notes_en: "Adversarial audit skipped (fallback mode)."
+      notes_ar: "لم يُنفّذ التدقيق العكسي (تم الإبقاء على مخرجات المرحلة الثانية المضبوطة).",
+      notes_en: "Adversarial audit skipped (retained anchored Pass 2 outputs)."
     },
     attempts: [],
     modelErrors: []
   };
 
-  if (!apiKey || !events?.length) {
+  if (!apiKey || !events?.length || pass2Draft?.scoreStatus === "carried_forward") {
     return emptyAudit;
   }
 
   const res = await callGeminiWithFallback({
     models,
     tier: "pass3_adversarial",
-    prompt: buildAdversarialAuditPrompt(pass2Draft, events),
+    prompt: buildAdversarialAuditPrompt(pass2Draft, events, { calibrationLessons, runMode }),
     apiKey,
     session,
     paceMs,
@@ -2406,25 +2796,79 @@ async function runAdversarialAuditPass(pass2Draft, events, {
 
   const auditedDraft = { ...pass2Draft };
 
-  const rawGlobal = Number(d.global_tension);
-  if (Number.isFinite(rawGlobal) && rawGlobal >= 0 && rawGlobal <= 100) {
-    const prevGlobal = auditedDraft.global_tension;
-    auditedDraft.global_tension = Math.round(rawGlobal);
-    auditedDraft.tension_index = auditedDraft.global_tension;
-    auditedDraft.tension_delta = (auditedDraft.tension_delta || 0) + (auditedDraft.global_tension - prevGlobal);
+  // Keep Pass 3 tension adjustments strictly anchored within runMode bounds relative to prior anchor
+  const baseGlobalAnchor = (auditedDraft.global_tension || 55) - (auditedDraft.tension_delta || 0);
+  const baseGulfAnchor = (auditedDraft.gulf_tension || 55) - (auditedDraft.gulf_tension_delta || 0);
+
+  const gAdj = Number.isFinite(Number(d.global_tension_adjust))
+    ? Math.max(-2, Math.min(2, Math.round(Number(d.global_tension_adjust))))
+    : Number.isFinite(Number(d.global_tension))
+      ? Math.max(-2, Math.min(2, Math.round(Number(d.global_tension) - auditedDraft.global_tension)))
+      : 0;
+  if (gAdj !== 0) {
+    const clamped = computeAnchoredTension({
+      prevScore: baseGlobalAnchor,
+      proposedDelta: (auditedDraft.tension_delta || 0) + gAdj,
+      runMode
+    });
+    auditedDraft.global_tension = clamped.score;
+    auditedDraft.tension_index = clamped.score;
+    auditedDraft.tension_delta = clamped.delta;
     const gl = tensionLevelFromIndex(auditedDraft.global_tension);
     auditedDraft.tension_level_ar = gl.level_ar;
     auditedDraft.tension_level_en = gl.level_en;
   }
 
-  const rawGulf = Number(d.gulf_tension);
-  if (Number.isFinite(rawGulf) && rawGulf >= 0 && rawGulf <= 100) {
-    const prevGulf = auditedDraft.gulf_tension;
-    auditedDraft.gulf_tension = Math.round(rawGulf);
-    auditedDraft.gulf_tension_delta = (auditedDraft.gulf_tension_delta || 0) + (auditedDraft.gulf_tension - prevGulf);
+  const guAdj = Number.isFinite(Number(d.gulf_tension_adjust))
+    ? Math.max(-2, Math.min(2, Math.round(Number(d.gulf_tension_adjust))))
+    : Number.isFinite(Number(d.gulf_tension))
+      ? Math.max(-2, Math.min(2, Math.round(Number(d.gulf_tension) - auditedDraft.gulf_tension)))
+      : 0;
+  if (guAdj !== 0) {
+    const clamped = computeAnchoredTension({
+      prevScore: baseGulfAnchor,
+      proposedDelta: (auditedDraft.gulf_tension_delta || 0) + guAdj,
+      runMode
+    });
+    auditedDraft.gulf_tension = clamped.score;
+    auditedDraft.gulf_tension_delta = clamped.delta;
     const gu = tensionLevelFromIndex(auditedDraft.gulf_tension);
     auditedDraft.gulf_tension_level_ar = gu.level_ar;
     auditedDraft.gulf_tension_level_en = gu.level_en;
+  }
+
+  if (d.bluf_ar && auditedDraft.bluf) {
+    auditedDraft.bluf = {
+      ...auditedDraft.bluf,
+      ar: sanitizeArabicText(d.bluf_ar, auditedDraft.bluf.ar)
+    };
+  }
+
+  if (Array.isArray(d.core_dossiers_ar) && Array.isArray(auditedDraft.core_dossiers)) {
+    const nextDossiers = auditedDraft.core_dossiers.map((ds) => ({ ...ds }));
+    for (const patch of d.core_dossiers_ar) {
+      const idx = Number(patch?.index);
+      if (Number.isInteger(idx) && idx >= 0 && idx < nextDossiers.length) {
+        if (patch.title_ar) nextDossiers[idx].title_ar = sanitizeArabicText(patch.title_ar, nextDossiers[idx].title_ar);
+        if (patch.signal_vs_noise_ar) {
+          nextDossiers[idx].signal_vs_noise_ar = sanitizeArabicText(patch.signal_vs_noise_ar, nextDossiers[idx].signal_vs_noise_ar);
+        }
+        if (patch.incentives_and_gulf_impact_ar) {
+          nextDossiers[idx].incentives_and_gulf_impact_ar = sanitizeArabicText(
+            patch.incentives_and_gulf_impact_ar,
+            nextDossiers[idx].incentives_and_gulf_impact_ar
+          );
+        }
+      }
+    }
+    auditedDraft.core_dossiers = nextDossiers;
+  }
+
+  if (Array.isArray(d.signposts_72h_ar) && d.signposts_72h_ar.length >= 2 && Array.isArray(auditedDraft.signposts_72h)) {
+    auditedDraft.signposts_72h = d.signposts_72h_ar.slice(0, 3).map((txt, idx) => ({
+      ar: sanitizeArabicText(txt, auditedDraft.signposts_72h[idx]?.ar || ""),
+      en: auditedDraft.signposts_72h[idx]?.en || ""
+    }));
   }
 
   if (d.overall_synthesis_ar) {
@@ -2539,6 +2983,7 @@ export function enforceUrlGatekeeper({
   events = [],
   connections = [],
   forecastGrades = [],
+  coreDossiers = [],
   urlWhitelist = new Set()
 } = {}) {
   const whitelist = normalizeUrlWhitelist(urlWhitelist) || new Set();
@@ -2672,6 +3117,27 @@ export function enforceUrlGatekeeper({
     }
   }
 
+  // 6. Audit coreDossiers[].source_url (v3.5)
+  for (const ds of coreDossiers || []) {
+    if (!ds || typeof ds !== "object") continue;
+    const raw = typeof ds.source_url === "string" ? ds.source_url.trim() : "";
+    const fallbackUrl = eventValidUrlById.get(ds.event_id) || "";
+    if (!raw) {
+      ds.source_url = fallbackUrl;
+      ds.urlVerified = Boolean(fallbackUrl);
+      continue;
+    }
+    if (isWhitelisted(raw)) {
+      ds.source_url = raw;
+      ds.urlVerified = true;
+      verifiedUrlsCount += 1;
+    } else {
+      recordRejection(raw);
+      ds.source_url = fallbackUrl;
+      ds.urlVerified = Boolean(fallbackUrl);
+    }
+  }
+
   return {
     verifiedUrlsCount,
     rejectedUrlsCount,
@@ -2718,16 +3184,11 @@ function deriveUrlWhitelistFromInputs(clusters = [], thinkTankInsights = []) {
 }
 
 /**
- * 3-Pass Sequential Gemini 4-Family Intelligence Pipeline (Marsad Intel v3.0):
+ * 3-Pass Sequential Gemini 4-Family Intelligence Pipeline (Marsad Intel v3.5):
  * - Pass 1 (pass1_extract): Extraction, clustering, source audit + fresh think-tank Arabic synthesis
- * - Pass 2 (pass2_longitudinal): Cumulative longitudinal analysis, 4 lenses, causal links, forecast grading & generation
- * - Pass 3 (pass3_adversarial): Adversarial self-critique, severity verification & executive Arabic polish
+ * - Pass 2 (pass2_longitudinal): Realist longitudinal analysis, anchored anti-whipsaw scoring, 4 lenses, core dossiers, signposts, forced overdue forecast grading & calibration lessons
+ * - Pass 3 (pass3_adversarial): Adversarial self-critique, severity verification & cold realist Arabic polish
  * - Post-AI: Deterministic URL & fact gatekeeper (enforceUrlGatekeeper)
- *
- * Smart Tier Routing:
- * - auto/paid: Pass 1 gemini-helium (MEDIUM) -> Pass 2 gemini-4-neon (HIGH) -> Pass 3 gemini-4-carbon (MEDIUM)
- * - Auto-downgrades cleanly to Free Gen-4 Multi-Pass Mode on 400/403/404/429 paid-tier restriction:
- *   Pass 1 gemini-helium (MEDIUM) -> Pass 2 gemini-helium (HIGH) -> Pass 3 gemini-helium (XHIGH, fallback gemini-4-hydrogen HIGH)
  */
 export async function runThreePassGen4Pipeline({
   clusters = [],
@@ -2735,9 +3196,11 @@ export async function runThreePassGen4Pipeline({
   researchBriefs = null,
   cumulativeMemory = null,
   previousMemory = null,
+  calibrationLessons = [],
+  runMode = EXECUTION_MODES.SCHEDULED_BRIEF,
   urlWhitelist = null,
   apiKey = process.env.GEMINI_API_KEY,
-  apiTier = process.env.MARSAD_API_TIER || "auto",
+  apiTier = process.env.MARSAD_API_TIER || "free",
   forceDeep = false,
   forceReports = false,
   previousLatest = null,
@@ -2830,7 +3293,7 @@ export async function runThreePassGen4Pipeline({
   const finalThinkTanks = ttResult.insights || [];
 
   // =========================================================================
-  // PASS 2 — Cumulative Longitudinal Analysis
+  // PASS 2 — Realist Cumulative Longitudinal Analysis (Anchored Scoring)
   // =========================================================================
   const p2Start = Date.now();
   const p2Route = buildPassRouting("pass2", activeSession);
@@ -2839,6 +3302,9 @@ export async function runThreePassGen4Pipeline({
     thinkTankInsights: finalThinkTanks,
     previousMemory,
     cumulativeMemory,
+    calibrationLessons,
+    runMode,
+    nowMs,
     urlWhitelist: effectiveWhitelist,
     apiKey,
     modelsOverride: p2Route.models,
@@ -2853,7 +3319,12 @@ export async function runThreePassGen4Pipeline({
   allAttempts.push(...(pass2Result.attempts || []));
   allModelErrors.push(...(pass2Result.modelErrors || []));
 
-  passModels.pass2 = pass2Result.activeDeepModel !== "heuristic" ? pass2Result.activeDeepModel : null;
+  passModels.pass2 =
+    pass2Result.activeDeepModel &&
+    pass2Result.activeDeepModel !== "heuristic" &&
+    pass2Result.activeDeepModel !== "carried_forward"
+      ? pass2Result.activeDeepModel
+      : null;
   passLatencies.pass2Ms = Date.now() - p2Start;
 
   // =========================================================================
@@ -2866,6 +3337,8 @@ export async function runThreePassGen4Pipeline({
     models: p3Route.models,
     thinkingLevel: p3Route.thinkingLevel,
     modelThinkingLevels: p3Route.modelThinkingLevels,
+    calibrationLessons,
+    runMode,
     apiKey,
     session: activeSession,
     paceMs,
@@ -2888,6 +3361,7 @@ export async function runThreePassGen4Pipeline({
     events: auditedEvents,
     connections: finalDraft.connections || [],
     forecastGrades: finalDraft.forecast_grades || [],
+    coreDossiers: finalDraft.core_dossiers || [],
     urlWhitelist: effectiveWhitelist
   });
 
@@ -2895,7 +3369,7 @@ export async function runThreePassGen4Pipeline({
   const anyLive = modelsUsed.length > 0;
   const usedPaidModel = modelsUsed.some((m) => PAID_ONLY_MODELS.has(m));
 
-  let apiTierMode = "heuristic_fallback";
+  let apiTierMode = "carried_forward";
   if (anyLive) {
     if (activeSession.downgradedToFree || requestedTier === "free" || !usedPaidModel) {
       apiTierMode = "free_gen4";
@@ -2915,20 +3389,29 @@ export async function runThreePassGen4Pipeline({
     aiThinkTanksEnriched: ttResult.enrichedCount || 0,
     chunksProcessed: fastResult.chunksProcessed || 0,
 
-    // Pass 2 + Pass 3 validated intelligence outputs
+    // Pass 2 + Pass 3 validated intelligence outputs (v3.5)
+    runMode,
+    scoreStatus: finalDraft.scoreStatus || (passModels.pass2 ? "live_anchored" : "carried_forward"),
     global_tension: finalDraft.global_tension,
     gulf_tension: finalDraft.gulf_tension,
+    ma7Global: finalDraft.ma7Global ?? finalDraft.global_tension,
+    ma7Gulf: finalDraft.ma7Gulf ?? finalDraft.gulf_tension,
     tension_index: finalDraft.global_tension,
     tension_delta: finalDraft.tension_delta,
     gulf_tension_delta: finalDraft.gulf_tension_delta,
+    delta_justification_ar: finalDraft.delta_justification_ar || "",
     tension_level_ar: finalDraft.tension_level_ar,
     tension_level_en: finalDraft.tension_level_en,
     gulf_tension_level_ar: finalDraft.gulf_tension_level_ar,
     gulf_tension_level_en: finalDraft.gulf_tension_level_en,
+    bluf: finalDraft.bluf,
+    core_dossiers: finalDraft.core_dossiers || [],
+    signposts_72h: finalDraft.signposts_72h || [],
     what_changed_since_last_run: finalDraft.what_changed_since_last_run,
     overall_synthesis: finalDraft.overall_synthesis,
     four_lenses: finalDraft.four_lenses,
     calibration_review: finalDraft.calibration_review,
+    calibration_lessons: finalDraft.calibration_lessons || [],
     executive_brief: finalDraft.executive_brief,
     connections: finalDraft.connections,
     macro_matrix: finalDraft.macro_matrix,
@@ -2941,14 +3424,14 @@ export async function runThreePassGen4Pipeline({
     passModels,
     passLatencies,
     modelsUsed,
-    activeFastModel: passModels.pass1 || "heuristic",
-    activeDeepModel: passModels.pass3 || passModels.pass2 || "heuristic",
+    activeFastModel: passModels.pass1 || "carried_forward",
+    activeDeepModel: passModels.pass3 || passModels.pass2 || "carried_forward",
     apiTierMode,
-    aiMode: anyLive ? "gemini_live" : "heuristic_fallback",
+    aiMode: anyLive ? "gemini_live" : "carried_forward",
     operationsCount: activeSession.operationsCount,
     attempts: allAttempts,
     modelErrors: allModelErrors,
-    _meta: { forceDeep, forceReports, hadPreviousLatest: Boolean(previousLatest) }
+    _meta: { forceDeep, forceReports, hadPreviousLatest: Boolean(previousLatest), runMode }
   };
 }
 

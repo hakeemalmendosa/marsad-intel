@@ -2,16 +2,23 @@ name: Update Marsad Intel Feed & Reports
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    # Runs hourly at :00 UTC — aligns cleanly with 10:00 ص (07:00 UTC), 03:00 م (12:00 UTC), and 08:00 م (17:00 UTC) KSA.
+    # Non-scheduled hours run the zero-AI Flash Crisis Watchdog and exit early when quiet.
+    - cron: "0 * * * *"
   workflow_dispatch:
     inputs:
-      force_deep_brief:
-        description: "Force 3-Pass Gen-4 Longitudinal Brief & Self-Critique"
+      run_mode:
+        description: "Execution mode (auto = 3x daily KSA schedule + silent flash watchdog)"
         required: false
-        type: boolean
-        default: true
+        type: choice
+        default: "auto"
+        options:
+          - auto
+          - scheduled
+          - watchdog
+          - flash
       force_reports:
-        description: "Force Cumulative Excel Workbook & Tactical Map PNG generation"
+        description: "Force 6-Tab Cumulative Excel & Tactical Map PNG generation"
         required: false
         type: boolean
         default: true
@@ -43,31 +50,18 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run Marsad Intel v3.0 3-Pass Gen-4 ingestion & cumulative archive
+      - name: Run Marsad Intel v3.5 hybrid scheduler / watchdog / Gen-4 pipeline
         id: ingest
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MARSAD_API_TIER: ${{ vars.MARSAD_API_TIER || secrets.MARSAD_API_TIER || 'free' }}
-          FORCE_DEEP_BRIEF: ${{ github.event.inputs.force_deep_brief || 'false' }}
+          RUN_MODE_INPUT: ${{ github.event.inputs.run_mode || 'auto' }}
           FORCE_REPORTS: ${{ github.event.inputs.force_reports || 'false' }}
         run: |
-          node scripts/ingest.mjs
-          SHOULD_REPORT=$(node -e '
-            const fs = require("fs");
-            const d = JSON.parse(fs.readFileSync("site/data/latest.json", "utf8"));
-            const force = process.env.FORCE_REPORTS === "true" || process.env.FORCE_DEEP_BRIEF === "true";
-            const deepRan = Boolean(d?.telemetry?.ranDeepThisCycle);
-            const hasSev5 = (d?.events || []).some((e) => Number(e.severity) >= 5);
-            const sixHour = new Date().getUTCHours() % 6 === 0;
-            const missingReports =
-              !fs.existsSync("site/reports/marsad-cumulative-intel.xlsx") ||
-              !fs.existsSync("site/reports/marsad-map.png");
-            console.log(force || deepRan || hasSev5 || sixHour || missingReports ? "true" : "false");
-          ')
-          echo "should_report=${SHOULD_REPORT}" >> "$GITHUB_OUTPUT"
+          node scripts/ingest.mjs --mode="${RUN_MODE_INPUT}"
 
       - name: Install temporary report dependencies outside repo
-        if: steps.ingest.outputs.should_report == 'true'
+        if: steps.ingest.outputs.skip_full_pipeline != 'true'
         run: |
           mkdir -p /tmp/marsad-report-deps
           npm --prefix /tmp/marsad-report-deps install --no-audit --no-fund exceljs playwright nodemailer
@@ -75,15 +69,15 @@ jobs:
             /tmp/marsad-report-deps/node_modules/.bin/playwright install chromium
           fi
 
-      - name: Generate 5-Tab Cumulative Excel Workbook & Tactical Map PNG
-        if: steps.ingest.outputs.should_report == 'true'
+      - name: Generate 6-Tab Cumulative Excel Workbook & Tactical Map PNG
+        if: steps.ingest.outputs.skip_full_pipeline != 'true'
         env:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps
           SKIP_PDF: ${{ github.event.inputs.skip_pdf || 'true' }}
         run: node scripts/generate-reports.mjs
 
-      - name: Sync Cumulative Intel & Archive to Google Drive (when webhook configured)
-        if: steps.ingest.outputs.should_report == 'true'
+      - name: Sync Cumulative Intel, Calibration Memory & Archive to Google Drive
+        if: steps.ingest.outputs.skip_full_pipeline != 'true'
         env:
           GAS_DRIVE_WEBHOOK_URL: ${{ secrets.GAS_DRIVE_WEBHOOK_URL }}
           GAS_DRIVE_SECRET: ${{ secrets.GAS_DRIVE_SECRET }}
@@ -94,7 +88,8 @@ jobs:
             echo "Optional Drive webhook secrets not set; skipping webhook sync cleanly."
           fi
 
-      - name: Commit updated intelligence data, cumulative archives & reports
+      - name: Commit updated intelligence data, calibration memory & reports
+        if: steps.ingest.outputs.skip_full_pipeline != 'true'
         run: |
           git config user.name "marsad-intel-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -102,12 +97,13 @@ jobs:
           if git diff --cached --quiet; then
             echo "No data or report changes to commit."
           else
-            git commit -m "chore(intel): update v3.0 cumulative feed and reports [skip ci]"
+            git commit -m "chore(intel): update v3.5 realist desk (${{ steps.ingest.outputs.run_mode }}) [skip ci]"
             git pull --rebase origin main
             git push origin main
           fi
 
       - name: Deploy site to Cloudflare Pages (when credentials are configured)
+        if: steps.ingest.outputs.skip_full_pipeline != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -121,10 +117,11 @@ jobs:
             echo "Cloudflare secrets not configured in GitHub Actions; skipping Pages deploy."
           fi
 
-      - name: Dispatch Image-First Telegram Briefing & Optional Email (after live deploy)
-        if: steps.ingest.outputs.should_report == 'true'
+      - name: Dispatch Personal Realist Telegram Memo (Map Photo + HTML Briefing, Zero PDF)
+        if: steps.ingest.outputs.skip_full_pipeline != 'true'
         env:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps
+          SKIP_AI_AND_TELEGRAM: ${{ steps.ingest.outputs.SKIP_AI_AND_TELEGRAM || 'false' }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL }}
