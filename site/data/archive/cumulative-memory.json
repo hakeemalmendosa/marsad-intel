@@ -1,50 +1,9 @@
 {
-  "schema_version": "3.5.1",
-  "updated_at": "2026-12-20T11:12:35.055Z",
-  "updated_at_ksa": "2026-12-20 02:12 م بتوقيت الرياض",
-  "totalRuns": 17,
+  "schema_version": "3.5.0",
+  "updated_at": "2026-12-20T11:26:33.860Z",
+  "updated_at_ksa": "2026-12-20 02:26 م بتوقيت الرياض",
+  "totalRuns": 18,
   "runs": [
-    {
-      "runId": "run-202612172341",
-      "timestampUtc": "2026-12-17T23:41:22.252Z",
-      "timestampKsa": "2026-12-18 02:41 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-18 02:41 KSA",
-      "runMode": "SCHEDULED_BRIEF",
-      "slotKey": null,
-      "scoreStatus": "live_anchored",
-      "globalTension": 77,
-      "gulfTension": 100,
-      "ma7Global": 76,
-      "ma7Gulf": 96,
-      "tensionDelta": 0,
-      "modelsUsed": [
-        "historical_archive"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "historical_archive",
-      "verifiedCount": 60,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 98,
-      "newEventsCount": 60,
-      "topHotspots": [
-        "كييف (S5)",
-        "طهران (S5)",
-        "مضيق هرمز (S5)",
-        "سيدني (S4)",
-        "طوكيو (S4)"
-      ],
-      "executiveSummaryAr": "تتسارع وتيرة الاضطراب الجيوسياسي نتيجة تصعيد متزامن في الممرات الملاحية للشرق الأوسط والحرب الروسية في أوكرانيا؛ حيث أدى استهداف ناقلات النفط بالألغام في مضيق هرمز وقبالة جيبوتي إلى تفجير صدمة أسعار طاقة فورية. فرض هذا التصعيد البحري ضغوطاً نقدية حادة قادت البنك المركزي الأوروبي لرفع الفائدة، بالتزامن مع توسيع موسكو ضر",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612182208",
       "timestampUtc": "2026-12-18T22:08:59.871Z",
@@ -415,51 +374,50 @@
       ],
       "executiveSummaryAr": "المؤشر الفعلي للمخاطر في مضيق هرمز اليوم ليس تصريح واشنطن باستعادة ثمانين بالمئة من التدفقات غير الإيرانية، بل استمرار ارتفاع أقساط التأمين الحربي وصعود النفط بأكثر من خمسة بالمئة مع بلوغ هجمات الشحن أعلى وتيرة منذ اندلاع الحرب وامتدادها خارج المضيق. وبالتوازي مع استهداف منشأة جازان وتهديد موانئ البحر الأحمر وتلويح ترم",
       "deltaSummaryAr": ""
-    }
-  ],
-  "lastFiveRuns": [
+    },
     {
-      "runId": "run-202612191159",
-      "timestampUtc": "2026-12-19T11:59:45.580Z",
-      "timestampKsa": "2026-12-19 02:59 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-19 14:59 KSA",
+      "runId": "run-202612201126",
+      "timestampUtc": "2026-12-20T11:26:33.860Z",
+      "timestampKsa": "2026-12-20 02:26 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-20 14:26 KSA",
       "runMode": "SCHEDULED_BRIEF",
       "slotKey": null,
       "scoreStatus": "live_anchored",
-      "globalTension": 79,
-      "gulfTension": 85,
-      "ma7Global": 80,
-      "ma7Gulf": 92,
-      "tensionDelta": 1,
+      "globalTension": 83,
+      "gulfTension": 90,
+      "ma7Global": 81,
+      "ma7Gulf": 91,
+      "tensionDelta": 0,
       "modelsUsed": [
-        "gemini-helium",
-        "gemini-4-hydrogen"
+        "gemini-helium"
       ],
       "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
+        "pass1": "gemini-helium",
+        "pass2": "gemini-helium",
+        "pass3": "gemini-helium"
       },
       "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
+        "pass1Ms": 100622,
+        "pass2Ms": 53936,
+        "pass3Ms": 79037
       },
       "apiTierMode": "free_gen4",
-      "verifiedCount": 56,
+      "verifiedCount": 42,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 119,
-      "newEventsCount": 42,
+      "droppedStaleCount": 134,
+      "newEventsCount": 19,
       "topHotspots": [
-        "مضيق هرمز (S5)",
-        "كييف (S5)",
-        "صنعاء (S5)",
         "الرياض (S5)",
-        "غزة (S4)"
+        "بيروت (S4)",
+        "مضيق هرمز (S4)",
+        "بلغراد (S4)",
+        "مضيق البوسفور (S4)"
       ],
-      "executiveSummaryAr": "تتعمق حلقة الارتداد المباشر بين اضطراب الممرات البحرية في الخليج والضغوط النقدية الأوروبية، إذ تفرض الهجمات المتصاعدة على الناقلات في مضيق هرمز وخارجه علاوة مخاطر حربية ترفع أسعار النفط وتدفع كبار المشترين الآسيويين إلى طلب بنود مرونة في عقود الإمداد المقبلة، بينما تضطر فرانكفورت إلى مواصلة التشديد النقدي. وإقليمياً، ي",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "اتساع هجمات هرمز ورفع التأمين يدفعان النفط للصعود بأكثر من 5%، مع قصف رأس عيسى وتهديد الموانئ السعودية. ومع انشغال الغرب باتهامات صربيا والبحر الأسود، يتراجع التعويل على غطاء خارجي لأمن الطاقة الخليجي.",
+      "deltaSummaryAr": "تصاعدت مؤشرات الخطر البحري مع تأكيد اتساع الهجمات خارج مضيق هرمز وارتفاع النفط بأكثر من 5% أسبوعياً وسط قفزة في كلفة التأمين، بالتوازي مع تقارير أحادية المصدر عن ثماني ناقلات وبلوغ برنت نحو 90 دولاراً. ميدانياً، نفذ التحالف غارات على صنعاء وميناء رأس عيسى مع معارك في تعز والضالع، مقابل تهديدات وادعاءات حوثية لم تتأكد م"
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612191422",
       "timestampUtc": "2026-12-19T14:22:12.463Z",
@@ -623,39 +581,50 @@
       ],
       "executiveSummaryAr": "المؤشر الفعلي للمخاطر في مضيق هرمز اليوم ليس تصريح واشنطن باستعادة ثمانين بالمئة من التدفقات غير الإيرانية، بل استمرار ارتفاع أقساط التأمين الحربي وصعود النفط بأكثر من خمسة بالمئة مع بلوغ هجمات الشحن أعلى وتيرة منذ اندلاع الحرب وامتدادها خارج المضيق. وبالتوازي مع استهداف منشأة جازان وتهديد موانئ البحر الأحمر وتلويح ترم",
       "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612201126",
+      "timestampUtc": "2026-12-20T11:26:33.860Z",
+      "timestampKsa": "2026-12-20 02:26 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-20 14:26 KSA",
+      "runMode": "SCHEDULED_BRIEF",
+      "slotKey": null,
+      "scoreStatus": "live_anchored",
+      "globalTension": 83,
+      "gulfTension": 90,
+      "ma7Global": 81,
+      "ma7Gulf": 91,
+      "tensionDelta": 0,
+      "modelsUsed": [
+        "gemini-helium"
+      ],
+      "passModels": {
+        "pass1": "gemini-helium",
+        "pass2": "gemini-helium",
+        "pass3": "gemini-helium"
+      },
+      "passLatencies": {
+        "pass1Ms": 100622,
+        "pass2Ms": 53936,
+        "pass3Ms": 79037
+      },
+      "apiTierMode": "free_gen4",
+      "verifiedCount": 42,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 134,
+      "newEventsCount": 19,
+      "topHotspots": [
+        "الرياض (S5)",
+        "بيروت (S4)",
+        "مضيق هرمز (S4)",
+        "بلغراد (S4)",
+        "مضيق البوسفور (S4)"
+      ],
+      "executiveSummaryAr": "اتساع هجمات هرمز ورفع التأمين يدفعان النفط للصعود بأكثر من 5%، مع قصف رأس عيسى وتهديد الموانئ السعودية. ومع انشغال الغرب باتهامات صربيا والبحر الأسود، يتراجع التعويل على غطاء خارجي لأمن الطاقة الخليجي.",
+      "deltaSummaryAr": "تصاعدت مؤشرات الخطر البحري مع تأكيد اتساع الهجمات خارج مضيق هرمز وارتفاع النفط بأكثر من 5% أسبوعياً وسط قفزة في كلفة التأمين، بالتوازي مع تقارير أحادية المصدر عن ثماني ناقلات وبلوغ برنت نحو 90 دولاراً. ميدانياً، نفذ التحالف غارات على صنعاء وميناء رأس عيسى مع معارك في تعز والضالع، مقابل تهديدات وادعاءات حوثية لم تتأكد م"
     }
   ],
   "openForecasts": [
-    {
-      "forecastId": "fc-20261220-e351ed4c",
-      "createdAtUtc": "2026-12-20T06:34:37.806Z",
-      "createdAtKsa": "2026-12-20 09:34 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "تصاعد الضربات المتبادلة بين التحالف والحوثيين مع استهداف إضافي أو تهديد عملياتي مباشر لموانئ البحر الأحمر السعودية خلال ثمانٍ وأربعين ساعة.",
-      "claim_en": "Heightened retaliatory exchanges between the Coalition and Houthis involving renewed threats or strike attempts near Saudi Red Sea ports within 48 hours.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 78,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
-    {
-      "forecastId": "fc-20261220-7bd77dce",
-      "createdAtUtc": "2026-12-20T06:34:37.806Z",
-      "createdAtKsa": "2026-12-20 09:34 KSA",
-      "horizonHours": 72,
-      "actor": "",
-      "claim": "بقاء أقساط التأمين الحربي في مضيق هرمز مرتفعة ومواصلة خام برنت التداول بعلاوة مخاطر واضحة رغم تصريحات واشنطن بشأن استعادة ثمانين بالمئة من التدفقات غير الإيرانية خلال اثنتين وسبعين ساعة.",
-      "claim_en": "Hormuz war-risk insurance premiums stay elevated and Brent maintains a geopolitical risk premium over the next 72 hours despite U.S. claims of 80% non-Iranian flow restoration.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 81,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
     {
       "forecastId": "fc-20261220-ff558c47",
       "createdAtUtc": "2026-12-20T06:34:37.806Z",
@@ -683,7 +652,7 @@
       "region": "mena",
       "confidence": 69,
       "status": "PENDING",
-      "evidenceUrl": "",
+      "evidenceUrl": "https://www.skynewsarabia.com/middle-east/1912341-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D9%88%D9%86%D9%8A%D8%A8%D8%A7%D9%84-%D8%AA%D8%B7%D8%A7%D9%84%D8%A8%D8%A7%D9%86-%D8%A8%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84-%D9%82%D8%B5%D9%81-%D8%A7%D9%84%D8%A3%D9%86%D8%AF%D9%88%D9%81",
       "gradedAtKsa": ""
     },
     {
@@ -742,6 +711,36 @@
       "falsificationCondition": "",
       "region": "mena",
       "confidence": 72,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261220-24743918",
+      "createdAtUtc": "2026-12-20T11:22:28.787Z",
+      "createdAtKsa": "2026-12-20 14:22 KSA",
+      "horizonHours": 72,
+      "actor": "وزارة الخزانة الأمريكية",
+      "claim": "تصدر وزارة الخزانة الأمريكية خلال اثنتين وسبعين ساعة إعفاءً أو ترخيصاً إضافياً يستهدف ناقلات أو وسطاء شحن خام لإبقاء خام برنت دون خمسة وتسعين دولاراً للبرميل.",
+      "claim_en": "Within 72 hours, the U.S. Treasury issues at least one additional tanker or crude intermediary sanctions waiver or license aimed at capping Brent below $95/bbl.",
+      "falsificationCondition": "عدم صدور أي إعفاء أو ترخيص جديد من الخزانة الأمريكية يتعلق بناقلات أو شركات شحن نفط خلال اثنتين وسبعين ساعة.",
+      "region": "americas",
+      "confidence": 67,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261220-485def6d",
+      "createdAtUtc": "2026-12-20T11:22:28.787Z",
+      "createdAtKsa": "2026-12-20 14:22 KSA",
+      "horizonHours": 48,
+      "actor": "القوات المسلحة للحوثيين",
+      "claim": "تنفذ جماعة الحوثي خلال ثمانٍ وأربعين ساعة هجوماً واحداً على الأقل بصاروخ أو طائرة مسيّرة باتجاه بنية طاقة أو ميناء سعودي رداً على ضربات رأس عيسى.",
+      "claim_en": "Within 48 hours, the Houthis launch at least one missile or drone attack targeting Saudi energy infrastructure or a Red Sea port in retaliation for Ras Isa strikes.",
+      "falsificationCondition": "عدم رصد أي بيان رسمي من الرياض أو التحالف يؤكد إطلاق أو اعتراض مقذوف حوثي نحو الأراضي السعودية خلال ثمانٍ وأربعين ساعة.",
+      "region": "mena",
+      "confidence": 73,
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
@@ -1479,9 +1478,9 @@
       "falsificationCondition": "",
       "region": "mena",
       "confidence": 78,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "status": "PARTIAL",
+      "evidenceUrl": "https://www.aljazeera.net/news/2026/12/20/%d9%85%d8%b9%d8%a7%d8%b1%d9%83-%d9%81%d9%8a-%d8%aa%d8%b9%d8%b2-%d9%88%d8%a7%d9%84%d8%b6%d8%a7%d9%84%d8%b9-%d9%88%d8%a7%d9%84%d8%aa%d8%ad%d8%a7%d9%84%d9%81-%d9%8a%d8%b3%d8%aa%d9%87%d8%af%d9%81?traffic_source=rss",
+      "gradedAtKsa": "2026-12-20 14:26 KSA"
     },
     {
       "forecastId": "fc-20261220-7bd77dce",
@@ -1494,9 +1493,9 @@
       "falsificationCondition": "",
       "region": "mena",
       "confidence": 81,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "status": "PARTIAL",
+      "evidenceUrl": "https://oilprice.com/Energy/Crude-Oil/Irans-Escalation-Threatens-to-Send-Oil-Prices-Even-Higher.html",
+      "gradedAtKsa": "2026-12-20 14:26 KSA"
     },
     {
       "forecastId": "fc-20261220-ff558c47",
@@ -1525,7 +1524,7 @@
       "region": "mena",
       "confidence": 69,
       "status": "PENDING",
-      "evidenceUrl": "",
+      "evidenceUrl": "https://www.skynewsarabia.com/middle-east/1912341-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D9%88%D9%86%D9%8A%D8%A8%D8%A7%D9%84-%D8%AA%D8%B7%D8%A7%D9%84%D8%A8%D8%A7%D9%86-%D8%A8%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84-%D9%82%D8%B5%D9%81-%D8%A7%D9%84%D8%A3%D9%86%D8%AF%D9%88%D9%81",
       "gradedAtKsa": ""
     },
     {
@@ -1587,27 +1586,45 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261220-24743918",
+      "createdAtUtc": "2026-12-20T11:22:28.787Z",
+      "createdAtKsa": "2026-12-20 14:22 KSA",
+      "horizonHours": 72,
+      "actor": "وزارة الخزانة الأمريكية",
+      "claim": "تصدر وزارة الخزانة الأمريكية خلال اثنتين وسبعين ساعة إعفاءً أو ترخيصاً إضافياً يستهدف ناقلات أو وسطاء شحن خام لإبقاء خام برنت دون خمسة وتسعين دولاراً للبرميل.",
+      "claim_en": "Within 72 hours, the U.S. Treasury issues at least one additional tanker or crude intermediary sanctions waiver or license aimed at capping Brent below $95/bbl.",
+      "falsificationCondition": "عدم صدور أي إعفاء أو ترخيص جديد من الخزانة الأمريكية يتعلق بناقلات أو شركات شحن نفط خلال اثنتين وسبعين ساعة.",
+      "region": "americas",
+      "confidence": 67,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261220-485def6d",
+      "createdAtUtc": "2026-12-20T11:22:28.787Z",
+      "createdAtKsa": "2026-12-20 14:22 KSA",
+      "horizonHours": 48,
+      "actor": "القوات المسلحة للحوثيين",
+      "claim": "تنفذ جماعة الحوثي خلال ثمانٍ وأربعين ساعة هجوماً واحداً على الأقل بصاروخ أو طائرة مسيّرة باتجاه بنية طاقة أو ميناء سعودي رداً على ضربات رأس عيسى.",
+      "claim_en": "Within 48 hours, the Houthis launch at least one missile or drone attack targeting Saudi energy infrastructure or a Red Sea port in retaliation for Ras Isa strikes.",
+      "falsificationCondition": "عدم رصد أي بيان رسمي من الرياض أو التحالف يؤكد إطلاق أو اعتراض مقذوف حوثي نحو الأراضي السعودية خلال ثمانٍ وأربعين ساعة.",
+      "region": "mena",
+      "confidence": 73,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
-  "forecastAccuracyPct": 69,
-  "gradedForecastsCount": 18,
+  "gradedForecastsCount": 20,
+  "forecastAccuracyPct": 68,
   "baseline7dGlobal": 81,
   "baseline7dGulf": 91,
   "ma7Global": 81,
   "ma7Gulf": 91,
   "seenFingerprints": [
-    "592f6fa0ce592774",
-    "2100588038386a4d",
-    "2cb95125ffe8c3fb",
-    "365bdf993eab58a4",
-    "003d6be4429b12c2",
-    "078921fada89311d",
-    "877f14d5e83ec99a",
-    "26f3702c9a957e5c",
-    "46b74b41f947fb78",
-    "5b9c1b4187e46e39",
-    "499f0d8524a2ca2e",
-    "de6fa1564d252418",
     "034c8eb0b7224a11",
     "43b7f9fc40141dac",
     "61ad495613884228",
@@ -2012,11 +2029,13 @@
     "31877e9a20d22d7b",
     "8d5107593e859de9",
     "47808886be8b39da",
+    "64a57866b2a8baa2",
     "6762445635d47170",
     "6df7faa6690fdd97",
     "aba4c08528f29ad4",
     "fa24cf5b9be652d2",
     "2ee149e8489ee55e",
+    "439c817a20b92a3f",
     "6a59d97262c85498",
     "c940a02fc480b375",
     "bc8303dafe6af761",
@@ -2031,12 +2050,15 @@
     "ab5b44cb616eb1c2",
     "8623c3cf881666b1",
     "271177b27b15b8c8",
+    "9d106044207ec6d2",
+    "cb60b85e343279ca",
     "a13867c140881a70",
     "a1a2fdadf97a33e9",
     "1af16aa397fe8a75",
     "f0d0eb162b3789ea",
     "696d2e2ec7d68dde",
     "c1966b5c17dec82c",
+    "93863b77895b80c4",
     "44c5c3d0e53e0461",
     "9dd172f6c40f6b5b",
     "4c3241ecd3de51fd",
@@ -2153,6 +2175,7 @@
     "d39aa6253362f4ff",
     "c77d3c8b580324ac",
     "2abb069c04bf8c86",
+    "6d576b104107a8f2",
     "2819d0d3aede7ed9",
     "95e21054dd316832",
     "8d3571683e9ca51d",
@@ -2170,6 +2193,7 @@
     "2d4491c03b0c7825",
     "f325a8d4db3fbb56",
     "77d8660d274c6501",
+    "70806723f6983f1a",
     "3e32b40ac3b6fdf2",
     "66b9536b446070b9",
     "5983d718d7c402ca",
@@ -2181,27 +2205,46 @@
     "033f6328c2088874",
     "12e47ccb25f7d350",
     "6f8f349a6d311e18",
+    "434bd1b7d3e6a129",
+    "75d01c5e5f3685f6",
+    "27786533e2b3df7b",
     "226f8a19455a944c",
     "e55acfd166515c71",
     "1183030c1a4a723c",
-    "46c1e90fd3d32d53"
+    "46c1e90fd3d32d53",
+    "73873462248e39e9",
+    "ce57317c66049bb9",
+    "8785e4e442c9e7ac",
+    "030ce8122a468bb0",
+    "47099c67989651e7",
+    "ae454a4a9f426971",
+    "650fd21dec2333f5",
+    "b17a55c04bc6eca5",
+    "d910b53b1895a3b0",
+    "d56c22e5bf51f639",
+    "e42d3735a6c7090c",
+    "76edef3d64c63dc6",
+    "0279b472cb3436a5"
   ],
   "activeDossiers": [
     "تل أبيب",
-    "غزة",
-    "واشنطن",
     "مضيق البوسفور",
+    "واشنطن",
     "صنعاء",
+    "غزة",
     "بلغراد",
-    "كييف",
-    "بكين"
+    "الرياض",
+    "بيروت"
   ],
   "stats": {
-    "runsCount": 17,
-    "eventsLedgerCount": 589,
-    "forecastsCount": 56,
-    "gradedForecastsCount": 18,
-    "pendingForecasts": 8,
-    "expiredForecasts": 30
+    "runsCount": 18,
+    "eventsLedgerCount": 612,
+    "forecastsCount": 58,
+    "gradedForecastsCount": 20,
+    "verifiedForecasts": 8,
+    "partialForecasts": 11,
+    "refutedForecasts": 1,
+    "expiredForecasts": 30,
+    "pendingForecasts": 8
   }
 }

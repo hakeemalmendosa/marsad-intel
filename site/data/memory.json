@@ -1,71 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-20T08:11:47.605Z",
+  "updated_at": "2026-12-20T11:26:33.860Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-18T12:59:06.922Z",
-      "tension_index": 74,
-      "tension_delta": -1,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Oil prices hold near $90 as tanker attacks escalate in Strait of Hormuz",
-          "title_ar": "ارتفاع أسعار النفط وسط هجمات على ناقلات النفط في مضيق هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "Putin denies plans to invade NATO nations during defense ministry meeting",
-          "title_ar": "بوتين ينفي أي نية لغزو دول حلف الناتو خلال اجتماع بوزارة الدفاع",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Oil prices surge as tankers come under attack in the Persian Gulf",
-          "title_ar": "قفزة في أسعار النفط إثر استهداف ناقلات في الخليج العربي",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Escalating attacks on oil tankers across the Middle East",
-          "title_ar": "تصاعد الهجمات على ناقلات النفط في منطقة الشرق الأوسط",
-          "severity": 5
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Ukraine targets Crimean bridge prompting temporary rail suspension",
-          "title_ar": "هجوم أوكراني يستهدف جسر القرم وتعليق مؤقت لحركة القطارات",
-          "severity": 4
-        },
-        {
-          "location_en": "Moscow",
-          "location_ar": "موسكو",
-          "title_en": "Western criticism surrounds diplomatic approaches to the Russia conflict",
-          "title_ar": "انتقادات غربية لجهود الوساطة الدبلوماسية بشأن الأزمة الروسية",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة مخرجات محادثات برلين الثمانية بشأن تشكيل القوة البحرية لحماية الناقلات.",
-          "en": "Monitoring outcomes of the eight-nation Berlin talks on establishing naval escorts for commercial vessels."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "احتمالية اتجاه تحالف دولي بقيادة واشنطن لتوفير مرافقة عسكرية مسلحة لسفن النفط في مضيق هرمز.",
-          "en": "Likelihood of a US-led coalition deploying armed naval escorts for tankers operating in the Strait of Hormuz.",
-          "confidence": 84
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-18T18:12:07.464Z",
       "tension_index": 97,
@@ -1028,6 +966,78 @@
           "ar": "تتجه العلاقة عبر الأطلسي إلى إعادة تسعير أمني طويل الأمد يضعف قدرة الغرب على تنسيق استجابة بحرية موحدة.",
           "en": "Transatlantic relations are undergoing a structural security repricing that dilutes coordinated Western maritime enforcement.",
           "confidence": 72
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-20T11:26:33.860Z",
+      "tension_index": 83,
+      "gulf_tension": 90,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Houthis threaten Saudi ports and claim power plant strikes after raids",
+          "title_ar": "الحوثيون يهددون الموانئ السعودية ويعلنون استهداف محطات كهرباء بعد غارات صنعاء",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Hezbollah rallies supporters in central Beirut as Aoun stands firm",
+          "title_ar": "حزب الله يحشد مناصريه في وسط بيروت والرئيس عون يرفض التراجع",
+          "severity": 4
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Oil jumps over 5% as Iran tanker attacks widen beyond Hormuz",
+          "title_ar": "ارتفاع أسعار النفط بأكثر من 5 بالمئة وتكاليف التأمين مع اتساع هجمات هرمز",
+          "severity": 4
+        },
+        {
+          "location_en": "Belgrade",
+          "location_ar": "بلغراد",
+          "title_en": "US intelligence blames Russia for deadly Serbia explosives factory blast",
+          "title_ar": "الاستخبارات الأمريكية تتهم روسيا بالوقوف وراء انفجار مصنع متفجرات في صربيا",
+          "severity": 4
+        },
+        {
+          "location_en": "Bosporus Strait",
+          "location_ar": "مضيق البوسفور",
+          "title_en": "Romania blames Russia for drone attacks on three ships in Black Sea",
+          "title_ar": "رومانيا تتهم روسيا بشن هجمات بمسيرات على ثلاث سفن في البحر الأسود",
+          "severity": 4
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Palestinians killed in Israeli airstrikes across central and southern Gaza",
+          "title_ar": "مقتل فلسطينيين في غارات إسرائيلية على وسط وجنوب قطاع غزة",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "فاعلية الرفع الانتقائي للعقوبات الأمريكية على ناقلات النفط في كبح صعود برنت فوق تسعين دولاراً.",
+          "en": "Whether selective U.S. sanctions relief on nine tankers meaningfully caps Brent above $90/bbl."
+        },
+        {
+          "ar": "ترجمة قمة برلين البحرية إلى قوة مرافقة فعلية في البحر الأسود أو خليج عدن.",
+          "en": "Whether Berlin's maritime summit translates into actual naval escorts in the Black Sea or Gulf of Aden."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "ستُبقي طهران هجمات الناقلات تحت عتبة الإغلاق الكامل لهرمز لضمان استمرار صادراتها بعد تعيين وزير نفط جديد.",
+          "en": "Tehran will keep tanker harassment below a full Hormuz closure threshold to protect revenue continuity under its new oil minister.",
+          "confidence": 74
+        },
+        {
+          "ar": "سيؤدي انشغال البحرية الأوروبية بالبحر الأسود وتراكم أزمات التحالف الأطلسي إلى تعاظم الاعتماد الخليجي على الردع الذاتي والبدائل البرية.",
+          "en": "European naval fixation on the Black Sea and transatlantic strain will reinforce Gulf self-reliance and overland bypass strategies.",
+          "confidence": 78
         }
       ]
     }
