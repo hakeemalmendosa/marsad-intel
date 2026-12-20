@@ -1,71 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-19T22:21:02.663Z",
+  "updated_at": "2026-12-20T01:16:27.446Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-17T19:47:23.313Z",
-      "tension_index": 75,
-      "tension_delta": -9,
-      "active_storylines": [
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Deadly Russian missile strikes on Kyiv coincide with prisoner exchange",
-          "title_ar": "هجوم صاروخي روسي مميت على كييف يتزامن مع عملية تبادل أسرى",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Oil prices surge as Iran-linked attacks target Gulf tankers",
-          "title_ar": "ارتفاع حاد في أسعار النفط إثر هجمات طالت ناقلات في الخليج",
-          "severity": 5
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Iran-linked attacks hit multiple oil tankers in single day",
-          "title_ar": "تصاعد الهجمات ضد ناقلات النفط في الشرق الأوسط",
-          "severity": 5
-        },
-        {
-          "location_en": "Tokyo",
-          "location_ar": "طوكيو",
-          "title_en": "Mitsubishi Heavy open to building nuclear subs if Japan asks",
-          "title_ar": "ميتسوبيشي هيفي تبدي استعدادها لبناء غواصات نووية إذا طلبت اليابان",
-          "severity": 4
-        },
-        {
-          "location_en": "Tokyo",
-          "location_ar": "طوكيو",
-          "title_en": "Japan shelves nuclear-armed US vessel exemptions in security documents",
-          "title_ar": "اليابان تستبعد إعفاءات السفن الأمريكية النووية من وثائقها الأمنية",
-          "severity": 4
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "UN warns of humanitarian catastrophe as Houthi siege traps million in Taiz",
-          "title_ar": "تحذيرات أممية من كارثة إنسانية جراء حصار تعز",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة ردود الفعل الدولية تجاه استهداف ناقلات النفط وتداعياتها على إمدادات الطاقة",
-          "en": "Monitoring international reactions to oil tanker attacks and their energy supply fallout"
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "احتمال توسيع العقوبات الاقتصادية الغربية على شبكات تمويل العمليات البحرية في الشرق الأوسط",
-          "en": "Probability of expanded Western economic sanctions on networks funding Middle Eastern maritime operations",
-          "confidence": 75
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-17T23:41:22.252Z",
       "tension_index": 77,
@@ -987,6 +925,82 @@
         {
           "ar": "مراقبة تطورات مضيق البوسفور (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
           "en": "Monitor Bosporus Strait (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-20T01:16:27.446Z",
+      "tension_index": 70,
+      "gulf_tension": 70,
+      "tension_delta": -21,
+      "active_storylines": [
+        {
+          "location_en": "New York",
+          "location_ar": "نيويورك",
+          "title_en": "US Intelligence Suspects Russian Involvement in Deadly Serbia Factory Blast",
+          "title_ar": "الاستخبارات الأمريكية تشتبه بتورط روسيا في انفجار مصنع للمتفجرات بصربيا",
+          "severity": 4
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "War Insurance Costs Rise for Oil Tankers Transiting Strait of Hormuz",
+          "title_ar": "ارتفاع تكاليف تأمين ناقلات النفط في مضيق هرمز بعد تصاعد الهجمات",
+          "severity": 4
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthis Claim Strikes on Three Saudi Power Plants Amid Sanaa Raids",
+          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء سعودية ومقتل سبعة بصنعاء",
+          "severity": 4
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Hamas Accuses Israel's Eisenkot of Disregarding Gaza Ceasefire",
+          "title_ar": "حماس تتهم رئيس الوزراء الإسرائيلي بتقويض اتفاق وقف إطلاق النار في غزة",
+          "severity": 4
+        },
+        {
+          "location_en": "Bosporus Strait",
+          "location_ar": "مضيق البوسفور",
+          "title_en": "Romania Accuses Russia of Drone Attacks on Three Black Sea Ships",
+          "title_ar": "رومانيا تتهم روسيا بشن هجمات بمسيّرات على ثلاث سفن بالبحر الأسود",
+          "severity": 4
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Netanyahu Urges Protesters to Fight New Eisenkot Government Everywhere",
+          "title_ar": "نتنياهو يدعو المتظاهرين في تل أبيب لإسقاط حكومة آيزنكوت الجديدة",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات نيويورك (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor New York (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات تل أبيب (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Tel Aviv (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [
