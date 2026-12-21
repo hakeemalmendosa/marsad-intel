@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-20T23:17:40.417Z",
+  "updated_at": "2026-12-21T12:54:02.486Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-19T01:36:12.047Z",
-      "tension_index": 82,
-      "gulf_tension": 90,
-      "tension_delta": -2,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Oil gains more than 5% this week as Iranian tanker attacks spread beyond Strait of Hormuz",
-          "title_ar": "إيران.. طهران تعلن اشتعال ناقلة نفط شرق هرمز ومشاورات إقليمية لخفض التصعيد",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Hormuz War Insurance Costs Rise After Latest Wave of Attacks",
-          "title_ar": "مضيق هرمز: Hormuz War Insurance Costs Rise After Latest Wave of Attacks",
-          "severity": 5
-        },
-        {
-          "location_en": "Brussels",
-          "location_ar": "بروكسل",
-          "title_en": "'We need a shield for our operations in the EU': International Criminal Court judge Guillou",
-          "title_ar": "بروكسل: 'We need a shield for our operations in the EU': International Criminal Court judge Guillou",
-          "severity": 4
-        },
-        {
-          "location_en": "London",
-          "location_ar": "لندن",
-          "title_en": "Mauritius says has agreed ‘roadmap’ with UK on Chagos Islands",
-          "title_ar": "لندن: Mauritius says has agreed ‘roadmap’ with UK on Chagos Islands",
-          "severity": 4
-        },
-        {
-          "location_en": "Berlin",
-          "location_ar": "برلين",
-          "title_en": "Germany calls for 'safe sea routes' amid Ukraine, Iran wars",
-          "title_ar": "برلين: Germany calls for 'safe sea routes' amid Ukraine, Iran wars",
-          "severity": 4
-        },
-        {
-          "location_en": "Addis Ababa",
-          "location_ar": "أديس أبابا",
-          "title_en": "G7 urges 'de-escalation' after reported troop build-up on Ethiopia-Sudan border",
-          "title_ar": "أديس أبابا: G7 urges 'de-escalation' after reported troop build-up on Ethiopia-Sudan border",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات بروكسل (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Brussels (geopolitics) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-19T01:41:53.300Z",
       "tension_index": 86,
@@ -1041,6 +965,82 @@
         {
           "ar": "مراقبة تطورات جدة (طاقة وشحن) خلال الـ24 ساعة القادمة.",
           "en": "Monitor Jeddah (energy) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-21T12:54:02.486Z",
+      "tension_index": 83,
+      "gulf_tension": 90,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Tanker and Bulk Carrier Struck in Strait of Hormuz, Lifting Oil Prices",
+          "title_ar": "استهداف ناقلة نفط وسفينة بضائع في مضيق هرمز وارتفاع أسعار النفط",
+          "severity": 5
+        },
+        {
+          "location_en": "Baghdad",
+          "location_ar": "بغداد",
+          "title_en": "Saudi Arabia Vows Firm Response to Houthis as Tanker Hit Off Iraq",
+          "title_ar": "السعودية تتوعد الحوثيين برد حازم واستهداف ناقلة نفط قبالة العراق",
+          "severity": 5
+        },
+        {
+          "location_en": "Crimea / Kerch",
+          "location_ar": "القرم / كيرتش",
+          "title_en": "Ukraine Launches Fresh Attack on Kerch Bridge",
+          "title_ar": "أوكرانيا تشن هجوما جديدا على جسر كيرتش الرابط بالقرم",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Arrest Warrants Issued for Former Officials in Beirut Port Blast Probe",
+          "title_ar": "مذكرات توقيف بحق مسؤولين عسكريين وأمنيين ووزراء سابقين في قضية مرفأ بيروت",
+          "severity": 4
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "French Foreign Minister Enters Gaza in First Such Visit Since War Began",
+          "title_ar": "وزير الخارجية الفرنسي يدخل قطاع غزة في أول زيارة منذ اندلاع الحرب",
+          "severity": 4
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Paris Highlights Significance of Barrot's Brief Aid Visit to Gaza",
+          "title_ar": "باريس تؤكد دلالة زيارة بارو القصيرة إلى قطاع غزة لإيصال المساعدات",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات الرياض (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات موسكو (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Moscow (geopolitics) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [
