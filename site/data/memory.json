@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-21T21:39:20.120Z",
+  "updated_at": "2026-12-22T11:19:39.745Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-19T01:57:11.065Z",
-      "tension_index": 84,
-      "gulf_tension": 89,
-      "tension_delta": -2,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Oil Jumps Over 5% as Iran Reports Tanker Attacks in Strait of Hormuz",
-          "title_ar": "ارتفاع أسعار النفط بأكثر من 5% مع إعلان إيران استهداف ناقلات في هرمز",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis claim strikes on Saudi energy sites as US tightens sanctions on Iran",
-          "title_ar": "الحوثيون يعلنون استهداف منشآت طاقة في السعودية وواشنطن تفرض عقوبات على إيران",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Saudi-led coalition intercepts Houthi drones and missiles amid UN warning on Taiz",
-          "title_ar": "التحالف يعترض مسيّرتين وصاروخين باليستيين باتجاه السعودية وتحذير أممي في تعز",
-          "severity": 5
-        },
-        {
-          "location_en": "Seoul",
-          "location_ar": "سيول",
-          "title_en": "Trump Threatens US Troop Withdrawal From South Korea Over Trade and Costs",
-          "title_ar": "ترامب يهدد بسحب القوات الأمريكية من كوريا الجنوبية ما لم يُبرم اتفاق تجاري وعسكري",
-          "severity": 4
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Ukraine Drones Attack Kerch Rail Bridge Linking Crimea to Russia",
-          "title_ar": "مسيّرات أوكرانية تهاجم جسر كيرتش للسكك الحديدية الرابط بالقرم",
-          "severity": 4
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis Strike Second Power Facility in Saudi Jazan Region in Three Days",
-          "title_ar": "الحوثيون يستهدفون منشأة كهرباء ثانية في منطقة جازان خلال ثلاثة أيام",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مدى امتداد التصعيد الحوثي إلى منشآت النفط الحيوية السعودية ورد فعل التحالف ومنظومات الدفاع الجوي.",
-          "en": "Whether Houthi targeting expands further into core Saudi oil infrastructure and the scale of coalition defensive or retaliatory responses."
-        },
-        {
-          "ar": "ترجمة نداء الثماني دول وقمة برلين إلى مرافقة عسكرية فعلية أو تحالف بحري لحماية الناقلات في هرمز وباب المندب.",
-          "en": "Whether the eight-nation declaration and Berlin summit translate into operational naval escorts in Hormuz and Bab el-Mandeb."
-        },
-        {
-          "ar": "مصير مشروع قانون الدفاع الأمريكي وقيود الرقائق ضد الصين مع تصدر حرب إيران أجندة الكونغرس الجديد.",
-          "en": "The fate of the stalled U.S. defense authorization bill and China chip curbs as the Iran war dominates the new Congress's first 100 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "قد يدفع استمرار استهداف ناقلات الغاز والنفط نحو تشكيل قوة مرافقة بحرية دولية مشتركة لتفادي أزمة إمدادات شتوية خانقة.",
-          "en": "Continued strikes on oil and gas tankers may trigger a multilateral armed maritime escort mission to avert severe winter supply disruptions.",
-          "confidence": 78
-        },
-        {
-          "ar": "قد يستغل الفاعلون الإقليميون والدوليون تعثر التشريعات الأمريكية والضغوط التضخمية الأوروبية لانتزاع تنازلات تفاوضية في ملفات الشرق الأوسط وأوكرانيا.",
-          "en": "Regional and rival powers may leverage U.S. legislative deadlock and European energy inflation to extract bargaining concessions across Middle East and Ukraine tracks.",
-          "confidence": 69
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-19T08:03:27.373Z",
       "tension_index": 78,
@@ -1040,6 +964,82 @@
           "ar": "استمرار استنزاف الناقلات سيجبر الرياض على تسريع مشاريع التحويل البرية لخفض الانكشاف على هرمز.",
           "en": "Sustained tanker attrition will force Riyadh to accelerate overland pipeline bypass capacity.",
           "confidence": 82
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-22T11:19:39.745Z",
+      "tension_index": 83,
+      "gulf_tension": 91,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Rubio says US is not close to resolving Iran war as Hormuz attacks continue",
+          "title_ar": "روبيو يؤكد أن واشنطن ليست قريبة من إنهاء الحرب مع إيران مع تواصل هجمات هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Kuwait City",
+          "location_ar": "الكويت",
+          "title_en": "Kuwait responds to missile and drone attack as Iran claims strike on US Patriot system",
+          "title_ar": "الكويت تتصدى لهجوم صاروخي وبالمسيرات وإيران تعلن استهداف باتريوت",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "UN welcomes indictments and arrest warrants for ex-officials over Beirut port blast",
+          "title_ar": "الأمم المتحدة ترحب بتوجيه اتهامات ومذكرات توقيف لمسؤولين سابقين في انفجار مرفأ بيروت",
+          "severity": 4
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Washington approves potential $12 billion defense deal with Saudi Arabia",
+          "title_ar": "واشنطن توافق على صفقة دفاعية محتملة مع السعودية بقيمة 12 مليار دولار",
+          "severity": 4
+        },
+        {
+          "location_en": "Baghdad",
+          "location_ar": "بغداد",
+          "title_en": "Tehran blames US for southern Iraq drone strike killing three Iranians",
+          "title_ar": "طهران تتهم واشنطن بتنفيذ ضربة مسيرة جنوبي العراق أسفرت عن مقتل ثلاثة إيرانيين",
+          "severity": 4
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "New Israeli PM Gadi Eisenkot to meet Trump to reset bilateral ties",
+          "title_ar": "رئيس الوزراء الإسرائيلي الجديد غادي آيزنكوت يلتقي ترامب لإعادة ضبط العلاقات",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات الكويت (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Kuwait City (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات بيروت (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Beirut (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }
