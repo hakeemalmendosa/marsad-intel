@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-22T11:19:39.745Z",
+  "updated_at": "2026-12-24T00:13:33.863Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-19T08:03:27.373Z",
-      "tension_index": 78,
-      "gulf_tension": 84,
-      "tension_delta": -6,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Hormuz War Insurance Costs Surge as Attacks on Tankers Widen",
-          "title_ar": "ارتفاع تكاليف التأمين الحربي للناقلات في مضيق هرمز مع اتساع الهجمات الإيرانية",
-          "severity": 4
-        },
-        {
-          "location_en": "Seoul",
-          "location_ar": "سيول",
-          "title_en": "Trump threatens US troop withdrawal from South Korea without cost-sharing deal",
-          "title_ar": "ترامب يهدد بسحب القوات الأمريكية من كوريا الجنوبية دون اتفاق تجاري وعسكري",
-          "severity": 4
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "US approves $6 billion in arms sales to Israel",
-          "title_ar": "الولايات المتحدة توافق على مبيعات أسلحة بقيمة 6 مليارات دولار لإسرائيل",
-          "severity": 4
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis Strike Second Power Facility in Saudi Jazan Region in Three Days",
-          "title_ar": "الحوثيون يهاجمون محطة كهرباء ثانية في جازان خلال ثلاثة أيام",
-          "severity": 4
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Ukraine Attacks Kerch Rail Bridge Linking Russia and Annexed Crimea",
-          "title_ar": "أوكرانيا تهاجم جسر كيرتش للسكك الحديدية الرابط بين روسيا وشبه جزيرة القرم",
-          "severity": 4
-        },
-        {
-          "location_en": "Frankfurt",
-          "location_ar": "فرانكفورت",
-          "title_en": "ECB raises interest rates again amid Iran war-driven energy inflation",
-          "title_ar": "البنك المركزي الأوروبي يرفع أسعار الفائدة مجدداً وسط تضخم الطاقة المرتبط بحرب إيران",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مآلات المرحلة الثانية من اتفاق وقف إطلاق النار في غزة في ظل استمرار القصف وصفقة الأسلحة الأمريكية لإسرائيل.",
-          "en": "Viability of Phase Two of the Gaza ceasefire amid continued strikes and the $6B US arms sale to Israel."
-        },
-        {
-          "ar": "احتمال تفعيل تحالف مرافقة بحرية مسلحة أو مناطق اعتراض في الخليج وبحر العرب بعد ارتفاع الهجمات إلى أربع عشرة سفينة.",
-          "en": "Potential launch of armed naval escorts or interdiction zones in the Gulf and Arabian Sea after 14 vessels were struck."
-        },
-        {
-          "ar": "التصعيد العسكري المحتمل على حدود إثيوبيا والسودان وتداعيات التحذير الياباني من زلزال ضخم على سلاسل الإمداد الآسيوية.",
-          "en": "Border military build-up between Ethiopia and Sudan and potential supply-chain impacts of Japan's week-long megaquake advisory."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "ارتفاع وتيرة الضربات الحوثية على منشآت الطاقة السعودية قد يدفع الرياض وواشنطن لتوسيع منظومة الدفاع الجوي والبحري المشترك في البحر الأحمر والخليج.",
-          "en": "Repeated Houthi strikes on Saudi energy sites may push Riyadh and Washington to expand integrated maritime and air defense coordination.",
-          "confidence": 78
-        },
-        {
-          "ar": "ربط ترامب بقاء القوات الأمريكية في كوريا الجنوبية بالعجز التجاري قد يعزز توجه طوكيو وسيول نحو تطوير قدرات ردع ذاتية أسرع.",
-          "en": "Trump linking US troop presence in South Korea to trade deficits may accelerate independent deterrence investments in Seoul and Tokyo.",
-          "confidence": 72
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-19T11:59:45.580Z",
       "tension_index": 79,
@@ -1040,6 +964,82 @@
           "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
           "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
           "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-24T00:13:33.863Z",
+      "tension_index": 83,
+      "gulf_tension": 93,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Tanker Attacks and Fires Near Strait of Hormuz Jolt European Gas Prices",
+          "title_ar": "حرائق وهجمات تستهدف ناقلات نفط وغاز قرب مضيق هرمز ترفع أسعار الغاز الأوروبية",
+          "severity": 5
+        },
+        {
+          "location_en": "Belgrade",
+          "location_ar": "بلغراد",
+          "title_en": "Suspected Russian Drone Strike on Serbian Factory Strains Moscow Ties",
+          "title_ar": "هجوم مسيرة يشتبه أنه روسي على مصنع ذخيرة صربي يهدد علاقات بلغراد بموسكو",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "SpaceX Says It Restricted Starlink Speeds in Ukraine Over Drone Use",
+          "title_ar": "سبيس إكس تقر بتقييد سرعة ستارلينك في أوكرانيا بسبب استخدام المسيرات",
+          "severity": 4
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Fragile Christmas Truce Begins in Ukraine After Deadly Russian Strikes",
+          "title_ar": "بدء هدنة عيد الميلاد الهشة في أوكرانيا عقب ضربات روسية دامية",
+          "severity": 4
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "US and China Agree to Extend Trade Truce for Another Six Months",
+          "title_ar": "الولايات المتحدة والصين تمددان الهدنة التجارية ستة أشهر إضافية",
+          "severity": 4
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Israeli Airstrikes Target Hezbollah Sites in Bekaa and Southern Lebanon",
+          "title_ar": "غارات إسرائيلية تستهدف مواقع لحزب الله في البقاع وجنوب لبنان",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "الرد الإيراني المحتمل على الضربة الأمريكية الثامنة في خليج عُمان.",
+          "en": "Potential Iranian retaliation following the eighth US blockade strike in the Gulf of Oman."
+        },
+        {
+          "ar": "قدرة الدفاعات السعودية على استيعاب موجات مسيرة إضافية مع احتدام جبهة صنعاء.",
+          "en": "Saudi air-defense tempo against additional drone waves tied to escalating Yemen strikes."
+        },
+        {
+          "ar": "التزام موسكو وكييف بهدنة عيد الميلاد بعد الضربات الباليستية على منشآت الطاقة.",
+          "en": "Moscow and Kyiv compliance with the Christmas truce following ballistic energy strikes."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "استهداف الغاز القطري يهدف لإجبار الدوحة على تكثيف الضغط الدبلوماسي على واشنطن لتخفيف الحصار البحري.",
+          "en": "Pressuring Qatari LNG aims to push Doha to intensify mediation urging Washington to ease the blockade.",
+          "confidence": 74
+        },
+        {
+          "ar": "ستبقي واشنطن على توازن بين الحصار البحري التدريجي ورفض الانجرار لضربة واسعة حفاظاً على استقرار التضخم.",
+          "en": "Washington will favor gradual blockade enforcement over major strikes to keep inflation contained.",
+          "confidence": 78
         }
       ]
     }
