@@ -1,81 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-24T00:13:33.863Z",
+  "updated_at": "2026-12-24T07:21:20.725Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-19T11:59:45.580Z",
-      "tension_index": 79,
-      "gulf_tension": 85,
-      "tension_delta": 1,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Hormuz War Insurance Costs Rise After Wave of Vessel Attacks",
-          "title_ar": "ارتفاع تكاليف تأمين الحرب للناقلات في مضيق هرمز بعد موجة هجمات",
-          "severity": 5
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Clashes in Taiz and Marib Amid Airstrikes on Sanaa and Hodeidah",
-          "title_ar": "معارك في تعز ومأرب وغارات جوية تستهدف صنعاء والحديدة",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis Attack Second Power Facility in Saudi Arabia's Jazan",
-          "title_ar": "هجوم حوثي يستهدف محطة كهرباء ثانية في جازان خلال ثلاثة أيام",
-          "severity": 5
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Ukrainian Drones Attack Kerch Rail Bridge Linking Crimea to Russia",
-          "title_ar": "هجوم أوكراني بمسيرات يستهدف جسر السكك الحديدية في كيرتش",
-          "severity": 5
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Eisenkot rules out Israeli withdrawal from Gaza in foreseeable future",
-          "title_ar": "آيزنكوت يؤكد عدم الانسحاب من غزة في المستقبل المنظور",
-          "severity": 4
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Syria and Nepal Demand Accountability Over Israeli Strike on UNDOF",
-          "title_ar": "سوريا ونيبال تطالبان بتحقيق دولي في قصف إسرائيلي استهدف الأندوف",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "احتمال إعلان تحالف بحري مسلح بقيادة واشنطن أو برلين لمرافقة الناقلات في هرمز وباب المندب.",
-          "en": "Potential announcement of a US- or European-led armed maritime escort mission in Hormuz and Bab el-Mandeb."
-        },
-        {
-          "ar": "تداعيات تعثر قانون الدفاع الأمريكي في الكونغرس على تمويل عمليات الشرق الأوسط وقيود أشباه الموصلات على الصين.",
-          "en": "Impact of the stalled US defense bill on Middle East funding and China semiconductor export controls."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "استمرار إغلاق مضيق هرمز فعلياً بارتفاع كلفة التأمين سيجبر المشترين الآسيويين على تسريع عقود الطاقة البديلة عبر الممر الأمريكي التركي أو الإمدادات الروسية.",
-          "en": "De facto insurance-driven disruption in Hormuz will push Asian buyers toward alternative corridors or discounted non-Gulf supplies.",
-          "confidence": 76
-        },
-        {
-          "ar": "تراكم الاحتجاجات المؤيدة لنتنياهو في تل أبيب قد يدفع حكومة آيزنكوت لتجنب أي تنازلات ميدانية في غزة والضفة على المدى القصير.",
-          "en": "Escalating Netanyahu-backed protests in Tel Aviv will constrain Eisenkot's government from making near-term concessions in Gaza or the West Bank.",
-          "confidence": 72
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-19T14:22:12.463Z",
       "tension_index": 78,
@@ -1040,6 +968,82 @@
           "ar": "ستبقي واشنطن على توازن بين الحصار البحري التدريجي ورفض الانجرار لضربة واسعة حفاظاً على استقرار التضخم.",
           "en": "Washington will favor gradual blockade enforcement over major strikes to keep inflation contained.",
           "confidence": 78
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-24T07:21:20.725Z",
+      "tension_index": 83,
+      "gulf_tension": 93,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Russian Strikes Hit ICRC Headquarters, Homes, and School in Kyiv",
+          "title_ar": "ضربات روسية تصيب مقر الصليب الأحمر ومبانٍ سكنية ومدرسة في كييف",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "European Gas Prices Rise After Two LNG Tankers Hit Near Strait of Hormuz",
+          "title_ar": "ارتفاع أسعار الغاز الأوروبية إثر استهداف ناقلتي غاز مسال قرب مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Erbil",
+          "location_ar": "أربيل",
+          "title_en": "Saudi Arabia Intercepts Houthi Drones Amid Tanker Attacks Off Basra and Hormuz",
+          "title_ar": "السعودية تعترض مسيرات حوثية وهجمات تطال ناقلات نفط قبالة البصرة وهرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "SpaceX Acknowledges Slowing Starlink in Ukraine Over Unauthorized Drone Use",
+          "title_ar": "سبيس إكس تقر بتقييد سرعة ستارلينك في أوكرانيا بسبب استخدام مسيرات غير مصرح بها",
+          "severity": 4
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Two-Day Christmas Ceasefire Takes Effect in Ukraine After Barrage Kills 20",
+          "title_ar": "بدء سريان هدنة عيد الميلاد ليومين بين روسيا وأوكرانيا بعد قصف أوقع 20 قتيلاً",
+          "severity": 4
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Oil Drops 3% as Trump Rules Out Immediate Military Action Against Iran",
+          "title_ar": "تراجع أسعار النفط بنحو 3% بعد استبعاد ترمب عملاً عسكرياً فورياً ضد إيران",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات كييف (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Kyiv (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات الرياض (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (energy) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }
