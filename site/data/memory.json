@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-25T17:38:52.735Z",
+  "updated_at": "2026-12-25T22:44:13.876Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-19T19:12:58.831Z",
-      "tension_index": 98,
-      "gulf_tension": 98,
-      "tension_delta": 20,
-      "active_storylines": [
-        {
-          "location_en": "Bosporus Strait",
-          "location_ar": "مضيق البوسفور",
-          "title_en": "Romania accuses Russia of drone attacks on three Black Sea ships",
-          "title_ar": "رومانيا تتهم روسيا بشن هجمات بمسيرة على ثلاث سفن تجارية في البحر الأسود",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Hormuz war insurance costs rise for oil tankers after new attacks",
-          "title_ar": "ارتفاع تكاليف تأمين الحرب لناقلات النفط في مضيق هرمز بعد هجمات جديدة",
-          "severity": 5
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Houthis claim strikes on three Saudi power plants amid Sanaa airstrikes",
-          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء سعودية ومقتل سبعة بغارات في صنعاء",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Oil prices jump 4% as attacks escalate on tankers in the Gulf",
-          "title_ar": "أسعار النفط تقفز 4 بالمئة مع تصعيد الهجمات على ناقلات في الخليج",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Gulf shipping attacks hit wartime high with 14 vessels struck",
-          "title_ar": "الهجمات على الملاحة في الخليج تبلغ ذروتها مع استهداف 14 سفينة",
-          "severity": 5
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Coalition intercepts drones and ballistic missiles over Saudi Arabia",
-          "title_ar": "التحالف يعترض مسيّرتين وصاروخين باليستيين أطلقهما الحوثيون نحو السعودية",
-          "severity": 5
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات مضيق البوسفور (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Bosporus Strait (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات صنعاء (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Sanaa (geopolitics) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-19T22:21:02.663Z",
       "tension_index": 91,
@@ -1032,6 +956,82 @@
         {
           "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
           "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-25T22:44:13.876Z",
+      "tension_index": 83,
+      "gulf_tension": 93,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Iraq's Kataib Hezbollah Claims Drone Attack on Kuwait",
+          "title_ar": "كتائب حزب الله العراقية تتبنى هجوماً بمسيّرات استهدف الكويت",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthis Advance in Taiz as Tanker Struck Off Saudi Jubail Coast",
+          "title_ar": "تقدم حوثي في تعز واستهداف ناقلة قبالة سواحل الجبيل السعودية",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "IRGC Warns Shipping Firms After Two Oil Tankers Hit by Naval Mines",
+          "title_ar": "الحرس الثوري الإيراني يحذر شركات الملاحة عقب انفجار ناقلتي نفط",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Qatar Alerts UN Security Council Over Targeted Gas Tanker",
+          "title_ar": "قطر تبلغ مجلس الأمن باستهداف ناقلة غاز وتطالب إيران بوقف الاعتداءات",
+          "severity": 5
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "Finland Downs Suspected Russian Cruise Missile",
+          "title_ar": "فنلندا تسقط جسماً طائراً يرجح أنه صاروخ كروز روسي",
+          "severity": 4
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Explosions Heard in Kyiv as 48-Hour Christmas Truce Ends",
+          "title_ar": "انفجارات في كييف مع انتهاء هدنة عيد الميلاد واتهامات متبادلة",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات الكويت (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Kuwait City (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات صنعاء (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Sanaa (energy) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات الدوحة (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Doha (energy) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [
