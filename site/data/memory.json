@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-24T07:21:20.725Z",
+  "updated_at": "2026-12-25T17:38:52.735Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-19T14:22:12.463Z",
-      "tension_index": 78,
-      "gulf_tension": 84,
-      "tension_delta": -1,
-      "active_storylines": [
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis Claim Strikes on Saudi Oil, Gas, and Power Facilities",
-          "title_ar": "الحوثيون يعلنون استهداف منشآت نفط وغاز وكهرباء في السعودية",
-          "severity": 5
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Hormuz War Insurance Costs Rise for Oil Tankers Amid Widening Attacks",
-          "title_ar": "ارتفاع تكاليف تأمين الحرب لناقلات النفط في مضيق هرمز مع تصاعد الهجمات",
-          "severity": 4
-        },
-        {
-          "location_en": "Riyadh",
-          "location_ar": "الرياض",
-          "title_en": "Houthis Claim Strike on Three Power Stations in Saudi Arabia's Jazan",
-          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء في جازان السعودية",
-          "severity": 4
-        },
-        {
-          "location_en": "Seoul",
-          "location_ar": "سيول",
-          "title_en": "Trump Threatens US Troop Withdrawal From South Korea Without Trade and Cost Deal",
-          "title_ar": "ترامب يهدد بسحب القوات الأمريكية من كوريا الجنوبية ما لم يُبرم اتفاق تجاري وعسكري",
-          "severity": 4
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "US Approves $6 Billion Arms Sale to Israel Bypassing Congress",
-          "title_ar": "الولايات المتحدة تقر صفقة أسلحة بقيمة 6 مليارات دولار لإسرائيل",
-          "severity": 4
-        },
-        {
-          "location_en": "Bosporus Strait",
-          "location_ar": "مضيق البوسفور",
-          "title_en": "Romania Accuses Russia of Black Sea Drone Attacks on Three Merchant Ships",
-          "title_ar": "رومانيا تتهم روسيا بمهاجمة ثلاث سفن تجارية بمسيّرات في البحر الأسود",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "احتمال صدور نتائج أو جدول زمني لمشروع قرارات صلاحيات الحرب في مجلس الشيوخ الأمريكي وتداعيات ذلك على قانون الدفاع وقيود الرقائق.",
-          "en": "Timelines for U.S. Senate Iran war-powers hearings and their spillover onto the stalled defense bill and China chip curbs."
-        },
-        {
-          "ar": "تطور الرد العملياتي للتحالف بقيادة السعودية في اليمن عقب تكرار استهداف محطات الطاقة في جازان.",
-          "en": "Potential escalation from defensive interceptions to retaliatory strikes against Houthi launch sites following repeated Jazan power attacks."
-        },
-        {
-          "ar": "مآل التحقيق الدولي المطالب به حول قصف قوة الأمم المتحدة لمراقبة فض الاشتباك وما قد يترتب عليه من ضغوط أوروبية على حكومة آيزنكوت.",
-          "en": "Diplomatic traction of the Syria-Nepal demand for an international probe into the UNDOF strike and its impact on European policy toward Israel's new government."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "تأسيس آلية مرافقة بحرية أوروبية أو دولية متعددة الأطراف إذا تجاوزت خسائر الشحن أو أقساط التأمين الحربي عتبة التعطيل التجاري الفعلي.",
-          "en": "Multinational maritime escort coordination will emerge if vessel strikes or war-risk insurance premiums cross a commercial-halt threshold.",
-          "confidence": 72
-        },
-        {
-          "ar": "لجوء مصدري الطاقة الخليجيين إلى تقديم مرونة تسعيرية أو لوجستية غير مسبوقة للحفاظ على حصة السوق الآسيوية في عقود عام الفين وسبعة وعشرين.",
-          "en": "Gulf energy exporters will offer logistics or pricing flexibility to retain Asian market share in 2027 term contracts.",
-          "confidence": 68
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-19T19:12:58.831Z",
       "tension_index": 98,
@@ -1032,6 +956,82 @@
         {
           "ar": "مراقبة تطورات الرياض (طاقة وشحن) خلال الـ24 ساعة القادمة.",
           "en": "Monitor Riyadh (energy) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-25T17:38:52.735Z",
+      "tension_index": 83,
+      "gulf_tension": 93,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "IRGC warns shipping firms after two oil tankers hit mines near Hormuz",
+          "title_ar": "تحذير إيراني لشركات الملاحة بعد انفجار ناقلتي نفط قرب مضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Saudi Arabia intercepts Houthi drone toward Riyadh; ship hit at Ras Isa",
+          "title_ar": "السعودية تعترض مسيّرة حوثية باتجاه الرياض واستهداف سفينة بميناء رأس عيسى",
+          "severity": 5
+        },
+        {
+          "location_en": "Khartoum",
+          "location_ar": "الخرطوم",
+          "title_en": "Sudanese army repels attacks from Ethiopia as Egypt condemns border breach",
+          "title_ar": "الجيش السوداني يصد هجمات من إثيوبيا ومقتل ثلاثة في القضارف وإدانة مصرية",
+          "severity": 5
+        },
+        {
+          "location_en": "Muscat",
+          "location_ar": "مسقط",
+          "title_en": "Two Tankers Attacked Off Oman Resulting in Multiple Casualties",
+          "title_ar": "هجوم يستهدف ناقلتي نفط قبالة سواحل عُمان ووقوع إصابات متعددة",
+          "severity": 5
+        },
+        {
+          "location_en": "Moscow",
+          "location_ar": "موسكو",
+          "title_en": "Finland says downed object was likely a Russian cruise missile",
+          "title_ar": "فنلندا ترجح أن الجسم المسقط صاروخ كروز روسي دون تعمد استهدافها",
+          "severity": 4
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Ukraine Forces on Combat Alert as Christmas Ceasefire Begins",
+          "title_ar": "استنفار قتالي على الجبهة الأوكرانية مع بدء هدنة عيد الميلاد",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات الخرطوم (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Khartoum (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
         }
       ],
       "open_hypotheses": [

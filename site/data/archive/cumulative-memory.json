@@ -1,50 +1,9 @@
 {
   "schema_version": "3.5.0",
-  "updated_at": "2026-12-24T07:21:20.725Z",
-  "updated_at_ksa": "2026-12-24 10:21 ص بتوقيت الرياض",
-  "totalRuns": 25,
+  "updated_at": "2026-12-25T17:38:52.735Z",
+  "updated_at_ksa": "2026-12-25 08:38 م بتوقيت الرياض",
+  "totalRuns": 26,
   "runs": [
-    {
-      "runId": "run-202612200639",
-      "timestampUtc": "2026-12-20T06:39:08.657Z",
-      "timestampKsa": "2026-12-20 09:39 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-20 09:39 KSA",
-      "runMode": "SCHEDULED_BRIEF",
-      "slotKey": null,
-      "scoreStatus": "live_anchored",
-      "globalTension": 84,
-      "gulfTension": 89,
-      "ma7Global": 81,
-      "ma7Gulf": 91,
-      "tensionDelta": -7,
-      "modelsUsed": [
-        "gemini-helium"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "free_gen4",
-      "verifiedCount": 53,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 130,
-      "newEventsCount": 42,
-      "topHotspots": [
-        "مضيق هرمز (S5)",
-        "صنعاء (S5)",
-        "سيدني (S4)",
-        "بلغراد (S4)",
-        "تل أبيب (S4)"
-      ],
-      "executiveSummaryAr": "تتقاطع اليوم حرب إيران وتداعياتها الإقليمية مع أزمة الممرات البحرية الأوروبية لتشكل حلقة تصعيد مترابطة تمتد من مضيق هرمز وباب المندب إلى البحر الأسود، وهو ما ينسجم مع تقدير مركز الديمقراطية للعالم العربي بأن الحرب على إيران لا يمكن فصلها عن شبكة صراعات الشرق الأوسط الممتدة. ميدانياً، يدفع بلوغ هجمات الملاحة في الخليج أ",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612200811",
       "timestampUtc": "2026-12-20T08:11:47.605Z",
@@ -379,7 +338,7 @@
       "timestampKsa": "2026-12-24 10:21 ص بتوقيت الرياض",
       "timestampKsaSortable": "2026-12-24 10:21 KSA",
       "runMode": "SCHEDULED_BRIEF",
-      "slotKey": "2026-12-24_H10",
+      "slotKey": null,
       "scoreStatus": "carried_forward",
       "globalTension": 83,
       "gulfTension": 93,
@@ -390,13 +349,13 @@
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": "gemini-4-hydrogen",
+        "pass1": null,
         "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 390778,
-        "pass2Ms": 121788,
+        "pass1Ms": 0,
+        "pass2Ms": 0,
         "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
@@ -412,51 +371,51 @@
         "كييف (S4)"
       ],
       "executiveSummaryAr": "يرصد مرصد حالياً 59 تطوراً استراتيجياً موثقاً (3 بؤر حرجة و30 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 90/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 90/100. يتصدر المشهد تطور كييف (ضربات روسية تصيب مقر الصليب الأحمر ومبانٍ سكنية ومدرسة في كييف) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق العالمية في بك",
-      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +7 نقطة إلى 90/100 وتوتر الخليج إلى 90/100 مع رصد 23 تطوراً جديداً."
-    }
-  ],
-  "lastFiveRuns": [
+      "deltaSummaryAr": ""
+    },
     {
-      "runId": "run-202612211254",
-      "timestampUtc": "2026-12-21T12:54:02.486Z",
-      "timestampKsa": "2026-12-21 03:54 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-21 15:54 KSA",
+      "runId": "run-202612251738",
+      "timestampUtc": "2026-12-25T17:38:52.735Z",
+      "timestampKsa": "2026-12-25 08:38 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-25 20:38 KSA",
       "runMode": "SCHEDULED_BRIEF",
-      "slotKey": null,
+      "slotKey": "2026-12-25_H20",
       "scoreStatus": "carried_forward",
       "globalTension": 83,
-      "gulfTension": 90,
-      "ma7Global": 82,
-      "ma7Gulf": 91,
+      "gulfTension": 93,
+      "ma7Global": 83,
+      "ma7Gulf": 90,
       "tensionDelta": 0,
       "modelsUsed": [
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": null,
+        "pass1": "gemini-helium",
         "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
+        "pass1Ms": 126795,
+        "pass2Ms": 220005,
+        "pass3Ms": 1
       },
       "apiTierMode": "free_gen4",
-      "verifiedCount": 42,
+      "verifiedCount": 44,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 156,
-      "newEventsCount": 33,
+      "droppedStaleCount": 162,
+      "newEventsCount": 41,
       "topHotspots": [
         "مضيق هرمز (S5)",
-        "بغداد (S5)",
-        "القرم / كيرتش (S5)",
-        "بيروت (S4)",
-        "غزة (S4)"
+        "صنعاء (S5)",
+        "الخرطوم (S5)",
+        "مسقط (S5)",
+        "كييف (S4)"
       ],
-      "executiveSummaryAr": "يرصد مرصد حالياً 59 تطوراً استراتيجياً موثقاً (3 بؤر حرجة و21 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 91/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 90/100. يتصدر المشهد تطور مضيق هرمز (استهداف ناقلة نفط وسفينة بضائع في مضيق هرمز وارتفاع أسعار النفط) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق العالمية",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "يرصد مرصد حالياً 57 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و24 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 96/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور الخرطوم (الجيش السوداني يصد هجمات من إثيوبيا ومقتل ثلاثة في القضارف وإدانة مصرية) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق ال",
+      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +13 نقطة إلى 96/100 وتوتر الخليج إلى 98/100 مع رصد 54 تطوراً جديداً."
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612212139",
       "timestampUtc": "2026-12-21T21:39:20.120Z",
@@ -586,7 +545,7 @@
       "timestampKsa": "2026-12-24 10:21 ص بتوقيت الرياض",
       "timestampKsaSortable": "2026-12-24 10:21 KSA",
       "runMode": "SCHEDULED_BRIEF",
-      "slotKey": "2026-12-24_H10",
+      "slotKey": null,
       "scoreStatus": "carried_forward",
       "globalTension": 83,
       "gulfTension": 93,
@@ -597,13 +556,13 @@
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": "gemini-4-hydrogen",
+        "pass1": null,
         "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 390778,
-        "pass2Ms": 121788,
+        "pass1Ms": 0,
+        "pass2Ms": 0,
         "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
@@ -619,7 +578,48 @@
         "كييف (S4)"
       ],
       "executiveSummaryAr": "يرصد مرصد حالياً 59 تطوراً استراتيجياً موثقاً (3 بؤر حرجة و30 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 90/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 90/100. يتصدر المشهد تطور كييف (ضربات روسية تصيب مقر الصليب الأحمر ومبانٍ سكنية ومدرسة في كييف) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق العالمية في بك",
-      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +7 نقطة إلى 90/100 وتوتر الخليج إلى 90/100 مع رصد 23 تطوراً جديداً."
+      "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612251738",
+      "timestampUtc": "2026-12-25T17:38:52.735Z",
+      "timestampKsa": "2026-12-25 08:38 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-25 20:38 KSA",
+      "runMode": "SCHEDULED_BRIEF",
+      "slotKey": "2026-12-25_H20",
+      "scoreStatus": "carried_forward",
+      "globalTension": 83,
+      "gulfTension": 93,
+      "ma7Global": 83,
+      "ma7Gulf": 90,
+      "tensionDelta": 0,
+      "modelsUsed": [
+        "gemini-helium"
+      ],
+      "passModels": {
+        "pass1": "gemini-helium",
+        "pass2": null,
+        "pass3": null
+      },
+      "passLatencies": {
+        "pass1Ms": 126795,
+        "pass2Ms": 220005,
+        "pass3Ms": 1
+      },
+      "apiTierMode": "free_gen4",
+      "verifiedCount": 44,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 162,
+      "newEventsCount": 41,
+      "topHotspots": [
+        "مضيق هرمز (S5)",
+        "صنعاء (S5)",
+        "الخرطوم (S5)",
+        "مسقط (S5)",
+        "كييف (S4)"
+      ],
+      "executiveSummaryAr": "يرصد مرصد حالياً 57 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و24 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 96/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور الخرطوم (الجيش السوداني يصد هجمات من إثيوبيا ومقتل ثلاثة في القضارف وإدانة مصرية) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق ال",
+      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +13 نقطة إلى 96/100 وتوتر الخليج إلى 98/100 مع رصد 54 تطوراً جديداً."
     }
   ],
   "openForecasts": [
@@ -1608,48 +1608,6 @@
   "ma7Global": 83,
   "ma7Gulf": 90,
   "seenFingerprints": [
-    "98ea3fd62ca9bc99",
-    "fb2150354c6f9965",
-    "7b93dcc6c0a26dc9",
-    "004871fbb4fb51ed",
-    "ee944d22d01a51db",
-    "98c4ceaa54a56bf4",
-    "0ebf2d8f6c6b9182",
-    "ffb1d27408aac9f4",
-    "0768033a18cabc2b",
-    "78f8040798d7dd12",
-    "f76141f71855c3c4",
-    "0c31f1d08e9f5f1d",
-    "88d6cc51f8bdee72",
-    "fe9c10ccae06694c",
-    "b6d12c764ff6ce63",
-    "2f5a848bc9147f28",
-    "e68370ac52c27bb4",
-    "2704717ed9b7ae45",
-    "1ca4361a02273bc2",
-    "50bf9ac28d2091da",
-    "99bc1b3c4d455a26",
-    "b0fe341ccad749ce",
-    "23d79f5e36c8ac93",
-    "dfe4fe0ae2b4f45b",
-    "c0b2e8a9c573b32e",
-    "6af9dcf697831b57",
-    "d17bd907bd6711d6",
-    "8754fed9bb177c7c",
-    "1bd3b6a080f54634",
-    "ffefd28c6e607301",
-    "180fb0c401d71290",
-    "1891b73da025f312",
-    "0e83ccae3adcb912",
-    "cbd37e706780c55e",
-    "66ab31f46acd992b",
-    "49e1df1194968a89",
-    "b45dc858e53a61df",
-    "191fce7b616059c0",
-    "18afa0542c6fd659",
-    "be59f0d457a812bf",
-    "34a0b2c841c49e9c",
-    "a8c3cbedc9277f3a",
     "d54c68e5e1bfaa94",
     "109f7f6dd44eebcc",
     "521ac409a7fd8778",
@@ -2207,21 +2165,63 @@
     "6b5b72c09c2a096b",
     "67cc471f1bca82ec",
     "fd1b17abaf8de1ac",
-    "123f523373f7b892"
+    "123f523373f7b892",
+    "dfc75608226c7759",
+    "da99699a05360a02",
+    "c78cc871cf4289ee",
+    "059c6acdc695cc5e",
+    "fa3272dc6f64b965",
+    "0d9ea06963633d8a",
+    "c7b5a3d16e7c8849",
+    "1cdbf95352e8c053",
+    "e98a55e412193f0b",
+    "c77b0fc248f05881",
+    "5af803fc2874e418",
+    "8b8641514578f7f8",
+    "93b5557bc4b4dbc2",
+    "f3a369e8a91b29ce",
+    "799accdced5ad61d",
+    "b883b28b0ef8acc5",
+    "658943e498dae113",
+    "b6fc8de26e053119",
+    "4a1d361bd208d67f",
+    "77490966c9f568e8",
+    "a1cd71d113db695f",
+    "828e5390c33c2aa0",
+    "455f6b92d67cc86e",
+    "266c7ccf01d3d566",
+    "6dc048249bb3346a",
+    "08d1fbb901be618b",
+    "4f1ab44c2b4732d4",
+    "3df90c45939e8be2",
+    "22a4b4ca5e4e8839",
+    "0f7773fed8f7392d",
+    "56245fa0a5027323",
+    "656ea67c8e2680c1",
+    "b67aa140d038a87e",
+    "00de7dd541748a97",
+    "e4893c04ee003dd5",
+    "8c12ee971a8c9158",
+    "21c41e3b12503c14",
+    "6b31d6115c4f1cfd",
+    "c899cd70aa27184f",
+    "d9fc865273b85c01",
+    "aa4cfe713900f8c3",
+    "f40e9770d7359fd0"
   ],
   "activeDossiers": [
     "كييف",
-    "طهران",
     "واشنطن",
+    "بكين",
+    "صنعاء",
+    "موسكو",
+    "طهران",
     "بيروت",
-    "مضيق هرمز",
-    "بغداد",
-    "الرياض",
-    "تل أبيب"
+    "الخرطوم"
   ],
   "stats": {
-    "runsCount": 25,
-    "eventsLedgerCount": 822,
+    "runsCount": 26,
+    "eventsLedgerCount": 864,
     "forecastsCount": 62,
     "gradedForecastsCount": 26,
     "verifiedForecasts": 9,
