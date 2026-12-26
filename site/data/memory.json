@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-25T22:44:13.876Z",
+  "updated_at": "2026-12-26T16:16:47.781Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-19T22:21:02.663Z",
-      "tension_index": 91,
-      "gulf_tension": 90,
-      "tension_delta": -7,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Hormuz war insurance costs rise as attacks on tankers widen",
-          "title_ar": "ارتفاع تكاليف التأمين الحربي للناقلات في مضيق هرمز مع اتساع الهجمات",
-          "severity": 5
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Yemeni Forces Strike Houthis as Coalition Intercepts Riyadh-Bound Missile",
-          "title_ar": "القوات اليمنية تنفذ عمليات ضد الحوثيين والتحالف يعترض صاروخاً باتجاه الرياض",
-          "severity": 5
-        },
-        {
-          "location_en": "Bosporus Strait",
-          "location_ar": "مضيق البوسفور",
-          "title_en": "Drone Strikes Hit Two Merchant Vessels in Romanian Black Sea Waters",
-          "title_ar": "استهداف سفينتين تجاريتين بمسيّرات في البحر الأسود واستمرار البحث عن قبطان مفقود",
-          "severity": 5
-        },
-        {
-          "location_en": "Belgrade",
-          "location_ar": "بلغراد",
-          "title_en": "US suspects Russia behind deadly Serbia explosives factory blast",
-          "title_ar": "واشنطن تشتبه بوقوف الاستخبارات الروسية وراء انفجار مصنع متفجرات في صربيا",
-          "severity": 4
-        },
-        {
-          "location_en": "Bosporus Strait",
-          "location_ar": "مضيق البوسفور",
-          "title_en": "Romania accuses Russia of Black Sea drone attacks on three ships",
-          "title_ar": "رومانيا تتهم روسيا بشن هجمات بمسيرة ضد ثلاث سفن تجارية في البحر الأسود",
-          "severity": 4
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Houthis claim attacks on Saudi power plants amid Sanaa strikes",
-          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء سعودية ومقتل سبعة بصنعاء",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات صنعاء (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Sanaa (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات مضيق البوسفور (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Bosporus Strait (geopolitics) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-20T01:16:27.446Z",
       "tension_index": 70,
@@ -1044,6 +968,73 @@
           "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
           "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
           "confidence": 71
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-26T16:16:47.781Z",
+      "tension_index": 84,
+      "gulf_tension": 94,
+      "tension_delta": 1,
+      "active_storylines": [
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Two women killed and 24 injured by intercepted Houthi missile debris in Riyadh",
+          "title_ar": "مقتل امرأتين وإصابة 24 إثر سقوط شظايا صاروخ حوثي فوق الرياض",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Russian ballistic missiles strike Kyiv shortly after Christmas truce ends",
+          "title_ar": "صواريخ بالستية روسية تضرب كييف فور انتهاء هدنة عيد الميلاد",
+          "severity": 4
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "High alert in Baghdad as Kataib Hezbollah issues threats after arrests",
+          "title_ar": "استنفار أمني في بغداد وتهديدات لكتائب حزب الله إثر حملة اعتقالات",
+          "severity": 4
+        },
+        {
+          "location_en": "N'Djamena",
+          "location_ar": "نجامينا",
+          "title_en": "Boko Haram attack kills 56 Chadian soldiers in Lake Chad region",
+          "title_ar": "مقتل 56 جنديا تشاديا في هجوم لبوكو حرام بمنطقة بحيرة تشاد",
+          "severity": 4
+        },
+        {
+          "location_en": "Brussels",
+          "location_ar": "بروكسل",
+          "title_en": "Finland accuses Russia of new airspace violation as NATO bolsters defences",
+          "title_ar": "فنلندا تتهم روسيا بانتهاك جديد لمجالها الجوي وحلف الناتو يعزز دفاعاته",
+          "severity": 4
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthi drone strike on school in Yemen's Taiz kills 7, wounds 60",
+          "title_ar": "مقتل 7 مدنيين وإصابة 60 بهجوم مسيرة حوثية على مدرسة في تعز",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "إمكانية رد سعودي موسع على منصات الإطلاق الحوثية رداً على سقوط ضحايا بالرياض.",
+          "en": "Potential expanded Saudi retaliatory strikes on Houthi launch infrastructure following Riyadh casualties."
+        },
+        {
+          "ar": "قدرة الحكومة العراقية على كبح الفصائل ومنع تكرار الهجمات نحو الكويت والمنطقة.",
+          "en": "Baghdad's ability to restrain armed factions and prevent repeat drone strikes toward Kuwait."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "يرجح استمرار توظيف الألغام البحرية والمسيرات منخفضة الكلفة لرفع أقساط التأمين دون إغلاق عسكري معلن لمضيق هرمز.",
+          "en": "Low-cost sea mines and drones will continue elevating war-risk premia without an overt military closure of Hormuz.",
+          "confidence": 78
         }
       ]
     }

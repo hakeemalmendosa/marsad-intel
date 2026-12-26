@@ -1,50 +1,9 @@
 {
   "schema_version": "3.5.0",
-  "updated_at": "2026-12-25T22:44:13.876Z",
-  "updated_at_ksa": "2026-12-26 01:44 ص بتوقيت الرياض",
-  "totalRuns": 27,
+  "updated_at": "2026-12-26T16:16:47.781Z",
+  "updated_at_ksa": "2026-12-26 07:16 م بتوقيت الرياض",
+  "totalRuns": 28,
   "runs": [
-    {
-      "runId": "run-202612201126",
-      "timestampUtc": "2026-12-20T11:26:33.860Z",
-      "timestampKsa": "2026-12-20 02:26 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-20 14:26 KSA",
-      "runMode": "SCHEDULED_BRIEF",
-      "slotKey": null,
-      "scoreStatus": "live_anchored",
-      "globalTension": 83,
-      "gulfTension": 90,
-      "ma7Global": 81,
-      "ma7Gulf": 91,
-      "tensionDelta": 0,
-      "modelsUsed": [
-        "gemini-helium"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "free_gen4",
-      "verifiedCount": 42,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 134,
-      "newEventsCount": 19,
-      "topHotspots": [
-        "الرياض (S5)",
-        "بيروت (S4)",
-        "مضيق هرمز (S4)",
-        "بلغراد (S4)",
-        "مضيق البوسفور (S4)"
-      ],
-      "executiveSummaryAr": "اتساع هجمات هرمز ورفع التأمين يدفعان النفط للصعود بأكثر من 5%، مع قصف رأس عيسى وتهديد الموانئ السعودية. ومع انشغال الغرب باتهامات صربيا والبحر الأسود، يتراجع التعويل على غطاء خارجي لأمن الطاقة الخليجي.",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612201959",
       "timestampUtc": "2026-12-20T19:59:13.679Z",
@@ -390,13 +349,13 @@
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
+        "pass1": null,
         "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 117758,
-        "pass2Ms": 220004,
+        "pass1Ms": 0,
+        "pass2Ms": 0,
         "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
@@ -412,51 +371,52 @@
         "موسكو (S4)"
       ],
       "executiveSummaryAr": "يرصد مرصد حالياً 57 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و20 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 97/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور الكويت (كتائب حزب الله العراقية تتبنى هجوماً بمسيّرات استهدف الكويت) بالتوازي مع تفاعل أسواق الطاقة حول صنعاء والأسواق العالمية في بكين، و",
-      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +14 نقطة إلى 97/100 وتوتر الخليج إلى 98/100 مع رصد 35 تطوراً جديداً."
-    }
-  ],
-  "lastFiveRuns": [
+      "deltaSummaryAr": ""
+    },
     {
-      "runId": "run-202612221119",
-      "timestampUtc": "2026-12-22T11:19:39.745Z",
-      "timestampKsa": "2026-12-22 02:19 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-22 14:19 KSA",
+      "runId": "run-202612261616",
+      "timestampUtc": "2026-12-26T16:16:47.781Z",
+      "timestampKsa": "2026-12-26 07:16 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-26 19:16 KSA",
       "runMode": "FLASH_CRISIS",
       "slotKey": null,
-      "scoreStatus": "carried_forward",
-      "globalTension": 83,
-      "gulfTension": 91,
-      "ma7Global": 82,
-      "ma7Gulf": 90,
-      "tensionDelta": 0,
+      "scoreStatus": "live_anchored",
+      "globalTension": 84,
+      "gulfTension": 94,
+      "ma7Global": 84,
+      "ma7Gulf": 91,
+      "tensionDelta": 1,
       "modelsUsed": [
+        "gemini-helium",
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
+        "pass1": "gemini-helium",
+        "pass2": "gemini-4-hydrogen",
+        "pass3": "gemini-helium"
       },
       "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
+        "pass1Ms": 131702,
+        "pass2Ms": 219176,
+        "pass3Ms": 195293
       },
       "apiTierMode": "free_gen4",
-      "verifiedCount": 46,
+      "verifiedCount": 42,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 136,
-      "newEventsCount": 37,
+      "droppedStaleCount": 176,
+      "newEventsCount": 29,
       "topHotspots": [
-        "مضيق هرمز (S5)",
-        "الكويت (S5)",
+        "الرياض (S5)",
+        "كييف (S4)",
         "بيروت (S4)",
-        "الرياض (S4)",
-        "بغداد (S4)"
+        "نجامينا (S4)",
+        "بروكسل (S4)"
       ],
-      "executiveSummaryAr": "يرصد مرصد حالياً 59 تطوراً استراتيجياً موثقاً (2 بؤر حرجة و32 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 81/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 90/100. يتصدر المشهد تطور مضيق هرمز (هجمات على ثلاث سفن جديدة بينها ناقلتا نفط في مضيق هرمز وخليج عمان) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق العالم",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "مقتل امرأتين بشظايا صاروخ حوثي بالرياض يثبت كلفة الردع، فيما يفتقر إعلان الحرس الثوري عن ناقلتي هرمز لتأكيد مستقل. قصف كييف بعد الهدنة وحادثا فنلندا يبقيان الاستنزاف ضمن سقف منضبط.",
+      "deltaSummaryAr": "ارتفعت الكلفة البشرية المباشرة في العمق السعودي بمقتل امرأتين وإصابة 24 بشظايا صاروخ حوثي بالرياض، تزامناً مع إعلان الحرس الثوري (أحادي المصدر) عن انفجار ناقلتين بألغام غرب هرمز ووصول وفد عراقي إلى طهران. دولياً، استؤنفت الضربات الروسية على كييف فور انتهاء الهدنة، وسُجّل اتهام فنلندي جديد بانتهاك أجوائها إلى جانب هجوم "
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612240013",
       "timestampUtc": "2026-12-24T00:13:33.863Z",
@@ -597,13 +557,13 @@
         "gemini-helium"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
+        "pass1": null,
         "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 117758,
-        "pass2Ms": 220004,
+        "pass1Ms": 0,
+        "pass2Ms": 0,
         "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
@@ -619,7 +579,49 @@
         "موسكو (S4)"
       ],
       "executiveSummaryAr": "يرصد مرصد حالياً 57 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و20 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 97/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور الكويت (كتائب حزب الله العراقية تتبنى هجوماً بمسيّرات استهدف الكويت) بالتوازي مع تفاعل أسواق الطاقة حول صنعاء والأسواق العالمية في بكين، و",
-      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +14 نقطة إلى 97/100 وتوتر الخليج إلى 98/100 مع رصد 35 تطوراً جديداً."
+      "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612261616",
+      "timestampUtc": "2026-12-26T16:16:47.781Z",
+      "timestampKsa": "2026-12-26 07:16 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-26 19:16 KSA",
+      "runMode": "FLASH_CRISIS",
+      "slotKey": null,
+      "scoreStatus": "live_anchored",
+      "globalTension": 84,
+      "gulfTension": 94,
+      "ma7Global": 84,
+      "ma7Gulf": 91,
+      "tensionDelta": 1,
+      "modelsUsed": [
+        "gemini-helium",
+        "gemini-4-hydrogen"
+      ],
+      "passModels": {
+        "pass1": "gemini-helium",
+        "pass2": "gemini-4-hydrogen",
+        "pass3": "gemini-helium"
+      },
+      "passLatencies": {
+        "pass1Ms": 131702,
+        "pass2Ms": 219176,
+        "pass3Ms": 195293
+      },
+      "apiTierMode": "free_gen4",
+      "verifiedCount": 42,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 176,
+      "newEventsCount": 29,
+      "topHotspots": [
+        "الرياض (S5)",
+        "كييف (S4)",
+        "بيروت (S4)",
+        "نجامينا (S4)",
+        "بروكسل (S4)"
+      ],
+      "executiveSummaryAr": "مقتل امرأتين بشظايا صاروخ حوثي بالرياض يثبت كلفة الردع، فيما يفتقر إعلان الحرس الثوري عن ناقلتي هرمز لتأكيد مستقل. قصف كييف بعد الهدنة وحادثا فنلندا يبقيان الاستنزاف ضمن سقف منضبط.",
+      "deltaSummaryAr": "ارتفعت الكلفة البشرية المباشرة في العمق السعودي بمقتل امرأتين وإصابة 24 بشظايا صاروخ حوثي بالرياض، تزامناً مع إعلان الحرس الثوري (أحادي المصدر) عن انفجار ناقلتين بألغام غرب هرمز ووصول وفد عراقي إلى طهران. دولياً، استؤنفت الضربات الروسية على كييف فور انتهاء الهدنة، وسُجّل اتهام فنلندي جديد بانتهاك أجوائها إلى جانب هجوم "
     }
   ],
   "openForecasts": [
@@ -639,51 +641,6 @@
       "gradedAtKsa": ""
     },
     {
-      "forecastId": "fc-20261221-cc5661a8",
-      "createdAtUtc": "2026-12-21T21:33:58.887Z",
-      "createdAtKsa": "2026-12-22 00:33 KSA",
-      "horizonHours": 72,
-      "actor": "الفصائل العراقية المسلحة",
-      "claim": "تنفذ الفصائل العراقية المسلحة هجوماً واحداً على الأقل بطائرات مسيّرة أو صواريخ باتجاه قاعدة تضم قوات أميركية في العراق أو سوريا خلال اثنتين وسبعين ساعة رداً على قصف ذي قار.",
-      "claim_en": "Within 72 hours, Iraqi armed factions conduct at least one drone or missile strike targeting a base hosting US forces in Iraq or Syria in retaliation for the Dhi Qar strike.",
-      "falsificationCondition": "عدم صدور أي بيان عسكري أميركي أو عراقي يؤكد سقوط أو اعتراض مقذوفات قرب منشأة تستضيف قوات أميركية في العراق أو سوريا خلال اثنتين وسبعين ساعة.",
-      "region": "mena",
-      "confidence": 74,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
-    {
-      "forecastId": "fc-20261224-8ea287fd",
-      "createdAtUtc": "2026-12-24T00:04:09.587Z",
-      "createdAtKsa": "2026-12-24 03:04 KSA",
-      "horizonHours": 48,
-      "actor": "القيادة المركزية الأمريكية",
-      "claim": "تنفذ القوات البحرية الأمريكية خلال ثمانٍ وأربعين ساعة عملية اعتراض أو تعطيل إضافية ضد سفينة واحدة على الأقل تخرق الحصار في خليج عُمان أو بحر العرب.",
-      "claim_en": "Within 48 hours, US naval forces execute at least one additional interdiction or disabling strike against a blockade-violating vessel in the Gulf of Oman or Arabian Sea.",
-      "falsificationCondition": "عدم صدور أي بيان عسكري أمريكي أو تنبيه ملاحي رسمي يؤكد تنفيذ عملية اعتراض أو تعطيل سفينة في خليج عُمان أو بحر العرب خلال ثمانٍ وأربعين ساعة.",
-      "region": "mena",
-      "confidence": 68,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
-    {
-      "forecastId": "fc-20261224-ec35df5f",
-      "createdAtUtc": "2026-12-24T00:04:09.587Z",
-      "createdAtKsa": "2026-12-24 03:04 KSA",
-      "horizonHours": 48,
-      "actor": "القوات الإيرانية أو الفصائل البحرية الموالية لها",
-      "claim": "تبلغ ناقلة نفط أو غاز تجارية واحدة على الأقل خلال ثمانٍ وأربعين ساعة عن تعرضها لهجوم بمقذوف أو مسيرة أو لغم بحري أثناء عبور هرمز أو مقتربات ميناء البصرة.",
-      "claim_en": "Within 48 hours, at least one commercial oil or gas tanker reports a missile, drone, or mine strike while transiting Hormuz or approaches to Basra port.",
-      "falsificationCondition": "عدم صدور أي بلاغ مؤكد من هيئة أمن بحري أو دولة علم سفينة يفيد بإصابة ناقلة في هرمز أو شمال الخليج خلال ثمانٍ وأربعين ساعة.",
-      "region": "mena",
-      "confidence": 77,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
-    {
       "forecastId": "fc-20261224-f94a31e3",
       "createdAtUtc": "2026-12-24T00:04:09.587Z",
       "createdAtKsa": "2026-12-24 03:04 KSA",
@@ -697,54 +654,54 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-d508445a",
+      "createdAtUtc": "2026-12-26T16:07:30.782Z",
+      "createdAtKsa": "2026-12-26 19:07 KSA",
+      "horizonHours": 48,
+      "actor": "التحالف بقيادة المملكة العربية السعودية",
+      "claim": "تنفذ القوات الجوية السعودية خلال ثمانٍ وأربعين ساعة ضربة جوية انتقامية واحدة على الأقل ضد منصات إطلاق صواريخ أو منشآت وقود وموانئ خاضعة للحوثيين رداً على قتلى شظايا الرياض.",
+      "claim_en": "Within 48 hours, Saudi-led air forces conduct at least one retaliatory airstrike against Houthi missile launch sites or fuel/port facilities in response to the Riyadh casualties.",
+      "falsificationCondition": "عدم صدور أي بيان رسمي أو تقارير ميدانية متطابقة تؤكد وقوع ضربة جوية سعودية أو للتحالف داخل مناطق سيطرة الحوثيين خلال ثمانٍ وأربعين ساعة.",
+      "region": "mena",
+      "confidence": 76,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-9dac736d",
+      "createdAtUtc": "2026-12-26T16:07:30.782Z",
+      "createdAtKsa": "2026-12-26 19:07 KSA",
+      "horizonHours": 48,
+      "actor": "هيئات الملاحة البحرية وشركات التأمين الدولية",
+      "claim": "تصدر هيئة ملاحة بحرية دولية أو شركة تأمين رئيسية خلال ثمانٍ وأربعين ساعة إشعاراً رسمياً برفع علاوات مخاطر الحرب أو تقييد عبور الناقلات غرب مضيق هرمز وخليج عُمان.",
+      "claim_en": "Within 48 hours, a major international maritime authority or war-risk insurer issues a formal circular raising war-risk premia or restricting tanker transits west of Hormuz and the Gulf of Oman.",
+      "falsificationCondition": "عدم صدور أي تعميم رسمي من هيئات الأمن البحري أو شركات التأمين البحري يرفع رسوم المخاطر أو يفرض قيوداً إضافية حول هرمز خلال ثمانٍ وأربعين ساعة.",
+      "region": "mena",
+      "confidence": 74,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-c303d324",
+      "createdAtUtc": "2026-12-26T16:07:30.782Z",
+      "createdAtKsa": "2026-12-26 19:07 KSA",
+      "horizonHours": 72,
+      "actor": "قوات الأمن العراقية",
+      "claim": "تعلن الأجهزة الأمنية العراقية خلال اثنتين وسبعين ساعة تنفيذ عملية دهم أو اعتقال واحدة على الأقل في بغداد أو جنوب العراق مرتبطة بتهديدات الفصائل أو إطلاق مسيرات باتجاه الكويت.",
+      "claim_en": "Within 72 hours, Iraqi security forces announce at least one raid or arrest operation in Baghdad or southern Iraq linked to faction threats or drone launches toward Kuwait.",
+      "falsificationCondition": "عدم صدور أي بيان أمني عراقي رسمي يعلن عن عمليات دهم أو توقيفات جديدة تستهدف خلايا إطلاق المسيرات أو تهديدات الفصائل خلال اثنتين وسبعين ساعة.",
+      "region": "mena",
+      "confidence": 68,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
   "allForecasts": [
-    {
-      "forecastId": "fc-20261210-9f8c7b25",
-      "createdAtUtc": "2026-12-10T20:59:21.170Z",
-      "createdAtKsa": "2026-12-10 23:59 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "قد يؤدي سقوط حكومة نتنياهو إلى إعادة فتح قنوات تفاوضية غير مباشرة برعاية واشنطن لتهدئة الجبهات الإقليمية وتخفيف الضغط على الكونغرس.",
-      "claim_en": "Netanyahu's ouster may reopen Washington-backed diplomatic channels to de-escalate regional fronts and ease congressional funding opposition.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 68,
-      "status": "PARTIAL",
-      "evidenceUrl": "https://www.channelnewsasia.com/world/israel-new-protest-netanyahu-eisenkot-6727006",
-      "gradedAtKsa": "2026-12-19 14:59 KSA"
-    },
-    {
-      "forecastId": "fc-20261210-b464fc76",
-      "createdAtUtc": "2026-12-10T20:59:21.170Z",
-      "createdAtKsa": "2026-12-10 23:59 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "استمرار الحصار البحري على إيران سيجبر طهران على تصعيد غير متكافئ ضد طرق الشحن أو اللجوء إلى تسريع مسارها النووي كورقة ردع.",
-      "claim_en": "Sustained naval blockade pressure may push Tehran toward asymmetric shipping disruptions or accelerated nuclear hedging.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 76,
-      "status": "VERIFIED",
-      "evidenceUrl": "https://gcaptain.com/gulf-shipping-attacks-reach-wartime-high/",
-      "gradedAtKsa": "2026-12-19 04:57 KSA"
-    },
-    {
-      "forecastId": "fc-20261211-39dc28d6",
-      "createdAtUtc": "2026-12-11T10:56:36.306Z",
-      "createdAtKsa": "2026-12-11 13:56 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "قد يؤدي تصعيد استهداف البنية التحتية للطاقة في مضيق هرمز إلى تدخل دولي أوسع لحماية خطوط الملاحة رغم جهود التهدئة السياسية.",
-      "claim_en": "Escalated targeting of energy infrastructure in the Strait of Hormuz may prompt broader international intervention to protect shipping lanes despite political de-escalation efforts.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 75,
-      "status": "PARTIAL",
-      "evidenceUrl": "https://www.dw.com/en/germany-calls-for-safe-sea-routes-amid-ukraine-iran-wars/a-80264783?maca=en-rss-en-world-4025-rdf",
-      "gradedAtKsa": "2026-12-19 04:57 KSA"
-    },
     {
       "forecastId": "fc-20261212-8713d44d",
       "createdAtUtc": "2026-12-12T20:52:02.531Z",
@@ -1551,9 +1508,9 @@
       "falsificationCondition": "عدم صدور أي بيان عسكري أميركي أو عراقي يؤكد سقوط أو اعتراض مقذوفات قرب منشأة تستضيف قوات أميركية في العراق أو سوريا خلال اثنتين وسبعين ساعة.",
       "region": "mena",
       "confidence": 74,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "status": "REFUTED",
+      "evidenceUrl": "https://www.bbc.com/arabic/articles/c6d99xvn94l9o?at_medium=RSS&at_campaign=rss",
+      "gradedAtKsa": "2026-12-26 19:16 KSA"
     },
     {
       "forecastId": "fc-20261224-8ea287fd",
@@ -1566,9 +1523,9 @@
       "falsificationCondition": "عدم صدور أي بيان عسكري أمريكي أو تنبيه ملاحي رسمي يؤكد تنفيذ عملية اعتراض أو تعطيل سفينة في خليج عُمان أو بحر العرب خلال ثمانٍ وأربعين ساعة.",
       "region": "mena",
       "confidence": 68,
-      "status": "PENDING",
+      "status": "REFUTED",
       "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "gradedAtKsa": "2026-12-26 19:16 KSA"
     },
     {
       "forecastId": "fc-20261224-ec35df5f",
@@ -1581,9 +1538,9 @@
       "falsificationCondition": "عدم صدور أي بلاغ مؤكد من هيئة أمن بحري أو دولة علم سفينة يفيد بإصابة ناقلة في هرمز أو شمال الخليج خلال ثمانٍ وأربعين ساعة.",
       "region": "mena",
       "confidence": 77,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "status": "PARTIAL",
+      "evidenceUrl": "https://arabic.cnn.com/middle-east/article/2026/12/26/irgc-two-oil-tankers-explode-strait-of-hormuz",
+      "gradedAtKsa": "2026-12-26 19:16 KSA"
     },
     {
       "forecastId": "fc-20261224-f94a31e3",
@@ -1599,46 +1556,60 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-d508445a",
+      "createdAtUtc": "2026-12-26T16:07:30.782Z",
+      "createdAtKsa": "2026-12-26 19:07 KSA",
+      "horizonHours": 48,
+      "actor": "التحالف بقيادة المملكة العربية السعودية",
+      "claim": "تنفذ القوات الجوية السعودية خلال ثمانٍ وأربعين ساعة ضربة جوية انتقامية واحدة على الأقل ضد منصات إطلاق صواريخ أو منشآت وقود وموانئ خاضعة للحوثيين رداً على قتلى شظايا الرياض.",
+      "claim_en": "Within 48 hours, Saudi-led air forces conduct at least one retaliatory airstrike against Houthi missile launch sites or fuel/port facilities in response to the Riyadh casualties.",
+      "falsificationCondition": "عدم صدور أي بيان رسمي أو تقارير ميدانية متطابقة تؤكد وقوع ضربة جوية سعودية أو للتحالف داخل مناطق سيطرة الحوثيين خلال ثمانٍ وأربعين ساعة.",
+      "region": "mena",
+      "confidence": 76,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-9dac736d",
+      "createdAtUtc": "2026-12-26T16:07:30.782Z",
+      "createdAtKsa": "2026-12-26 19:07 KSA",
+      "horizonHours": 48,
+      "actor": "هيئات الملاحة البحرية وشركات التأمين الدولية",
+      "claim": "تصدر هيئة ملاحة بحرية دولية أو شركة تأمين رئيسية خلال ثمانٍ وأربعين ساعة إشعاراً رسمياً برفع علاوات مخاطر الحرب أو تقييد عبور الناقلات غرب مضيق هرمز وخليج عُمان.",
+      "claim_en": "Within 48 hours, a major international maritime authority or war-risk insurer issues a formal circular raising war-risk premia or restricting tanker transits west of Hormuz and the Gulf of Oman.",
+      "falsificationCondition": "عدم صدور أي تعميم رسمي من هيئات الأمن البحري أو شركات التأمين البحري يرفع رسوم المخاطر أو يفرض قيوداً إضافية حول هرمز خلال ثمانٍ وأربعين ساعة.",
+      "region": "mena",
+      "confidence": 74,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-c303d324",
+      "createdAtUtc": "2026-12-26T16:07:30.782Z",
+      "createdAtKsa": "2026-12-26 19:07 KSA",
+      "horizonHours": 72,
+      "actor": "قوات الأمن العراقية",
+      "claim": "تعلن الأجهزة الأمنية العراقية خلال اثنتين وسبعين ساعة تنفيذ عملية دهم أو اعتقال واحدة على الأقل في بغداد أو جنوب العراق مرتبطة بتهديدات الفصائل أو إطلاق مسيرات باتجاه الكويت.",
+      "claim_en": "Within 72 hours, Iraqi security forces announce at least one raid or arrest operation in Baghdad or southern Iraq linked to faction threats or drone launches toward Kuwait.",
+      "falsificationCondition": "عدم صدور أي بيان أمني عراقي رسمي يعلن عن عمليات دهم أو توقيفات جديدة تستهدف خلايا إطلاق المسيرات أو تهديدات الفصائل خلال اثنتين وسبعين ساعة.",
+      "region": "mena",
+      "confidence": 68,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
-  "gradedForecastsCount": 26,
-  "forecastAccuracyPct": 62,
-  "baseline7dGlobal": 83,
-  "baseline7dGulf": 90,
-  "ma7Global": 83,
-  "ma7Gulf": 90,
+  "gradedForecastsCount": 29,
+  "forecastAccuracyPct": 57,
+  "baseline7dGlobal": 84,
+  "baseline7dGulf": 91,
+  "ma7Global": 84,
+  "ma7Gulf": 91,
   "seenFingerprints": [
-    "155b4cccd747f3d0",
-    "8f2cdf2f7ab85819",
-    "8a3b691b95a62432",
-    "99d7dfa7f2d8a45d",
-    "dde46c5fde374ebe",
-    "b364c8c909e089af",
-    "132e13c6898c0269",
-    "34b4481bc3c65053",
-    "ba51d803a689404b",
-    "d010428c4e51d5ba",
-    "071693c658915483",
-    "8f1e40a99a82d0ce",
-    "e77facd5631bb339",
-    "410e29d751b535b7",
-    "adfc38988aa4959f",
-    "c5733de77a3d723a",
-    "928aab7751549d98",
-    "fa26efaf1ca385fc",
-    "e54f3cd3f1e2266d",
-    "50bfd465a65fbbe0",
-    "243e66effc10f776",
-    "fd0efa3eaa92e582",
-    "cd98ff0040674962",
-    "60288e780062439b",
-    "4ae7defbd014fbfa",
-    "146b1f29bfe730b5",
-    "fffd7f2c8b1b80ef",
-    "d0905595ea52143f",
-    "482b364a5d0ba15e",
-    "7d43dea54702094d",
-    "bd18924c90af37f8",
     "214ce88e2d7440f6",
     "d0846eb9e471fc62",
     "49ab73926bf311e4",
@@ -2207,26 +2178,57 @@
     "e07f0cbeb936b10d",
     "37d3bba265a774cd",
     "dbe763fd468bf608",
-    "ee4bf1546cc7f0d4"
+    "ee4bf1546cc7f0d4",
+    "e3f65ae426bb00c8",
+    "2e518fffc4c186f3",
+    "52a680761caec22e",
+    "0d0a3e7b7a12b2df",
+    "93b0fa49d0b57e6d",
+    "a0e084f4988ddb6f",
+    "eea3b44dc6d2daa6",
+    "4fa1af84365f7a19",
+    "9b550b5248b43814",
+    "c279c6bf93bb3718",
+    "c270a13e53c05a5a",
+    "2a28d4ca85438930",
+    "947587aa39b3e02f",
+    "05d81c2bbbae7f36",
+    "e58d9bc12cac48fb",
+    "9032862f89603811",
+    "c6ec2472d281ac16",
+    "311a4e0dee7c8661",
+    "e2b625f97ecd751c",
+    "a8ac811e53f522e3",
+    "498bba7f09b3545d",
+    "e4d2176766f62a9a",
+    "fbd6d68b11b8d92e",
+    "435749558eb54187",
+    "2e35c46f45443757",
+    "a02730020ae4a409",
+    "2348ce23b0da4a7d",
+    "4a5c10b79f40e300",
+    "b3816fd9a48e3ae4",
+    "6c994f99cc6bf8b6",
+    "765f4d06b7062473"
   ],
   "activeDossiers": [
     "كييف",
-    "بيروت",
-    "الخرطوم",
     "صنعاء",
+    "الخرطوم",
+    "موسكو",
+    "بيروت",
     "طهران",
-    "بغداد",
-    "بكين",
-    "موسكو"
+    "تل أبيب",
+    "مضيق هرمز"
   ],
   "stats": {
-    "runsCount": 27,
-    "eventsLedgerCount": 889,
-    "forecastsCount": 62,
-    "gradedForecastsCount": 26,
+    "runsCount": 28,
+    "eventsLedgerCount": 920,
+    "forecastsCount": 65,
+    "gradedForecastsCount": 29,
     "verifiedForecasts": 9,
-    "partialForecasts": 14,
-    "refutedForecasts": 3,
+    "partialForecasts": 15,
+    "refutedForecasts": 5,
     "expiredForecasts": 31,
     "pendingForecasts": 5
   }
