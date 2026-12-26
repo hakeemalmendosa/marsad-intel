@@ -1,50 +1,9 @@
 {
   "schema_version": "3.5.0",
-  "updated_at": "2026-12-26T16:16:47.781Z",
-  "updated_at_ksa": "2026-12-26 07:16 م بتوقيت الرياض",
-  "totalRuns": 28,
+  "updated_at": "2026-12-26T20:51:47.396Z",
+  "updated_at_ksa": "2026-12-26 11:51 م بتوقيت الرياض",
+  "totalRuns": 29,
   "runs": [
-    {
-      "runId": "run-202612201959",
-      "timestampUtc": "2026-12-20T19:59:13.679Z",
-      "timestampKsa": "2026-12-20 10:59 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-20 22:59 KSA",
-      "runMode": "FLASH_CRISIS",
-      "slotKey": null,
-      "scoreStatus": "carried_forward",
-      "globalTension": 83,
-      "gulfTension": 90,
-      "ma7Global": 81,
-      "ma7Gulf": 91,
-      "tensionDelta": 0,
-      "modelsUsed": [
-        "gemini-helium"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "free_gen4",
-      "verifiedCount": 39,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 154,
-      "newEventsCount": 23,
-      "topHotspots": [
-        "مضيق البوسفور (S5)",
-        "البصرة (S5)",
-        "جدة (S5)",
-        "بيروت (S4)",
-        "غزة (S4)"
-      ],
-      "executiveSummaryAr": "يرصد مرصد حالياً 58 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و23 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 96/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور مضيق البوسفور (رومانيا تتهم روسيا بمهاجمة ثلاث سفن تجارية بالبحر الأسود) بالتوازي مع تفاعل أسواق الطاقة حول جدة والأسواق العالمية في نيويو",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612202317",
       "timestampUtc": "2026-12-20T23:17:40.417Z",
@@ -391,14 +350,14 @@
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
-        "pass2": "gemini-4-hydrogen",
-        "pass3": "gemini-helium"
+        "pass1": null,
+        "pass2": null,
+        "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 131702,
-        "pass2Ms": 219176,
-        "pass3Ms": 195293
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
       "verifiedCount": 42,
@@ -413,51 +372,52 @@
         "بروكسل (S4)"
       ],
       "executiveSummaryAr": "مقتل امرأتين بشظايا صاروخ حوثي بالرياض يثبت كلفة الردع، فيما يفتقر إعلان الحرس الثوري عن ناقلتي هرمز لتأكيد مستقل. قصف كييف بعد الهدنة وحادثا فنلندا يبقيان الاستنزاف ضمن سقف منضبط.",
-      "deltaSummaryAr": "ارتفعت الكلفة البشرية المباشرة في العمق السعودي بمقتل امرأتين وإصابة 24 بشظايا صاروخ حوثي بالرياض، تزامناً مع إعلان الحرس الثوري (أحادي المصدر) عن انفجار ناقلتين بألغام غرب هرمز ووصول وفد عراقي إلى طهران. دولياً، استؤنفت الضربات الروسية على كييف فور انتهاء الهدنة، وسُجّل اتهام فنلندي جديد بانتهاك أجوائها إلى جانب هجوم "
-    }
-  ],
-  "lastFiveRuns": [
+      "deltaSummaryAr": ""
+    },
     {
-      "runId": "run-202612240013",
-      "timestampUtc": "2026-12-24T00:13:33.863Z",
-      "timestampKsa": "2026-12-24 03:13 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-24 03:13 KSA",
+      "runId": "run-202612262051",
+      "timestampUtc": "2026-12-26T20:51:47.396Z",
+      "timestampKsa": "2026-12-26 11:51 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-26 23:51 KSA",
       "runMode": "FLASH_CRISIS",
       "slotKey": null,
       "scoreStatus": "live_anchored",
-      "globalTension": 83,
+      "globalTension": 85,
       "gulfTension": 93,
-      "ma7Global": 83,
-      "ma7Gulf": 90,
-      "tensionDelta": 0,
+      "ma7Global": 84,
+      "ma7Gulf": 91,
+      "tensionDelta": 1,
       "modelsUsed": [
-        "gemini-helium"
+        "gemini-helium",
+        "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
+        "pass1": "gemini-helium",
+        "pass2": "gemini-4-hydrogen",
+        "pass3": "gemini-4-hydrogen"
       },
       "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
+        "pass1Ms": 489607,
+        "pass2Ms": 57790,
+        "pass3Ms": 39479
       },
       "apiTierMode": "free_gen4",
-      "verifiedCount": 46,
+      "verifiedCount": 38,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 118,
-      "newEventsCount": 45,
+      "droppedStaleCount": 179,
+      "newEventsCount": 12,
       "topHotspots": [
-        "مضيق هرمز (S5)",
-        "بلغراد (S5)",
-        "كييف (S4)",
-        "كييف (S4)",
-        "واشنطن (S4)"
+        "كييف (S5)",
+        "بيروت (S4)",
+        "الرياض (S4)",
+        "هافانا (S4)",
+        "الخرطوم (S4)"
       ],
-      "executiveSummaryAr": "حرائق الناقلات بهرمز واستهداف الشمال القطرية ومسيرات الحوثي ضد الرياض تثبت استنزافاً بحرياً صلباً. تهدئة ترامب اللفظية تضغط على النفط مؤقتاً لكنها لا توقف الحصار أو تخفض كلفة التأمين البحري.",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "استهداف قيادي عسكري بحزب الله وسقوط ضحايا بشظايا في الرياض ورفع بغداد للتأهب القصوى يؤكد اتساع الاستنزاف حول الخليج. تتجنب الرياض وواشنطن وطهران الحرب الشاملة مع تصاعد كلفة الدفاع الجوي والملاحة.",
+      "deltaSummaryAr": "تصاعدت الساحة اللبنانية من اعتصامات طريق مطار بيروت إلى إعلان إسرائيل استهداف قيادي بارز في حزب الله، بالتوازي مع سقوط ضحايا مدنيين في الرياض جراء شظايا صاروخ حوثي معترَض. عراقياً وخليجياً، رفعت بغداد التأهب الأمني للدرجة القصوى عقب تهديدات كتائب حزب الله، فيما واصلت مسقط احتواء آثار حوادث الملاحة بهرمز، وتجدد القصف ال"
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612240721",
       "timestampUtc": "2026-12-24T07:21:20.725Z",
@@ -599,14 +559,14 @@
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": "gemini-helium",
-        "pass2": "gemini-4-hydrogen",
-        "pass3": "gemini-helium"
+        "pass1": null,
+        "pass2": null,
+        "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 131702,
-        "pass2Ms": 219176,
-        "pass3Ms": 195293
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "free_gen4",
       "verifiedCount": 42,
@@ -621,25 +581,52 @@
         "بروكسل (S4)"
       ],
       "executiveSummaryAr": "مقتل امرأتين بشظايا صاروخ حوثي بالرياض يثبت كلفة الردع، فيما يفتقر إعلان الحرس الثوري عن ناقلتي هرمز لتأكيد مستقل. قصف كييف بعد الهدنة وحادثا فنلندا يبقيان الاستنزاف ضمن سقف منضبط.",
-      "deltaSummaryAr": "ارتفعت الكلفة البشرية المباشرة في العمق السعودي بمقتل امرأتين وإصابة 24 بشظايا صاروخ حوثي بالرياض، تزامناً مع إعلان الحرس الثوري (أحادي المصدر) عن انفجار ناقلتين بألغام غرب هرمز ووصول وفد عراقي إلى طهران. دولياً، استؤنفت الضربات الروسية على كييف فور انتهاء الهدنة، وسُجّل اتهام فنلندي جديد بانتهاك أجوائها إلى جانب هجوم "
+      "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612262051",
+      "timestampUtc": "2026-12-26T20:51:47.396Z",
+      "timestampKsa": "2026-12-26 11:51 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-26 23:51 KSA",
+      "runMode": "FLASH_CRISIS",
+      "slotKey": null,
+      "scoreStatus": "live_anchored",
+      "globalTension": 85,
+      "gulfTension": 93,
+      "ma7Global": 84,
+      "ma7Gulf": 91,
+      "tensionDelta": 1,
+      "modelsUsed": [
+        "gemini-helium",
+        "gemini-4-hydrogen"
+      ],
+      "passModels": {
+        "pass1": "gemini-helium",
+        "pass2": "gemini-4-hydrogen",
+        "pass3": "gemini-4-hydrogen"
+      },
+      "passLatencies": {
+        "pass1Ms": 489607,
+        "pass2Ms": 57790,
+        "pass3Ms": 39479
+      },
+      "apiTierMode": "free_gen4",
+      "verifiedCount": 38,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 179,
+      "newEventsCount": 12,
+      "topHotspots": [
+        "كييف (S5)",
+        "بيروت (S4)",
+        "الرياض (S4)",
+        "هافانا (S4)",
+        "الخرطوم (S4)"
+      ],
+      "executiveSummaryAr": "استهداف قيادي عسكري بحزب الله وسقوط ضحايا بشظايا في الرياض ورفع بغداد للتأهب القصوى يؤكد اتساع الاستنزاف حول الخليج. تتجنب الرياض وواشنطن وطهران الحرب الشاملة مع تصاعد كلفة الدفاع الجوي والملاحة.",
+      "deltaSummaryAr": "تصاعدت الساحة اللبنانية من اعتصامات طريق مطار بيروت إلى إعلان إسرائيل استهداف قيادي بارز في حزب الله، بالتوازي مع سقوط ضحايا مدنيين في الرياض جراء شظايا صاروخ حوثي معترَض. عراقياً وخليجياً، رفعت بغداد التأهب الأمني للدرجة القصوى عقب تهديدات كتائب حزب الله، فيما واصلت مسقط احتواء آثار حوادث الملاحة بهرمز، وتجدد القصف ال"
     }
   ],
   "openForecasts": [
-    {
-      "forecastId": "fc-20261220-ecf6d9ff",
-      "createdAtUtc": "2026-12-20T06:34:37.806Z",
-      "createdAtKsa": "2026-12-20 09:34 KSA",
-      "horizonHours": 96,
-      "actor": "",
-      "claim": "تصاعد المطالب الدولية والأممية بالتحقيق في قصف قوة فض الاشتباك مع استمرار خروقات وقف إطلاق النار في غزة خلال ست وتسعين ساعة.",
-      "claim_en": "Growing international and UN scrutiny demanding a formal probe into the UNDOF shelling alongside continued ceasefire violations in Gaza within 96 hours.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 69,
-      "status": "PENDING",
-      "evidenceUrl": "https://www.skynewsarabia.com/middle-east/1912341-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D9%88%D9%86%D9%8A%D8%A8%D8%A7%D9%84-%D8%AA%D8%B7%D8%A7%D9%84%D8%A8%D8%A7%D9%86-%D8%A8%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84-%D9%82%D8%B5%D9%81-%D8%A7%D9%84%D8%A3%D9%86%D8%AF%D9%88%D9%81",
-      "gradedAtKsa": ""
-    },
     {
       "forecastId": "fc-20261224-f94a31e3",
       "createdAtUtc": "2026-12-24T00:04:09.587Z",
@@ -699,39 +686,39 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-66a0c5d7",
+      "createdAtUtc": "2026-12-26T20:41:49.067Z",
+      "createdAtKsa": "2026-12-26 23:41 KSA",
+      "horizonHours": 48,
+      "actor": "حزب الله",
+      "claim": "ينفذ حزب الله خلال ثمانٍ وأربعين ساعة هجوماً صاروخياً أو بمسيرات على هدف عسكري في شمال إسرائيل أو الجولان رداً على استهداف القيادي أبو عيسى.",
+      "claim_en": "Within 48 hours, Hezbollah conducts at least one rocket or drone strike targeting an Israeli military site in northern Israel or the Golan in retaliation for Abu Issa's targeting.",
+      "falsificationCondition": "عدم إعلان حزب الله أو الجيش الإسرائيلي عن إطلاق أي صواريخ أو مسيرات من لبنان باتجاه شمال إسرائيل أو الجولان خلال ثمانٍ وأربعين ساعة.",
+      "region": "mena",
+      "confidence": 78,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-15a5ef76",
+      "createdAtUtc": "2026-12-26T20:41:49.067Z",
+      "createdAtKsa": "2026-12-26 23:41 KSA",
+      "horizonHours": 48,
+      "actor": "القوات المسلحة الروسية",
+      "claim": "تشن القوات الروسية خلال ثمانٍ وأربعين ساعة موجة ضربات جوية موثقة بعشرة صواريخ أو مسيرات بعيدة المدى على الأقل ضد منشآت طاقة أو سكك حديدية أوكرانية.",
+      "claim_en": "Within 48 hours, Russian forces launch a documented strike wave of at least ten missiles or long-range drones targeting Ukrainian energy or railway infrastructure.",
+      "falsificationCondition": "عدم إعلان السلطات الأوكرانية أو الروسية عن أي هجوم جوي يستهدف منشآت الطاقة أو النقل في أوكرانيا خلال ثمانٍ وأربعين ساعة.",
+      "region": "europe",
+      "confidence": 76,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
   "allForecasts": [
-    {
-      "forecastId": "fc-20261212-8713d44d",
-      "createdAtUtc": "2026-12-12T20:52:02.531Z",
-      "createdAtKsa": "2026-12-12 23:52 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "قد يقود انفجار ناقلة هرمز إلى إعادة تفعيل التحالفات البحرية الدولية ورفع تكاليف الشحن العالمية بصورة هيكلية.",
-      "claim_en": "The Hormuz supertanker incident may reactivate international maritime taskforces and structurally elevate global freight and insurance costs.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 80,
-      "status": "PARTIAL",
-      "evidenceUrl": "https://gcaptain.com/hormuz-war-insurance-costs-rise-after-latest-wave-of-attacks/",
-      "gradedAtKsa": "2026-12-19 04:57 KSA"
-    },
-    {
-      "forecastId": "fc-20261213-595fd3b7",
-      "createdAtUtc": "2026-12-13T09:10:12.904Z",
-      "createdAtKsa": "2026-12-13 12:10 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "قد تؤدي ضربات الحوثيين المتجددة إلى جر القوات البحرية الغربية إلى عمليات برية وبحرية واسعة في جنوب البحر الأحمر.",
-      "claim_en": "Renewed Houthi strikes against major Saudi cities may compel expanded direct maritime interdiction operations in the Red Sea.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 75,
-      "status": "PARTIAL",
-      "evidenceUrl": "https://www.arabnews.com/saudi-arabia/houthis-attack-second-power-facility-in-space-of-3-days-in-saudi-arabias-jazan-region-3017017",
-      "gradedAtKsa": "2026-12-19 11:03 KSA"
-    },
     {
       "forecastId": "fc-20261214-0ce1d050",
       "createdAtUtc": "2026-12-14T15:48:29.013Z",
@@ -1403,9 +1390,9 @@
       "falsificationCondition": "",
       "region": "mena",
       "confidence": 69,
-      "status": "PENDING",
-      "evidenceUrl": "https://www.skynewsarabia.com/middle-east/1912341-%D8%B3%D9%88%D8%B1%D9%8A%D8%A7-%D9%88%D9%86%D9%8A%D8%A8%D8%A7%D9%84-%D8%AA%D8%B7%D8%A7%D9%84%D8%A8%D8%A7%D9%86-%D8%A8%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84-%D9%82%D8%B5%D9%81-%D8%A7%D9%84%D8%A3%D9%86%D8%AF%D9%88%D9%81",
-      "gradedAtKsa": ""
+      "status": "PARTIAL",
+      "evidenceUrl": "https://www.france24.com/ar/%D8%A7%D9%84%D8%B4%D8%B1%D9%82-%D8%A7%D9%84%D8%A3%D9%88%D8%B3%D8%B7/20261226-%D9%85%D9%82%D8%AA%D9%84-11-%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A7-%D8%A8%D9%8A%D9%86%D9%87%D9%85-%D8%B7%D9%81%D9%84-%D8%A8%D9%86%D9%8A%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D8%AC%D9%8A%D8%B4-%D8%A7%D9%84%D8%A5%D8%B3%D8%B1%D8%A7%D8%A6%D9%8A%D9%84%D9%8A-%D9%81%D9%8A-%D8%BA%D8%B2%D8%A9",
+      "gradedAtKsa": "2026-12-26 23:51 KSA"
     },
     {
       "forecastId": "fc-20261220-8d054a84",
@@ -1601,31 +1588,45 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-66a0c5d7",
+      "createdAtUtc": "2026-12-26T20:41:49.067Z",
+      "createdAtKsa": "2026-12-26 23:41 KSA",
+      "horizonHours": 48,
+      "actor": "حزب الله",
+      "claim": "ينفذ حزب الله خلال ثمانٍ وأربعين ساعة هجوماً صاروخياً أو بمسيرات على هدف عسكري في شمال إسرائيل أو الجولان رداً على استهداف القيادي أبو عيسى.",
+      "claim_en": "Within 48 hours, Hezbollah conducts at least one rocket or drone strike targeting an Israeli military site in northern Israel or the Golan in retaliation for Abu Issa's targeting.",
+      "falsificationCondition": "عدم إعلان حزب الله أو الجيش الإسرائيلي عن إطلاق أي صواريخ أو مسيرات من لبنان باتجاه شمال إسرائيل أو الجولان خلال ثمانٍ وأربعين ساعة.",
+      "region": "mena",
+      "confidence": 78,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261226-15a5ef76",
+      "createdAtUtc": "2026-12-26T20:41:49.067Z",
+      "createdAtKsa": "2026-12-26 23:41 KSA",
+      "horizonHours": 48,
+      "actor": "القوات المسلحة الروسية",
+      "claim": "تشن القوات الروسية خلال ثمانٍ وأربعين ساعة موجة ضربات جوية موثقة بعشرة صواريخ أو مسيرات بعيدة المدى على الأقل ضد منشآت طاقة أو سكك حديدية أوكرانية.",
+      "claim_en": "Within 48 hours, Russian forces launch a documented strike wave of at least ten missiles or long-range drones targeting Ukrainian energy or railway infrastructure.",
+      "falsificationCondition": "عدم إعلان السلطات الأوكرانية أو الروسية عن أي هجوم جوي يستهدف منشآت الطاقة أو النقل في أوكرانيا خلال ثمانٍ وأربعين ساعة.",
+      "region": "europe",
+      "confidence": 76,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
-  "gradedForecastsCount": 29,
+  "gradedForecastsCount": 30,
   "forecastAccuracyPct": 57,
   "baseline7dGlobal": 84,
   "baseline7dGulf": 91,
   "ma7Global": 84,
   "ma7Gulf": 91,
   "seenFingerprints": [
-    "214ce88e2d7440f6",
-    "d0846eb9e471fc62",
-    "49ab73926bf311e4",
-    "e4016e240f1fd402",
-    "c41fa5a45a6c298a",
-    "79a1903b04f98e6d",
-    "cf19f8ee6d93b6a8",
-    "eb80497580bb509a",
-    "fbb260388c76900d",
-    "970f46bb811ee435",
-    "0d3b889f1040e9f5",
-    "6ecbbbd76d31445b",
-    "5edfb6fb7e66b90d",
-    "f54d6d4c305d2993",
-    "d5cfb8f060d6301d",
-    "bae0d5d9a733e009",
     "78781c6cf55f521d",
     "10139b0a6c6b0e6a",
     "08150894e7656b8e",
@@ -2191,6 +2192,7 @@
     "c279c6bf93bb3718",
     "c270a13e53c05a5a",
     "2a28d4ca85438930",
+    "8bbc01212cb4332c",
     "947587aa39b3e02f",
     "05d81c2bbbae7f36",
     "e58d9bc12cac48fb",
@@ -2207,29 +2209,44 @@
     "a02730020ae4a409",
     "2348ce23b0da4a7d",
     "4a5c10b79f40e300",
+    "3be12346f428c52d",
     "b3816fd9a48e3ae4",
     "6c994f99cc6bf8b6",
-    "765f4d06b7062473"
+    "deb4bb68c756711d",
+    "765f4d06b7062473",
+    "8c14e85d966b71a6",
+    "75cd3ebb3579725e",
+    "31421f2c5609806f",
+    "4f66fc4bf90ff02d",
+    "ce3182a4e218bae9",
+    "3bf06ec717983939",
+    "e16b8d96a0ebf9de",
+    "008388fc0ff09af6",
+    "249e303a5559c28e",
+    "ada997356695f0ac",
+    "c53d39bf781ba394",
+    "0586284a830fb24f",
+    "b03835a625f5ae7b"
   ],
   "activeDossiers": [
     "كييف",
-    "صنعاء",
-    "الخرطوم",
-    "موسكو",
     "بيروت",
+    "غزة",
+    "الخرطوم",
     "طهران",
-    "تل أبيب",
-    "مضيق هرمز"
+    "موسكو",
+    "صنعاء",
+    "تل أبيب"
   ],
   "stats": {
-    "runsCount": 28,
-    "eventsLedgerCount": 920,
-    "forecastsCount": 65,
-    "gradedForecastsCount": 29,
+    "runsCount": 29,
+    "eventsLedgerCount": 936,
+    "forecastsCount": 67,
+    "gradedForecastsCount": 30,
     "verifiedForecasts": 9,
-    "partialForecasts": 15,
+    "partialForecasts": 16,
     "refutedForecasts": 5,
     "expiredForecasts": 31,
-    "pendingForecasts": 5
+    "pendingForecasts": 6
   }
 }

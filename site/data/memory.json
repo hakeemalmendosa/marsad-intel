@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-26T16:16:47.781Z",
+  "updated_at": "2026-12-26T20:51:47.396Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-20T01:16:27.446Z",
-      "tension_index": 70,
-      "gulf_tension": 70,
-      "tension_delta": -21,
-      "active_storylines": [
-        {
-          "location_en": "New York",
-          "location_ar": "نيويورك",
-          "title_en": "US Intelligence Suspects Russian Involvement in Deadly Serbia Factory Blast",
-          "title_ar": "الاستخبارات الأمريكية تشتبه بتورط روسيا في انفجار مصنع للمتفجرات بصربيا",
-          "severity": 4
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "War Insurance Costs Rise for Oil Tankers Transiting Strait of Hormuz",
-          "title_ar": "ارتفاع تكاليف تأمين ناقلات النفط في مضيق هرمز بعد تصاعد الهجمات",
-          "severity": 4
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Houthis Claim Strikes on Three Saudi Power Plants Amid Sanaa Raids",
-          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء سعودية ومقتل سبعة بصنعاء",
-          "severity": 4
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Hamas Accuses Israel's Eisenkot of Disregarding Gaza Ceasefire",
-          "title_ar": "حماس تتهم رئيس الوزراء الإسرائيلي بتقويض اتفاق وقف إطلاق النار في غزة",
-          "severity": 4
-        },
-        {
-          "location_en": "Bosporus Strait",
-          "location_ar": "مضيق البوسفور",
-          "title_en": "Romania Accuses Russia of Drone Attacks on Three Black Sea Ships",
-          "title_ar": "رومانيا تتهم روسيا بشن هجمات بمسيّرات على ثلاث سفن بالبحر الأسود",
-          "severity": 4
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Netanyahu Urges Protesters to Fight New Eisenkot Government Everywhere",
-          "title_ar": "نتنياهو يدعو المتظاهرين في تل أبيب لإسقاط حكومة آيزنكوت الجديدة",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات نيويورك (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor New York (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات تل أبيب (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Tel Aviv (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-20T06:39:08.657Z",
       "tension_index": 84,
@@ -1035,6 +959,73 @@
           "ar": "يرجح استمرار توظيف الألغام البحرية والمسيرات منخفضة الكلفة لرفع أقساط التأمين دون إغلاق عسكري معلن لمضيق هرمز.",
           "en": "Low-cost sea mines and drones will continue elevating war-risk premia without an overt military closure of Hormuz.",
           "confidence": 78
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-26T20:51:47.396Z",
+      "tension_index": 85,
+      "gulf_tension": 93,
+      "tension_delta": 1,
+      "active_storylines": [
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Ukraine: One killed, 13 wounded in Kyiv as Christmas ceasefire ends",
+          "title_ar": "كييف: Ukraine: One killed, 13 wounded in Kyiv as Christmas ceasefire ends",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Hezbollah supporters keep up Beirut airport roads blockade in fresh protests",
+          "title_ar": "بيروت: Hezbollah supporters keep up Beirut airport roads blockade in fresh protests",
+          "severity": 4
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Riyadh: الدفاع المدني السعودي: مقتل امرأتين وإصابة 24 إثر اعتراض صاروخ فوق الرياض",
+          "title_ar": "الدفاع المدني السعودي: مقتل امرأتين وإصابة 24 إثر اعتراض صاروخ فوق الرياض",
+          "severity": 4
+        },
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "US military tight-lipped after warship spotted off Cuba’s coast",
+          "title_ar": "هافانا: US military tight-lipped after warship spotted off Cuba’s coast",
+          "severity": 4
+        },
+        {
+          "location_en": "Khartoum",
+          "location_ar": "الخرطوم",
+          "title_en": "Khartoum: حرب السودان: هل ينذر التوتر مع إثيوبيا باتّساع رقعة الصراع؟",
+          "title_ar": "حرب السودان: هل ينذر التوتر مع إثيوبيا باتّساع رقعة الصراع؟",
+          "severity": 4
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthi drone strike reportedly kills seven at school in Yemeni city of Taiz",
+          "title_ar": "صنعاء: Houthi drone strike reportedly kills seven at school in Yemeni city of Taiz",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "طبيعة الرد السعودي المرتقب على سقوط مدنيين في الرياض وحدوده الجغرافية في اليمن.",
+          "en": "Scope and targets of expected Saudi retaliation in Yemen following Riyadh casualties."
+        },
+        {
+          "ar": "مدى قدرة الحكومة العراقية عبر وفدها في طهران على لجم إطلاق مسيرات كتائب حزب الله.",
+          "en": "Whether Baghdad's Tehran mission succeeds in curbing Kataib Hezbollah drone launches."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "تتجه طهران لإبقاء استنزاف هرمز تحت عتبة الإغلاق الصريح لتفادي تدخل بحري دولي كاسح.",
+          "en": "Tehran aims to keep Hormuz attrition below the threshold of formal closure to avoid overwhelming naval intervention.",
+          "confidence": 76
         }
       ]
     }
