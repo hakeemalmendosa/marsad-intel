@@ -53,7 +53,7 @@ export const DEFAULT_GROQ_MODEL = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
 export const MAX_V5_INPUT_EVENTS = 35;
 export const MAX_V5_INPUT_TOKENS = 12000;
 export const V5_MAX_OUTPUT_TOKENS = 8192;
-export const V5_TIMEOUT_MS = 45000;
+export const V5_TIMEOUT_MS = 75000;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -483,7 +483,7 @@ export async function runUnifiedV5Pipeline({
       systemInstruction,
       userPrompt,
       apiKey,
-      thinkingLevel: "MEDIUM",
+      thinkingLevel: "LOW",
       timeoutMs,
       backoffMs,
       fetchImpl
