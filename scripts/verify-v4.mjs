@@ -770,8 +770,8 @@ await runSuite("6. Local End-to-End Dry Run (Real Live Feeds, Zero Prod Mutation
             return fetch(url, init);
           }
           const bodyStr = String(init?.body || "");
-          const uniqueEventIds = [...new Set([...bodyStr.matchAll(/"id"\s*:\s*"(evt-\d+)"/g)].map((m) => m[1]))];
-          const ttIds = [...new Set([...bodyStr.matchAll(/"id"\s*:\s*"(tt-\d+)"/g)].map((m) => m[1]))];
+          const uniqueEventIds = [...new Set([...bodyStr.matchAll(/\b(evt-\d+)\b/g)].map((m) => m[1]))];
+          const ttIds = [...new Set([...bodyStr.matchAll(/\b(tt-\d+)\b/g)].map((m) => m[1]))];
           const topUrl = bodyStr.match(/https?:\/\/[^\s"\\]+/)?.[0] || "";
           return {
             ok: true,

@@ -59,8 +59,16 @@ import {
   DEFAULT_GROQ_MODEL,
   DEFAULT_OPENROUTER_MODEL,
   MAX_V5_INPUT_EVENTS,
+  MAX_V5_INPUT_TOKENS,
+  TARGET_V5_INPUT_TOKENS,
   runUnifiedV5Pipeline
 } from "./lib/v5Engine.mjs";
+import {
+  appendControlTowerIndex,
+  appendPerformanceLog,
+  formatKsaControlStamp,
+  redactSecrets
+} from "./sync-drive.mjs";
 import {
   loadCalibrationMemory,
   loadCumulativeMemory,
@@ -127,14 +135,27 @@ export function formatStepSummaryMarkdown({
   const brent = hardSignals?.oil?.brent !== null && hardSignals?.oil?.brent !== undefined
     ? `$${Number(hardSignals.oil.brent).toFixed(2)}`
     : "N/A";
-  const hormuz = hardSignals?.hormuz?.dailyAisCount !== null && hardSignals?.hormuz?.dailyAisCount !== undefined
-    ? `${hardSignals.hormuz.dailyAisCount}/day AIS (${hardSignals.hormuz.throughputPct ?? "N/A"}% UKMTO)`
-    : "N/A";
+  const aisCnt = hardSignals?.hormuz?.dailyAisCount;
+  const aisBase = hardSignals?.hormuz?.dailyAisBaseline;
+  const aisPct =
+    hardSignals?.hormuz?.dailyAisPctOfPeacetime ??
+    (Number.isFinite(Number(aisCnt)) && Number(aisBase) > 0
+      ? Math.round((Number(aisCnt) / Number(aisBase)) * 100)
+      : null);
+  const ukmtoPct = hardSignals?.hormuz?.throughputPct;
+  const hormuzParts = [];
+  if (aisCnt !== null && aisCnt !== undefined) {
+    hormuzParts.push(`${aisCnt}/day AIS${aisPct !== null && aisPct !== undefined ? ` (${Math.round(aisPct)}%)` : ""}`);
+  }
+  if (ukmtoPct !== null && ukmtoPct !== undefined) {
+    hormuzParts.push(`UKMTO: ${Math.round(ukmtoPct)}%`);
+  }
+  const hormuz = hormuzParts.length ? hormuzParts.join(" • ") : "N/A";
   const ins = hardSignals?.insurance?.multiple ? `${hardSignals.insurance.multiple}x` : "N/A";
   const icon = status === "kill_switch" ? "🛑" : status === "watchdog_silent" ? "💤" : "✅";
 
   const lines = [
-    `## ${icon} Marsad Intel v5.0 — Run Summary`,
+    `## ${icon} Marsad Intel v5.0.1 — Run Summary`,
     "",
     "| Field | Value |",
     "|---|---|",
@@ -142,7 +163,7 @@ export function formatStepSummaryMarkdown({
     `| **Run Mode** | \`${runMode}\` |`,
     `| **Model Used** | \`${provider}/${modelUsed}\` |`,
     `| **Duration** | \`${elapsedSec}s\` |`,
-    `| **Prompt Budget** | \`${estimatedInputTokens} tokens\` (< 12,000 limit) |`,
+    `| **Prompt Budget** | \`${estimatedInputTokens} tokens\` (target <= ${TARGET_V5_INPUT_TOKENS}, ceiling ${MAX_V5_INPUT_TOKENS}; v5.0 baseline: 11,148) |`,
     `| **Hard Signals Health** | \`${hardSignals?.health || "N/A"}\` (Brent: ${brent} • Hormuz: ${hormuz} • Insurance: ${ins}) |`,
     `| **Canonical Tension** | Gulf \`${canonicalMetrics?.gulf_score ?? "—"}\` (7d avg \`${canonicalMetrics?.gulf_7d_avg ?? "—"}\`) • Global \`${canonicalMetrics?.global_score ?? "—"}\` • Verified \`${canonicalMetrics?.verified_count ?? 0}\` |`,
     `| **Dossiers Updated** | ${dossiersUpdated.length ? dossiersUpdated.map((d) => `\`${d}\``).join(", ") : "None (no corroborated structural shift)"} |`,
@@ -151,8 +172,8 @@ export function formatStepSummaryMarkdown({
 
   if (Array.isArray(modelErrors) && modelErrors.length > 0) {
     lines.push("", "### Model Errors / Failover Trace");
-    for (const e of modelErrors.slice(0, 10)) {
-      lines.push(`- \`${e.tier || "v5"}\` → \`${e.model}\` (HTTP ${e.status ?? 0}): ${e.reason}`);
+    for (const e of modelErrors.slice(0, 14)) {
+      lines.push(`- \`${e.tier || "v5"}\` → \`${e.model}\` (HTTP ${e.status ?? 0}): ${redactSecrets(e.reason || "")}`);
     }
   }
   lines.push("");
@@ -397,8 +418,10 @@ export async function runIngestion({
   apiTier = process.env.MARSAD_API_TIER || "free",
   primaryModel = process.env.GEMINI_PRIMARY_MODEL || DEFAULT_PRIMARY_MODEL,
   fallbackModel = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL,
+  fallbackModels = process.env.GEMINI_FALLBACK_MODELS || "",
   openRouterApiKey = process.env.OPENROUTER_API_KEY || "",
-  openRouterModel = process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
+  openRouterModel = process.env.OPENROUTER_MODEL || "",
+  openRouterModels = process.env.OPENROUTER_MODELS || "",
   groqApiKey = process.env.GROQ_API_KEY || "",
   groqModel = process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL,
   archiveDir = ARCHIVE_DIR,
@@ -738,8 +761,10 @@ export async function runIngestion({
     apiKey,
     primaryModel,
     fallbackModel,
+    fallbackModels,
     openRouterApiKey,
     openRouterModel,
+    openRouterModels,
     groqApiKey,
     groqModel,
     dryRun,
@@ -1151,6 +1176,46 @@ export async function runIngestion({
     writeFileSync(legacyMemoryPath, JSON.stringify(nextMemory, null, 2), "utf8");
   }
   writeFileSync(latestCsvPath, eventsToCsv(finalEvents), "utf8");
+
+  // Step 12b: Append redacted oversight telemetry to Control Tower Index & performance-log.jsonl
+  try {
+    const oversightDir = join(archiveDir, "oversight");
+    const runRef = process.env.GITHUB_RUN_ID ? `CI #${process.env.GITHUB_RUN_NUMBER || process.env.GITHUB_RUN_ID}` : "Local Run";
+    const shaRef = String(process.env.GITHUB_SHA || "local").slice(0, 7);
+    const brierScore = archiveUpdate.forecastStats?.brierScore ?? null;
+    appendControlTowerIndex(
+      {
+        timestampKsa: formatKsaControlStamp(completedAt),
+        phaseOrRun: `${runRef} (${effectiveRunMode})`,
+        status: "OK",
+        modelAndTokens: `${pipelineResult.provider || "gemini"}/${activeDeepModel} (${pipelineResult.estimatedInputTokens || 0} tok)`,
+        keyChanges: `Gulf ${gulfTension}/100, Global ${globalTension}/100, ${finalEvents.length} events, ${updatedDossierIds.length} dossier updates`,
+        runtime: `${elapsedSec}s`,
+        commitRef: shaRef
+      },
+      { oversightDir, dryRun: false }
+    );
+    appendPerformanceLog(
+      {
+        timestamp_utc: completedAt.toISOString(),
+        timestamp_ksa: formatKsaControlStamp(completedAt),
+        version: "5.0.1",
+        phase_or_run: `${runRef} (${effectiveRunMode})`,
+        status: "ok",
+        duration_sec: elapsedSec,
+        prompt_tokens: pipelineResult.estimatedInputTokens || 0,
+        model_used: activeDeepModel,
+        provider: pipelineResult.provider || "gemini",
+        failover_trace: (modelErrors || []).slice(0, 12),
+        hard_signals_health: hardSignals?.health || "unknown",
+        brier_score: brierScore,
+        commit_ref: shaRef
+      },
+      { oversightDir, dryRun: false }
+    );
+  } catch (err) {
+    console.warn(`[Marsad v5.0.1] Oversight log append warning: ${err.message}`);
+  }
 
   writeGithubOutput({
     run_mode: effectiveRunMode,

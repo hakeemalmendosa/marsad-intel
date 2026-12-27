@@ -390,36 +390,43 @@ export function persistHardSignalsHistory(
 }
 
 /**
- * Ultra-compact prompt injection block (~140 tokens) so the LLM cross-checks media claims
- * against verified market & maritime hard signals.
+ * Ultra-compact prompt injection block (~95 tokens) so the LLM cross-checks media claims
+ * against verified market & maritime hard signals without bloating input tokens.
  */
 export function formatHardSignalsForPrompt(hardSignals) {
   if (!hardSignals || hardSignals.health === "degraded") {
-    return "HARD SIGNALS: Temporarily unavailable (do not fabricate market/transit figures).";
+    return "HARD SIGNALS: Unavailable (do not fabricate market/transit figures).";
   }
   const o = hardSignals.oil || {};
   const h = hardSignals.hormuz || {};
   const ins = hardSignals.insurance || {};
   const cp = hardSignals.chokepoints || {};
+  const aisPct =
+    toFiniteOrNull(h.dailyAisPctOfPeacetime) ??
+    (toFiniteOrNull(h.dailyAisCount) !== null && toFiniteOrNull(h.dailyAisBaseline) > 0
+      ? Math.round((Number(h.dailyAisCount) / Number(h.dailyAisBaseline)) * 100)
+      : null);
   const topMarkets = (hardSignals.predictionMarkets || [])
     .slice(0, 3)
-    .map((m) => `  - [${m.venue}] ${m.title}: ${m.probabilityPct}% (vol=${m.volumeUsd})`)
-    .join("\n");
+    .map((m) => `[${m.venue}] ${String(m.title || "").slice(0, 68)}: ${m.probabilityPct}%`)
+    .join(" | ");
 
   return [
-    `HARD SIGNALS TELEMETRY (asOf=${hardSignals.asOf || hardSignals.fetchedAtUtc}, health=${hardSignals.health}):`,
-    `- Oil: Brent=${Number.isFinite(o.brent) ? `$${o.brent.toFixed(2)}` : "N/A"} (24h=${Number.isFinite(o.change24hPct) ? `${o.change24hPct > 0 ? "+" : ""}${o.change24hPct}%` : "N/A"}), WTI=${Number.isFinite(o.wti) ? `$${o.wti.toFixed(2)}` : "N/A"} [source=${o.source || "unknown"}]`,
-    `- Hormuz: status=${h.status || "unknown"}, UKMTO weekly=${h.transitsCount ?? "N/A"}/${h.transitsBaseline ?? "N/A"} (${h.throughputPct ?? "N/A"}% of pre-war, asOf=${h.asOfDate || "N/A"}), IMF AIS daily=${h.dailyAisCount ?? "N/A"}/${h.dailyAisBaseline ?? "N/A"} (${h.dailyAisPctOfPeacetime ?? "N/A"}%), CrisisPressure=${h.crisisPressure ?? "N/A"}/100, EscalationProb=${h.escalationProbability ?? "N/A"}%`,
-    `- Other Chokepoints (daily AIS): Bab el-Mandeb=${cp.bab_el_mandeb?.nTotal ?? "N/A"} (30d med ${cp.bab_el_mandeb?.trailing30dMedian ?? "N/A"}), Suez=${cp.suez?.nTotal ?? "N/A"} (30d med ${cp.suez?.trailing30dMedian ?? "N/A"})`,
-    `- War-Risk Insurance: ${Number.isFinite(ins.multiple) ? `${ins.multiple}x baseline` : "N/A"} (VLCC low=$${ins.vlccPremiumLow ?? "N/A"} high=$${ins.vlccPremiumHigh ?? "N/A"})`,
-    `- Flags: oil_shock=${Boolean(hardSignals.divergence_flags?.oil_shock_flag)}, hormuz_severe_restriction=${Boolean(hardSignals.divergence_flags?.hormuz_severe_restriction)}, insurance_extreme=${Boolean(hardSignals.divergence_flags?.insurance_extreme_flag)}`,
-    topMarkets ? `- Prediction Markets (Top 3):\n${topMarkets}` : "- Prediction Markets: N/A"
-  ].join("\n");
+    `HARD SIGNALS (${hardSignals.health}, asOf=${String(hardSignals.asOf || hardSignals.fetchedAtUtc || "").slice(0, 16)}):`,
+    `Oil: Brent=${Number.isFinite(o.brent) ? `$${o.brent.toFixed(2)}` : "N/A"} (${Number.isFinite(o.change24hPct) ? `${o.change24hPct > 0 ? "+" : ""}${o.change24hPct}%` : "N/A"}) | WTI=${Number.isFinite(o.wti) ? `$${o.wti.toFixed(2)}` : "N/A"}`,
+    `Hormuz(${h.status || "unknown"}): AIS=${h.dailyAisCount ?? "N/A"}/${h.dailyAisBaseline ?? "N/A"}(${aisPct ?? "N/A"}%) | UKMTO_wk=${h.transitsCount ?? "N/A"}/${h.transitsBaseline ?? "N/A"}(${h.throughputPct ?? "N/A"}%) | Crisis=${h.crisisPressure ?? "N/A"}/100 | EscProb=${h.escalationProbability ?? "N/A"}%`,
+    `Chokepoints_AIS: Mandeb=${cp.bab_el_mandeb?.nTotal ?? "N/A"} | Suez=${cp.suez?.nTotal ?? "N/A"} | WarRiskIns=${Number.isFinite(ins.multiple) ? `${ins.multiple}x` : "N/A"}`,
+    `Flags: oil_shock=${Boolean(hardSignals.divergence_flags?.oil_shock_flag)}, hormuz_severe=${Boolean(hardSignals.divergence_flags?.hormuz_severe_restriction)}, ins_extreme=${Boolean(hardSignals.divergence_flags?.insurance_extreme_flag)}`,
+    topMarkets ? `Markets: ${topMarkets}` : ""
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /**
- * Compact Arabic single-line strip for Telegram header & Map Card:
- * `🛢️ برنت: $90.52 | 🚢 هرمز: 3 عبور (20%) | 🛡️ التأمين: 32x`
+ * Compact Arabic single-line strip for Telegram header & Map Card (v5.0.1):
+ * Strictly separates daily AIS vessel count + AIS % from weekly UKMTO %:
+ * `🛢️ برنت: $87.94 | 🚢 هرمز: 3 عبور AIS (4%) • UKMTO: 20% | 🛡️ التأمين: 32x`
  */
 export function formatHardSignalsStripAr(hardSignals, { includeMarket = false } = {}) {
   if (!hardSignals || hardSignals.health === "degraded") return "";
@@ -430,14 +437,28 @@ export function formatHardSignalsStripAr(hardSignals, { includeMarket = false } 
     const chgTag = chg !== null && chg !== 0 ? ` ${wrapRtlBidi(`(${chg > 0 ? "+" : ""}${chg.toFixed(1)}%)`)}` : "";
     parts.push(`🛢️ برنت: $${brent.toFixed(2)}${chgTag}`);
   }
+
   const dailyAis = toFiniteOrNull(hardSignals.hormuz?.dailyAisCount);
-  const weeklyCnt = toFiniteOrNull(hardSignals.hormuz?.transitsCount);
-  const pct = toFiniteOrNull(hardSignals.hormuz?.throughputPct ?? hardSignals.hormuz?.dailyAisPctOfPeacetime);
-  if (dailyAis !== null || weeklyCnt !== null) {
-    const countPart = dailyAis !== null ? `${dailyAis} عبور` : `${weeklyCnt} عبور/أسبوع`;
-    const pctPart = pct !== null ? ` ${wrapRtlBidi(`(${Math.round(pct)}%)`)}` : "";
-    parts.push(`🚢 هرمز: ${countPart}${pctPart}`);
+  const dailyBaseline = toFiniteOrNull(hardSignals.hormuz?.dailyAisBaseline);
+  const aisPct =
+    toFiniteOrNull(hardSignals.hormuz?.dailyAisPctOfPeacetime) ??
+    (dailyAis !== null && dailyBaseline !== null && dailyBaseline > 0
+      ? Math.round((dailyAis / dailyBaseline) * 100)
+      : null);
+  const ukmtoPct = toFiniteOrNull(hardSignals.hormuz?.throughputPct);
+
+  const hormuzBits = [];
+  if (dailyAis !== null) {
+    const aisPctTag = aisPct !== null ? ` ${wrapRtlBidi(`(${Math.round(aisPct)}%)`)}` : "";
+    hormuzBits.push(`${dailyAis} عبور AIS${aisPctTag}`);
   }
+  if (ukmtoPct !== null) {
+    hormuzBits.push(`UKMTO: ${Math.round(ukmtoPct)}%`);
+  }
+  if (hormuzBits.length) {
+    parts.push(`🚢 هرمز: ${hormuzBits.join(" • ")}`);
+  }
+
   const mult = toFiniteOrNull(hardSignals.insurance?.multiple);
   if (mult !== null) {
     parts.push(`🛡️ التأمين: ${mult}x`);

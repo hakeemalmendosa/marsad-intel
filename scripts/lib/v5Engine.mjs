@@ -1,14 +1,20 @@
 /**
- * Marsad Intel v5.0 — Lean 1-Pass Strategic Realism Engine & 3-Tier Free Failover
+ * Marsad Intel v5.0.1 — High-IQ Resilience Engine, Smart Prompt Compression & Analytical Quality Gate
  *
- * Replaces the heavy 6–8 call 3-pass chain (12m41s timeout in Run #70) with:
- * - Pre-filtered, cross-lingually clustered top 30–35 highest-signal events
- * - 1 unified structured JSON pass (< 12,000 input tokens, maxOutputTokens <= 8192, 45s timeout)
- * - 3-Tier Free Failover Chain:
- *     Tier 1: GEMINI_PRIMARY_MODEL   || 'gemini-4-hydrogen' (up to 3 attempts with jitter)
- *     Tier 2: GEMINI_FALLBACK_MODEL  || 'gemini-3.8-flash'  (up to 3 attempts with jitter)
- *     Tier 3 (Optional): OPENROUTER_API_KEY -> OPENROUTER_MODEL || 'z-ai/glm-5.3:free'
- *                    OR  GROQ_API_KEY       -> GROQ_MODEL       || 'qwen/qwen3.8-27b'
+ * - Smart Prompt Compression: Top 22 ranked events (tabular, HTML/URL-stripped, <=140c snippets)
+ *   + top 2 regional dossiers + <=120-word GCC summary -> ~5,000–6,500 input tokens (<=7,000 target, 8,000 ceiling)
+ * - High-IQ-Only Failover Ladder (strictly NO flash-lite / tiny toy models / openrouter/free):
+ *     Tier 1: GEMINI_PRIMARY_MODEL || 'gemini-4-hydrogen' (115s timeout)
+ *     Tier 2: GEMINI_FALLBACK_MODELS -> ['gemini-3.8-flash', 'gemini-3.6-flash'] (115s timeout)
+ *     Tier 3 (OpenRouter Free High-IQ Rotation when OPENROUTER_API_KEY is set, 90s timeout):
+ *       1. z-ai/glm-5.3:free
+ *       2. nvidia/nemotron-3-ultra-550b-a55b:free
+ *       3. prime-intellect/intellect-4:free
+ *       4. google/gemma-4-31b-it:free
+ *       5. nvidia/nemotron-3.5-super-vl:free
+ *     Tier 3b (Optional Groq when GROQ_API_KEY is set): qwen/qwen3.8-27b (90s timeout)
+ * - Fail-Fast on Daily Quota / Upstream 429 (0 retries), max 1 short retry (4s) on transient 503
+ * - Post-Generation Analytical Quality Gate: rejects slop/Latin titles/generic filler and advances ladder
  * - Total-Failure Kill-Switch: NEVER emits carried_forward / heuristic slop
  */
 
@@ -33,7 +39,7 @@ import {
 import { formatHardSignalsForPrompt } from "./hardSignals.mjs";
 import {
   applyDossierUpdates,
-  formatDossiersForPrompt,
+  countWords,
   selectRelevantDossiers
 } from "./dossiers.mjs";
 import {
@@ -48,12 +54,39 @@ const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models
 const OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-export const DEFAULT_OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || "z-ai/glm-5.3:free";
+export const DEFAULT_GEMINI_FALLBACK_MODELS = Object.freeze([
+  "gemini-3.8-flash",
+  "gemini-3.6-flash"
+]);
+
+export const DEFAULT_OPENROUTER_MODELS = Object.freeze([
+  "z-ai/glm-5.3:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "prime-intellect/intellect-4:free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3.5-super-vl:free"
+]);
+
+export const DEFAULT_OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODELS[0];
 export const DEFAULT_GROQ_MODEL = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
-export const MAX_V5_INPUT_EVENTS = 35;
-export const MAX_V5_INPUT_TOKENS = 12000;
+
+export const MAX_V5_INPUT_EVENTS = 22;
+export const TARGET_V5_INPUT_TOKENS = 7000;
+export const MAX_V5_INPUT_TOKENS = 8000;
 export const V5_MAX_OUTPUT_TOKENS = 8192;
-export const V5_TIMEOUT_MS = 75000;
+export const V5_GEMINI_TIMEOUT_MS = 115000;
+export const V5_OPENROUTER_TIMEOUT_MS = 90000;
+export const V5_TIMEOUT_MS = V5_GEMINI_TIMEOUT_MS;
+export const V5_MAX_TOTAL_AI_BUDGET_MS = 330000; // 5.5 minutes ceiling well inside 12m CI job
+
+const WEAK_OR_DISALLOWED_MODEL_RE =
+  /flash-lite|gemini-2\.|gemini-1\.|gemini-4-argon|\b(1\.7b|2b|3b|4b|7b|8b|9b)\b|^openrouter\/free$/i;
+
+const FAIL_FAST_429_RE =
+  /exceeded\s+your\s+current\s+quota|RESOURCE_EXHAUSTED|daily\s+limit|temporarily\s+rate-?limited\s+upstream|rate\s*limit\s*exceeded|quota\s+exceeded/i;
+
+const CONCRETE_REALISM_ANCHOR_RE =
+  /برنت|WTI|هرمز|باب\s*المندب|البحر\s*الأحمر|AIS|UKMTO|التأمين|عبور|ناقلة|ناقلات|\$\d+|\d+%|32x|الرياض|واشنطن|طهران|تل\s*أبيب|بكين|موسكو|بيروت|صنعاء|الجبيل|أرامكو|أوبك|الحوثي|حزب\s*الله|إيران|إسرائيل|السعودية|الخليج|ردع|تحوط|سلاسل\s*الإمداد|حصار|تخصيب|مضيق/i;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -62,11 +95,64 @@ function sleep(ms) {
 function backoffWithJitter(baseMs) {
   const b = Math.max(0, Number(baseMs) || 0);
   if (b === 0) return 0;
-  return Math.round(b * (0.8 + Math.random() * 0.4));
+  return Math.round(b * (0.85 + Math.random() * 0.3));
 }
 
 function summarizeErr(text) {
   return String(text || "").replace(/\s+/g, " ").trim().slice(0, 180);
+}
+
+function stripHtmlAndNoise(text = "") {
+  return String(text || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(?:amp|quot|nbsp|lt|gt|#39|#x27);/gi, " ")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/\|/g, "/")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function truncateWords(text = "", maxWords = 120) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return words.join(" ");
+  return `${words.slice(0, maxWords).join(" ")}…`;
+}
+
+export function isWeakOrDisallowedModel(modelId = "") {
+  const clean = String(modelId || "").trim();
+  if (!clean) return true;
+  return WEAK_OR_DISALLOWED_MODEL_RE.test(clean);
+}
+
+export function parseHighIqModelList(csvEnv, singleEnv, defaults = [], { exclude = [] } = {}) {
+  const excludeSet = new Set(exclude.map((m) => String(m || "").trim().toLowerCase()).filter(Boolean));
+  const seen = new Set();
+  const list = [];
+
+  const pushIfValid = (raw) => {
+    const clean = String(raw || "").trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key) || excludeSet.has(key) || isWeakOrDisallowedModel(clean)) return;
+    seen.add(key);
+    list.push(clean);
+  };
+
+  if (csvEnv && String(csvEnv).trim()) {
+    for (const part of String(csvEnv).split(",")) pushIfValid(part);
+  }
+  if (singleEnv && String(singleEnv).trim()) {
+    pushIfValid(singleEnv);
+  }
+  for (const def of defaults) {
+    pushIfValid(def);
+  }
+  return list;
+}
+
+export function isFailFast429(status, errText = "") {
+  if (Number(status) !== 429) return false;
+  return FAIL_FAST_429_RE.test(String(errText || ""));
 }
 
 function capTightHorizonConfidence(confidence, horizonHours) {
@@ -85,13 +171,159 @@ function cleanNoSlop(text, fallback = "") {
   return stripped || fallback;
 }
 
+function tierRank(tier) {
+  const t = String(tier || "T2").toUpperCase().trim();
+  if (t === "T1") return 3;
+  if (t === "T2") return 2;
+  return 1;
+}
+
 /**
- * Builds the single lean v5.0 user prompt combining:
+ * Deterministic v5.0.1 event priority ranker before prompt compression:
+ * 1. Verified Gulf kinetic impact
+ * 2. Corroboration count (desc)
+ * 3. Source tier (T1 > T2 > T3)
+ * 4. Severity (desc)
+ */
+export function rankHighSignalEvents(events = [], limit = MAX_V5_INPUT_EVENTS) {
+  return [...(events || [])]
+    .sort((a, b) => {
+      const aGulfKin = a?.is_gulf_impact && a?.is_kinetic ? 1 : 0;
+      const bGulfKin = b?.is_gulf_impact && b?.is_kinetic ? 1 : 0;
+      if (bGulfKin !== aGulfKin) return bGulfKin - aGulfKin;
+
+      const aGulf = a?.is_gulf_impact || a?.region === "mena" ? 1 : 0;
+      const bGulf = b?.is_gulf_impact || b?.region === "mena" ? 1 : 0;
+
+      const aCorr = Number(a?.corroborationCount ?? a?.source_count ?? 1) || 1;
+      const bCorr = Number(b?.corroborationCount ?? b?.source_count ?? 1) || 1;
+      if (bCorr !== aCorr) return bCorr - aCorr;
+
+      const aTier = tierRank(a?.sourceTier);
+      const bTier = tierRank(b?.sourceTier);
+      if (bTier !== aTier) return bTier - aTier;
+
+      const aSev = Number(a?.severity) || 2;
+      const bSev = Number(b?.severity) || 2;
+      if (bSev !== aSev) return bSev - aSev;
+
+      return bGulf - aGulf;
+    })
+    .slice(0, limit);
+}
+
+/**
+ * Compact Dossier Injector (v5.0.1):
+ * Injects ONLY the top 2 most relevant regional dossiers + a compact <=120-word GCC anchor.
+ */
+function formatCompactDossiersForV5(selectedDossiers = []) {
+  if (!Array.isArray(selectedDossiers) || !selectedDossiers.length) {
+    return "DOSSIERS: None matched.";
+  }
+  const gcc = selectedDossiers.find((d) => d.id === "gcc-power-balance") || null;
+  const topRegional = selectedDossiers
+    .filter((d) => d.id !== "gcc-power-balance")
+    .slice(0, 2);
+
+  const blocks = topRegional.map((d) => {
+    const lastShifts = (d.verified_log || [])
+      .slice(-2)
+      .map((l) => `[${l.date}] ${String(l.shift_ar || l.shift || "").slice(0, 120)}`)
+      .join(" ; ");
+    const redLine = (d.red_lines || []).slice(0, 2).join(" | ");
+    return [
+      `[${d.id}|${d.last_updated}] ${truncateWords(d.structural_baseline, 85)}`,
+      redLine ? `RedLines: ${truncateWords(redLine, 35)}` : "",
+      lastShifts ? `Shifts: ${lastShifts}` : ""
+    ]
+      .filter(Boolean)
+      .join("\n");
+  });
+
+  if (gcc) {
+    const gccCombined = [
+      gcc.structural_baseline,
+      (gcc.red_lines || [])[0] || "",
+      (gcc.verified_log || []).slice(-1).map((l) => l.shift_ar || l.shift || "").join(" ")
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const gccCompact = truncateWords(gccCombined, 115);
+    blocks.push(`[gcc-power-balance|${gcc.last_updated}] ${gccCompact}`);
+  }
+
+  return `LIVING REGIONAL DOSSIERS (top ${topRegional.length} + compact GCC <=120w):\n${blocks.join("\n")}`;
+}
+
+/**
+ * Post-Generation Analytical Quality Gate (v5.0.1):
+ * Rejects malformed schemas, Latin-heavy titles (>20%), banned slop, or generic unanchored filler
+ * so the engine advances to the next strong model instead of publishing subpar analysis.
+ */
+export function validateAnalyticalQuality(parsed, events = []) {
+  const reasons = [];
+  if (!parsed || typeof parsed !== "object") {
+    return { ok: false, reasons: ["invalid_json_object"] };
+  }
+
+  const blufAr = String(parsed.bluf?.ar || "").trim();
+  const synthAr = String(parsed.overall_synthesis?.ar || "").trim();
+  const coreDossiers = Array.isArray(parsed.core_dossiers) ? parsed.core_dossiers : [];
+
+  if (blufAr.length < 24) {
+    reasons.push("missing_or_short_bluf_ar");
+  }
+  if (!coreDossiers.length) {
+    reasons.push("missing_core_dossiers");
+  }
+
+  // Check banned boilerplate slop across core executive fields
+  const execText = [
+    blufAr,
+    synthAr,
+    ...coreDossiers.map((d) => `${d?.title_ar || ""} ${d?.reality_vs_noise_short || ""} ${d?.gulf_impact_short || ""}`)
+  ].join(" ");
+  const slopCheck = containsBannedSlop(execText);
+  if (slopCheck.hasSlop) {
+    reasons.push(`banned_slop:${slopCheck.matches[0]}`);
+  }
+
+  // 100% Arabic Top-5 titles enforcement (<= 20% Latin characters)
+  const translatedTop5 = (Array.isArray(parsed.event_translations) ? parsed.event_translations : [])
+    .filter((t) => t && t.drop !== true && t.title_ar)
+    .slice(0, 5);
+  const titlesToCheck = [
+    ...coreDossiers.map((d) => String(d?.title_ar || "").trim()).filter(Boolean),
+    ...translatedTop5.map((t) => String(t?.title_ar || "").trim()).filter(Boolean)
+  ];
+  const latinTitle = titlesToCheck.find((title) => isLatinDominantTitle(title));
+  if (latinTitle) {
+    reasons.push(`latin_dominant_title:${latinTitle.slice(0, 40)}`);
+  }
+
+  // Must cite >= 1 concrete Hard Signal OR specific actor/mechanism (reject generic filler)
+  if (!CONCRETE_REALISM_ANCHOR_RE.test(execText)) {
+    reasons.push("missing_hard_signal_or_actor_anchor");
+  }
+
+  // Verify core dossiers actually have substantive reality_vs_noise_short
+  const validDossiersCount = coreDossiers.filter(
+    (d) => String(d?.title_ar || "").trim().length >= 6 && String(d?.reality_vs_noise_short || "").trim().length >= 16
+  ).length;
+  if (coreDossiers.length > 0 && validDossiersCount === 0) {
+    reasons.push("empty_core_dossier_content");
+  }
+
+  return { ok: reasons.length === 0, reasons };
+}
+
+/**
+ * Builds the compressed v5.0.1 user prompt (<= 7,000 target tokens, 8,000 hard ceiling):
  * - Locked Canonical Metrics (Zero AI Math)
- * - Live Hard Signals Telemetry (Oil, Hormuz, Bab el-Mandab, Insurance, Prediction Markets)
- * - Selectively Retrieved Living Regional Dossiers (<= 4 matched + GCC anchor)
- * - Top 30–35 Pre-Clustered Deduplicated Events (compact)
- * - Top 8 Think-Tank Briefs + Overdue Pending Forecasts + Top 6 Calibration Lessons
+ * - Compact Hard Signals Telemetry (~95 tokens)
+ * - Top 2 matched regional dossiers + compact <=120-word GCC summary
+ * - Top 22 ranked events in compact pipe-delimited tabular format (no redundant URLs/HTML)
+ * - Top 4 Think-Tank titles + Overdue Pending Forecasts + Top 4 Calibration Rules
  */
 export function buildUnifiedV5Prompt({
   events = [],
@@ -104,122 +336,69 @@ export function buildUnifiedV5Prompt({
   runMode = EXECUTION_MODES.SCHEDULED_BRIEF,
   nowIso = new Date().toISOString()
 }) {
-  const cappedEvents = (events || []).slice(0, MAX_V5_INPUT_EVENTS);
-  const compactEvents = cappedEvents.map((ev, idx) => ({
-    id: ev.id || ev.eventId || `evt-${idx + 1}`,
-    sev: Number(ev.severity) || 3,
-    tier: ev.sourceTier || "T2",
-    corr: Number(ev.corroborationCount ?? ev.source_count ?? 1) || 1,
-    loc: ev.location_display_ar || ev.location_ar || ev.location_en || "دولي",
-    reg: ev.region || "global",
-    gulf: Boolean(ev.is_gulf_impact),
-    op: Boolean(ev.is_opinion),
-    title: String(ev.title_en || ev.title_ar || ev.title || "").slice(0, 140),
-    snip: String(ev.snippet || ev.summary_en || "").slice(0, 140),
-    src: ev.sourceName || ev.sources?.[0]?.source_ar || ev.sources?.[0]?.source_en || "Source",
-    url: ev.sourceUrl || ev.sources?.[0]?.url || ""
-  }));
+  const rankedEvents = rankHighSignalEvents(events, MAX_V5_INPUT_EVENTS);
+  const eventLines = rankedEvents.map((ev, idx) => {
+    const id = ev.id || ev.eventId || `evt-${idx + 1}`;
+    const sev = `S${Number(ev.severity) || 3}`;
+    const tier = ev.sourceTier || "T2";
+    const corr = `c${Number(ev.corroborationCount ?? ev.source_count ?? 1) || 1}`;
+    const loc = stripHtmlAndNoise(ev.location_display_ar || ev.location_ar || ev.location_en || "دولي").slice(0, 26);
+    const flags = `${ev.is_gulf_impact ? "GULF" : ev.region || "glob"}${ev.is_opinion ? "/OP" : ""}`;
+    const src = stripHtmlAndNoise(ev.sourceName || ev.sources?.[0]?.source_en || "Src").slice(0, 22);
+    const title = stripHtmlAndNoise(ev.title_en || ev.title_ar || ev.title || "").slice(0, 115);
+    const snip = stripHtmlAndNoise(ev.snippet || ev.summary_en || "").slice(0, 125);
+    return `${id}|${sev}|${tier}|${corr}|${loc}|${flags}|${src}|${title}|${snip}`;
+  });
 
-  const compactTT = (thinkTankInsights || []).slice(0, 6).map((tt) => ({
-    center: tt.center_ar || tt.center_en || "Center",
-    title: String(tt.title_en || tt.title_ar || "").slice(0, 110)
-  }));
-
-  const compactOverdue = (overdueForecasts || []).slice(0, 6).map((f) => ({
-    forecastId: f.forecastId,
-    created: f.createdAtKsa || f.createdAtUtc,
-    horizonH: f.horizonHours,
-    claim: String(f.claim || "").slice(0, 130)
-  }));
-
-  const compactLessons = (calibrationLessons || []).slice(-6).map((l) => l.ruleForFutureRuns).filter(Boolean);
-  const maxDossiers = runMode === EXECUTION_MODES.FLASH_CRISIS || canonicalMetrics?.alert_level === "emergency" ? 4 : 3;
-
-  const userPrompt = [
-    `RUN CONTEXT: mode=${runMode} | timeKsa="${formatKsaDateTime(nowIso)}" | maxCoreDossiers=${maxDossiers}`,
-    "",
-    `LOCKED CANONICAL METRICS (READ-ONLY — ZERO AI MATH, NEVER ALTER THESE NUMBERS):`,
-    JSON.stringify({
-      verified_count: canonicalMetrics?.verified_count ?? cappedEvents.length,
-      critical_count: canonicalMetrics?.critical_count ?? 0,
-      high_count: canonicalMetrics?.high_count ?? 0,
-      gulf_score: canonicalMetrics?.gulf_score ?? 65,
-      global_score: canonicalMetrics?.global_score ?? 65,
-      gulf_7d_avg: canonicalMetrics?.gulf_7d_avg ?? 65,
-      global_7d_avg: canonicalMetrics?.global_7d_avg ?? 65,
-      gulf_delta_7d: canonicalMetrics?.gulf_delta_7d ?? 0,
-      global_delta_7d: canonicalMetrics?.global_delta_7d ?? 0,
-      alert_level: canonicalMetrics?.alert_level ?? "periodic",
-      alert_header_ar: canonicalMetrics?.alert_header_ar ?? "📡 الرصد الاستراتيجي الدوري"
-    }),
-    "",
-    formatHardSignalsForPrompt(hardSignals),
-    "",
-    formatDossiersForPrompt(selectedDossiers),
-    "",
-    compactLessons.length ? `ACTIVE CALIBRATION RULES:\n- ${compactLessons.join("\n- ")}` : "",
-    compactOverdue.length ? `OVERDUE PENDING FORECASTS TO GRADE:\n${JSON.stringify(compactOverdue)}` : "",
-    compactTT.length ? `THINK-TANK SIGNALS:\n${JSON.stringify(compactTT)}` : "",
-    `DEDUPLICATED VERIFIED EVENTS (${compactEvents.length} items):`,
-    JSON.stringify(compactEvents),
-    "",
-    `RETURN STRICT JSON ONLY matching this exact schema (pure Modern Standard Arabic for all _ar fields; ZERO city prefix before titles; complete sentences only; cite ONLY verbatim URLs from the events above):
-{
-  "event_translations": [
-    { "id": "evt-1", "title_ar": "عنوان عربي دقيق بدون اسم المدينة في البداية", "summary_ar": "جملة واحدة دقيقة (<= 22 كلمة)", "drop": false }
-  ],
-  "bluf": { "ar": "جملتان حادتان (<= 42 كلمة) تجمعان الحدث الميداني بالإشارة الصلبة وحدّ التقييم", "en": "2 crisp sentences" },
-  "structural_caveat_ar": "حدّ التقييم: جملة واحدة تسمي القيد البنيوي أو نقطة انكسار التقييم الحالي",
-  "overall_synthesis": { "ar": "فقرة تنفيذية واقعية من 3 جمل", "en": "3-sentence realist synthesis" },
-  "what_changed_since_last_run": { "ar": "التغير البنيوي الأبرز مقارنة بذاكرة الملفات والإشارات الصلبة", "en": "Key shift", "bullets_ar": ["نقطة 1", "نقطة 2"], "bullets_en": ["Bullet 1", "Bullet 2"] },
-  "core_dossiers": [
-    {
-      "event_id": "evt-1",
-      "title_ar": "عنوان قصير للملف بدون بادئة مدينة",
-      "reality_vs_noise_short": "جملة واحدة كاملة (<= 22 كلمة) تختبر الخبر مقابل الإشارات الصلبة وتفصل الميدان عن الضجيج",
-      "gulf_impact_level": "high|medium|low",
-      "gulf_impact_short": "جملة واحدة محددة لقناة الأثر الخليجي (أو نص فارغ \"\" إذا كان gulf_impact_level=low)",
-      "source_url": "EXACT URL from event"
-    }
-  ],
-  "four_lenses": {
-    "economic": { "risk_level": "critical|high|elevated|moderate", "headline_ar": "...", "analysis_ar": "جملتان مع أرقام برنت/الشحن/التأمين", "headline_en": "...", "analysis_en": "..." },
-    "military_strategic": { "risk_level": "critical|high|elevated|moderate", "headline_ar": "...", "analysis_ar": "جملتان عن الفواعل الهجينة والردع", "headline_en": "...", "analysis_en": "..." },
-    "social": { "risk_level": "critical|high|elevated|moderate", "headline_ar": "...", "analysis_ar": "جملتان عن كلفة الجمهور والاستقرار الداخلي", "headline_en": "...", "analysis_en": "..." },
-    "diplomatic_political": { "risk_level": "critical|high|elevated|moderate", "headline_ar": "...", "analysis_ar": "جملتان عن المسار المزدوج والقنوات الدبلوماسية", "headline_en": "...", "analysis_en": "..." }
-  },
-  "macro_matrix": [
-    { "sector_id": "oil_energy", "name_ar": "النفط والطاقة", "name_en": "Oil & Energy", "direction": "up|down|volatile|neutral", "rationale_ar": "...", "rationale_en": "..." },
-    { "sector_id": "shipping", "name_ar": "الشحن البحري", "name_en": "Global Shipping", "direction": "up|down|volatile|neutral", "rationale_ar": "...", "rationale_en": "..." },
-    { "sector_id": "gold", "name_ar": "الذهب", "name_en": "Gold", "direction": "up|down|volatile|neutral", "rationale_ar": "...", "rationale_en": "..." },
-    { "sector_id": "markets", "name_ar": "الأسواق العالمية", "name_en": "Global Markets", "direction": "up|down|volatile|neutral", "rationale_ar": "...", "rationale_en": "..." },
-    { "sector_id": "gulf", "name_ar": "الخليج والمنطقة", "name_en": "MENA / Gulf", "direction": "up|down|volatile|neutral", "rationale_ar": "...", "rationale_en": "..." }
-  ],
-  "connections": [],
-  "signposts_72h": [
-    { "ar": "مؤشر مراقبة قابل للقياس خلال 72 ساعة", "en": "Measurable 72h signpost" }
-  ],
-  "forecast_grades": [
-    { "forecastId": "fc-...", "status": "VERIFIED|PARTIAL|REFUTED", "evidenceUrl": "EXACT URL" }
-  ],
-  "open_forecasts": [
-    { "actor": "الفاعل المحدد", "claim": "فرضية ثنائية قابلة للتكذيب خلال 48 ساعة", "claim_en": "Falsifiable 48h hypothesis", "region": "mena", "horizonHours": 48, "confidence": 65, "falsificationCondition": "شرط التكذيب الدقيق" }
-  ],
-  "calibration_lessons": [
-    { "forecastId": "fc-...", "outcome": "VERIFIED|PARTIAL|REFUTED", "biasPattern": "...", "ruleForFutureRuns": "قاعدة مختصرة قابلة للتطبيق" }
-  ],
-  "dossier_updates": [
-    { "dossier_id": "iran-hormuz|yemen-redsea|levant-axis|gcc-power-balance", "shift_ar": "تحول بنيوي مؤكد بمصدرين أو إشارة صلبة فقط (<= 30 كلمة)", "event_id": "evt-1", "evidence_type": "corroborated_media|hard_signal" }
-  ]
-}`
-  ]
-    .filter(Boolean)
+  const compactTT = (thinkTankInsights || [])
+    .slice(0, 4)
+    .map((tt) => `${stripHtmlAndNoise(tt.center_en || tt.center_ar || "Center").slice(0, 24)}: ${stripHtmlAndNoise(tt.title_en || tt.title_ar || "").slice(0, 95)}`)
     .join("\n");
 
-  const systemInstruction = buildDoctrineSystemPrompt();
-  const estimatedTokens = estimatePromptTokens(systemInstruction + "\n" + userPrompt);
+  const compactOverdue = (overdueForecasts || [])
+    .slice(0, 5)
+    .map((f) => `${f.forecastId}|${f.horizonHours}h|${stripHtmlAndNoise(f.claim || "").slice(0, 110)}`)
+    .join("\n");
 
-  return { systemInstruction, userPrompt, estimatedTokens };
+  const compactLessons = (calibrationLessons || [])
+    .slice(-4)
+    .map((l) => stripHtmlAndNoise(l.ruleForFutureRuns || "").slice(0, 115))
+    .filter(Boolean);
+
+  const maxDossiers = runMode === EXECUTION_MODES.FLASH_CRISIS || canonicalMetrics?.alert_level === "emergency" ? 4 : 3;
+  const cm = canonicalMetrics || {};
+  const metricsLine = `verified=${cm.verified_count ?? rankedEvents.length}|crit=${cm.critical_count ?? 0}|high=${cm.high_count ?? 0}|gulf=${cm.gulf_score ?? 65}(7d=${cm.gulf_7d_avg ?? 65},d=${cm.gulf_delta_7d ?? 0})|global=${cm.global_score ?? 65}(7d=${cm.global_7d_avg ?? 65},d=${cm.global_delta_7d ?? 0})|alert=${cm.alert_level ?? "periodic"}`;
+
+  const userPrompt = [
+    `CTX: mode=${runMode} | timeKsa="${formatKsaDateTime(nowIso)}" | maxCoreDossiers=${maxDossiers}`,
+    `LOCKED METRICS (READ-ONLY, NEVER ALTER): ${metricsLine}`,
+    formatHardSignalsForPrompt(hardSignals),
+    formatCompactDossiersForV5(selectedDossiers),
+    compactLessons.length ? `CALIBRATION RULES:\n- ${compactLessons.join("\n- ")}` : "",
+    compactOverdue ? `OVERDUE FORECASTS TO GRADE (id|h|claim):\n${compactOverdue}` : "",
+    compactTT ? `THINK-TANKS:\n${compactTT}` : "",
+    `EVENTS (${eventLines.length}, fmt: id|sev|tier|corr|loc|scope|src|title|snip):`,
+    eventLines.join("\n"),
+    `RETURN STRICT JSON ONLY (pure MSA Arabic for *_ar; NO city prefix before titles; complete sentences; cite Hard Signals/actors; reference events by exact event_id):
+{"event_translations":[{"id":"evt-1","title_ar":"...","summary_ar":"<=20w","drop":false}],"bluf":{"ar":"2 crisp sentences <=40w citing hard signal + caveat","en":"2 sentences"},"structural_caveat_ar":"حدّ التقييم: 1 sentence","overall_synthesis":{"ar":"3 realist sentences","en":"3 sentences"},"what_changed_since_last_run":{"ar":"1-2 sentences","en":"1-2 sentences","bullets_ar":["...","..."],"bullets_en":["...","..."]},"core_dossiers":[{"event_id":"evt-1","title_ar":"short title","reality_vs_noise_short":"<=22w testing media vs hard signals","gulf_impact_level":"high|medium|low","gulf_impact_short":"specific Gulf channel or empty if low"}],"four_lenses":{"economic":{"risk_level":"critical|high|elevated|moderate","headline_ar":"...","analysis_ar":"2 sentences with numbers","headline_en":"...","analysis_en":"..."},"military_strategic":{"risk_level":"...","headline_ar":"...","analysis_ar":"...","headline_en":"...","analysis_en":"..."},"social":{"risk_level":"...","headline_ar":"...","analysis_ar":"...","headline_en":"...","analysis_en":"..."},"diplomatic_political":{"risk_level":"...","headline_ar":"...","analysis_ar":"...","headline_en":"...","analysis_en":"..."}},"macro_matrix":[{"sector_id":"oil_energy|shipping|gold|markets|gulf","name_ar":"...","name_en":"...","direction":"up|down|volatile|neutral","rationale_ar":"...","rationale_en":"..."}],"connections":[],"signposts_72h":[{"ar":"measurable 72h signpost","en":"..."}],"forecast_grades":[{"forecastId":"fc-...","status":"VERIFIED|PARTIAL|REFUTED","evidence_event_id":"evt-1"}],"open_forecasts":[{"actor":"...","claim":"binary falsifiable 48h call","claim_en":"...","region":"mena","horizonHours":48,"confidence":65,"falsificationCondition":"..."}],"calibration_lessons":[{"forecastId":"fc-...","outcome":"VERIFIED|PARTIAL|REFUTED","biasPattern":"...","ruleForFutureRuns":"..."}],"dossier_updates":[{"dossier_id":"iran-hormuz|yemen-redsea|levant-axis|gcc-power-balance","shift_ar":"corroborated structural shift <=30w","event_id":"evt-1","evidence_type":"corroborated_media|hard_signal"}]}`
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  const systemInstruction = buildDoctrineSystemPrompt().replace(/\n{3,}/g, "\n\n").trim();
+  const estimatedTokens = estimatePromptTokens(`${systemInstruction}\n${userPrompt}`);
+
+  return {
+    systemInstruction,
+    userPrompt,
+    estimatedTokens,
+    selectedEventCount: rankedEvents.length,
+    selectedDossierIds: selectedDossiers
+      .filter((d) => d.id !== "gcc-power-balance")
+      .slice(0, 2)
+      .map((d) => d.id)
+      .concat(selectedDossiers.some((d) => d.id === "gcc-power-balance") ? ["gcc-power-balance"] : [])
+  };
 }
 
 async function callGeminiTier({
@@ -227,15 +406,16 @@ async function callGeminiTier({
   systemInstruction,
   userPrompt,
   apiKey,
-  thinkingLevel = "MEDIUM",
-  timeoutMs = V5_TIMEOUT_MS,
+  thinkingLevel = "LOW",
+  timeoutMs = V5_GEMINI_TIMEOUT_MS,
   maxOutputTokens = V5_MAX_OUTPUT_TOKENS,
-  backoffMs = [2500, 6000],
+  backoffMs = [4000],
   fetchImpl = fetch
 }) {
   assertValidGeminiModel(model);
   const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const maxTries = 1 + Math.min(2, backoffMs.length);
+  // Max 2 attempts total (1 initial + max 1 short retry on transient 503; 0 retries on fail-fast 429)
+  const maxTries = 2;
   const attempts = [];
   const modelErrors = [];
   let useThinking = true;
@@ -268,13 +448,22 @@ async function callGeminiTier({
           tryIdx -= 1;
           continue;
         }
-        const rec = { tier: "v5_unified", model, status: res.status, reason: `HTTP ${res.status}: ${errText}`, elapsedMs };
+        const failFast = isFailFast429(res.status, errText);
+        const rec = {
+          tier: "v5_gemini",
+          model,
+          status: res.status,
+          reason: `${failFast ? "[FAIL-FAST 429] " : ""}HTTP ${res.status}: ${errText}`,
+          elapsedMs
+        };
         attempts.push(rec);
         modelErrors.push(rec);
-        console.log(`[Marsad v5 AI] ${model} (try ${tryIdx + 1}/${maxTries}): ${rec.reason} (${elapsedMs}ms)`);
-        if (res.status === 401 || res.status === 403 || res.status === 404 || res.status === 400) break;
-        if ((res.status === 429 || res.status === 503 || res.status === 500) && tryIdx < maxTries - 1) {
-          await sleep(backoffWithJitter(backoffMs[tryIdx] ?? 3000));
+        console.log(`[Marsad v5.0.1 AI] ${model} (try ${tryIdx + 1}/${maxTries}): ${rec.reason} (${elapsedMs}ms)`);
+        if (failFast || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 400) {
+          break;
+        }
+        if ((res.status === 503 || res.status === 500 || res.status === 429) && tryIdx < maxTries - 1) {
+          await sleep(backoffWithJitter(backoffMs[0] ?? 4000));
           continue;
         }
         break;
@@ -288,21 +477,21 @@ async function callGeminiTier({
         .trim();
 
       if (!rawText) {
-        const rec = { tier: "v5_unified", model, status: 200, reason: "Empty candidate content", elapsedMs };
+        const rec = { tier: "v5_gemini", model, status: 200, reason: "Empty candidate content", elapsedMs };
         attempts.push(rec);
         modelErrors.push(rec);
         break;
       }
 
       const parsed = parseGeminiJson(rawText);
-      attempts.push({ tier: "v5_unified", model, status: 200, reason: "ok", elapsedMs });
-      console.log(`[Marsad v5 AI] ${model}: OK (${elapsedMs}ms)`);
+      attempts.push({ tier: "v5_gemini", model, status: 200, reason: "ok", elapsedMs });
+      console.log(`[Marsad v5.0.1 AI] ${model}: OK (${elapsedMs}ms)`);
       return { ok: true, provider: "gemini", modelUsed: model, data: parsed, latencyMs: elapsedMs, attempts, modelErrors };
     } catch (err) {
       const elapsedMs = Date.now() - t0;
       const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
       const rec = {
-        tier: "v5_unified",
+        tier: "v5_gemini",
         model,
         status: 0,
         reason: isTimeout ? `Timeout after ${timeoutMs}ms` : summarizeErr(err?.message || "Network error"),
@@ -310,10 +499,10 @@ async function callGeminiTier({
       };
       attempts.push(rec);
       modelErrors.push(rec);
-      console.log(`[Marsad v5 AI] ${model} (try ${tryIdx + 1}/${maxTries}): ${rec.reason} (${elapsedMs}ms)`);
-      if (isTimeout) break; // Fail over immediately to next tier on timeout!
+      console.log(`[Marsad v5.0.1 AI] ${model} (try ${tryIdx + 1}/${maxTries}): ${rec.reason} (${elapsedMs}ms)`);
+      if (isTimeout) break;
       if (tryIdx < maxTries - 1) {
-        await sleep(backoffWithJitter(backoffMs[tryIdx] ?? 3000));
+        await sleep(backoffWithJitter(backoffMs[0] ?? 4000));
         continue;
       }
       break;
@@ -330,12 +519,12 @@ async function callOpenAiCompatTier({
   apiKey,
   systemInstruction,
   userPrompt,
-  timeoutMs = V5_TIMEOUT_MS,
+  timeoutMs = V5_OPENROUTER_TIMEOUT_MS,
   maxOutputTokens = V5_MAX_OUTPUT_TOKENS,
-  backoffMs = [2500],
+  backoffMs = [4000],
   fetchImpl = fetch
 }) {
-  const maxTries = 1 + Math.min(1, backoffMs.length);
+  const maxTries = 2;
   const attempts = [];
   const modelErrors = [];
 
@@ -348,7 +537,7 @@ async function callOpenAiCompatTier({
       };
       if (provider === "openrouter") {
         headers["HTTP-Referer"] = "https://marsad-intel.pages.dev";
-        headers["X-Title"] = "Marsad Intel v5.0";
+        headers["X-Title"] = "Marsad Intel v5.0.1";
       }
 
       const res = await fetchImpl(endpointUrl, {
@@ -370,13 +559,22 @@ async function callOpenAiCompatTier({
 
       if (!res.ok) {
         const errText = summarizeErr(await res.text().catch(() => ""));
-        const rec = { tier: `v5_${provider}`, model, status: res.status, reason: `HTTP ${res.status}: ${errText}`, elapsedMs };
+        const failFast = isFailFast429(res.status, errText);
+        const rec = {
+          tier: `v5_${provider}`,
+          model,
+          status: res.status,
+          reason: `${failFast ? "[FAIL-FAST 429] " : ""}HTTP ${res.status}: ${errText}`,
+          elapsedMs
+        };
         attempts.push(rec);
         modelErrors.push(rec);
-        console.log(`[Marsad v5 AI] ${provider}/${model} (try ${tryIdx + 1}/${maxTries}): ${rec.reason} (${elapsedMs}ms)`);
-        if (res.status === 401 || res.status === 403 || res.status === 404) break;
-        if ((res.status === 429 || res.status === 503 || res.status === 500) && tryIdx < maxTries - 1) {
-          await sleep(backoffWithJitter(backoffMs[tryIdx] ?? 2500));
+        console.log(`[Marsad v5.0.1 AI] ${provider}/${model} (try ${tryIdx + 1}/${maxTries}): ${rec.reason} (${elapsedMs}ms)`);
+        if (failFast || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 400) {
+          break;
+        }
+        if ((res.status === 503 || res.status === 500) && tryIdx < maxTries - 1) {
+          await sleep(backoffWithJitter(backoffMs[0] ?? 4000));
           continue;
         }
         break;
@@ -393,7 +591,7 @@ async function callOpenAiCompatTier({
 
       const parsed = parseGeminiJson(rawText);
       attempts.push({ tier: `v5_${provider}`, model, status: 200, reason: "ok", elapsedMs });
-      console.log(`[Marsad v5 AI] ${provider}/${model}: OK (${elapsedMs}ms)`);
+      console.log(`[Marsad v5.0.1 AI] ${provider}/${model}: OK (${elapsedMs}ms)`);
       return { ok: true, provider, modelUsed: model, data: parsed, latencyMs: elapsedMs, attempts, modelErrors };
     } catch (err) {
       const elapsedMs = Date.now() - t0;
@@ -407,7 +605,7 @@ async function callOpenAiCompatTier({
       };
       attempts.push(rec);
       modelErrors.push(rec);
-      console.log(`[Marsad v5 AI] ${provider}/${model}: ${rec.reason} (${elapsedMs}ms)`);
+      console.log(`[Marsad v5.0.1 AI] ${provider}/${model}: ${rec.reason} (${elapsedMs}ms)`);
       break;
     }
   }
@@ -416,7 +614,11 @@ async function callOpenAiCompatTier({
 }
 
 /**
- * Executes the complete v5.0 Lean 1-Pass Strategic Realism Pipeline with 3-Tier Free Failover.
+ * Executes the complete v5.0.1 High-IQ Resilience Pipeline:
+ * - Compressed <=7,000-token prompt
+ * - Sequential high-IQ ladder (Gemini Primary -> Gemini Backups -> OpenRouter 5-Model Frontier Rotation -> Groq)
+ * - Fail-fast 429 + 115s/90s timeouts + 5.5m total AI phase budget cap
+ * - Post-generation Analytical Quality Gate before accepting any model output
  */
 export async function runUnifiedV5Pipeline({
   events = [],
@@ -431,17 +633,26 @@ export async function runUnifiedV5Pipeline({
   apiKey = process.env.GEMINI_API_KEY || "",
   primaryModel = process.env.GEMINI_PRIMARY_MODEL || DEFAULT_PRIMARY_MODEL,
   fallbackModel = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL,
+  fallbackModels = process.env.GEMINI_FALLBACK_MODELS || "",
   openRouterApiKey = process.env.OPENROUTER_API_KEY || "",
-  openRouterModel = process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
+  openRouterModel = process.env.OPENROUTER_MODEL || "",
+  openRouterModels = process.env.OPENROUTER_MODELS || "",
   groqApiKey = process.env.GROQ_API_KEY || "",
   groqModel = process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL,
-  timeoutMs = V5_TIMEOUT_MS,
-  backoffMs = [2500, 6000],
+  geminiTimeoutMs = V5_GEMINI_TIMEOUT_MS,
+  openRouterTimeoutMs = V5_OPENROUTER_TIMEOUT_MS,
+  timeoutMs = null,
+  maxTotalBudgetMs = V5_MAX_TOTAL_AI_BUDGET_MS,
+  backoffMs = [4000],
   dryRun = false,
   nowMs = Date.now(),
   fetchImpl = fetch
 } = {}) {
+  const aiPhaseStartMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
+  const effectiveGeminiTimeout = Number(timeoutMs) || geminiTimeoutMs;
+  const effectiveOpenRouterTimeout = Number(timeoutMs) || openRouterTimeoutMs;
+
   const effectiveMetrics =
     canonicalMetrics ||
     computeCanonicalMetrics({
@@ -460,7 +671,7 @@ export async function runUnifiedV5Pipeline({
     : [];
   const overdueForecasts = openForecastsInMemory.filter((f) => isOverdueForecast(f, nowMs));
 
-  const { systemInstruction, userPrompt, estimatedTokens } = buildUnifiedV5Prompt({
+  const { systemInstruction, userPrompt, estimatedTokens, selectedEventCount } = buildUnifiedV5Prompt({
     events,
     thinkTankInsights,
     canonicalMetrics: effectiveMetrics,
@@ -472,85 +683,130 @@ export async function runUnifiedV5Pipeline({
     nowIso
   });
 
+  console.log(
+    `[Marsad v5.0.1 Prompt] compressed=${estimatedTokens} tokens (target<=${TARGET_V5_INPUT_TOKENS}, ceiling=${MAX_V5_INPUT_TOKENS}) | events=${selectedEventCount}/${events.length}`
+  );
+
+  // Build strict High-IQ-Only failover queues (filtering out weak/toy models & openrouter/free)
+  const cleanPrimary = isWeakOrDisallowedModel(primaryModel) ? DEFAULT_PRIMARY_MODEL : String(primaryModel).trim();
+  const geminiQueue = [
+    cleanPrimary,
+    ...parseHighIqModelList(fallbackModels, fallbackModel, DEFAULT_GEMINI_FALLBACK_MODELS, {
+      exclude: [cleanPrimary]
+    })
+  ];
+  const openRouterQueue = parseHighIqModelList(openRouterModels, openRouterModel, DEFAULT_OPENROUTER_MODELS);
+
   const allAttempts = [];
   const allModelErrors = [];
   let winner = null;
+  let budgetExhausted = false;
 
-  // TIER 1: Gemini Primary (default gemini-4-hydrogen)
+  const hasBudgetRemaining = () => Date.now() - aiPhaseStartMs < maxTotalBudgetMs;
+
+  const tryAcceptCandidate = (res, tierTag) => {
+    allAttempts.push(...res.attempts);
+    allModelErrors.push(...res.modelErrors);
+    if (!res.ok || !res.data) return false;
+
+    const quality = validateAnalyticalQuality(res.data, events);
+    if (!quality.ok) {
+      const qRec = {
+        tier: tierTag,
+        model: res.modelUsed,
+        status: 200,
+        reason: `quality_rejected:${quality.reasons.join(",")}`,
+        elapsedMs: res.latencyMs
+      };
+      allAttempts.push(qRec);
+      allModelErrors.push(qRec);
+      console.log(`[Marsad v5.0.1 Quality Gate] REJECTED ${res.provider}/${res.modelUsed}: ${quality.reasons.join(", ")} -> advancing ladder`);
+      return false;
+    }
+
+    winner = res;
+    return true;
+  };
+
+  // TIER 1 & TIER 2: Gemini Frontier Primary + Strong Gemini Backups
   if (apiKey && String(apiKey).trim()) {
-    const t1 = await callGeminiTier({
-      model: primaryModel,
-      systemInstruction,
-      userPrompt,
-      apiKey,
-      thinkingLevel: "LOW",
-      timeoutMs,
-      backoffMs,
-      fetchImpl
-    });
-    allAttempts.push(...t1.attempts);
-    allModelErrors.push(...t1.modelErrors);
-    if (t1.ok) winner = t1;
-
-    // TIER 2: Gemini Secondary (default gemini-3.8-flash)
-    if (!winner && fallbackModel && fallbackModel !== primaryModel) {
-      const t2 = await callGeminiTier({
-        model: fallbackModel,
+    for (const gemModel of geminiQueue) {
+      if (!hasBudgetRemaining()) {
+        budgetExhausted = true;
+        break;
+      }
+      const res = await callGeminiTier({
+        model: gemModel,
         systemInstruction,
         userPrompt,
         apiKey,
         thinkingLevel: "LOW",
-        timeoutMs,
+        timeoutMs: effectiveGeminiTimeout,
         backoffMs,
         fetchImpl
       });
-      allAttempts.push(...t2.attempts);
-      allModelErrors.push(...t2.modelErrors);
-      if (t2.ok) winner = t2;
+      if (tryAcceptCandidate(res, "v5_gemini")) break;
     }
   } else {
-    allModelErrors.push({ tier: "v5_unified", model: primaryModel, status: 0, reason: "GEMINI_API_KEY not configured" });
+    allModelErrors.push({ tier: "v5_gemini", model: cleanPrimary, status: 0, reason: "GEMINI_API_KEY not configured" });
   }
 
-  // TIER 3 (Optional Free OpenAI-Compatible Backup — activates ONLY if both Gemini tiers fail AND secret exists)
-  if (!winner && openRouterApiKey && String(openRouterApiKey).trim()) {
-    const t3 = await callOpenAiCompatTier({
-      provider: "openrouter",
-      endpointUrl: OPENROUTER_CHAT_URL,
-      model: openRouterModel,
-      apiKey: openRouterApiKey,
-      systemInstruction,
-      userPrompt,
-      timeoutMs,
-      backoffMs: [backoffMs[0] ?? 2500],
-      fetchImpl
-    });
-    allAttempts.push(...t3.attempts);
-    allModelErrors.push(...t3.modelErrors);
-    if (t3.ok) winner = t3;
-  } else if (!winner && groqApiKey && String(groqApiKey).trim()) {
-    const t3 = await callOpenAiCompatTier({
-      provider: "groq",
-      endpointUrl: GROQ_CHAT_URL,
-      model: groqModel,
-      apiKey: groqApiKey,
-      systemInstruction,
-      userPrompt,
-      timeoutMs,
-      backoffMs: [backoffMs[0] ?? 2500],
-      fetchImpl
-    });
-    allAttempts.push(...t3.attempts);
-    allModelErrors.push(...t3.modelErrors);
-    if (t3.ok) winner = t3;
+  // TIER 3: OpenRouter High-IQ Free Rotation (5-model frontier ladder)
+  if (!winner && !budgetExhausted && openRouterApiKey && String(openRouterApiKey).trim()) {
+    for (const orModel of openRouterQueue) {
+      if (!hasBudgetRemaining()) {
+        budgetExhausted = true;
+        break;
+      }
+      const res = await callOpenAiCompatTier({
+        provider: "openrouter",
+        endpointUrl: OPENROUTER_CHAT_URL,
+        model: orModel,
+        apiKey: openRouterApiKey,
+        systemInstruction,
+        userPrompt,
+        timeoutMs: effectiveOpenRouterTimeout,
+        backoffMs,
+        fetchImpl
+      });
+      if (tryAcceptCandidate(res, "v5_openrouter")) break;
+    }
+  }
+
+  // TIER 3b: Optional Groq High-IQ Backup (ONLY if secret configured)
+  if (!winner && !budgetExhausted && groqApiKey && String(groqApiKey).trim() && !isWeakOrDisallowedModel(groqModel)) {
+    if (hasBudgetRemaining()) {
+      const res = await callOpenAiCompatTier({
+        provider: "groq",
+        endpointUrl: GROQ_CHAT_URL,
+        model: groqModel,
+        apiKey: groqApiKey,
+        systemInstruction,
+        userPrompt,
+        timeoutMs: effectiveOpenRouterTimeout,
+        backoffMs,
+        fetchImpl
+      });
+      tryAcceptCandidate(res, "v5_groq");
+    } else {
+      budgetExhausted = true;
+    }
   }
 
   // TOTAL-FAILURE KILL-SWITCH (Zero Slop Publishing)
   if (!winner || !winner.ok || !winner.data) {
+    if (budgetExhausted) {
+      allModelErrors.push({
+        tier: "v5_budget",
+        model: "phase_guard",
+        status: 0,
+        reason: `AI phase budget cap (${Math.round(maxTotalBudgetMs / 1000)}s) reached`
+      });
+    }
     return {
       ok: false,
       aiFailed: true,
-      aiFailureReason: "all_3_tiers_failed",
+      aiFailureReason: budgetExhausted ? "ai_phase_budget_exceeded" : "all_high_iq_tiers_failed",
       scoreStatus: "ai_failed",
       aiMode: "ai_failed",
       apiTierMode: "ai_failed",
@@ -558,6 +814,8 @@ export async function runUnifiedV5Pipeline({
       canonicalMetrics: effectiveMetrics,
       selectedDossierIds: selectedDossiers.map((d) => d.id),
       estimatedInputTokens: estimatedTokens,
+      geminiQueue,
+      openRouterQueue,
       modelsUsed: [],
       passModels: { pass1: null, pass2: null, pass3: null },
       passLatencies: { pass1Ms: 0, pass2Ms: 0, pass3Ms: 0 },
@@ -632,11 +890,11 @@ export async function runUnifiedV5Pipeline({
         gulf_impact_short: rawImpact ? smartSentenceTrim(rawImpact, 155) : "",
         signal_vs_noise_ar: cleanNoSlop(ds?.reality_vs_noise_short || ds?.signal_vs_noise_ar || "", ""),
         incentives_and_gulf_impact_ar: rawImpact,
-        source_name: ds?.source_name || linked?.sourceName || linked?.sources?.[0]?.source_ar || "",
-        source_tier: ds?.source_tier || linked?.sourceTier || "T2",
-        source_url: ds?.source_url || linked?.sourceUrl || linked?.sources?.[0]?.url || "",
-        published_at: ds?.published_at || linked?.publishedAtUtc || nowIso,
-        corroboration_count: Number(ds?.corroboration_count || linked?.corroborationCount || 1)
+        source_name: linked?.sourceName || ds?.source_name || linked?.sources?.[0]?.source_ar || "",
+        source_tier: linked?.sourceTier || ds?.source_tier || "T2",
+        source_url: linked?.sourceUrl || linked?.sources?.[0]?.url || ds?.source_url || "",
+        published_at: linked?.publishedAtUtc || ds?.published_at || nowIso,
+        corroboration_count: Number(linked?.corroborationCount || ds?.corroboration_count || 1)
       };
     })
     .filter((d) => Boolean(d.title_ar && d.reality_vs_noise_short));
@@ -682,7 +940,14 @@ export async function runUnifiedV5Pipeline({
             .flatMap((e) => [e.sourceUrl, ...(e.sources || []).map((s) => s?.url)])
             .filter(Boolean)
         );
-  const forecastGrades = Array.isArray(ai.forecast_grades) ? ai.forecast_grades : [];
+  const forecastGrades = (Array.isArray(ai.forecast_grades) ? ai.forecast_grades : []).map((g) => {
+    if (!g || typeof g !== "object") return g;
+    const linkedEv = g.evidence_event_id ? evById.get(String(g.evidence_event_id)) : null;
+    return {
+      ...g,
+      evidenceUrl: g.evidenceUrl || linkedEv?.sourceUrl || linkedEv?.sources?.[0]?.url || ""
+    };
+  });
   const connections = Array.isArray(ai.connections) ? ai.connections : [];
   const urlAudit = enforceUrlGatekeeper({
     events: enrichedEvents,
