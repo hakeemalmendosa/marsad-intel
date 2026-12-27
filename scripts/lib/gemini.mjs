@@ -339,8 +339,8 @@ export async function callGeminiWithFallback({
       return payload;
     };
 
-    // Up to 3 retries with exponential backoff + jitter on 429/503/network timeouts
-    const retriesForModel = Math.min(3, effectiveBackoffMs.length || 3);
+    // Exact 3 attempts (1 initial + up to 2 retries with exponential backoff + jitter) on 429/503/timeouts
+    const retriesForModel = Math.min(2, effectiveBackoffMs.length || 2);
     const maxTries = 1 + retriesForModel;
 
     for (let tryIdx = 0; tryIdx < maxTries; tryIdx++) {
@@ -407,7 +407,7 @@ export async function callGeminiWithFallback({
             break;
           }
 
-          // Transient 429 / 500 / 503 -> exponential backoff + jitter (up to 3 attempts)
+          // Transient 429 / 500 / 503 -> exponential backoff + jitter (up to 3 total attempts)
           if ((status === 429 || status === 503 || status === 500) && tryIdx < retriesForModel) {
             await sleep(backoffWithJitter(effectiveBackoffMs[tryIdx] ?? 3000));
             continue;
@@ -461,7 +461,10 @@ export async function callGeminiWithFallback({
         attempts.push(record);
         modelErrors.push(record);
         console.log(`[Marsad Gemini] ${tier} -> ${model} (try ${tryIdx + 1}/${maxTries}): ${record.reason} (${elapsedMs}ms)`);
-        if (tryIdx < retriesForModel && !(isTimeout && hasHealthyAlternatives && tryIdx >= 1)) {
+        // On timeout: fail over immediately if another model is available; otherwise retry at most once
+        const shouldRetryTimeout = isTimeout && !hasHealthyAlternatives && tryIdx === 0 && retriesForModel > 0;
+        const shouldRetryNetwork = !isTimeout && tryIdx < retriesForModel;
+        if (shouldRetryTimeout || shouldRetryNetwork) {
           await sleep(backoffWithJitter(effectiveBackoffMs[tryIdx] ?? 3000));
           continue;
         }
@@ -855,7 +858,8 @@ export async function runFastTriage(clusters, {
       temperature: 0.15,
       maxOutputTokens: 16384,
       thinkingLevel,
-      modelThinkingLevels
+      modelThinkingLevels,
+      timeoutMs: 55000
     });
     allAttempts.push(...result.attempts);
     allModelErrors.push(...result.modelErrors);
@@ -873,7 +877,7 @@ export async function runFastTriage(clusters, {
     }
   }
 
-  // Single recovery pass if any cluster IDs were omitted and we remain within operation budget
+  // Single recovery pass if any cluster IDs were omitted and we remain within operation & time budget
   if (anyLiveSuccess) {
     const missingClusters = capped.filter((c) => !enrichedById.has(c.cluster_id));
     if (missingClusters.length > 0 && activeSession.operationsCount < activeSession.maxOperations) {
@@ -892,7 +896,8 @@ export async function runFastTriage(clusters, {
         temperature: 0.15,
         maxOutputTokens: 16384,
         thinkingLevel,
-        modelThinkingLevels
+        modelThinkingLevels,
+        timeoutMs: 55000
       });
       allAttempts.push(...retryRes.attempts);
       allModelErrors.push(...retryRes.modelErrors);
