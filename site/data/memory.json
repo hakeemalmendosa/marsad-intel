@@ -1,81 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-27T00:32:59.764Z",
+  "updated_at": "2026-12-27T07:04:41.525Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-20T08:11:47.605Z",
-      "tension_index": 83,
-      "gulf_tension": 89,
-      "tension_delta": -1,
-      "active_storylines": [
-        {
-          "location_en": "New York",
-          "location_ar": "نيويورك",
-          "title_en": "US suspects Russian military intelligence behind deadly Serbia factory blast",
-          "title_ar": "واشنطن تشتبه بوقوف الاستخبارات الروسية خلف انفجار مصنع للمتفجرات في صربيا",
-          "severity": 4
-        },
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Hormuz tanker war-risk insurance costs surge after latest attacks",
-          "title_ar": "ارتفاع تكاليف تأمين ناقلات النفط في مضيق هرمز مع اتساع الهجمات",
-          "severity": 4
-        },
-        {
-          "location_en": "Belgrade",
-          "location_ar": "بلغراد",
-          "title_en": "US suspects Russian spies behind deadly plant blast near Belgrade",
-          "title_ar": "تقارير عن اشتباه أمريكي بدور روسي في انفجار مصنع قرب بلغراد",
-          "severity": 4
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Houthis threaten Saudi Red Sea ports after deadly strikes on Sanaa",
-          "title_ar": "الحوثيون يهددون باستهداف موانئ سعودية ويعلنون مقتل 10 في غارات بصنعاء",
-          "severity": 4
-        },
-        {
-          "location_en": "Khartoum",
-          "location_ar": "الخرطوم",
-          "title_en": "Sudan army drone strike on refugee camp kills 13 civilians",
-          "title_ar": "مقتل 13 مدنيا في غارة بمسيرة للجيش السوداني على مخيم للنازحين",
-          "severity": 4
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Houthis claim strikes on three Saudi power plants after Sanaa raids",
-          "title_ar": "الحوثيون يعلنون استهداف ثلاث محطات كهرباء سعودية بعد غارات على صنعاء",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مدى تحول تهديد الحوثيين باستهداف موانئ البحر الأحمر السعودية إلى ضربة تشغيلية موثقة.",
-          "en": "Whether Houthi threats against Saudi Red Sea ports convert into verified operational strikes."
-        },
-        {
-          "ar": "إمكانية لجوء موسكو أو طهران لإجراءات رد غير متكافئ ضد الممر الالتفافي عبر تركيا وآسيا الوسطى.",
-          "en": "Potential asymmetric pushback by Moscow or Tehran against the U.S.-backed Turkiye-Central Asia corridor."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "تميل العواصم الخليجية إلى إبقاء قنوات الاحتواء مفتوحة مع واشنطن وأطراف المنطقة لتقليص كلفة الحرب على سلاسل الطاقة والبنية التحتية دون الانجرار لتصعيد شامل.",
-          "en": "Gulf capitals favor sustained containment channels with Washington and regional actors to cap energy and infrastructure costs without sliding into total escalation.",
-          "confidence": 79
-        },
-        {
-          "ar": "تتجه العلاقة عبر الأطلسي إلى إعادة تسعير أمني طويل الأمد يضعف قدرة الغرب على تنسيق استجابة بحرية موحدة.",
-          "en": "Transatlantic relations are undergoing a structural security repricing that dilutes coordinated Western maritime enforcement.",
-          "confidence": 72
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-20T11:26:33.860Z",
       "tension_index": 83,
@@ -1022,6 +950,82 @@
           "ar": "يدفع تصاعد الخرق الإسرائيلي في لبنان والاحتجاجات الداخلية بتل أبيب لتصعيد موضعي لإعادة ضبط الجبهة.",
           "en": "Escalating strikes in Lebanon combined with domestic unrest push Tel Aviv toward localized military escalation.",
           "confidence": 72
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-27T07:04:41.525Z",
+      "tension_index": 85,
+      "gulf_tension": 93,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Beirut: اغتيال أبو عيسى.. تقديرات إسرائيلية تكشف ما ينتظر حزب الله",
+          "title_ar": "اغتيال أبو عيسى.. تقديرات إسرائيلية تكشف ما ينتظر حزب الله",
+          "severity": 5
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Hezbollah's top military commander killed in Israeli air strike",
+          "title_ar": "تل أبيب: Hezbollah's top military commander killed in Israeli air strike",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Arab states condemn Houthi missile attack on Riyadh after interception debris kills two women",
+          "title_ar": "مقتل امرأتين جراء سقوط شظايا صاروخ أطلقه الحوثيون وتم اعتراضه في منطقة الرياض",
+          "severity": 5
+        },
+        {
+          "location_en": "Khartoum",
+          "location_ar": "الخرطوم",
+          "title_en": "Khartoum: حرب السودان: هل ينذر التوتر مع إثيوبيا باتّساع رقعة الصراع؟",
+          "title_ar": "حرب السودان: هل ينذر التوتر مع إثيوبيا باتّساع رقعة الصراع؟",
+          "severity": 5
+        },
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "Wave of US military aircraft positioning near Cuba: Report",
+          "title_ar": "هافانا: Wave of US military aircraft positioning near Cuba: Report",
+          "severity": 4
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Russian strikes on Kyiv kill 1, wound 13 after Christmas ceasefire ends",
+          "title_ar": "كييف: Russian strikes on Kyiv kill 1, wound 13 after Christmas ceasefire ends",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "مراقبة تطورات بيروت (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Beirut (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات بيروت (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Beirut (geopolitics) trajectory over the next 24 hours."
+        },
+        {
+          "ar": "مراقبة تطورات الرياض (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
+          "en": "Monitor Riyadh (geopolitics) trajectory over the next 24 hours."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
+          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
+          "confidence": 76
+        },
+        {
+          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
+          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
+          "confidence": 71
         }
       ]
     }
