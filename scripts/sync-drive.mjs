@@ -96,8 +96,8 @@ function escapeMdCell(val) {
 }
 
 export function formatKsaControlStamp(isoOrDate = new Date()) {
-  const sortable = formatKsaSortable(isoOrDate); // YYYY-MM-DD HH:mm
-  return `${sortable} KSA`;
+  const sortable = String(formatKsaSortable(isoOrDate) || "").trim();
+  return /\bKSA$/i.test(sortable) ? sortable : `${sortable} KSA`;
 }
 
 /**
@@ -391,8 +391,14 @@ function runGdriveJson(args) {
     encoding: "utf8",
     timeout: 45000,
     stdio: ["ignore", "pipe", "pipe"]
-  });
-  return JSON.parse(out);
+  }).trim();
+  if (!out) return {};
+  try {
+    return JSON.parse(out);
+  } catch {
+    const idMatch = out.match(/\bID:\s*([A-Za-z0-9_\-]{10,})/) || out.match(/\b([A-Za-z0-9_\-]{25,})\b/);
+    return { id: idMatch ? idMatch[1] : null, raw: out };
+  }
 }
 
 function listDriveChildren(folderId) {
@@ -407,7 +413,12 @@ function ensureDriveFolder(parentId, folderName, cachedChildren = null) {
   );
   if (existing?.id) return existing.id;
   const created = runGdriveJson(["mutate", "mkdir", folderName, "--parent", parentId]);
-  return created?.id || created?.file?.id;
+  const directId = created?.id || created?.file?.id;
+  if (directId) return directId;
+  const refreshed = listDriveChildren(parentId);
+  const hit = refreshed.find((f) => f?.name === folderName && String(f?.mimeType || "").includes("folder"));
+  if (!hit?.id) throw new Error(`Failed to resolve created Drive folder ID for "${folderName}"`);
+  return hit.id;
 }
 
 function upsertDriveFile({ parentId, fileName, localPath, mimeType, existingItems = null }) {
