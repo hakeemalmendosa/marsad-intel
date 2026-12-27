@@ -3,8 +3,10 @@ import {
   canonicalSourceKey,
   computeEventFingerprint,
   deduplicateCorroboratedSources,
+  isVerifiedGulfKineticEvent,
   normalizeSourceTier
 } from "../schema.mjs";
+import { isOpEdOrOpinionQuestion } from "./geoGuard.mjs";
 
 const TIER_RANK = { T1: 1, T2: 2, T3: 3 };
 
@@ -141,7 +143,7 @@ export function headlineSimilarity(titleA, titleB) {
   return Math.max(specSim, tokSim * 0.65 + triSim * 0.35);
 }
 
-// Specific EVENT/ENTITY anchors (excluding bare country names!) for accurate cross-lingual clustering
+// Specific EVENT/ENTITY & ACTION anchors (excluding bare country names!) for accurate cross-lingual clustering
 const SPECIFIC_TOPIC_ANCHORS = [
   { id: "kingdom_tower", unique: true, terms: ["kingdom tower", "riyadh skyscraper", "saudi skyscraper", "برج المملكه", "برج المملكة", "ناطحة سحاب في الرياض", "برج في الرياض"] },
   { id: "faisaliah_tower", unique: true, terms: ["al faisaliah", "faisaliah tower", "برج الفيصلية", "الفيصلية"] },
@@ -151,6 +153,11 @@ const SPECIFIC_TOPIC_ANCHORS = [
   { id: "beirut_roadblocks", unique: true, terms: ["beirut roadblock", "roadblocks in beirut", "beirut roads blocked", "قطع طرق في بيروت", "قطع طرقات بيروت", "إغلاق طرق بيروت"] },
   { id: "icc_sanctions", unique: true, terms: ["icc", "international criminal court", "المحكمة الجنائية الدولية", "الجنائية الدولية"] },
   { id: "balochistan_strikes", unique: true, terms: ["balochistan", "pakistan intelligence site", "بلوشستان", "استخبارات باكستان"] },
+  { id: "serbia_factory_blast", unique: true, terms: ["serbia explosives factory", "serbian explosives factory", "factory near belgrade", "serbia factory blast", "explosives factory in serbia", "مصنع للمتفجرات في صربيا", "مصنع للمتفجرات بصربيا", "انفجار مصنع قرب بلغراد", "انفجار مصنع في صربيا"] },
+  { id: "zaporizhzhia", unique: true, terms: ["zaporizhzhia", "زاباروجيا", "زابوريجيا"] },
+  { id: "goldman_sachs", unique: true, terms: ["goldman sachs", "غولدمان ساكس"] },
+  { id: "abu_issa", unique: true, terms: ["abu issa", "ابو عيسي", "أبو عيسى"] },
+  // Cross-lingual entity & action anchors
   { id: "opec", unique: false, terms: ["opec", "opec+", "اوبك", "أوبك"] },
   { id: "hormuz", unique: false, terms: ["hormuz", "هرمز"] },
   { id: "bab_el_mandeb", unique: false, terms: ["bab el mandeb", "bab al mandab", "باب المندب"] },
@@ -159,8 +166,9 @@ const SPECIFIC_TOPIC_ANCHORS = [
   { id: "oil_crude", unique: false, terms: ["brent", "crude", "oil price", "oil output", "oil export", "برنت", "خام", "اسعار النفط", "انتاج النفط", "صادرات النفط"] },
   { id: "oil_sanctions", unique: false, terms: ["oil sanctions", "sanctions", "عقوبات", "عائدات النفط"] },
   { id: "tanker_shipping", unique: false, terms: ["tanker", "shipping", "cargo ship", "vessel", "ناقلات", "ناقله", "الشحن البحري", "سفينه تجاريه"] },
-  { id: "ballistic_missile", unique: false, terms: ["ballistic missile", "missile", "صاروخ باليستي", "صواريخ", "صاروخ"] },
-  { id: "airstrike_drone", unique: false, terms: ["airstrike", "drone attack", "drone strike", "غاره جويه", "هجوم جوي", "مسيره", "مسيرات"] },
+  { id: "ballistic_missile", unique: false, terms: ["ballistic missile", "missile", "missiles", "intercepted", "صاروخ باليستي", "صواريخ", "صاروخ", "اعتراض صاروخ"] },
+  { id: "airstrike_drone", unique: false, terms: ["airstrike", "airstrikes", "air strike", "strike", "strikes", "drone attack", "drone strike", "bombed", "غاره", "غارات", "ضربه", "ضربات", "قصف", "هجوم جوي", "مسيره", "مسيرات"] },
+  { id: "assassination_commander", unique: false, terms: ["assassination", "assassinated", "commander", "senior leader", "hezbollah leader", "killed in strike", "اغتيال", "قيادي", "قائد ميداني", "استهداف قيادي"] },
   { id: "ceasefire", unique: false, terms: ["ceasefire", "truce", "هدنه", "وقف اطلاق النار"] },
   { id: "nuclear", unique: false, terms: ["nuclear", "uranium", "iaea", "نووي", "يورانيوم", "الطاقه الذريه"] },
   { id: "tariffs", unique: false, terms: ["tariff", "tariffs", "trade war", "رسوم جمركيه", "حرب تجاريه"] },
@@ -170,12 +178,37 @@ const SPECIFIC_TOPIC_ANCHORS = [
   { id: "aramco", unique: false, terms: ["aramco", "ارامكو", "أرامكو"] },
   { id: "houthi", unique: false, terms: ["houthi", "houthis", "الحوثي", "الحوثيون", "الحوثيين"] },
   { id: "saudi_ports_power", unique: false, terms: ["saudi power", "saudi ports", "jazan power", "red sea ports", "موانئ سعوديه", "موانئ سعودية", "محطات كهرباء سعوديه", "محطات كهرباء سعودية", "محطة كهرباء في جازان", "جازان"] },
-  { id: "serbia_factory_blast", unique: true, terms: ["serbia explosives factory", "serbian explosives factory", "factory near belgrade", "serbia factory blast", "explosives factory in serbia", "مصنع للمتفجرات في صربيا", "مصنع للمتفجرات بصربيا", "انفجار مصنع قرب بلغراد", "انفجار مصنع في صربيا"] },
   { id: "explosives_factory", unique: false, terms: ["explosives factory", "ammunition factory", "munitions plant", "مصنع للمتفجرات", "مصنع متفجرات", "مصنع ذخيره", "مصنع ذخيرة"] },
-  { id: "hezbollah", unique: false, terms: ["hezbollah", "حزب الله"] },
-  { id: "zaporizhzhia", unique: true, terms: ["zaporizhzhia", "زاباروجيا", "زابوريجيا"] },
-  { id: "goldman_sachs", unique: true, terms: ["goldman sachs", "غولدمان ساكس"] }
+  { id: "hezbollah", unique: false, terms: ["hezbollah", "حزب الله", "الضاحية الجنوبية", "dahieh"] },
+  { id: "kataib_hezbollah", unique: false, terms: ["kataib hezbollah", "كتائب حزب الله"] },
+  { id: "beirut_city", unique: false, terms: ["beirut", "بيروت", "الضاحية الجنوبية", "dahieh"] },
+  { id: "riyadh_city", unique: false, terms: ["riyadh", "الرياض"] },
+  { id: "gaza_city", unique: false, terms: ["gaza", "غزه", "غزة", "رفح", "rafah"] }
 ];
+
+// Paired cross-border theaters where Arabic & English outlets report the same strike from different capitals
+const PAIRED_THEATERS = [
+  ["beirut", "tel-aviv"],
+  ["beirut", "jerusalem"],
+  ["gaza", "tel-aviv"],
+  ["gaza", "jerusalem"],
+  ["riyadh", "sanaa"],
+  ["jazan", "sanaa"],
+  ["hormuz", "tehran"],
+  ["hormuz", "bandar-abbas"],
+  ["bab-el-mandeb", "sanaa"],
+  ["bab-el-mandeb", "hodeidah"],
+  ["baghdad", "kuwait"],
+  ["kyiv", "moscow"]
+];
+
+export function areSameOrPairedLocation(locA, locB) {
+  const a = String(locA || "").toLowerCase();
+  const b = String(locB || "").toLowerCase();
+  if (!a || !b || a === "global" || b === "global") return false;
+  if (a === b) return true;
+  return PAIRED_THEATERS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+}
 
 // Incompatible topic pairs that must NEVER be merged even if from the same country/city
 const INCOMPATIBLE_PAIRS = [
@@ -185,7 +218,8 @@ const INCOMPATIBLE_PAIRS = [
   ["sukhoi", "oil_sanctions"],
   ["sukhoi", "oil_crude"],
   ["sukhoi", "tanker_shipping"],
-  ["semiconductors", "migrants"]
+  ["semiconductors", "migrants"],
+  ["kataib_hezbollah", "beirut_city"]
 ];
 
 export function extractSpecificAnchors(text) {
@@ -221,9 +255,12 @@ function hasUniqueAnchorOverlap(setA, setB) {
   return false;
 }
 
-export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAgeHours = 48 } = {}) {
-  const now = Date.now();
+export const CROSS_LINGUAL_WINDOW_HOURS = 12;
+
+export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAgeHours = 48, nowMs = Date.now() } = {}) {
+  const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
   const maxAgeMs = maxAgeHours * 3600 * 1000;
+  const crossLingualWindowMs = CROSS_LINGUAL_WINDOW_HOURS * 3600 * 1000;
   const seenUrls = new Set();
   const clusters = [];
 
@@ -259,8 +296,10 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
         continue;
       }
 
-      // 1. Unique event entity overlap (e.g. Kingdom Tower, Trafigura, Zaporizhzhia, Goldman Sachs)
-      if (hasUniqueAnchorOverlap(itemAnchors, cluster.anchors) && Math.abs(itemTime - cluster.leadTime) <= 24 * 3600 * 1000) {
+      const timeDiff = Math.abs(itemTime - cluster.leadTime);
+
+      // 1. Unique event entity overlap (e.g. Kingdom Tower, Trafigura, Zaporizhzhia, Abu Issa)
+      if (hasUniqueAnchorOverlap(itemAnchors, cluster.anchors) && timeDiff <= 24 * 3600 * 1000) {
         matchedCluster = cluster;
         break;
       }
@@ -276,12 +315,27 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
         break;
       }
 
-      // 3. Same-location incident clustering: requires SAME location_id + (>= 2 shared specific anchors OR >= 3 shared specific tokens) within 24h
+      // 3. v4.0 Cross-lingual (AR + EN) 12h incident clustering across same or paired impact theaters
+      //    e.g., Arabic Beirut strike + English Tel Aviv confirmation of the same Hezbollah strike
+      const locMatch = areSameOrPairedLocation(
+        item.impact_location?.id || item.location_id,
+        cluster.impact_location_id || cluster.location_id
+      );
+      if (locMatch && timeDiff <= crossLingualWindowMs) {
+        const sharedAnchors = countIntersection(itemAnchors, cluster.anchors);
+        const sharedTokens = countIntersection(itemTokens, cluster.tokens);
+        if (sharedAnchors >= 2 || sharedTokens >= 3) {
+          matchedCluster = cluster;
+          break;
+        }
+      }
+
+      // 4. Same-location 24h clustering with >= 2 shared specific anchors or >= 3 specific tokens
       if (
         item.location_id &&
         cluster.location_id &&
         item.location_id === cluster.location_id &&
-        Math.abs(itemTime - cluster.leadTime) <= 24 * 3600 * 1000
+        timeDiff <= 24 * 3600 * 1000
       ) {
         const sharedAnchors = countIntersection(itemAnchors, cluster.anchors);
         const sharedTokens = countIntersection(itemTokens, cluster.tokens);
@@ -324,6 +378,7 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
         lead: item,
         leadTime: itemTime,
         location_id: item.location_id || null,
+        impact_location_id: item.impact_location?.id || item.location_id || null,
         tokens: itemTokens,
         anchors: itemAnchors,
         sources: [sourceEntry]
@@ -374,11 +429,11 @@ export function deduplicateAndCluster(items, { similarityThreshold = 0.48, maxAg
 }
 
 /**
- * Incident-level similarity predicate (v3.5.1):
- * Returns true when two events describe the exact same real-world incident
- * (e.g. Serbia explosives factory blast across CNA + France 24, or Houthi Saudi strikes across BBC + France 24).
+ * Incident-level similarity predicate (v4.0):
+ * Returns true when two events (same language OR cross-lingual AR+EN within 12h)
+ * describe the exact same real-world incident (Entity + Action + Impact/Paired Location).
  */
-export function areSameIncident(evA, evB) {
+export function areSameIncident(evA, evB, { windowHours = CROSS_LINGUAL_WINDOW_HOURS } = {}) {
   if (!evA || !evB) return false;
   const urlsA = new Set(
     [evA.canonicalUrl, evA.sourceUrl, ...(evA.sources || []).map((s) => s?.url)]
@@ -410,12 +465,22 @@ export function areSameIncident(evA, evB) {
   const arSpecOverlap = countIntersection(arTokA, arTokB);
   const sharedAnchors = countIntersection(anchorsA, anchorsB);
 
-  const sameLoc = Boolean(
-    evA.location_id &&
-      evB.location_id &&
-      evA.location_id !== "global" &&
-      evA.location_id === evB.location_id
-  );
+  const locA = evA.impact_location?.id || evA.location_id || "";
+  const locB = evB.impact_location?.id || evB.location_id || "";
+  const sameLoc = Boolean(locA && locB && locA !== "global" && locA === locB);
+  const pairedLoc = areSameOrPairedLocation(locA, locB);
+
+  const tsA = new Date(evA.publishedAtUtc || evA.published_at || 0).getTime();
+  const tsB = new Date(evB.publishedAtUtc || evB.published_at || 0).getTime();
+  const withinWindow =
+    !Number.isFinite(tsA) || !Number.isFinite(tsB) || tsA === 0 || tsB === 0
+      ? true
+      : Math.abs(tsA - tsB) <= windowHours * 3600 * 1000;
+
+  // Cross-lingual paired theater (e.g., AR Beirut + EN Tel Aviv on same Hezbollah strike) within 12h
+  if (pairedLoc && withinWindow && sharedAnchors >= 2) {
+    return true;
+  }
 
   // Same location with overlapping specific anchors or strong token overlap -> same incident
   if (sameLoc && (sharedAnchors >= 2 || (sharedAnchors >= 1 && (enSpecOverlap >= 1 || arSpecOverlap >= 1)) || enSpecOverlap >= 2 || arSpecOverlap >= 2)) {
@@ -430,29 +495,58 @@ export function areSameIncident(evA, evB) {
   return false;
 }
 
+function isOpinionEvent(ev) {
+  if (!ev) return false;
+  if (ev.is_opinion === true) return true;
+  return (
+    isOpEdOrOpinionQuestion(ev.title_ar || "") ||
+    isOpEdOrOpinionQuestion(ev.title_en || "") ||
+    isOpEdOrOpinionQuestion(ev.title || "")
+  );
+}
+
 /**
- * Shared Top-N Distinct Incident Hotspot Selector (v3.5.1):
- * Guarantees that the Top 5 map pins represent 5 distinct real-world incidents
- * (never 2 copies of Belgrade or 2 copies of Sanaa), excluding GeoGuard-blocked pins.
+ * Shared Top-N Distinct Incident Hotspot Selector (v4.0):
+ * - Excludes Op-Eds & opinion questions from operational Top-5 hotspots.
+ * - Gives verified Gulf kinetic impact events top priority boost.
+ * - Guarantees that the Top 5 map pins represent 5 distinct real-world incidents.
  */
 export function selectDistinctTopHotspots(events = [], limit = 5) {
-  const mappable = [...(events || [])].filter(
+  const operational = [...(events || [])].filter((e) => e && !isOpinionEvent(e));
+  const mappable = operational.filter(
     (e) =>
-      e &&
       !e.excludeFromMap &&
       e.geoValidated !== false &&
       Number.isFinite(Number(e.lat)) &&
       Number.isFinite(Number(e.lng)) &&
       !(Number(e.lat) === 0 && Number(e.lng) === 0)
   );
-  const pool = mappable.length > 0 ? mappable : [...(events || [])].filter((e) => e && !e.excludeFromMap);
+  const pool =
+    mappable.length > 0
+      ? mappable
+      : operational.filter((e) => !e.excludeFromMap);
 
   const ranked = pool.sort((a, b) => {
+    // 1. Top priority boost for verified kinetic events impacting Gulf territory / energy / Hormuz / Bab el-Mandeb
+    const gulfKinB = isVerifiedGulfKineticEvent(b) ? 1 : 0;
+    const gulfKinA = isVerifiedGulfKineticEvent(a) ? 1 : 0;
+    if (gulfKinB !== gulfKinA) return gulfKinB - gulfKinA;
+
+    // 2. Severity
     const sevDiff = (Number(b?.severity) || 0) - (Number(a?.severity) || 0);
     if (sevDiff !== 0) return sevDiff;
+
+    // 3. Gulf impact tie-breaker at equal severity
+    const gulfImpB = b?.is_gulf_impact ? 1 : 0;
+    const gulfImpA = a?.is_gulf_impact ? 1 : 0;
+    if (gulfImpB !== gulfImpA) return gulfImpB - gulfImpA;
+
+    // 4. Corroboration count
     const corrB = Number(b?.corroborationCount ?? b?.source_count ?? 1) || 1;
     const corrA = Number(a?.corroborationCount ?? a?.source_count ?? 1) || 1;
     if (corrB !== corrA) return corrB - corrA;
+
+    // 5. Source tier rank
     const rankA = TIER_RANK[normalizeSourceTier(a?.sourceTier || a?.source_tier, "T2")] || 2;
     const rankB = TIER_RANK[normalizeSourceTier(b?.sourceTier || b?.source_tier, "T2")] || 2;
     return rankA - rankB;

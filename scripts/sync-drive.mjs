@@ -26,49 +26,49 @@ export function buildDriveSyncManifest({
     {
       name: "latest.csv",
       path: join(archiveDir, "latest.csv"),
-      mimeType: "text/csv",
+      mimeType: "text/csv; charset=utf-8",
       archive: false
     },
     {
       name: "runs_history.csv",
       path: join(archiveDir, "runs_history.csv"),
-      mimeType: "text/csv",
+      mimeType: "text/csv; charset=utf-8",
       archive: false
     },
     {
       name: "events_ledger.csv",
       path: join(archiveDir, "events_ledger.csv"),
-      mimeType: "text/csv",
+      mimeType: "text/csv; charset=utf-8",
       archive: false
     },
     {
       name: "forecasts_ledger.csv",
       path: join(archiveDir, "forecasts_ledger.csv"),
-      mimeType: "text/csv",
+      mimeType: "text/csv; charset=utf-8",
       archive: false
     },
     {
       name: "cumulative-memory.json",
       path: join(archiveDir, "cumulative-memory.json"),
-      mimeType: "application/json",
+      mimeType: "application/json; charset=utf-8",
       archive: false
     },
     {
       name: "calibration-memory.json",
       path: join(archiveDir, "calibration-memory.json"),
-      mimeType: "application/json",
+      mimeType: "application/json; charset=utf-8",
       archive: false
     },
     {
       name: "MEMORY.md",
       path: join(docsDir, "MEMORY.md"),
-      mimeType: "text/markdown",
+      mimeType: "text/markdown; charset=utf-8",
       archive: false
     },
     {
       name: "ARCHIVE_LOG.md",
       path: join(docsDir, "ARCHIVE_LOG.md"),
-      mimeType: "text/markdown",
+      mimeType: "text/markdown; charset=utf-8",
       archive: false
     }
   ];

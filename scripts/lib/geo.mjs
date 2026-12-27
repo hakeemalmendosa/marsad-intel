@@ -83,11 +83,16 @@ const GEO_MEDIA_STRIP_RE =
  * cities/chokepoints over militia/actor aliases, handles corporate HQ / US tech mergers,
  * and blocks passing snippet references from hijacking strategic chokepoints.
  */
+const IRAQ_HEZBOLLAH_RE = /كتائب\s*حزب\s*الله|الحشد\s*الشعبي|العراقية|العراق|بغداد|\bkataib\s+hezbollah\b|\biraq(?:i)?\b|\bbaghdad\b/i;
+
 export function geocodeText(title, snippet = "", fallbackBias = "western") {
   const { index, byId } = loadGazetteer();
-  const titleNorm = normalizeText(String(title || "").replace(GEO_MEDIA_STRIP_RE, " "));
-  const snippetNorm = normalizeText(String(snippet || "").replace(GEO_MEDIA_STRIP_RE, " "));
+  const rawTitle = String(title || "");
+  const rawSnippet = String(snippet || "");
+  const titleNorm = normalizeText(rawTitle.replace(GEO_MEDIA_STRIP_RE, " "));
+  const snippetNorm = normalizeText(rawSnippet.replace(GEO_MEDIA_STRIP_RE, " "));
   const titleHasMaritimeContext = hasChokepointContext(titleNorm);
+  const isIraqiContext = IRAQ_HEZBOLLAH_RE.test(`${rawTitle} ${rawSnippet}`);
 
   // Corporate HQ / US tech override when headline explicitly centers on major global firm without a stronger city match
   for (const ov of CORPORATE_HEADQUARTER_OVERRIDES) {
@@ -114,6 +119,19 @@ export function geocodeText(title, snippet = "", fallbackBias = "western") {
   const scores = new Map();
 
   for (const item of index) {
+    // Disambiguate Iraqi Kataib Hezbollah from Lebanese Hezbollah -> never map Iraqi militia to Beirut
+    if (
+      item.entry.id === "beirut" &&
+      (item.alias === "حزب الله" || item.alias === "hezbollah") &&
+      isIraqiContext &&
+      !containsAlias(titleNorm, "بيروت") &&
+      !containsAlias(titleNorm, "لبنان") &&
+      !containsAlias(titleNorm, "beirut") &&
+      !containsAlias(titleNorm, "lebanon")
+    ) {
+      continue;
+    }
+
     const inHeadline = containsAlias(titleNorm, item.alias);
     const inSnippet = !inHeadline && containsAlias(snippetNorm, item.alias);
     if (!inHeadline && !inSnippet) continue;

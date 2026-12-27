@@ -424,14 +424,15 @@ function getArchivePaths(archiveDir = ARCHIVE_DIR) {
 
 export function isCorruptedFallbackRun(run = {}) {
   const scoreStatus = String(run.scoreStatus || run.score_status || "").toLowerCase();
-  if (scoreStatus === "corrupted") return true;
+  if (scoreStatus === "corrupted" || scoreStatus === "carried_forward" || scoreStatus === "ai_failed") return true;
   const g = Number(run.globalTension ?? run.global_tension);
   const v = Number(run.verifiedCount ?? run.verified_count);
   const tier = String(run.apiTierMode || run.api_tier_mode || "").toLowerCase();
   const modelsStr = Array.isArray(run.modelsUsed) ? run.modelsUsed.join("|") : String(run.models_used || "");
   const summary = String(run.executiveSummaryAr || run.executive_summary_ar || "");
   if (g === 70 && v === 0) return true;
-  if (tier === "heuristic_fallback" || modelsStr.includes("heuristic_fallback")) return true;
+  if (tier === "heuristic_fallback" || tier === "carried_forward" || tier === "ai_failed") return true;
+  if (modelsStr.includes("heuristic_fallback") || modelsStr.includes("carried_forward")) return true;
   if (summary.includes("يرصد مرصد حالياً") && (summary.includes("0 بؤر حرجة") || g === 70 || g >= 96)) {
     return true;
   }
@@ -458,13 +459,13 @@ function runRowToSnapshot(row) {
     timestampKsa: formatKsaDateTime(tsUtc),
     timestampKsaSortable: row.timestamp_ksa || formatKsaSortable(tsUtc),
     runMode: row.run_mode || EXECUTION_MODES.SCHEDULED_BRIEF,
-    scoreStatus: row.score_status || "live_anchored",
+    scoreStatus: row.score_status || "deterministic_v4",
     globalTension,
     gulfTension,
     ma7Global: Number(row.ma7_global) || globalTension,
     ma7Gulf: Number(row.ma7_gulf) || gulfTension,
     tensionDelta: Number(row.tension_delta) || 0,
-    apiTierMode: row.api_tier_mode || "free_gen4",
+    apiTierMode: row.api_tier_mode || "free_v4",
     modelsUsed,
     verifiedCount: Number(row.verified_count) || 0,
     droppedStaleCount: Number(row.dropped_stale_count) || 0,
@@ -480,13 +481,13 @@ function snapshotToRunRow(snap) {
     timestamp_ksa: snap.timestampKsaSortable || formatKsaSortable(snap.timestampUtc),
     timestamp_utc: snap.timestampUtc,
     run_mode: snap.runMode || EXECUTION_MODES.SCHEDULED_BRIEF,
-    score_status: snap.scoreStatus || "live_anchored",
+    score_status: snap.scoreStatus || "deterministic_v4",
     global_tension: snap.globalTension,
     gulf_tension: snap.gulfTension,
     ma7_global: snap.ma7Global ?? snap.globalTension,
     ma7_gulf: snap.ma7Gulf ?? snap.gulfTension,
     tension_delta: snap.tensionDelta,
-    api_tier_mode: snap.apiTierMode || "free_gen4",
+    api_tier_mode: snap.apiTierMode || "free_v4",
     models_used: (snap.modelsUsed || []).join(" | "),
     verified_count: snap.verifiedCount,
     dropped_stale_count: snap.droppedStaleCount,
@@ -503,7 +504,7 @@ function forecastRowToRecord(row) {
     createdAtKsa: row.created_at_ksa || "",
     horizonHours: Number(row.horizon_hours) || 48,
     region: row.region || "mena",
-    confidence: Number(row.confidence) || 70,
+    confidence: Number(row.confidence) || 65,
     status: row.status || "PENDING",
     actor: row.actor || "",
     claim: row.claim || "",
@@ -532,17 +533,53 @@ function forecastRecordToRow(rec) {
   };
 }
 
-function computeForecastStats(forecasts = []) {
+export const STRICT_CALIBRATION_CUTOFF_ISO = "2026-12-20T00:00:00Z";
+
+function computeBrier(gradedList = []) {
+  if (!gradedList.length) return null;
+  let sumSq = 0;
+  for (const f of gradedList) {
+    const p = Math.max(0, Math.min(1, (Number(f.confidence) || 65) / 100));
+    const st = String(f.status || "").toUpperCase();
+    const y = st === "VERIFIED" ? 1 : st === "PARTIAL" ? 0.5 : 0;
+    sumSq += (p - y) ** 2;
+  }
+  return Number((sumSq / gradedList.length).toFixed(3));
+}
+
+export function computeForecastStats(forecasts = []) {
   const graded = forecasts.filter((f) =>
     ["VERIFIED", "PARTIAL", "REFUTED"].includes(String(f.status || "").toUpperCase())
   );
   const verified = graded.filter((f) => f.status === "VERIFIED").length;
   const partial = graded.filter((f) => f.status === "PARTIAL").length;
   const refuted = graded.filter((f) => f.status === "REFUTED").length;
-  const expired = forecasts.filter((f) => String(f.status || "").toUpperCase() === "EXPIRED_UNGRADED").length;
-  const pending = forecasts.filter((f) => String(f.status || "").toUpperCase() === "PENDING").length;
+  const expired_ungraded = forecasts.filter((f) => String(f.status || "").toUpperCase() === "EXPIRED_UNGRADED").length;
+  const open_active = forecasts.filter((f) => String(f.status || "").toUpperCase() === "PENDING").length;
   const forecastAccuracyPct =
     graded.length > 0 ? Math.round(((verified + 0.5 * partial) / graded.length) * 100) : 0;
+  const brierScore = computeBrier(graded);
+
+  const cutoffMs = new Date(STRICT_CALIBRATION_CUTOFF_ISO).getTime();
+  const v4Graded = graded.filter((f) => {
+    const ms = new Date(f.createdAtUtc || 0).getTime();
+    return Number.isFinite(ms) && ms >= cutoffMs;
+  });
+  const legacyGraded = graded.filter((f) => {
+    const ms = new Date(f.createdAtUtc || 0).getTime();
+    return !Number.isFinite(ms) || ms < cutoffMs;
+  });
+
+  const v4Verified = v4Graded.filter((f) => f.status === "VERIFIED").length;
+  const v4Partial = v4Graded.filter((f) => f.status === "PARTIAL").length;
+  const v4AccuracyPct =
+    v4Graded.length > 0 ? Math.round(((v4Verified + 0.5 * v4Partial) / v4Graded.length) * 100) : 0;
+  const v4BrierScore = computeBrier(v4Graded);
+
+  const legacyVerified = legacyGraded.filter((f) => f.status === "VERIFIED").length;
+  const legacyPartial = legacyGraded.filter((f) => f.status === "PARTIAL").length;
+  const legacyAccuracyPct =
+    legacyGraded.length > 0 ? Math.round(((legacyVerified + 0.5 * legacyPartial) / legacyGraded.length) * 100) : 0;
 
   return {
     total: forecasts.length,
@@ -550,9 +587,20 @@ function computeForecastStats(forecasts = []) {
     verified,
     partial,
     refuted,
-    expired,
-    pending,
-    forecastAccuracyPct
+    open_active,
+    expired_ungraded,
+    expired: expired_ungraded,
+    pending: open_active,
+    forecastAccuracyPct,
+    accuracyPct: forecastAccuracyPct,
+    brierScore,
+    v4Graded: v4Graded.length,
+    v4GradedCount: v4Graded.length,
+    v4AccuracyPct,
+    v4BrierScore,
+    legacyGraded: legacyGraded.length,
+    legacyGradedCount: legacyGraded.length,
+    legacyAccuracyPct
   };
 }
 
@@ -969,7 +1017,7 @@ function buildMemoryObject(state) {
   const latestTs = runs.length > 0 ? runs[runs.length - 1].timestampUtc : new Date().toISOString();
 
   return {
-    schema_version: "3.5.0",
+    schema_version: "4.0.0",
     updated_at: latestTs,
     updated_at_ksa: formatKsaDateTime(latestTs),
     totalRuns: runs.length,
@@ -979,6 +1027,12 @@ function buildMemoryObject(state) {
     allForecasts: allForecasts.slice(-60),
     gradedForecastsCount: fcStats.graded,
     forecastAccuracyPct: fcStats.forecastAccuracyPct,
+    brierScore: fcStats.brierScore,
+    v4GradedCount: fcStats.v4GradedCount,
+    v4AccuracyPct: fcStats.v4AccuracyPct,
+    v4BrierScore: fcStats.v4BrierScore,
+    legacyGradedCount: fcStats.legacyGradedCount,
+    legacyAccuracyPct: fcStats.legacyAccuracyPct,
     baseline7dGlobal,
     baseline7dGulf,
     ma7Global,
@@ -993,8 +1047,13 @@ function buildMemoryObject(state) {
       verifiedForecasts: fcStats.verified,
       partialForecasts: fcStats.partial,
       refutedForecasts: fcStats.refuted,
-      expiredForecasts: fcStats.expired,
-      pendingForecasts: fcStats.pending
+      open_active: fcStats.open_active,
+      expired_ungraded: fcStats.expired_ungraded,
+      expiredForecasts: fcStats.expired_ungraded,
+      pendingForecasts: fcStats.open_active,
+      brierScore: fcStats.brierScore,
+      v4AccuracyPct: fcStats.v4AccuracyPct,
+      v4BrierScore: fcStats.v4BrierScore
     }
   };
 }
@@ -1040,7 +1099,8 @@ function persistStateToDisk(state, archiveDir = ARCHIVE_DIR) {
     runsCount: sortedRuns.length,
     eventsLedgerCount: sortedEvents.length,
     forecastsCount: sortedForecasts.length,
-    forecastAccuracyPct: memory.forecastAccuracyPct
+    forecastAccuracyPct: memory.forecastAccuracyPct,
+    brierScore: memory.brierScore
   };
 }
 
@@ -1094,71 +1154,132 @@ export function loadKnownCanonicalUrlHashes(archiveDir = ARCHIVE_DIR) {
 }
 
 /**
- * v3.5 Self-Calibration Memory (site/data/archive/calibration-memory.json).
+ * v4.0 Self-Calibration Memory (site/data/archive/calibration-memory.json).
  */
 export function loadCalibrationMemory(archiveDir = ARCHIVE_DIR) {
   const { calibrationJsonPath } = getArchivePaths(archiveDir);
-  if (!existsSync(calibrationJsonPath)) {
-    return {
-      schema_version: "3.5.0",
-      updated_at: null,
-      updated_at_ksa: "",
-      forecastAccuracyPct: 0,
-      lessons: []
-    };
-  }
+  const empty = {
+    schema_version: "4.0.0",
+    updated_at: null,
+    updated_at_ksa: "",
+    forecastAccuracyPct: 0,
+    brierScore: null,
+    v4AccuracyPct: 0,
+    v4BrierScore: null,
+    lessons: []
+  };
+  if (!existsSync(calibrationJsonPath)) return empty;
   try {
     const parsed = JSON.parse(readFileSync(calibrationJsonPath, "utf8"));
     return {
-      schema_version: "3.5.0",
+      schema_version: "4.0.0",
       updated_at: parsed.updated_at || null,
       updated_at_ksa: parsed.updated_at_ksa || "",
       forecastAccuracyPct: Number(parsed.forecastAccuracyPct) || 0,
+      brierScore: parsed.brierScore ?? null,
+      v4AccuracyPct: Number(parsed.v4AccuracyPct) || 0,
+      v4BrierScore: parsed.v4BrierScore ?? null,
       lessons: Array.isArray(parsed.lessons) ? parsed.lessons : []
     };
   } catch {
-    return {
-      schema_version: "3.5.0",
-      updated_at: null,
-      updated_at_ksa: "",
-      forecastAccuracyPct: 0,
-      lessons: []
-    };
+    return empty;
   }
 }
 
+/**
+ * v4.0 Calibration Integrity Engine:
+ * - Strictly deduplicates calibration lessons by `forecastId` (1 canonical lesson per forecast).
+ * - Syncs every lesson's `outcome` directly against the canonical verdict in `forecasts_ledger.csv`
+ *   so Sheet 04 and Sheet 06 NEVER disagree.
+ */
 export function updateCalibrationMemory(
   newLessons = [],
-  { archiveDir = ARCHIVE_DIR, forecastAccuracyPct = null, nowIso = new Date().toISOString() } = {}
+  {
+    archiveDir = ARCHIVE_DIR,
+    forecastAccuracyPct = null,
+    forecastsLedger = null,
+    nowIso = new Date().toISOString()
+  } = {}
 ) {
   mkdirSync(archiveDir, { recursive: true });
-  const { calibrationJsonPath } = getArchivePaths(archiveDir);
+  const { calibrationJsonPath, forecastsCsvPath } = getArchivePaths(archiveDir);
   const existing = loadCalibrationMemory(archiveDir);
-  const byId = new Map();
-  for (const l of existing.lessons || []) {
-    if (l?.lessonId) byId.set(l.lessonId, l);
+
+  // Build canonical forecast status map from forecasts_ledger.csv (or passed array)
+  const canonicalVerdictById = new Map();
+  let ledgerRecords = Array.isArray(forecastsLedger) ? forecastsLedger : [];
+  if (!ledgerRecords.length && existsSync(forecastsCsvPath)) {
+    ledgerRecords = parseCsv(readFileSync(forecastsCsvPath, "utf8")).map(forecastRowToRecord);
   }
-  for (const raw of newLessons || []) {
-    if (!raw) continue;
+  for (const fc of ledgerRecords) {
+    if (fc?.forecastId) {
+      canonicalVerdictById.set(String(fc.forecastId).trim(), String(fc.status || "PENDING").toUpperCase());
+    }
+  }
+  const fcStats = ledgerRecords.length ? computeForecastStats(ledgerRecords) : null;
+
+  // Deduplicate strictly by forecastId (keeping latest/most complete lesson per forecastId)
+  const byForecastKey = new Map();
+  const upsertLesson = (raw, defaultIso) => {
+    if (!raw) return;
     const rec = createCalibrationLesson({
       ...raw,
-      createdAtUtc: raw.createdAtUtc || nowIso
+      createdAtUtc: raw.createdAtUtc || defaultIso
     });
-    byId.set(rec.lessonId, rec);
+    const dedupeKey = rec.forecastId ? `fc:${rec.forecastId}` : `lsn:${rec.lessonId}`;
+    // Enforce exact verdict sync with forecasts_ledger.csv whenever forecastId exists there
+    if (rec.forecastId && canonicalVerdictById.has(rec.forecastId)) {
+      const canonicalStatus = canonicalVerdictById.get(rec.forecastId);
+      if (["VERIFIED", "PARTIAL", "REFUTED", "EXPIRED_UNGRADED"].includes(canonicalStatus)) {
+        rec.outcome = canonicalStatus;
+      }
+    }
+    const prev = byForecastKey.get(dedupeKey);
+    if (!prev) {
+      byForecastKey.set(dedupeKey, rec);
+    } else {
+      const prevTs = new Date(prev.createdAtUtc || 0).getTime();
+      const recTs = new Date(rec.createdAtUtc || 0).getTime();
+      if (recTs >= prevTs) {
+        byForecastKey.set(dedupeKey, rec);
+      }
+    }
+  };
+
+  for (const l of existing.lessons || []) {
+    upsertLesson(l, l?.createdAtUtc || nowIso);
   }
-  const lessons = [...byId.values()].slice(-50);
+  for (const raw of newLessons || []) {
+    upsertLesson(raw, nowIso);
+  }
+
+  const lessons = [...byForecastKey.values()]
+    .sort((a, b) => new Date(a.createdAtUtc || 0).getTime() - new Date(b.createdAtUtc || 0).getTime())
+    .slice(-50);
+
   const payload = {
-    schema_version: "3.5.0",
+    schema_version: "4.0.0",
     updated_at: nowIso,
     updated_at_ksa: formatKsaDateTime(nowIso),
     forecastAccuracyPct:
       forecastAccuracyPct !== null && Number.isFinite(Number(forecastAccuracyPct))
         ? Math.round(Number(forecastAccuracyPct))
-        : existing.forecastAccuracyPct,
+        : (fcStats ? fcStats.forecastAccuracyPct : existing.forecastAccuracyPct),
+    brierScore: fcStats ? fcStats.brierScore : existing.brierScore,
+    v4AccuracyPct: fcStats ? fcStats.v4AccuracyPct : existing.v4AccuracyPct,
+    v4BrierScore: fcStats ? fcStats.v4BrierScore : existing.v4BrierScore,
     lessons
   };
   writeFileSync(calibrationJsonPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
   return payload;
+}
+
+/**
+ * Reconciles calibration-memory.json against forecasts_ledger.csv on disk,
+ * removing duplicate forecastId lessons and fixing any verdict mismatches immediately.
+ */
+export function reconcileCalibrationIntegrity(archiveDir = ARCHIVE_DIR) {
+  return updateCalibrationMemory([], { archiveDir });
 }
 
 /**
@@ -1174,13 +1295,18 @@ export function loadCumulativeMemory(archiveDir = ARCHIVE_DIR) {
     openForecasts: memory.openForecasts,
     allForecasts: memory.allForecasts,
     forecastAccuracyPct: memory.forecastAccuracyPct,
+    brierScore: memory.brierScore,
+    v4GradedCount: memory.v4GradedCount,
+    v4AccuracyPct: memory.v4AccuracyPct,
+    v4BrierScore: memory.v4BrierScore,
     gradedForecastsCount: memory.gradedForecastsCount,
     baseline7dGlobal: memory.baseline7dGlobal,
     baseline7dGulf: memory.baseline7dGulf,
     ma7Global: memory.ma7Global,
     ma7Gulf: memory.ma7Gulf,
     seenFingerprints: memory.seenFingerprints,
-    activeDossiers: memory.activeDossiers
+    activeDossiers: memory.activeDossiers,
+    stats: memory.stats
   };
 }
 

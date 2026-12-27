@@ -7,16 +7,20 @@ import {
   CUMULATIVE_XLSX_PATH,
   DRIVE_FOLDER_URL,
   EXECUTION_MODES,
-  GEMINI_4_MODEL_SET,
   LATEST_JSON_PATH,
   LIVE_SHEET_URL,
   LIVE_SITE_URL,
   MAP_PNG_PATH,
   REPORTS_DIR,
+  formatArabicCount,
   formatKsaDateTime,
   formatKsaShortTime,
   formatKsaTime12Short,
-  getScheduledSlotMeta
+  getScheduledSlotMeta,
+  isValidGeminiModel,
+  smartSentenceTrim,
+  stripRedundantCityPrefix,
+  wrapRtlBidi
 } from "./schema.mjs";
 import { loadCalibrationMemory } from "./lib/archive.mjs";
 import { selectDistinctTopHotspots } from "./lib/dedupe.mjs";
@@ -27,11 +31,12 @@ const ROOT_DIR = join(__dirname, "..");
 const GULF_ENERGY_CHOKEPOINT_RE =
   /hormuz|bab[\s_-]*el[\s_-]*mandeb|red[\s_-]*sea|suez|persian[\s_-]*gulf|arabian[\s_-]*gulf|gulf|riyadh|saudi|uae|qatar|kuwait|bahrain|oman|aramco|fujairah|ras[\s_-]*tanura|هرمز|باب\s*المندب|البحر\s*الأحمر|السويس|الخليج|الرياض|السعودية|الإمارات|قطر|الكويت|البحرين|عُمان|عمان|أرامكو|الفجيرة|رأس\s*تنورة/i;
 
-const GEN4_LABELS = Object.freeze({
+const MODEL_LABELS = Object.freeze({
   "gemini-4-carbon": "Gemini 4 Carbon",
   "gemini-4-neon": "Gemini 4 Neon",
   "gemini-helium": "Gemini Helium",
-  "gemini-4-hydrogen": "Gemini 4 Hydrogen"
+  "gemini-4-hydrogen": "Gemini 4 Hydrogen",
+  "gemini-3.8-flash": "Gemini 3.8 Flash"
 });
 
 export function escapeHtml(str) {
@@ -47,12 +52,6 @@ function safeHttpUrl(url) {
   return /^https?:\/\//i.test(clean) ? clean : `${LIVE_SITE_URL}/`;
 }
 
-function truncateText(text, maxLen) {
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
-  if (clean.length <= maxLen) return clean;
-  return clean.slice(0, Math.max(1, maxLen - 1)).trimEnd() + "…";
-}
-
 function getEventTier(ev) {
   const raw = String(
     ev?.sourceTier ||
@@ -65,13 +64,6 @@ function getEventTier(ev) {
   return raw === "T1" || raw === "T2" || raw === "T3" ? raw : "T2";
 }
 
-function tierRank(ev) {
-  const tier = getEventTier(ev);
-  if (tier === "T1") return 1;
-  if (tier === "T2") return 2;
-  return 3;
-}
-
 function getEventCorroborationCount(ev) {
   return Math.max(
     1,
@@ -79,56 +71,94 @@ function getEventCorroborationCount(ev) {
   );
 }
 
-function getGlobalTension(data) {
-  return Math.max(
+/**
+ * Single Source of Truth metric extractor — reads strictly from `data.metrics`
+ * when present so Telegram, Map PNG, Dashboard, and JSON never disagree.
+ */
+function resolveMetrics(data) {
+  const m = data?.metrics || null;
+  const globalTension = Math.max(
     0,
-    Math.min(100, Math.round(Number(data?.global_tension ?? data?.tension_index ?? data?.run_snapshot?.globalTension) || 55))
+    Math.min(
+      100,
+      Math.round(
+        Number(m?.global_score ?? data?.global_tension ?? data?.tension_index ?? data?.run_snapshot?.globalTension) || 55
+      )
+    )
   );
-}
-
-function getGulfTension(data) {
-  const raw =
-    data?.gulf_tension ??
-    data?.run_snapshot?.gulfTension ??
-    data?.tension_index ??
-    55;
-  return Math.max(0, Math.min(100, Math.round(Number(raw) || 55)));
-}
-
-function getMa7Global(data) {
-  return Math.max(
+  const gulfTension = Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(
+        Number(m?.gulf_score ?? data?.gulf_tension ?? data?.run_snapshot?.gulfTension ?? globalTension) || 55
+      )
+    )
+  );
+  const ma7Global = Math.max(
     0,
     Math.min(
       100,
       Math.round(
         Number(
-          data?.ma7_global ??
+          m?.global_7d_avg ??
+            data?.ma7_global ??
             data?.run_snapshot?.ma7Global ??
             data?.cumulative_summary?.ma7Global ??
-            data?.cumulative_summary?.baseline7dGlobal ??
-            getGlobalTension(data)
+            globalTension
         )
       )
     )
   );
-}
-
-function getMa7Gulf(data) {
-  return Math.max(
+  const ma7Gulf = Math.max(
     0,
     Math.min(
       100,
       Math.round(
         Number(
-          data?.ma7_gulf ??
+          m?.gulf_7d_avg ??
+            data?.ma7_gulf ??
             data?.run_snapshot?.ma7Gulf ??
             data?.cumulative_summary?.ma7Gulf ??
-            data?.cumulative_summary?.baseline7dGulf ??
-            getGulfTension(data)
+            gulfTension
         )
       )
     )
   );
+  const hasMa7Gulf = m?.gulf_7d_avg !== undefined || data?.ma7_gulf !== undefined;
+  const hasMa7Global = m?.global_7d_avg !== undefined || data?.ma7_global !== undefined;
+  const gulfDelta7d = Math.round(
+    Number(
+      m?.gulf_delta_7d ??
+        data?.gulf_delta_7d ??
+        (hasMa7Gulf ? gulfTension - ma7Gulf : data?.gulf_tension_delta ?? 0)
+    )
+  );
+  const globalDelta7d = Math.round(
+    Number(
+      m?.global_delta_7d ??
+        data?.global_delta_7d ??
+        (hasMa7Global ? globalTension - ma7Global : data?.tension_delta ?? 0)
+    )
+  );
+  const verifiedCount = Math.max(
+    0,
+    Math.round(Number(m?.verified_count ?? data?.meta?.events_count ?? (data?.events || []).length))
+  );
+  const alertLevel = String(m?.alert_level || data?.alert_level || "").trim();
+  const alertHeaderAr = String(m?.alert_header_ar || data?.alert_header_ar || "").trim();
+
+  return {
+    globalTension,
+    gulfTension,
+    ma7Global,
+    ma7Gulf,
+    gulfDelta7d,
+    globalDelta7d,
+    verifiedCount,
+    alertLevel,
+    alertHeaderAr
+  };
 }
 
 function formatDeltaStr(delta) {
@@ -139,35 +169,35 @@ function formatDeltaStr(delta) {
 }
 
 function getCompactSlotHeader(data) {
-  const runMode = data?.meta?.run_mode || data?.run_snapshot?.runMode || EXECUTION_MODES.SCHEDULED_BRIEF;
-  if (runMode === EXECUTION_MODES.FLASH_CRISIS || isHighPriorityEscalation(data)) {
+  const m = resolveMetrics(data);
+  if (m.alertHeaderAr) return m.alertHeaderAr;
+  if (isHighPriorityEscalation(data)) {
     return "🚨 تنبيه طارئ";
   }
-  const slotMeta = getScheduledSlotMeta(data?.meta?.updated_at || new Date().toISOString());
-  if (slotMeta.labelAr.includes("الصباح")) return "🧭 قراءة الصباح";
-  if (slotMeta.labelAr.includes("العصر")) return "🧭 قراءة العصر";
-  return "🧭 قراءة المساء";
+  if (m.gulfTension >= 75 || m.globalTension >= 75) {
+    return "⚠️ استنفار مرتفع";
+  }
+  return "📡 الرصد الاستراتيجي الدوري";
 }
 
 function getCompactKsaDateTime(isoOrDate) {
   const full = formatKsaDateTime(isoOrDate);
-  // "2026-12-20 11:11 ص بتوقيت الرياض" -> "2026-12-20 • 11:11 ص بتوقيت الرياض"
   const m = full.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}\s+[صم])\s+بتوقيت الرياض$/);
   if (m) return `${m[1]} • ${m[2]} بتوقيت الرياض`;
   return full;
 }
 
-function clipTwoSentences(text, maxLen = 220) {
+function clipCompleteSentences(text, maxLen = 220, maxSentences = 2) {
   const clean = String(text || "").replace(/\s+/g, " ").trim();
   if (!clean) return "";
   const sentences = clean.split(/(?<=[.!؟])\s+/).filter(Boolean);
-  const two = sentences.slice(0, 2).join(" ");
-  return truncateText(two || clean, maxLen);
+  const selected = sentences.slice(0, maxSentences).join(" ");
+  return smartSentenceTrim(selected || clean, maxLen);
 }
 
-function formatGen4EngineLabel(telemetry) {
-  if (!telemetry || telemetry.aiMode === "heuristic_fallback" || telemetry.aiMode === "carried_forward") {
-    return "ترحيل مضبوط";
+function formatEngineLabel(telemetry) {
+  if (!telemetry || telemetry.aiFailed || telemetry.aiMode === "ai_failed") {
+    return "متوقف (فشل AI)";
   }
   const passModels = telemetry.passModels || {};
   const candidates = [
@@ -178,17 +208,11 @@ function formatGen4EngineLabel(telemetry) {
     telemetry.activeDeepModel,
     telemetry.activeFastModel
   ];
-  const validGen4 = candidates.find((m) => GEMINI_4_MODEL_SET.has(String(m || "").trim()));
-  const tierSuffix =
-    telemetry.apiTierMode === "paid_gen4"
-      ? "Paid Gen-4"
-      : telemetry.apiTierMode === "free_gen4"
-        ? "Free Gen-4"
-        : "Gen-4";
-  if (validGen4) {
-    return `${GEN4_LABELS[validGen4]} (${tierSuffix})`;
+  const validModel = candidates.find((m) => isValidGeminiModel(String(m || "").trim()));
+  if (validModel) {
+    return MODEL_LABELS[validModel] || validModel;
   }
-  return telemetry.aiMode === "gemini_live" ? `Gemini Gen-4 (${tierSuffix})` : "ترحيل مضبوط";
+  return "Gemini v4.0";
 }
 
 /**
@@ -199,14 +223,20 @@ export function selectTopHotspots(events, limit = 5) {
 }
 
 /**
- * Triggers high-priority escalation banner if run_mode === FLASH_CRISIS OR global tension jumped >= 8
- * OR any confirmed (corroboration >= 2 or T1) Gulf/Energy chokepoint S5 event is active.
+ * Strict v4.0 Emergency Alert Gate:
+ * Returns true ONLY when canonical metrics set alert_level === "emergency", OR
+ * gulf_delta_7d >= 6 / global_delta_7d >= 6, OR run_mode === FLASH_CRISIS, OR
+ * a verified direct kinetic/security incident hits Gulf territory or Hormuz/Bab el-Mandeb.
  */
 export function isHighPriorityEscalation(data) {
+  const m = resolveMetrics(data);
+  if (m.alertLevel === "emergency") return true;
+  if (m.alertLevel === "elevated" || m.alertLevel === "periodic") return false;
+
   if ((data?.meta?.run_mode || data?.run_snapshot?.runMode) === EXECUTION_MODES.FLASH_CRISIS) {
     return true;
   }
-  if ((Number(data?.tension_delta) || 0) >= 8) {
+  if (m.gulfDelta7d >= 6 || m.globalDelta7d >= 6) {
     return true;
   }
   const events = Array.isArray(data?.events) ? data.events : [];
@@ -215,29 +245,40 @@ export function isHighPriorityEscalation(data) {
     if (sev < 5) return false;
     const corr = getEventCorroborationCount(ev);
     const tier = getEventTier(ev);
-    const confirmed = corr >= 2 || tier === "T1";
-    if (!confirmed) return false;
-
-    const hay = [
-      ev?.location_id,
-      ev?.chokepoint_id,
-      ev?.location_ar,
-      ev?.location_en,
-      ev?.title_ar,
-      ev?.title_en
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-    const isChokepoint = Boolean(ev?.is_chokepoint || ev?.chokepoint_id);
-    const isGulfEnergy =
-      ev?.category === "energy" && (ev?.region === "mena" || GULF_ENERGY_CHOKEPOINT_RE.test(hay));
-    const isGulfChokepoint = GULF_ENERGY_CHOKEPOINT_RE.test(
-      `${ev?.location_id || ""} ${ev?.chokepoint_id || ""} ${ev?.location_ar || ""} ${ev?.location_en || ""}`
-    );
-
-    return isChokepoint || isGulfEnergy || isGulfChokepoint;
+    if (!(corr >= 2 || tier === "T1")) return false;
+    if (ev?.is_gulf_impact && ev?.is_kinetic) return true;
+    const locHay = `${ev?.impact_location?.id || ev?.location_id || ""} ${ev?.chokepoint_id || ""} ${ev?.location_ar || ""}`;
+    return GULF_ENERGY_CHOKEPOINT_RE.test(locHay) && Boolean(ev?.is_kinetic);
   });
+}
+
+/**
+ * v4.0 Total-Failure Kill-Switch check:
+ * Blocks publishing whenever AI failed or legacy carried_forward/heuristic slop is detected.
+ */
+export function shouldKillSwitchAbort(data) {
+  if (!data || typeof data !== "object") return { abort: true, reason: "missing_payload" };
+  if (data.ai_failed === true || data.telemetry?.aiFailed === true) {
+    return { abort: true, reason: "ai_failed_flag" };
+  }
+  const scoreStatus = String(data.score_status || data.telemetry?.scoreStatus || "").toLowerCase();
+  const aiMode = String(data.telemetry?.aiMode || "").toLowerCase();
+  if (
+    scoreStatus === "ai_failed" ||
+    scoreStatus === "carried_forward" ||
+    aiMode === "ai_failed" ||
+    aiMode === "carried_forward" ||
+    aiMode === "heuristic_fallback"
+  ) {
+    return { abort: true, reason: `slop_blocked:${aiMode || scoreStatus}` };
+  }
+  const blufAr = String(data.bluf?.ar || data.overall_synthesis?.ar || "");
+  if (
+    /يرصد\s+مرصد\s+حالياً|دوافع\s+الأطراف\s+تتقاطع\s+عند\s+أمن\s+الطاقة\s+والملاحة/i.test(blufAr)
+  ) {
+    return { abort: true, reason: "legacy_boilerplate_detected" };
+  }
+  return { abort: false, reason: null };
 }
 
 function resolveNodemailer() {
@@ -261,72 +302,86 @@ export function formatKsaTimestamp(isoString) {
 }
 
 /**
- * Message 1 (v3.5.1 Ultra-Clean Mobile Photo Caption):
- * Strictly <= 450 characters, zero redundant numbered hotspot list (pins are on marsad-map.png).
+ * Message 1 (v4.0 Ultra-Clean Mobile Photo Caption):
+ * Strictly <= 450 characters, Single-Source-of-Truth metrics, RTL bidi-isolated
+ * metric parentheses, proper Arabic pluralization, and zero mid-word truncation.
  */
 export function buildTelegramPhotoCaption(data) {
   const MAX_CAPTION_LEN = 450;
   const headerTitle = getCompactSlotHeader(data);
-  const globalTension = getGlobalTension(data);
-  const gulfTension = getGulfTension(data);
-  const ma7Global = getMa7Global(data);
-  const ma7Gulf = getMa7Gulf(data);
+  const m = resolveMetrics(data);
   const ksaStamp = getCompactKsaDateTime(data?.meta?.updated_at || new Date().toISOString());
-  const rawBluf = data?.bluf?.ar || data?.overall_synthesis?.ar || "رصد واقعي مستمر لتوازنات الخليج وأسواق الطاقة.";
+  const rawBluf =
+    data?.bluf?.ar ||
+    data?.overall_synthesis?.ar ||
+    "رصد واقعي مستمر لتوازنات الخليج وأسواق الطاقة.";
+
+  const gulfAvgParen = wrapRtlBidi(`(متوسط 7أ: ${m.ma7Gulf})`);
+  const globalAvgParen = wrapRtlBidi(`(متوسط 7أ: ${m.ma7Global})`);
+  const verifiedLabel = formatArabicCount(m.verifiedCount, {
+    one: "حدث واحد موثق",
+    two: "حدثان موثقان",
+    few: "أحداث موثقة",
+    many: "حدثاً موثقاً",
+    zero: "0 أحداث موثقة"
+  });
 
   const buildCandidate = (blufMaxLen) => {
-    const blufText = clipTwoSentences(rawBluf, blufMaxLen);
+    const blufText = clipCompleteSentences(rawBluf, blufMaxLen, 2);
     return [
       `<b>${escapeHtml(headerTitle)}</b> • ${escapeHtml(ksaStamp)}`,
       "",
-      `الخليج: <b>${gulfTension}</b> (متوسط 7أ: ${ma7Gulf}) | العالمي: <b>${globalTension}</b> (متوسط 7أ: ${ma7Global})`,
+      `الخليج: <b>${m.gulfTension}</b> ${escapeHtml(gulfAvgParen)} | العالمي: <b>${m.globalTension}</b> ${escapeHtml(globalAvgParen)} • ${escapeHtml(verifiedLabel)}`,
       "",
       `▪️ <b>الخلاصة الحاكمة:</b> ${escapeHtml(blufText)}`
     ].join("\n");
   };
 
-  for (const blufLen of [220, 200, 180, 160, 140, 115, 90]) {
+  for (const blufLen of [220, 200, 180, 160, 140, 115, 90, 70]) {
     const candidate = buildCandidate(blufLen);
     if (candidate.length <= MAX_CAPTION_LEN) {
       return candidate;
     }
   }
 
-  const fallback = buildCandidate(70);
-  if (fallback.length <= MAX_CAPTION_LEN) return fallback;
-  return fallback.slice(0, MAX_CAPTION_LEN - 1).replace(/<[^>]*$/, "").trimEnd() + "…";
+  return buildCandidate(60);
 }
 
 function extractWhatChangedBullets(data) {
   const wc = data?.what_changed_since_last_run;
   if (Array.isArray(wc?.bullets_ar) && wc.bullets_ar.length) {
-    return wc.bullets_ar.map((b) => truncateText(b, 220)).filter(Boolean).slice(0, 4);
+    return wc.bullets_ar.map((b) => smartSentenceTrim(b, 220)).filter(Boolean).slice(0, 4);
   }
   if (typeof wc?.ar === "string" && wc.ar.trim()) {
-    return [truncateText(wc.ar, 320)];
+    return [smartSentenceTrim(wc.ar, 300)];
   }
   const cal = data?.calibration_review?.summary_ar;
   if (typeof cal === "string" && cal.trim()) {
-    return [truncateText(cal, 320)];
+    return [smartSentenceTrim(cal, 300)];
   }
   const synth = data?.overall_synthesis?.ar;
   if (typeof synth === "string" && synth.trim()) {
-    return [truncateText(synth, 320)];
+    return [smartSentenceTrim(synth, 300)];
   }
   return ["رصد مستمر للمتغيرات الإقليمية وأسواق الطاقة والشحن العالمي."];
 }
 
 function extractForecastAccuracy(data) {
+  const stats = data?.cumulative_summary?.forecastStats;
   const raw =
-    data?.cumulative_summary?.forecastAccuracyPct ??
-    data?.cumulative?.forecastAccuracyPct ??
-    data?.calibration_review?.forecastAccuracyPct ??
-    data?.meta?.forecast_accuracy_pct;
+    stats?.v4Graded > 0
+      ? stats.v4AccuracyPct
+      : data?.cumulative_summary?.forecastAccuracyPct ??
+        data?.cumulative?.forecastAccuracyPct ??
+        data?.calibration_review?.forecastAccuracyPct ??
+        data?.meta?.forecast_accuracy_pct;
   if (raw !== null && raw !== undefined && Number.isFinite(Number(raw))) {
     return `${Math.round(Number(raw))}%`;
   }
   const grades = Array.isArray(data?.forecast_grades) ? data.forecast_grades : [];
-  const graded = grades.filter((g) => ["VERIFIED", "PARTIAL", "REFUTED"].includes(String(g?.status || "").toUpperCase()));
+  const graded = grades.filter((g) =>
+    ["VERIFIED", "PARTIAL", "REFUTED"].includes(String(g?.status || "").toUpperCase())
+  );
   if (graded.length) {
     const score = graded.reduce((acc, g) => {
       const st = String(g.status).toUpperCase();
@@ -338,22 +393,23 @@ function extractForecastAccuracy(data) {
 }
 
 function extractActiveCalibrationRule(data, archiveDir = ARCHIVE_DIR) {
-  const fromPayload = Array.isArray(data?.calibration_lessons) && data.calibration_lessons.length
-    ? data.calibration_lessons[data.calibration_lessons.length - 1]
-    : data?.cumulative_summary?.latestCalibrationLesson || null;
+  const fromPayload =
+    Array.isArray(data?.calibration_lessons) && data.calibration_lessons.length
+      ? data.calibration_lessons[data.calibration_lessons.length - 1]
+      : data?.cumulative_summary?.latestCalibrationLesson || null;
   if (fromPayload?.ruleForFutureRuns) {
-    return truncateText(fromPayload.ruleForFutureRuns, 110);
+    return smartSentenceTrim(fromPayload.ruleForFutureRuns, 120);
   }
   try {
     const calMem = loadCalibrationMemory(archiveDir);
     const last = calMem.lessons?.[calMem.lessons.length - 1];
-    if (last?.ruleForFutureRuns) return truncateText(last.ruleForFutureRuns, 110);
+    if (last?.ruleForFutureRuns) return smartSentenceTrim(last.ruleForFutureRuns, 120);
   } catch {}
   return "تقييد المؤشرات بوقائع ميدانية مزدوجة المصدر بعيداً عن الضجيج.";
 }
 
 /**
- * Safely splits atomic HTML blocks into messages strictly <= maxLen chars.
+ * Safely splits atomic HTML blocks into messages strictly <= maxLen chars without mid-word cuts.
  */
 function chunkHtmlBlocks(blocks, maxLen = 2200) {
   const chunks = [];
@@ -370,10 +426,7 @@ function chunkHtmlBlocks(blocks, maxLen = 2200) {
         const subLines = block.split("\n");
         let sub = "";
         for (const line of subLines) {
-          const safeLine =
-            line.length <= maxLen
-              ? line
-              : line.slice(0, maxLen - 1).replace(/<[^>]*$/, "").trimEnd() + "…";
+          const safeLine = line.length <= maxLen ? line : smartSentenceTrim(line, maxLen);
           if (!sub) {
             sub = safeLine;
           } else if (sub.length + 1 + safeLine.length <= maxLen) {
@@ -392,11 +445,7 @@ function chunkHtmlBlocks(blocks, maxLen = 2200) {
       current += `\n\n${block}`;
     } else {
       chunks.push(current);
-      if (block.length <= maxLen) {
-        current = block;
-      } else {
-        current = block.slice(0, maxLen - 1).replace(/<[^>]*$/, "").trimEnd() + "…";
-      }
+      current = block.length <= maxLen ? block : smartSentenceTrim(block, maxLen);
     }
   }
 
@@ -404,35 +453,47 @@ function chunkHtmlBlocks(blocks, maxLen = 2200) {
     chunks.push(current);
   }
 
-  return chunks.length ? chunks : ["🧭 <b>مرصد v3.5.1</b> — لا توجد بيانات متاحة حالياً."];
+  return chunks.length ? chunks : ["📡 <b>مرصد v4.0</b> — لا توجد بيانات متاحة حالياً."];
 }
 
 const NUMBER_EMOJIS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣"];
 
 /**
- * Message 2 (v3.5.1 Airy, Scannable Mobile Executive Memo, target <= 2,200 chars):
- * - 3 Core Strategic Dossiers ONLY (4 ONLY if FLASH_CRISIS)
- * - Clean blank lines + bold sub-labels (الواقع / أثر الخليج / 🔗 verified link • HH:MM ص/م • corroboration)
- * - 3 ultra-crisp 1-line 72h signposts (each <= 95 chars)
- * - 1-line calibration footer
+ * Message 2 (v4.0 Airy, Scannable Mobile Executive Memo, target <= 2,200 chars):
+ * - 3 Core Strategic Dossiers ONLY (4 ONLY if emergency/FLASH_CRISIS)
+ * - Strips redundant city prefixes from titles
+ * - Omits `• أثر الخليج:` line completely when `gulf_impact_level === "low"` or empty
+ * - Uses smartSentenceTrim (ZERO mid-word truncation / ZERO unclosed parentheses)
+ * - Uses Arabic pluralization & RTL bidi isolation (`\u2067...\u2069`)
  */
 export function buildTelegramBriefMessages(data, { archiveDir = ARCHIVE_DIR } = {}) {
   const runMode = data?.meta?.run_mode || data?.run_snapshot?.runMode || EXECUTION_MODES.SCHEDULED_BRIEF;
-  const isFlash = runMode === EXECUTION_MODES.FLASH_CRISIS;
-  const maxDossiers = isFlash ? 4 : 3;
+  const isEmergency =
+    runMode === EXECUTION_MODES.FLASH_CRISIS || data?.metrics?.alert_level === "emergency";
+  const maxDossiers = isEmergency ? 4 : 3;
   const eventById = new Map((data?.events || []).map((e) => [e.id || e.eventId, e]));
 
   const rawDossiers =
     Array.isArray(data?.core_dossiers) && data.core_dossiers.length
       ? data.core_dossiers.slice(0, maxDossiers)
       : selectTopHotspots(data?.events || [], maxDossiers).map((ev) => ({
-          title_ar: ev.title_ar || ev.title_en || "",
-          reality_vs_noise_short: truncateText(ev.summary_ar || "وقائع ميدانية موثقة تتقدم على الضجيج الإعلامي.", 138),
-          gulf_impact_short: "أثر مباشر على أمن الخليج وعلاوة مخاطر الطاقة والملاحة.",
-          signal_vs_noise_ar: ev.summary_ar || "وقائع ميدانية موثقة تتقدم على الضجيج الإعلامي.",
-          incentives_and_gulf_impact_ar: "أثر مباشر على أمن الخليج وعلاوة مخاطر الطاقة والملاحة.",
+          title_ar: stripRedundantCityPrefix(
+            ev.title_ar || ev.title_en || "",
+            ev.location_ar || "",
+            ev.location_en || ""
+          ),
+          reality_vs_noise_short: smartSentenceTrim(
+            ev.summary_ar || "وقائع ميدانية موثقة تتقدم على الضجيج الإعلامي.",
+            150
+          ),
+          gulf_impact_level: ev.region === "mena" || ev.is_gulf_impact ? "high" : "low",
+          gulf_impact_short:
+            ev.region === "mena" || ev.is_gulf_impact
+              ? "يمس أمن الخليج وعلاوة مخاطر الطاقة والملاحة مباشرة."
+              : "",
           event_id: ev.id || ev.eventId || "",
-          source_name: ev.sourceName || ev.sources?.[0]?.source_ar || ev.sources?.[0]?.source_en || "مصدر موثق",
+          source_name:
+            ev.sourceName || ev.sources?.[0]?.source_ar || ev.sources?.[0]?.source_en || "مصدر موثق",
           source_tier: getEventTier(ev),
           source_url: ev.sourceUrl || ev.sources?.[0]?.url || "",
           published_at: ev.publishedAtUtc || ev.published_at || "",
@@ -453,44 +514,71 @@ export function buildTelegramBriefMessages(data, { archiveDir = ARCHIVE_DIR } = 
     rawDossiers.slice(0, maxDossiers).forEach((ds, idx) => {
       const linked = eventById.get(ds.event_id) || null;
       const numIcon = NUMBER_EMOJIS[idx] || `${idx + 1}.`;
-      const title = truncateText(ds.title_ar || linked?.title_ar || `ملف استراتيجي ${idx + 1}`, 62);
-      const reality = truncateText(
+      const rawTitle = ds.title_ar || linked?.title_ar || `ملف استراتيجي ${idx + 1}`;
+      const cleanTitle = stripRedundantCityPrefix(
+        rawTitle,
+        linked?.location_ar || "",
+        linked?.location_en || ""
+      );
+      const title = smartSentenceTrim(cleanTitle, 78);
+      const reality = smartSentenceTrim(
         ds.reality_vs_noise_short || ds.signal_vs_noise_ar || linked?.summary_ar || "تطور ميداني موثق.",
         realityMax
       );
-      const impact = truncateText(
-        ds.gulf_impact_short || ds.incentives_and_gulf_impact_ar || "أثر مباشر على أمن الخليج وأسواق الطاقة.",
-        impactMax
-      );
-      const srcName = truncateText(
-        ds.source_name || linked?.sourceName || linked?.sources?.[0]?.source_ar || linked?.sources?.[0]?.source_en || "مصدر موثق",
-        28
+
+      const impactLevel = String(ds.gulf_impact_level || "").toLowerCase();
+      const rawImpact =
+        impactLevel === "low"
+          ? ""
+          : String(ds.gulf_impact_short || ds.incentives_and_gulf_impact_ar || "").trim();
+      const impact = rawImpact ? smartSentenceTrim(rawImpact, impactMax) : "";
+
+      const srcName = smartSentenceTrim(
+        ds.source_name ||
+          linked?.sourceName ||
+          linked?.sources?.[0]?.source_ar ||
+          linked?.sources?.[0]?.source_en ||
+          "مصدر موثق",
+        32
       );
       const tier = getEventTier(ds.source_tier ? { sourceTier: ds.source_tier } : linked);
       const url = safeHttpUrl(ds.source_url || linked?.sourceUrl || linked?.sources?.[0]?.url);
-      const pubIso = ds.published_at || linked?.publishedAtUtc || linked?.published_at || data?.meta?.updated_at;
+      const pubIso =
+        ds.published_at || linked?.publishedAtUtc || linked?.published_at || data?.meta?.updated_at;
       const time12 = formatKsaTime12Short(pubIso) || formatKsaTime12Short(data?.meta?.updated_at);
       const corrCount = Math.max(
         1,
         Number(ds.corroboration_count || linked?.corroborationCount || linked?.source_count || 1)
       );
-      const corrBadge = corrCount >= 2 ? `✅ مؤكد (${corrCount} مصادر)` : "⚠️ مصدر واحد";
+      const corrLabel = formatArabicCount(corrCount, {
+        one: "مصدر واحد",
+        two: "مصدران",
+        few: "مصادر",
+        many: "مصدراً",
+        zero: "0 مصادر"
+      });
+      const corrBadge =
+        corrCount >= 2 ? `✅ مؤكد ${wrapRtlBidi(`(${corrLabel})`)}` : "⚠️ مصدر واحد";
 
-      blocks.push(
-        [
-          `<b>${numIcon} ${escapeHtml(title)}</b>`,
-          `• <b>الواقع:</b> ${escapeHtml(reality)}`,
-          `• <b>أثر الخليج:</b> ${escapeHtml(impact)}`,
-          `• 🔗 <a href="${escapeHtml(url)}">${escapeHtml(srcName)} (${escapeHtml(tier)})</a> • ${escapeHtml(time12)} • ${corrBadge}`
-        ].join("\n")
+      const lines = [
+        `<b>${numIcon} ${escapeHtml(title)}</b>`,
+        `• <b>الواقع:</b> ${escapeHtml(reality)}`
+      ];
+      if (impact && impactLevel !== "low") {
+        lines.push(`• <b>أثر الخليج:</b> ${escapeHtml(impact)}`);
+      }
+      lines.push(
+        `• 🔗 <a href="${escapeHtml(url)}">${escapeHtml(srcName)} ${escapeHtml(wrapRtlBidi(`(${tier})`))}</a> • ${escapeHtml(time12)} • ${escapeHtml(corrBadge)}`
       );
+
+      blocks.push(lines.join("\n"));
     });
 
     const spLines = ["<b>🎯 تراقبه خلال 72 ساعة:</b>"];
     if (rawSignposts.length) {
       rawSignposts.forEach((sp) => {
         const txt = typeof sp === "string" ? sp : sp?.ar || sp?.en || "";
-        if (txt) spLines.push(`• ${escapeHtml(truncateText(txt, signpostMax))}`);
+        if (txt) spLines.push(`• ${escapeHtml(smartSentenceTrim(txt, signpostMax))}`);
       });
     } else {
       spLines.push("• حركة الناقلات وأقساط التأمين الحربي عبر هرمز وباب المندب.");
@@ -500,18 +588,18 @@ export function buildTelegramBriefMessages(data, { archiveDir = ARCHIVE_DIR } = 
     blocks.push(spLines.join("\n"));
 
     blocks.push(
-      `<b>📊 المعايرة:</b> دقة التوقعات <b>${escapeHtml(forecastAcc)}</b> • ${escapeHtml(truncateText(activeRuleTxt, ruleMax))}`
+      `<b>📊 المعايرة:</b> دقة التوقعات <b>${escapeHtml(forecastAcc)}</b> • ${escapeHtml(smartSentenceTrim(activeRuleTxt, ruleMax))}`
     );
 
     return blocks.join("\n\n");
   };
 
-  // Fit cleanly in a single ultra-scannable message <= 2,200 chars whenever possible
+  // Fit cleanly in a single ultra-scannable message <= 2,200 chars using sentence/word-safe trim
   const budgets = [
-    [140, 140, 95, 110],
-    [125, 125, 88, 95],
-    [110, 110, 80, 82],
-    [96, 96, 72, 70]
+    [165, 155, 115, 125],
+    [145, 138, 100, 110],
+    [125, 120, 90, 95],
+    [110, 105, 80, 82]
   ];
   for (const [rLen, iLen, sLen, cLen] of budgets) {
     const single = renderMessage(rLen, iLen, sLen, cLen);
@@ -520,8 +608,7 @@ export function buildTelegramBriefMessages(data, { archiveDir = ARCHIVE_DIR } = 
     }
   }
 
-  // Only split if FLASH_CRISIS with very long URLs exceeds 2,200 chars
-  const compact = renderMessage(95, 95, 72, 70);
+  const compact = renderMessage(110, 105, 80, 82);
   return chunkHtmlBlocks(compact.split("\n\n"), 2200);
 }
 
@@ -541,19 +628,17 @@ export function buildTelegramInlineKeyboard(driveUrl = DRIVE_FOLDER_URL) {
 }
 
 export function buildEmailSubject(data) {
-  const globalTension = getGlobalTension(data);
-  const gulfTension = getGulfTension(data);
+  const m = resolveMetrics(data);
   const escalated = isHighPriorityEscalation(data);
   const date = (data?.meta?.updated_at || new Date().toISOString()).slice(0, 10);
   const prefix = escalated ? "🚨 تصعيد حرج | " : "";
-  return `${prefix}مرصد v3.0 | التوتر العالمي ${globalTension}/100 • الخليج ${gulfTension}/100 (${date})`;
+  return `${prefix}مرصد v4.0 | الخليج ${m.gulfTension}/100 • العالمي ${m.globalTension}/100 (${date})`;
 }
 
 export function buildArabicEmailHtml(data) {
-  const globalTension = getGlobalTension(data);
-  const gulfTension = getGulfTension(data);
-  const deltaStr = formatDeltaStr(data?.tension_delta);
-  const tensionColor = globalTension >= 80 ? "#ef4444" : globalTension >= 65 ? "#f59e0b" : "#06b6d4";
+  const m = resolveMetrics(data);
+  const deltaStr = formatDeltaStr(m.globalDelta7d);
+  const tensionColor = m.globalTension >= 80 ? "#ef4444" : m.globalTension >= 65 ? "#f59e0b" : "#06b6d4";
   const ksaStamp =
     data?.run_snapshot?.timestampKsa || formatKsaDateTime(data?.meta?.updated_at);
   const escalated = isHighPriorityEscalation(data);
@@ -601,8 +686,8 @@ export function buildArabicEmailHtml(data) {
           <td style="padding:9px 12px;background:#0e1726;border-bottom:1px solid #1e293b;">
             <span style="display:inline-block;background:${badgeColor};color:#ffffff;font-family:monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;">S${ev.severity}</span>
             <span style="display:inline-block;background:#1e293b;color:#34d399;font-family:monospace;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-left:6px;">${escapeHtml(tier)}</span>
-            <span style="font-size:12px;color:#38bdf8;font-weight:700;">${escapeHtml(ev.location_ar || "")}</span>
-            <div style="font-size:13px;font-weight:700;color:#f8fafc;margin:4px 0 3px;">${i + 1}. ${escapeHtml(ev.title_ar || "")}</div>
+            <span style="font-size:12px;color:#38bdf8;font-weight:700;">${escapeHtml(ev.location_display_ar || ev.location_ar || "")}</span>
+            <div style="font-size:13px;font-weight:700;color:#f8fafc;margin:4px 0 3px;">${i + 1}. ${escapeHtml(stripRedundantCityPrefix(ev.title_ar || "", ev.location_ar || "", ev.location_en || ""))}</div>
             <div style="font-size:12px;color:#94a3b8;line-height:1.5;">${escapeHtml(ev.summary_ar || "")}</div>
             <div style="margin-top:5px;font-size:11px;color:#94a3b8;">
               <a href="${escapeHtml(url)}" style="color:#38bdf8;text-decoration:none;">[${escapeHtml(src)} — ${escapeHtml(tier)}] ↗</a>
@@ -624,11 +709,11 @@ export function buildArabicEmailHtml(data) {
         <table role="presentation" width="660" cellpadding="0" cellspacing="0" style="max-width:660px;width:100%;background:#0b1220;border:1px solid #1e293b;border-radius:12px;overflow:hidden;">
           <tr>
             <td style="padding:20px 22px;background:linear-gradient(135deg,#070d18,#10203a);border-bottom:2px solid #06b6d4;">
-              ${escalated ? `<div style="display:inline-block;padding:4px 10px;border-radius:6px;background:#7f1d1d;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;">🚨 تصعيد حرج — تنبيه أولوية قصوى</div>` : ""}
-              <div style="font-size:20px;font-weight:700;color:#ffffff;">مرصد | Marsad Intel v3.0</div>
-              <div style="font-size:12px;color:#94a3b8;margin-top:3px;">التقرير الاستخباراتي التراكمي • ${escapeHtml(ksaStamp)}</div>
+              ${escalated ? `<div style="display:inline-block;padding:4px 10px;border-radius:6px;background:#7f1d1d;color:#fecaca;font-size:12px;font-weight:700;margin-bottom:8px;">🚨 تنبيه طارئ — أولوية قصوى</div>` : ""}
+              <div style="font-size:20px;font-weight:700;color:#ffffff;">مرصد | Marsad Intel v4.0</div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:3px;">${escapeHtml(getCompactSlotHeader(data))} • ${escapeHtml(ksaStamp)} • ${escapeHtml(formatEngineLabel(data?.telemetry))}</div>
               <div style="margin-top:12px;display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(239,68,68,0.16);border:1px solid ${tensionColor};color:${tensionColor};font-size:13px;font-weight:700;">
-                العالمي: ${globalTension}/100 (${escapeHtml(deltaStr)}) • الخليج: ${gulfTension}/100 • دقة التوقعات: ${escapeHtml(forecastAcc)}
+                الخليج: ${m.gulfTension}/100 • العالمي: ${m.globalTension}/100 (${escapeHtml(deltaStr)}) • دقة التوقعات: ${escapeHtml(forecastAcc)}
               </div>
             </td>
           </tr>
@@ -666,7 +751,7 @@ export function buildArabicEmailHtml(data) {
                 <a href="${LIVE_SITE_URL}/reports/marsad-map.png" style="display:inline-block;padding:6px 12px;margin:2px 0 2px 6px;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:700;border-radius:6px;text-decoration:none;border:1px solid #334155;">خريطة الموقف PNG</a>
               </div>
               <div style="font-size:11px;color:#64748b;margin-top:12px;">
-                مرصد (Marsad Intel v3.0) — لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.
+                مرصد (Marsad Intel v4.0) — لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.
               </div>
             </td>
           </tr>
@@ -682,6 +767,7 @@ export async function dispatchReports({
   latestJsonPath = LATEST_JSON_PATH,
   reportsDir = REPORTS_DIR,
   mapPngPath = null,
+  dryRun = String(process.env.DRY_RUN || "").toLowerCase() === "true",
   skipAiAndTelegram = process.env.SKIP_AI_AND_TELEGRAM === "true",
   gmailUser = process.env.GMAIL_USER || "",
   gmailAppPassword = process.env.GMAIL_APP_PASSWORD || "",
@@ -693,11 +779,13 @@ export async function dispatchReports({
 } = {}) {
   const results = {
     email: { skipped: true, ok: true },
-    telegram: { skipped: true, ok: true }
+    telegram: { skipped: true, ok: true },
+    killed: false,
+    dryRun: Boolean(dryRun)
   };
 
-  if (skipAiAndTelegram) {
-    console.log("[Marsad Notify] Skipped cleanly: SKIP_AI_AND_TELEGRAM=true (WATCHDOG_SILENT hour).");
+  if (skipAiAndTelegram && !dryRun) {
+    console.log("[Marsad Notify] Skipped cleanly: SKIP_AI_AND_TELEGRAM=true.");
     return results;
   }
 
@@ -707,6 +795,44 @@ export async function dispatchReports({
   }
 
   const data = JSON.parse(readFileSync(latestJsonPath, "utf8"));
+
+  // v4.0 Kill-Switch: NEVER publish broken AI / carried_forward / boilerplate slop to Telegram or Gmail
+  const ks = shouldKillSwitchAbort(data);
+  if (ks.abort) {
+    console.error(
+      `[Marsad Notify KILL-SWITCH] Aborted dispatch cleanly (${ks.reason}). Zero slop sent to Telegram/Email.`
+    );
+    return {
+      email: { skipped: true, ok: true, reason: `kill_switch:${ks.reason}` },
+      telegram: { skipped: true, ok: true, reason: `kill_switch:${ks.reason}` },
+      killed: true,
+      killReason: ks.reason,
+      dryRun: Boolean(dryRun)
+    };
+  }
+
+  // v4.0 Dry-Run Preview Mode: render full Telegram payload & log preview WITHOUT sending
+  if (dryRun) {
+    const caption = buildTelegramPhotoCaption(data);
+    const messages = buildTelegramBriefMessages(data);
+    const inlineKeyboard = buildTelegramInlineKeyboard();
+    console.log("================ [Marsad v4.0 DRY-RUN TELEGRAM PREVIEW] ================");
+    console.log(`[Photo Caption (${caption.length} chars)]\n${caption}\n`);
+    messages.forEach((msg, idx) => {
+      console.log(`[HTML Brief Message ${idx + 1} (${msg.length} chars)]\n${msg}\n`);
+    });
+    console.log("========================================================================");
+    return {
+      email: { skipped: true, ok: true, reason: "dry_run" },
+      telegram: { skipped: true, ok: true, reason: "dry_run" },
+      killed: false,
+      dryRun: true,
+      caption,
+      messages,
+      inlineKeyboard
+    };
+  }
+
   const resolvedMapPath = mapPngPath || (reportsDir ? join(reportsDir, "marsad-map.png") : MAP_PNG_PATH);
   const cumulativeXlsxPath = reportsDir
     ? join(reportsDir, "marsad-cumulative-intel.xlsx")
@@ -809,7 +935,7 @@ export async function dispatchReports({
         console.log(`[Marsad Notify] Tactical map not found at ${resolvedMapPath}; sending HTML briefing only.`);
       }
 
-      // Message 2+: Structured HTML briefing (auto-chunked at <= 3900 chars) + inline keyboard on final message
+      // Message 2+: Structured HTML briefing + inline keyboard on final message
       const messages = buildTelegramBriefMessages(data);
       const reply_markup = buildTelegramInlineKeyboard();
       const msgUrl = `https://api.telegram.org/bot${encodedToken}/sendMessage`;

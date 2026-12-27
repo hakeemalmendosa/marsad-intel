@@ -13,13 +13,16 @@ import {
   MAP_PNG_PATH,
   REPORTS_DIR,
   ROOT_DIR,
+  formatArabicCount,
   formatKsaDateTime,
   formatKsaShortTime,
   formatKsaSortable,
   getScheduledSlotMeta,
-  normalizeSourceTier
+  normalizeSourceTier,
+  stripRedundantCityPrefix
 } from "./schema.mjs";
 import {
+  computeForecastStats,
   deriveGulfTension,
   inferSourceTierFromEvent,
   loadCalibrationMemory,
@@ -83,9 +86,9 @@ function escapeHtml(str) {
 }
 
 /**
- * Deterministic geo-validated, incident-deduplicated hotspot selector (v3.5.1):
+ * Deterministic geo-validated, incident-deduplicated hotspot selector (v4.0):
  * Guarantees Top 5 map pins represent 5 distinct real-world incidents matching
- * scripts/notify-report.mjs 1:1.
+ * scripts/notify-report.mjs 1:1 (excluding Op-Eds and boosting Gulf kinetic impacts).
  */
 export function selectTopHotspots(events = [], limit = 5) {
   return selectDistinctTopHotspots(events, limit);
@@ -162,7 +165,7 @@ const WORLD_POLYGONS = [
   [[167,-46],[172,-43],[178,-37],[174,-36],[172,-41],[168,-45]]
 ];
 
-function projectPoint(lat, lng, mapX, mapY, mapW, mapH) {
+export function projectPoint(lat, lng, mapX, mapY, mapW, mapH) {
   const minLat = -56;
   const maxLat = 76;
   const x = mapX + ((lng + 180) / 360) * mapW;
@@ -171,8 +174,20 @@ function projectPoint(lat, lng, mapX, mapY, mapW, mapH) {
   return [Number(x.toFixed(1)), Number(y.toFixed(1))];
 }
 
-function resolvePinPositions(hotspots, mapX, mapY, mapW, mapH) {
+/**
+ * v4.0 Zero-Drift Pin Placement:
+ * Anchors a crisp exact dot on true (origX, origY) and places the numbered badge
+ * in nearby open space using short bounded offsets (<= 40px) with a clean SVG
+ * leader line so dense theaters (e.g. Beirut #1 & Tel Aviv #2) NEVER drift east
+ * into Iraq/Iran.
+ */
+export function resolvePinPositions(hotspots, mapX, mapY, mapW, mapH) {
   const placed = [];
+  // Prefer West / North-West / South-West (open Mediterranean / Red Sea) before East
+  const preferredAnglesDeg = [205, 160, 235, 130, 270, 90, 315, 45, 180, 0];
+  const radii = [30, 38];
+  const MIN_BADGE_SEPARATION = 36;
+
   for (const ev of hotspots) {
     const [origX, origY] = projectPoint(
       Number(ev.lat) || 0,
@@ -182,16 +197,65 @@ function resolvePinPositions(hotspots, mapX, mapY, mapW, mapH) {
       mapW,
       mapH
     );
+
+    const hasCollision = (cx, cy) =>
+      placed.some(
+        (p) =>
+          Math.hypot(p.x - cx, p.y - cy) < MIN_BADGE_SEPARATION ||
+          Math.hypot(p.origX - cx, p.origY - cy) < 22
+      );
+
     let x = origX;
     let y = origY;
-    for (let attempt = 0; attempt < 8; attempt++) {
-      const clash = placed.find((p) => Math.hypot(p.x - x, p.y - y) < 50);
-      if (!clash) break;
-      const angle = (attempt * Math.PI) / 4 + Math.PI / 6;
-      x = Math.max(mapX + 36, Math.min(mapX + mapW - 36, origX + Math.cos(angle) * 54));
-      y = Math.max(mapY + 62, Math.min(mapY + mapH - 36, origY + Math.sin(angle) * 54));
+    let displaced = false;
+
+    if (hasCollision(origX, origY)) {
+      let bestCandidate = null;
+      let bestScore = -Infinity;
+
+      for (const radius of radii) {
+        for (const deg of preferredAnglesDeg) {
+          const rad = (deg * Math.PI) / 180;
+          const cx = Math.max(mapX + 28, Math.min(mapX + mapW - 28, origX + Math.cos(rad) * radius));
+          const cy = Math.max(mapY + 56, Math.min(mapY + mapH - 28, origY + Math.sin(rad) * radius));
+          const minDistToBadges = placed.length
+            ? Math.min(...placed.map((p) => Math.hypot(p.x - cx, p.y - cy)))
+            : 999;
+          const minDistToAnchors = placed.length
+            ? Math.min(...placed.map((p) => Math.hypot(p.origX - cx, p.origY - cy)))
+            : 999;
+
+          if (!hasCollision(cx, cy)) {
+            bestCandidate = { cx, cy };
+            break;
+          }
+
+          // Track least-overlapping fallback within strict <= 40px radius
+          const clearanceScore = Math.min(minDistToBadges, minDistToAnchors) - radius * 0.2;
+          if (clearanceScore > bestScore) {
+            bestScore = clearanceScore;
+            bestCandidate = { cx, cy };
+          }
+        }
+        if (bestCandidate && !hasCollision(bestCandidate.cx, bestCandidate.cy)) break;
+      }
+
+      if (bestCandidate) {
+        x = bestCandidate.cx;
+        y = bestCandidate.cy;
+        displaced = Math.hypot(x - origX, y - origY) > 3;
+      }
     }
-    placed.push({ ev, origX, origY, x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) });
+
+    placed.push({
+      ev,
+      origX,
+      origY,
+      x: Number(x.toFixed(1)),
+      y: Number(y.toFixed(1)),
+      displaced,
+      offsetPx: Number(Math.hypot(x - origX, y - origY).toFixed(1))
+    });
   }
   return placed;
 }
@@ -217,10 +281,62 @@ function tierBadgeStyle(tier) {
   return { label: "T3", color: "#cbd5e1", bg: "rgba(148,163,184,0.20)", border: "rgba(148,163,184,0.45)" };
 }
 
+function resolveCanonicalMapMetrics(data, memory) {
+  const m = data?.metrics || null;
+  const globalTension = Math.round(
+    Number(m?.global_score ?? data?.global_tension ?? data?.tension_index ?? 50)
+  );
+  const gulfTension = Math.round(
+    Number(m?.gulf_score ?? data?.gulf_tension ?? deriveGulfTension(data))
+  );
+  const ma7Global = Math.round(
+    Number(
+      m?.global_7d_avg ??
+        data?.ma7_global ??
+        data?.run_snapshot?.ma7Global ??
+        memory?.ma7Global ??
+        globalTension
+    )
+  );
+  const ma7Gulf = Math.round(
+    Number(
+      m?.gulf_7d_avg ??
+        data?.ma7_gulf ??
+        data?.run_snapshot?.ma7Gulf ??
+        memory?.ma7Gulf ??
+        gulfTension
+    )
+  );
+  const globalDelta = Math.round(
+    Number(m?.global_delta_7d ?? data?.global_delta_7d ?? data?.tension_delta ?? 0)
+  );
+  const gulfDelta = Math.round(
+    Number(m?.gulf_delta_7d ?? data?.gulf_delta_7d ?? data?.gulf_tension_delta ?? 0)
+  );
+  const verifiedCount = Math.round(
+    Number(m?.verified_count ?? data?.meta?.events_count ?? (data?.events || []).length)
+  );
+  const alertLevel = String(m?.alert_level || data?.alert_level || "periodic");
+  const alertHeaderAr = String(m?.alert_header_ar || data?.alert_header_ar || "");
+  const tensionLevelAr = String(m?.tension_level_ar || data?.tension_level_ar || "مرتفع");
+  return {
+    globalTension,
+    gulfTension,
+    ma7Global,
+    ma7Gulf,
+    globalDelta,
+    gulfDelta,
+    verifiedCount,
+    alertLevel,
+    alertHeaderAr,
+    tensionLevelAr
+  };
+}
+
 /**
- * High-contrast, phone-readable tactical map PNG (1600x900) tailored for Telegram mobile preview
- * without zooming: large numbered pins 1..5, Gulf/MENA focus halo, bold top-right KSA & Tension box,
- * and 5 large crisp Arabic cards matching pin numbers 1:1.
+ * High-contrast, phone-readable tactical map PNG (1600x900) tailored for Telegram mobile preview:
+ * exact coordinate anchor dots + short leader lines to numbered badges 1..5 (zero geographic drift),
+ * Gulf/MENA focus halo, canonical Single-Source-of-Truth KPI box, and 5 crisp Arabic cards.
  */
 export function buildMapHtml(data, { memory = null } = {}) {
   const W = 1600;
@@ -285,57 +401,61 @@ export function buildMapHtml(data, { memory = null } = {}) {
       const [x, y] = projectPoint(Number(e.lat) || 0, Number(e.lng) || 0, mapX, mapY, mapW, mapH);
       const sev = Number(e.severity) || 2;
       const color = sev >= 5 ? "#ef4444" : sev === 4 ? "#f59e0b" : sev === 3 ? "#06b6d4" : "#10b981";
-      return `<circle cx="${x}" cy="${y}" r="5.2" fill="${color}" fill-opacity="0.72" stroke="#050a14" stroke-width="1.4"/>`;
+      return `<circle cx="${x}" cy="${y}" r="4.8" fill="${color}" fill-opacity="0.68" stroke="#050a14" stroke-width="1.3"/>`;
     })
     .join("\n");
 
-  // Large crisp glowing numbered pins (1..5) with collision avoidance
+  // v4.0 Zero-Drift Pins: exact anchor dot at true (origX, origY) + short clean SVG leader line + numbered badge
   const placedPins = resolvePinPositions(topHotspots, mapX, mapY, mapW, mapH);
   const hotspotLeaderLines = placedPins
-    .map(({ ev, origX, origY, x, y }) => {
-      if (Math.hypot(x - origX, y - origY) <= 6) return "";
+    .map(({ ev, origX, origY, x, y, displaced }) => {
       const sev = Number(ev.severity) || 3;
       const color = sev >= 5 ? "#ef4444" : sev === 4 ? "#f59e0b" : "#06b6d4";
-      return `<line x1="${origX}" y1="${origY}" x2="${x}" y2="${y}" stroke="${color}" stroke-width="2.2" stroke-opacity="0.72" stroke-dasharray="4 3"/>`;
+      const anchorDot = `<circle class="pin-anchor" cx="${origX}" cy="${origY}" r="5.5" fill="${color}" stroke="#ffffff" stroke-width="2"/>`;
+      if (!displaced) return anchorDot;
+      const leaderLine = `<line class="pin-leader" x1="${origX}" y1="${origY}" x2="${x}" y2="${y}" stroke="${color}" stroke-width="2.4" stroke-opacity="0.92"/>`;
+      return `${leaderLine}\n${anchorDot}`;
     })
-    .filter(Boolean)
     .join("\n");
 
   const hotspotMarkers = placedPins
-    .map(({ ev, x, y }, i) => {
+    .map(({ ev, x, y, displaced }, i) => {
       const sev = Number(ev.severity) || 3;
       const color = sev >= 5 ? "#ef4444" : sev === 4 ? "#f59e0b" : "#06b6d4";
+      const outerR = displaced ? 23 : 29;
+      const innerR = displaced ? 17 : 19.5;
       return `
-        <g transform="translate(${x},${y})" filter="url(#pinGlow)">
-          <circle r="33" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-opacity="0.58" stroke-width="2"/>
-          <circle r="21" fill="${color}" stroke="#050a14" stroke-width="3.2"/>
-          <text y="7.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, DejaVu Sans, monospace" font-size="22" font-weight="800">${i + 1}</text>
+        <g class="pin-badge" transform="translate(${x},${y})" filter="url(#pinGlow)">
+          <circle r="${outerR}" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-opacity="0.62" stroke-width="1.8"/>
+          <circle r="${innerR}" fill="${color}" stroke="#050a14" stroke-width="3"/>
+          <text y="6.8" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, DejaVu Sans, monospace" font-size="20" font-weight="800">${i + 1}</text>
         </g>`;
     })
     .join("\n");
 
-  const globalTension = Math.round(Number(data.global_tension ?? data.tension_index ?? 50));
-  const gulfTension = deriveGulfTension(data);
-  const ma7Global = Math.round(
-    Number(data.ma7_global ?? data.run_snapshot?.ma7Global ?? memory?.ma7Global ?? memory?.baseline7dGlobal ?? globalTension)
-  );
-  const ma7Gulf = Math.round(
-    Number(data.ma7_gulf ?? data.run_snapshot?.ma7Gulf ?? memory?.ma7Gulf ?? memory?.baseline7dGulf ?? gulfTension)
-  );
-  const deltaInfo = formatDeltaBadge(data.tension_delta ?? 0);
-  const gulfDeltaInfo = formatDeltaBadge(data.gulf_tension_delta ?? 0);
-  const globalPal = tensionPalette(globalTension);
-  const gulfPal = tensionPalette(gulfTension);
+  const cm = resolveCanonicalMapMetrics(data, memory);
+  const deltaInfo = formatDeltaBadge(cm.globalDelta);
+  const gulfDeltaInfo = formatDeltaBadge(cm.gulfDelta);
+  const globalPal = tensionPalette(cm.globalTension);
+  const gulfPal = tensionPalette(cm.gulfTension);
   const updatedIso = data.meta?.updated_at || new Date().toISOString();
   const ksaStamp = formatKsaDateTime(updatedIso);
 
-  const runMode = data.meta?.run_mode || data.run_snapshot?.runMode || EXECUTION_MODES.SCHEDULED_BRIEF;
   const slotMeta = getScheduledSlotMeta(updatedIso);
-  const isFlash = runMode === EXECUTION_MODES.FLASH_CRISIS;
-  const modeBadgeLabel = isFlash ? "🚨 تنبيه طارئ" : `🧭 ${slotMeta.labelAr}`;
-  const modeBadgeStyle = isFlash
+  const isEmergency = cm.alertLevel === "emergency";
+  const isElevated = cm.alertLevel === "elevated";
+  const modeBadgeLabel =
+    cm.alertHeaderAr ||
+    (isEmergency
+      ? "🚨 تنبيه طارئ"
+      : isElevated
+        ? "⚠️ استنفار مرتفع"
+        : `📡 ${slotMeta.labelAr}`);
+  const modeBadgeStyle = isEmergency
     ? "color:#fecaca; background:rgba(220,38,38,0.28); border:1px solid rgba(248,113,113,0.65);"
-    : "color:#a5f3fc; background:rgba(6,182,212,0.16); border:1px solid rgba(34,211,238,0.45);";
+    : isElevated
+      ? "color:#fde68a; background:rgba(217,119,6,0.26); border:1px solid rgba(251,191,36,0.6);"
+      : "color:#a5f3fc; background:rgba(6,182,212,0.16); border:1px solid rgba(34,211,238,0.45);";
 
   const sidebarCards = topHotspots
     .map((e, i) => {
@@ -345,23 +465,37 @@ export function buildMapHtml(data, { memory = null } = {}) {
       const corr = Number(e.corroborationCount ?? e.source_count ?? 1) || 1;
       const corrLabel = corr >= 2 ? `✓ ${corr} مصادر` : "مصدر واحد";
       const corrColor = corr >= 2 ? "#34d399" : "#fbbf24";
+      const locDisplay = e.location_display_ar || e.location_ar || e.location_en || "دولي";
+      const cleanTitle = stripRedundantCityPrefix(
+        e.title_ar || e.title || "",
+        e.location_ar || "",
+        e.location_en || ""
+      );
       return `
         <div class="hs-card" style="border-right: 4px solid ${sevColor};">
           <div class="hs-num" style="background:${sevColor}; box-shadow: 0 0 16px ${sevColor}66;">${i + 1}</div>
           <div class="hs-body">
             <div class="hs-top">
-              <span class="hs-loc">${escapeHtml(e.location_ar || e.location_en || "دولي")}</span>
+              <span class="hs-loc">${escapeHtml(locDisplay)}</span>
               <div class="hs-badges">
                 <span class="badge mono" style="color:${tier.color}; background:${tier.bg}; border-color:${tier.border};">${tier.label}</span>
                 <span class="badge mono" style="color:#ffffff; background:${sevColor}; border-color:${sevColor};">S${sev}</span>
                 <span class="badge" style="color:${corrColor}; background:rgba(15,23,42,0.8); border-color:${corrColor}66;">${corrLabel}</span>
               </div>
             </div>
-            <div class="hs-title">${escapeHtml(e.title_ar || e.title || "")}</div>
+            <div class="hs-title">${escapeHtml(cleanTitle)}</div>
           </div>
         </div>`;
     })
     .join("\n");
+
+  const verifiedCountLabel = formatArabicCount(cm.verifiedCount, {
+    one: "حدث واحد موثق",
+    two: "حدثان موثقان",
+    few: "أحداث موثقة",
+    many: "حدثاً موثقاً",
+    zero: "0 أحداث موثقة"
+  });
 
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -478,7 +612,7 @@ export function buildMapHtml(data, { memory = null } = {}) {
     .hs-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
     .hs-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .hs-loc {
-      font-size: 15.5px; font-weight: 700; color: #e2e8f0;
+      font-size: 15px; font-weight: 700; color: #e2e8f0;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .hs-badges { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
@@ -487,7 +621,7 @@ export function buildMapHtml(data, { memory = null } = {}) {
       border: 1px solid; line-height: 1.25; white-space: nowrap;
     }
     .hs-title {
-      font-size: 17.5px; font-weight: 700; color: #ffffff; line-height: 1.32;
+      font-size: 17px; font-weight: 700; color: #ffffff; line-height: 1.32;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
 
@@ -510,13 +644,13 @@ export function buildMapHtml(data, { memory = null } = {}) {
   <div class="map-brand">
     <span class="brand-dot"></span>
     <span class="brand-title mono">MARSAD INTEL</span>
-    <span class="brand-ver mono">v3.5</span>
+    <span class="brand-ver mono">v4.0</span>
   </div>
 
   <div class="map-mode-pill" style="${modeBadgeStyle}">${escapeHtml(modeBadgeLabel)}</div>
 
   <div class="map-focus-tag">
-    مكتب الواقعية الاستراتيجية: الخليج • هرمز • البحر الأحمر • ${events.length} حدثاً موثقاً
+    مكتب الواقعية الاستراتيجية: الخليج • هرمز • البحر الأحمر • ${escapeHtml(verifiedCountLabel)}
   </div>
 
   <svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
@@ -562,18 +696,18 @@ export function buildMapHtml(data, { memory = null } = {}) {
         <div class="kpi-tile" style="background:${gulfPal.glow}; border:1.5px solid ${gulfPal.border};">
           <span class="kpi-lbl">مؤشر الخليج والمنطقة</span>
           <div class="kpi-row">
-            <div><span class="kpi-num mono" style="color:${gulfPal.color};">${gulfTension}</span><span class="kpi-denom mono">/100</span></div>
+            <div><span class="kpi-num mono" style="color:${gulfPal.color};">${cm.gulfTension}</span><span class="kpi-denom mono">/100</span></div>
             <span class="delta-pill mono" style="color:${gulfDeltaInfo.color}; background:${gulfDeltaInfo.bg}; border-color:${gulfDeltaInfo.border};">${escapeHtml(gulfDeltaInfo.text)}</span>
           </div>
-          <span class="kpi-sub">متوسط 7 أيام: <strong class="mono" style="color:#ffffff;">${ma7Gulf}</strong> • هرمز وباب المندب</span>
+          <span class="kpi-sub">متوسط 7أ: <strong class="mono" style="color:#ffffff;">${cm.ma7Gulf}</strong> • هرمز وباب المندب</span>
         </div>
         <div class="kpi-tile" style="background:${globalPal.glow}; border:1.5px solid ${globalPal.border};">
           <span class="kpi-lbl">مؤشر التوتر العالمي</span>
           <div class="kpi-row">
-            <div><span class="kpi-num mono" style="color:${globalPal.color};">${globalTension}</span><span class="kpi-denom mono">/100</span></div>
+            <div><span class="kpi-num mono" style="color:${globalPal.color};">${cm.globalTension}</span><span class="kpi-denom mono">/100</span></div>
             <span class="delta-pill mono" style="color:${deltaInfo.color}; background:${deltaInfo.bg}; border-color:${deltaInfo.border};">${escapeHtml(deltaInfo.text)}</span>
           </div>
-          <span class="kpi-sub">متوسط 7 أيام: <strong class="mono" style="color:#ffffff;">${ma7Global}</strong> • ${escapeHtml(data.tension_level_ar || "مرتفع")}</span>
+          <span class="kpi-sub">متوسط 7أ: <strong class="mono" style="color:#ffffff;">${cm.ma7Global}</strong> • ${escapeHtml(cm.tensionLevelAr)}</span>
         </div>
       </div>
     </section>
@@ -581,7 +715,7 @@ export function buildMapHtml(data, { memory = null } = {}) {
     <section class="cards-wrap">
       <div class="cards-header">
         <span>أبرز ${topHotspots.length} بؤر استراتيجية مدققة جغرافياً</span>
-        <span class="cards-count mono">GEO-VERIFIED ${topHotspots.length} / ${events.length}</span>
+        <span class="cards-count mono">GEO-VERIFIED ${topHotspots.length} / ${cm.verifiedCount}</span>
       </div>
       ${sidebarCards}
     </section>
@@ -1172,27 +1306,25 @@ export async function generateExcelWorkbook(
     { header: "رابط الدليل", key: "evidence_url", width: 34 }
   ];
 
-  const gradedList = forecastsLedger.filter((f) =>
-    ["VERIFIED", "PARTIAL", "REFUTED"].includes(String(f.status || "").toUpperCase())
-  );
-  const vCnt = gradedList.filter((f) => f.status === "VERIFIED").length;
-  const paCnt = gradedList.filter((f) => f.status === "PARTIAL").length;
-  const rCnt = gradedList.filter((f) => f.status === "REFUTED").length;
-  const pCnt = forecastsLedger.length - gradedList.length;
-  const accPct =
-    gradedList.length > 0 ? Math.round(((vCnt + 0.5 * paCnt) / gradedList.length) * 100) : 0;
+  const stats = computeForecastStats(forecastsLedger);
+  const accPct = stats.v4Graded > 0 ? stats.v4AccuracyPct : stats.accuracyPct;
+  const brierText = stats.brierScore !== null ? `Brier: ${stats.brierScore}` : "Brier: —";
+  const v4Seg =
+    stats.v4Graded > 0
+      ? `دقة v4 (بعد 20 ديسمبر): ${stats.v4AccuracyPct}% (${stats.v4Graded} تقييم | ${brierText})`
+      : `دقة v4: بانتظار التقييم (${brierText})`;
 
   s4.mergeCells("A1:J1");
   const accBanner = s4.getCell("A1");
   accBanner.value =
-    gradedList.length > 0
-      ? `بطاقة أداء دقة التوقعات التراكمية: ${accPct}%  |  إجمالي: ${forecastsLedger.length}  |  تم تقييمها: ${gradedList.length} (متحقق: ${vCnt} • جزئي: ${paCnt} • غير متحقق: ${rCnt})  |  مفتوحة: ${pCnt}`
-      : `بطاقة أداء دقة التوقعات التراكمية: بانتظار إغلاق أول دورة تقييم (0%)  |  إجمالي التوقعات المسجلة: ${forecastsLedger.length}  |  قيد المتابعة: ${pCnt}`;
-  accBanner.font = { name: "Arial", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
+    stats.graded > 0
+      ? `بطاقة المعايرة (v4.0): ${v4Seg}  |  إجمالي: ${stats.total}  |  مقيّمة: ${stats.graded} (متحقق: ${stats.verified} • جزئي: ${stats.partial} • غير متحقق: ${stats.refuted})  |  مفتوحة (قيد المتابعة): ${stats.open_active}  |  منتهية (غير مقيمة): ${stats.expired_ungraded}`
+      : `بطاقة المعايرة (v4.0): بانتظار أول دورة تقييم  |  إجمالي: ${stats.total}  |  مفتوحة (قيد المتابعة): ${stats.open_active}  |  منتهية (غير مقيمة): ${stats.expired_ungraded}`;
+  accBanner.font = { name: "Arial", size: 11.5, bold: true, color: { argb: "FFFFFFFF" } };
   accBanner.fill = {
     type: "pattern",
     pattern: "solid",
-    fgColor: { argb: accPct >= 70 ? "FF065F46" : gradedList.length > 0 ? "FF92400E" : "FF1E3A5F" }
+    fgColor: { argb: accPct >= 70 ? "FF065F46" : stats.graded > 0 ? "FF92400E" : "FF1E3A5F" }
   };
   accBanner.alignment = { vertical: "middle", horizontal: "right" };
   s4.getRow(1).height = 28;
@@ -1221,7 +1353,7 @@ export async function generateExcelWorkbook(
       created_at_ksa: safeExcelValue(fc.createdAtKsa || formatKsaSortable(fc.createdAtUtc)),
       horizon_hours: Number(fc.horizonHours) || 48,
       region: safeExcelValue(REGION_LABELS_AR[fc.region] || fc.region),
-      confidence: Number(fc.confidence) || 70,
+      confidence: Number(fc.confidence) || 65,
       status: FORECAST_STATUS_AR[fc.status] || fc.status,
       claim: safeExcelValue(fc.claim),
       claim_en: safeExcelValue(fc.claim_en),
@@ -1235,7 +1367,7 @@ export async function generateExcelWorkbook(
   s4.autoFilter = { from: "A2", to: "J2" };
 
   // =========================================================================
-  // Sheet 5: 05_أحدث_تقرير_تنفيذي (Latest Executive Synthesis, Delta, 4-Lens, Macro)
+  // Sheet 5: 05_أحدث_تقرير_تنفيذي (Latest Executive Synthesis, Single Source of Truth)
   // =========================================================================
   const s5 = workbook.addWorksheet("05_أحدث_تقرير_تنفيذي", {
     views: [{ rightToLeft: true, state: "frozen", ySplit: 1 }]
@@ -1248,32 +1380,31 @@ export async function generateExcelWorkbook(
   ];
   styleHeaderRow(s5.getRow(1));
 
-  const globalTension = Math.round(Number(data.global_tension ?? data.tension_index ?? 50));
-  const gulfTension = deriveGulfTension(data);
-  const deltaNum = Math.round(Number(data.tension_delta) || 0);
-  const deltaStr = deltaNum > 0 ? `+${deltaNum}` : `${deltaNum}`;
+  const cm = resolveCanonicalMapMetrics(data, memory);
+  const deltaStr = cm.globalDelta > 0 ? `+${cm.globalDelta}` : `${cm.globalDelta}`;
+  const gulfDeltaStr = cm.gulfDelta > 0 ? `+${cm.gulfDelta}` : `${cm.gulfDelta}`;
 
   s5.addRow({
-    section: "مؤشر التوتر العالمي والخليجي",
+    section: "مؤشر التوتر الخليجي والعالمي (Single Source of Truth)",
     ar: safeExcelValue(
-      `التوتر العالمي: ${globalTension}/100 (Δ ${deltaStr}) — توتر الخليج: ${gulfTension}/100 — المستوى: ${data.tension_level_ar || ""}`
+      `الخليج: ${cm.gulfTension}/100 (متوسط 7أ: ${cm.ma7Gulf}، Δ7d ${gulfDeltaStr}) — العالمي: ${cm.globalTension}/100 (متوسط 7أ: ${cm.ma7Global}، Δ7d ${deltaStr}) — الحالة: ${cm.alertHeaderAr || cm.tensionLevelAr}`
     ),
     en: safeExcelValue(
-      `Global Tension: ${globalTension}/100 (Δ ${deltaStr}) — Gulf Tension: ${gulfTension}/100 — Level: ${data.tension_level_en || ""}`
+      `Gulf: ${cm.gulfTension}/100 (7d avg: ${cm.ma7Gulf}, Δ7d ${gulfDeltaStr}) — Global: ${cm.globalTension}/100 (7d avg: ${cm.ma7Global}, Δ7d ${deltaStr}) — Alert: ${cm.alertLevel}`
     ),
-    meta: `${globalTension} / ${gulfTension}`
+    meta: `${cm.gulfTension} / ${cm.globalTension}`
   });
 
   s5.addRow({
     section: "التوقيت والمحرك (بتوقيت الرياض)",
     ar: safeExcelValue(formatKsaDateTime(data.meta?.updated_at)),
     en: safeExcelValue(
-      `UTC: ${data.meta?.updated_at || ""} | Events: ${data.events?.length || 0} | Runs: ${runsHistory.length}`
+      `UTC: ${data.meta?.updated_at || ""} | Verified Events: ${cm.verifiedCount} | Runs: ${runsHistory.length}`
     ),
     meta: safeExcelValue(
       data.run_snapshot?.modelsUsed?.join(", ") ||
         data.telemetry?.modelsUsed?.join(", ") ||
-        "free_gen4"
+        "v4.0"
     )
   });
 
@@ -1343,7 +1474,7 @@ export async function generateExcelWorkbook(
     });
   }
 
-  // BLUF & Signposts (v3.5)
+  // BLUF & Signposts (v4.0)
   if (data.bluf?.ar) {
     s5.addRow({
       section: "الخلاصة الحاكمة (BLUF)",
@@ -1353,9 +1484,13 @@ export async function generateExcelWorkbook(
     });
   }
   for (const ds of data.core_dossiers || []) {
+    const impactTxt =
+      String(ds.gulf_impact_level || "").toLowerCase() === "low"
+        ? "أثر غير مباشر / محدود على الخليج"
+        : ds.incentives_and_gulf_impact_ar || ds.gulf_impact_short || "";
     s5.addRow({
       section: safeExcelValue(`ملف حاكم: ${ds.title_ar || ""}`),
-      ar: safeExcelValue(`الواقع مقابل الضجيج: ${ds.signal_vs_noise_ar || ""} | أثر الخليج: ${ds.incentives_and_gulf_impact_ar || ""}`),
+      ar: safeExcelValue(`الواقع مقابل الضجيج: ${ds.signal_vs_noise_ar || ds.reality_vs_noise_short || ""} | أثر الخليج: ${impactTxt}`),
       en: safeExcelValue(ds.title_en || ""),
       meta: safeExcelValue(ds.source_tier || "T2")
     });
@@ -1374,7 +1509,7 @@ export async function generateExcelWorkbook(
   });
 
   // =========================================================================
-  // Sheet 6: 06_دروس_المعايرة_الذاتية (v3.5 Self-Calibration Lessons)
+  // Sheet 6: 06_دروس_المعايرة_الذاتية (v4.0 Deduplicated & Forecast-Synced)
   // =========================================================================
   const s6 = workbook.addWorksheet("06_دروس_المعايرة_الذاتية", {
     views: [{ rightToLeft: true, state: "frozen", ySplit: 2 }]
@@ -1388,15 +1523,36 @@ export async function generateExcelWorkbook(
     { header: "القاعدة الإلزامية للدورات القادمة", key: "rule_for_future_runs", width: 58 }
   ];
 
-  const lessons = Array.isArray(calibrationMemory?.lessons)
+  // Guarantee Sheet 06 has 0 duplicate forecastIds and 100% synced verdicts with Sheet 04
+  const ledgerVerdictById = new Map(
+    (forecastsLedger || [])
+      .filter((f) => f?.forecastId)
+      .map((f) => [String(f.forecastId).trim(), String(f.status || "").toUpperCase()])
+  );
+  const rawLessons = Array.isArray(calibrationMemory?.lessons)
     ? calibrationMemory.lessons
     : Array.isArray(data.calibration_lessons)
       ? data.calibration_lessons
       : [];
+  const dedupedLessonsByKey = new Map();
+  for (const l of rawLessons) {
+    if (!l) continue;
+    const fcId = String(l.forecastId || "").trim();
+    const key = fcId ? `fc:${fcId}` : `id:${l.lessonId || ""}`;
+    const authoritativeOutcome =
+      fcId && ledgerVerdictById.has(fcId)
+        ? ledgerVerdictById.get(fcId)
+        : String(l.outcome || "PARTIAL").toUpperCase();
+    dedupedLessonsByKey.set(key, {
+      ...l,
+      outcome: authoritativeOutcome
+    });
+  }
+  const lessons = [...dedupedLessonsByKey.values()];
 
   s6.mergeCells("A1:F1");
   const calBanner = s6.getCell("A1");
-  calBanner.value = `سجل التعلم الذاتي والمعايرة المستمرة (v3.5) — دقة التوقعات التراكمية: ${accPct}%  |  عدد الدروس النشطة: ${lessons.length}  |  تُحقن أحدث 12 قاعدة تلقائياً في المرحلة الثانية والثالثة`;
+  calBanner.value = `سجل التعلم الذاتي والمعايرة المستمرة (v4.0) — دقة التوقعات: ${accPct}% (${brierText})  |  عدد الدروس النشطة: ${lessons.length}  |  متطابقة 100% مع ورقة 04`;
   calBanner.font = { name: "Arial", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
   calBanner.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
   calBanner.alignment = { vertical: "middle", horizontal: "right" };
@@ -1434,6 +1590,7 @@ export async function generateReports({
   latestJsonPath = LATEST_JSON_PATH,
   reportsDir = REPORTS_DIR,
   archiveDir = ARCHIVE_DIR,
+  dryRun = String(process.env.DRY_RUN || "").toLowerCase() === "true",
   skipPdf = process.env.SKIP_PDF === "true"
 } = {}) {
   if (!existsSync(latestJsonPath)) {
@@ -1442,7 +1599,7 @@ export async function generateReports({
   const data = JSON.parse(readFileSync(latestJsonPath, "utf8"));
   mkdirSync(reportsDir, { recursive: true });
 
-  // Ensure cumulative archive is bootstrapped and includes this latest runId
+  // Ensure cumulative archive is bootstrapped (skipped in dryRun so production archive stays untouched)
   const existingRuns = readRunsHistory(archiveDir);
   const currentRunId =
     data.run_snapshot?.runId ||
@@ -1450,7 +1607,7 @@ export async function generateReports({
     `run-${String(data.meta?.updated_at || new Date().toISOString()).replace(/[-:T]/g, "").slice(0, 12)}`;
 
   let archiveStats = null;
-  if (!existingRuns.some((r) => r.runId === currentRunId)) {
+  if (!dryRun && !existingRuns.some((r) => r.runId === currentRunId)) {
     archiveStats = updateCumulativeArchive(data, { archiveDir });
   }
 

@@ -1,10 +1,11 @@
-export const APP_VERSION = "v3.5";
+export const APP_VERSION = "v4.0";
 
 export const GEN4_MODEL_LABELS = Object.freeze({
   "gemini-4-carbon": "Gemini 4 Carbon",
   "gemini-4-neon": "Gemini 4 Neon",
   "gemini-helium": "Gemini Helium",
-  "gemini-4-hydrogen": "Gemini 4 Hydrogen"
+  "gemini-4-hydrogen": "Gemini 4 Hydrogen",
+  "gemini-3.8-flash": "Gemini 3.8 Flash"
 });
 
 export const SOURCE_TIER_LABELS = Object.freeze({
@@ -16,8 +17,8 @@ export const SOURCE_TIER_LABELS = Object.freeze({
 export const DICT = {
   ar: {
     brandTitle: "مرصد",
-    brandVersion: "MARSAD v3.5",
-    pageTitle: "مرصد | Marsad Intel v3.5 — المكتب الاستراتيجي الواقعي وغرفة العمليات",
+    brandVersion: "MARSAD v4.0",
+    pageTitle: "مرصد | Marsad Intel v4.0 — المكتب الاستراتيجي الواقعي وغرفة العمليات",
     calibrationLessonsTitle: "دروس المعايرة الذاتية النشطة",
     btnBrief: "تقرير الزوايا الأربع",
     btnReports: "التقارير والتصدير",

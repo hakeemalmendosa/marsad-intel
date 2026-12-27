@@ -34,42 +34,85 @@ export const LIVE_SHEET_URL =
   "https://docs.google.com/spreadsheets/d/1A3ZxO2D4jUfYLSWlLkZ796Vz7JSwdL7DGOcZ8LX1_RY/edit";
 
 /**
- * STRICT GEMINI 4-FAMILY ALLOWLIST ONLY.
- * No legacy non-Gen-4 models or retired variants may ever be invoked.
+ * v4.0 Free-Tier First & Model-Agnostic Gemini Configuration:
+ * - Defaults: Primary `gemini-4-hydrogen`, Fallback `gemini-3.8-flash` (both AI Studio Free Tier).
+ * - Fully overridable via `GEMINI_PRIMARY_MODEL` and `GEMINI_FALLBACK_MODEL` env vars so
+ *   upgrading to `gemini-4-neon` or `gemini-4-carbon` requires zero code changes.
+ * - Retired models (`gemini-4-argon`) are strictly blocked.
  */
+export const RETIRED_GEMINI_MODELS = new Set(["gemini-4-argon"]);
+
+export const DEFAULT_PRIMARY_MODEL =
+  String(process.env.GEMINI_PRIMARY_MODEL || "").trim() || "gemini-4-hydrogen";
+export const DEFAULT_FALLBACK_MODEL =
+  String(process.env.GEMINI_FALLBACK_MODEL || "").trim() || "gemini-3.8-flash";
+
 export const GEMINI_4_ALLOWLIST = Object.freeze([
   "gemini-4-carbon",
   "gemini-4-neon",
   "gemini-helium",
-  "gemini-4-hydrogen"
+  "gemini-4-hydrogen",
+  "gemini-3.8-flash"
 ]);
 
 export const GEMINI_4_MODEL_SET = new Set(GEMINI_4_ALLOWLIST);
 
-export const PAID_PASS_PLAN = Object.freeze({
-  pass1: { model: "gemini-helium", thinkingLevel: "MEDIUM", fallbacks: ["gemini-4-hydrogen"] },
-  pass2: { model: "gemini-4-neon", thinkingLevel: "HIGH", fallbacks: ["gemini-helium", "gemini-4-hydrogen"] },
-  pass3: { model: "gemini-4-carbon", thinkingLevel: "MEDIUM", fallbacks: ["gemini-helium", "gemini-4-hydrogen"] }
-});
-
-export const FREE_PASS_PLAN = Object.freeze({
-  pass1: { model: "gemini-helium", thinkingLevel: "MEDIUM", fallbacks: ["gemini-4-hydrogen"] },
-  pass2: { model: "gemini-helium", thinkingLevel: "HIGH", fallbacks: ["gemini-4-hydrogen"] },
-  pass3: { model: "gemini-helium", thinkingLevel: "XHIGH", fallbacks: ["gemini-4-hydrogen"], fallbackThinkingLevel: "HIGH" }
-});
-
-export function isAllowedGemini4Model(modelId) {
-  return GEMINI_4_MODEL_SET.has(String(modelId || "").trim());
+export function isValidGeminiModel(modelId) {
+  const clean = String(modelId || "").trim();
+  if (!clean) return false;
+  if (RETIRED_GEMINI_MODELS.has(clean.toLowerCase())) return false;
+  return /^gemini-[a-z0-9][a-z0-9._-]{1,60}$/i.test(clean);
 }
 
-export function assertAllowedGemini4Model(modelId) {
+export function assertValidGeminiModel(modelId) {
   const clean = String(modelId || "").trim();
-  if (!GEMINI_4_MODEL_SET.has(clean)) {
+  if (!isValidGeminiModel(clean)) {
     throw new Error(
-      `Disallowed Gemini model "${clean}". Strictly allowed Gen-4 models: ${GEMINI_4_ALLOWLIST.join(", ")}`
+      `Invalid or retired Gemini model "${clean}". Retired models (${[...RETIRED_GEMINI_MODELS].join(", ")}) are blocked.`
     );
   }
   return clean;
+}
+
+export function getConfiguredModelChain({
+  primaryModel = process.env.GEMINI_PRIMARY_MODEL || "gemini-4-hydrogen",
+  fallbackModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash"
+} = {}) {
+  const seen = new Set();
+  const chain = [];
+  for (const raw of [primaryModel, fallbackModel, "gemini-4-hydrogen", "gemini-3.8-flash"]) {
+    const clean = String(raw || "").trim();
+    if (!clean || seen.has(clean) || !isValidGeminiModel(clean)) continue;
+    seen.add(clean);
+    chain.push(clean);
+    if (chain.length >= 2 && (raw === fallbackModel || seen.size >= 2)) {
+      // Preserve explicit [primary, fallback] 2-model chain when both are valid
+      if (chain[0] === String(primaryModel || "").trim() && chain[1] === String(fallbackModel || "").trim()) {
+        break;
+      }
+    }
+  }
+  return chain.length ? chain : ["gemini-4-hydrogen", "gemini-3.8-flash"];
+}
+
+export const PAID_PASS_PLAN = Object.freeze({
+  pass1: { model: "gemini-4-hydrogen", thinkingLevel: "MEDIUM", fallbacks: ["gemini-3.8-flash"] },
+  pass2: { model: "gemini-4-neon", thinkingLevel: "HIGH", fallbacks: ["gemini-4-hydrogen", "gemini-3.8-flash"] },
+  pass3: { model: "gemini-4-carbon", thinkingLevel: "MEDIUM", fallbacks: ["gemini-4-hydrogen", "gemini-3.8-flash"] }
+});
+
+export const FREE_PASS_PLAN = Object.freeze({
+  pass1: { model: "gemini-4-hydrogen", thinkingLevel: "MEDIUM", fallbacks: ["gemini-3.8-flash"] },
+  pass2: { model: "gemini-4-hydrogen", thinkingLevel: "HIGH", fallbacks: ["gemini-3.8-flash"] },
+  pass3: { model: "gemini-4-hydrogen", thinkingLevel: "MEDIUM", fallbacks: ["gemini-3.8-flash"], fallbackThinkingLevel: "LOW" }
+});
+
+export function isAllowedGemini4Model(modelId) {
+  return isValidGeminiModel(modelId);
+}
+
+export function assertAllowedGemini4Model(modelId) {
+  return assertValidGeminiModel(modelId);
 }
 
 export const SOURCE_TIERS = Object.freeze(["T1", "T2", "T3"]);
@@ -82,7 +125,7 @@ export const FORECAST_STATUSES = Object.freeze([
 ]);
 
 /**
- * v3.5 Execution Modes:
+ * v4.0 Execution Modes:
  * - SCHEDULED_BRIEF: 3 daily KSA strategic briefings (10:00 ص, 03:00 م, 08:00 م = 07:00, 12:00, 17:00 UTC)
  * - WATCHDOG_SILENT: Hourly RSS/GDELT scan with 0 AI calls when no critical flash event triggers
  * - FLASH_CRISIS: Promoted immediately when watchdog confirms a critical Gulf/energy/military event
@@ -126,6 +169,8 @@ export function getRiyadhParts(isoOrDate) {
 /**
  * Determine KSA briefing slot metadata for a given UTC/Date timestamp.
  * 07:00 UTC -> 10:00 ص (H10), 12:00 UTC -> 03:00 م (H15), 17:00 UTC -> 08:00 م (H20).
+ * Includes early-fire (15 min before) & cron-delay catch-up window (up to +1h59m)
+ * while schedule-state.json guarantees each slot runs at most once per KSA date.
  */
 export function getScheduledSlotMeta(isoOrDate = new Date()) {
   const p = getRiyadhParts(isoOrDate);
@@ -141,13 +186,24 @@ export function getScheduledSlotMeta(isoOrDate = new Date()) {
   }
   const ksaDate = `${p.y}-${p.m}-${p.d}`;
   const h = p.h24;
-  const isScheduledHour = SCHEDULED_KSA_HOURS.includes(h);
+  const m = Number(p.min) || 0;
+
+  let matchedSlotHour = null;
+  if (h === 10 || h === 11 || (h === 9 && m >= 45)) {
+    matchedSlotHour = 10;
+  } else if (h === 15 || h === 16 || (h === 14 && m >= 45)) {
+    matchedSlotHour = 15;
+  } else if (h === 20 || h === 21 || (h === 19 && m >= 45)) {
+    matchedSlotHour = 20;
+  }
+
+  const isScheduledHour = matchedSlotHour !== null;
   let labelAr = "قراءة استراتيجية";
   let labelEn = "Strategic Briefing";
-  if (h === 10 || (h >= 6 && h < 13)) {
+  if (matchedSlotHour === 10 || (h >= 6 && h < 13)) {
     labelAr = "قراءة الصباح الاستراتيجية";
     labelEn = "Morning Strategic Brief";
-  } else if (h === 15 || (h >= 13 && h < 18)) {
+  } else if (matchedSlotHour === 15 || (h >= 13 && h < 18)) {
     labelAr = "قراءة العصر الاستراتيجية";
     labelEn = "Afternoon Strategic Brief";
   } else {
@@ -157,7 +213,7 @@ export function getScheduledSlotMeta(isoOrDate = new Date()) {
   return {
     ksaDate,
     ksaHour: h,
-    slotKey: isScheduledHour ? `${ksaDate}_H${String(h).padStart(2, "0")}` : null,
+    slotKey: isScheduledHour ? `${ksaDate}_H${String(matchedSlotHour).padStart(2, "0")}` : null,
     isScheduledHour,
     labelAr,
     labelEn
@@ -548,6 +604,15 @@ export function createVerifiedEvent(raw = {}, nowMs = Date.now()) {
     severity: Math.max(1, Math.min(5, Math.round(Number(raw.severity) || 2))),
     urlVerified: raw.urlVerified !== undefined ? Boolean(raw.urlVerified) : Boolean(sourceUrl),
 
+    // v4.0 Impact-First Geolocation & Editorial Classification
+    origin_location: raw.origin_location || null,
+    impact_location: raw.impact_location || null,
+    location_display_ar: String(raw.location_display_ar || raw.location_ar || "دولي"),
+    location_display_en: String(raw.location_display_en || raw.location_en || "Global"),
+    is_gulf_impact: Boolean(raw.is_gulf_impact),
+    is_kinetic: Boolean(raw.is_kinetic),
+    is_opinion: Boolean(raw.is_opinion),
+
     // Backward-compatible dashboard & report keys
     id: eventId,
     published_at: publishedAtUtc,
@@ -573,7 +638,7 @@ export function createVerifiedEvent(raw = {}, nowMs = Date.now()) {
 }
 
 /**
- * Shared RunSnapshot contract (v3.5) with MA7 moving averages, runMode, and scoreStatus.
+ * Shared RunSnapshot contract (v4.0) with MA7 moving averages, runMode, and scoreStatus.
  */
 export function createRunSnapshot(raw = {}) {
   const tsUtc = raw.timestampUtc || new Date().toISOString();
@@ -603,7 +668,7 @@ export function createRunSnapshot(raw = {}) {
     timestampKsaSortable: raw.timestampKsaSortable || formatKsaSortable(tsUtc),
     runMode: String(raw.runMode || EXECUTION_MODES.SCHEDULED_BRIEF),
     slotKey: raw.slotKey || null,
-    scoreStatus: String(raw.scoreStatus || "live_anchored"),
+    scoreStatus: String(raw.scoreStatus || "deterministic_v4"),
     globalTension,
     gulfTension,
     ma7Global,
@@ -612,7 +677,7 @@ export function createRunSnapshot(raw = {}) {
     modelsUsed: Array.isArray(raw.modelsUsed) ? [...new Set(raw.modelsUsed.filter(Boolean))] : [],
     passModels: raw.passModels || { pass1: null, pass2: null, pass3: null },
     passLatencies: raw.passLatencies || { pass1Ms: 0, pass2Ms: 0, pass3Ms: 0 },
-    apiTierMode: raw.apiTierMode || "free_gen4",
+    apiTierMode: raw.apiTierMode || "free_v4",
     verifiedCount: Math.max(0, Number(raw.verifiedCount) || 0),
     rejectedUrlsCount: Math.max(0, Number(raw.rejectedUrlsCount) || 0),
     droppedStaleCount: Math.max(0, Number(raw.droppedStaleCount) || 0),
@@ -624,7 +689,7 @@ export function createRunSnapshot(raw = {}) {
 }
 
 /**
- * Shared ForecastRecord contract (v3.5) supporting falsificationCondition & EXPIRED_UNGRADED.
+ * Shared ForecastRecord contract (v4.0) supporting falsificationCondition & EXPIRED_UNGRADED.
  */
 export function createForecastRecord(raw = {}) {
   const createdAtUtc = raw.createdAtUtc || new Date().toISOString();
@@ -643,7 +708,7 @@ export function createForecastRecord(raw = {}) {
     claim_en: String(raw.claim_en || raw.en || "").trim(),
     falsificationCondition: String(raw.falsificationCondition || raw.falsification_condition || "").trim(),
     region: String(raw.region || "mena"),
-    confidence: Math.max(0, Math.min(100, Math.round(Number(raw.confidence) || 70))),
+    confidence: Math.max(0, Math.min(100, Math.round(Number(raw.confidence) || 65))),
     status,
     evidenceUrl: /^https?:\/\//i.test(raw.evidenceUrl || "") ? raw.evidenceUrl : "",
     gradedAtKsa: raw.gradedAtKsa || (status === "PENDING" ? "" : formatKsaDateTime(new Date()))
@@ -651,7 +716,7 @@ export function createForecastRecord(raw = {}) {
 }
 
 /**
- * v3.5 CalibrationLesson contract stored in site/data/archive/calibration-memory.json.
+ * v4.0 CalibrationLesson contract stored in site/data/archive/calibration-memory.json.
  */
 export function createCalibrationLesson(raw = {}) {
   const createdAtUtc = raw.createdAtUtc || new Date().toISOString();
@@ -674,3 +739,448 @@ export function createCalibrationLesson(raw = {}) {
     ruleForFutureRuns: ruleForFutureRuns || "تقييد التوقعات بمؤشرات قابلة للتحقق المباشر وربطها بمصدر موثق."
   };
 }
+
+// ============================================================================
+// v4.0 ARABIC GRAMMAR, BIDI ISOLATION, SMART TRIMMING & TITLE GATES
+// ============================================================================
+
+/**
+ * Proper Arabic grammatical pluralization:
+ * - 1 -> "حدث واحد"
+ * - 2 -> "حدثان"
+ * - 3..10 -> "5 أحداث"
+ * - 11+ (mod 100 in 11..99) -> "34 حدثاً"
+ * - 100, 200, etc. (mod 100 in 0..2 or 100+) -> "100 حدث"
+ */
+export function formatArabicCount(
+  n,
+  forms = {
+    zero: "لا أحداث",
+    one: "حدث واحد",
+    two: "حدثان",
+    few: "أحداث",
+    many: "حدثاً",
+    other: "حدث"
+  }
+) {
+  const num = Math.max(0, Math.round(Number(n) || 0));
+  if (num === 0) return forms.zero || `0 ${forms.few || "أحداث"}`;
+  if (num === 1) return forms.one || "حدث واحد";
+  if (num === 2) return forms.two || "حدثان";
+  const mod100 = num % 100;
+  if (mod100 >= 3 && mod100 <= 10) return `${num} ${forms.few || "أحداث"}`;
+  if (mod100 >= 11 && mod100 <= 99) return `${num} ${forms.many || "حدثاً"}`;
+  return `${num} ${forms.other || forms.many || "حدث"}`;
+}
+
+/**
+ * Wrap mixed RTL/numeric parenthesized fragments in Unicode Right-to-Left Isolate
+ * (RLI U+2067 ... PDI U+2069) so Telegram & mobile clients never flip parentheses.
+ */
+export function wrapRtlBidi(text) {
+  const s = String(text ?? "");
+  if (!s) return "";
+  return `\u2067${s}\u2069`;
+}
+
+function balanceDelimiters(str) {
+  let out = String(str || "").trim();
+  // Remove trailing dangling open brackets/quotes left right before end
+  out = out.replace(/[(\[«"']+$/g, "").trimEnd();
+
+  const openParens = (out.match(/\(/g) || []).length;
+  const closeParens = (out.match(/\)/g) || []).length;
+  if (openParens > closeParens) {
+    // Prefer closing the unbalanced parenthesis cleanly, or drop dangling tail if tiny
+    const lastOpen = out.lastIndexOf("(");
+    const tailAfterOpen = out.slice(lastOpen + 1).trim();
+    if (tailAfterOpen.length < 3) {
+      out = out.slice(0, lastOpen).trimEnd();
+    } else {
+      out += ")".repeat(openParens - closeParens);
+    }
+  } else if (closeParens > openParens) {
+    // Strip unmatched trailing ')'
+    let excess = closeParens - openParens;
+    while (excess > 0 && out.endsWith(")")) {
+      out = out.slice(0, -1).trimEnd();
+      excess -= 1;
+    }
+  }
+
+  const openGuil = (out.match(/«/g) || []).length;
+  const closeGuil = (out.match(/»/g) || []).length;
+  if (openGuil > closeGuil) {
+    out += "»".repeat(openGuil - closeGuil);
+  }
+  return out;
+}
+
+/**
+ * Defensive sentence/word-boundary trimmer (v4.0):
+ * - NEVER slices inside a word (eliminates Arabic mid-word cuts like `رئ...` or `علا...`).
+ * - Prefers complete sentence boundaries `[.!؟]` when >= 55% of budget fits cleanly.
+ * - Auto-balances any open parentheses `(...)` or guillemets `«...»`.
+ */
+export function smartSentenceTrim(text, maxChars = 140) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const limit = Math.max(12, Math.round(Number(maxChars) || 140));
+  if (clean.length <= limit) {
+    return balanceDelimiters(clean);
+  }
+
+  // 1. Try fitting 1 or more complete sentences within limit
+  const sentences = clean.split(/(?<=[.!؟])\s+/).filter(Boolean);
+  let built = "";
+  for (const s of sentences) {
+    const candidate = built ? `${built} ${s}` : s;
+    if (candidate.length <= limit) {
+      built = candidate;
+    } else {
+      break;
+    }
+  }
+  if (built && built.length >= Math.floor(limit * 0.5)) {
+    return balanceDelimiters(built);
+  }
+
+  // 2. Trim strictly at word boundary <= (limit - 1) so no word is ever sliced mid-character
+  const hardCut = clean.slice(0, limit - 1);
+  const lastSpace = hardCut.lastIndexOf(" ");
+  let trimmed = lastSpace >= Math.floor(limit * 0.35) ? hardCut.slice(0, lastSpace) : hardCut;
+  trimmed = trimmed.replace(/[،,:;\-–—/\\|]+$/g, "").trimEnd();
+  // Remove hanging 1-2 char Arabic conjunctions/prepositions at tail (و، في، من، على، عن، إلى)
+  trimmed = trimmed.replace(/\s+(?:و|في|من|على|عن|إلى|الى|مع|بين|بعد|قبل|ضد|نحو|حول|عبر|عند|بـ|لـ)$/u, "").trimEnd();
+  trimmed = balanceDelimiters(trimmed);
+
+  // If balancing added a closing paren pushing over limit, step back one word
+  while (trimmed.length > limit - 1 && trimmed.includes(" ")) {
+    const sp = trimmed.lastIndexOf(" ");
+    if (sp < Math.floor(limit * 0.3)) break;
+    trimmed = balanceDelimiters(trimmed.slice(0, sp).replace(/[،,:;\-–—/\\|]+$/g, "").trimEnd());
+  }
+
+  if (/[.!؟]$/.test(trimmed)) return trimmed;
+  return `${trimmed}…`;
+}
+
+const STANDARD_LATIN_ACRONYMS_RE =
+  /\b(?:T[123]|S[1-5]|NATO|US|USA|UK|UN|EU|OPEC\+?|LNG|LPG|WTI|IMF|ECB|GDP|CPI|AI|IRGC|GCC|IDF|CENTCOM|IAEA|BRICS|WTO|USD|EUR|SAR|AED|KSA|UAE|G7|G20|CEO|FPSO|VLCC|GPS|LNG|F-?16|F-?35|B-?2|Su-?\d+|S-?\d+|MA7|v\d+(?:\.\d+)*)\b/g;
+
+export function computeLatinRatio(text) {
+  const raw = String(text || "").replace(STANDARD_LATIN_ACRONYMS_RE, " ");
+  const latinChars = (raw.match(/[A-Za-z]/g) || []).length;
+  const arabicChars = (raw.match(/[\u0600-\u06FF]/g) || []).length;
+  const total = latinChars + arabicChars;
+  if (total === 0) return 0;
+  return latinChars / total;
+}
+
+/**
+ * Returns true if > 20% of non-acronym letters in an Arabic title/summary are Latin.
+ */
+export function isLatinDominantTitle(text, threshold = 0.2) {
+  return computeLatinRatio(text) > threshold;
+}
+
+/**
+ * Strip redundant city/country prefixes (e.g., "تل أبيب: ...", "هافانا — ...", "[الرياض] ...")
+ * because the location header is already rendered above the title.
+ */
+export function stripRedundantCityPrefix(title, locationAr = "", locationEn = "") {
+  let out = String(title || "").trim();
+  if (!out) return "";
+  // Strip bracketed prefixes [Location]
+  out = out.replace(/^\s*\[[^\]]{1,40}\]\s*[:\-–—]?\s*/, "").trim();
+
+  const candidates = [locationAr, locationEn]
+    .filter(Boolean)
+    .map((s) => String(s).trim().replace(/\s*\(.*?\)\s*$/, "").trim())
+    .filter((s) => s.length >= 2);
+
+  for (const loc of candidates) {
+    const escaped = loc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`^\\s*${escaped}\\s*[:\\-–—|]\\s*`, "i");
+    if (re.test(out)) {
+      out = out.replace(re, "").trim();
+    }
+  }
+
+  // Also strip generic leading "<CityName>: " pattern for short 1-3 word city prefixes
+  const genericCityPrefixRe =
+    /^(?:الرياض|جدة|الدمام|جازان|بقيق|أبوظبي|دبي|الدوحة|الكويت|المنامة|مسقط|بيروت|تل أبيب|القدس|غزة|طهران|بغداد|دمشق|صنعاء|عدن|الحديدة|عمّان|عمان|القاهرة|واشنطن|نيويورك|لندن|باريس|برلين|بروكسل|موسكو|كييف|بكين|شنغهاي|تايبيه|طوكيو|سيول|هافانا|كراكاس|بلغراد|جنيف|مضيق هرمز|باب المندب|البحر الأحمر|قناة السويس)\s*[:\-–—]\s*/;
+  out = out.replace(genericCityPrefixRe, "").trim();
+  return out;
+}
+
+// ============================================================================
+// v4.0 DETERMINISTIC SINGLE SOURCE OF TRUTH & ANTI-SATURATION SCORING
+// ============================================================================
+
+export const GULF_TERRITORY_LOCATION_IDS = new Set([
+  "riyadh",
+  "jeddah",
+  "dammam",
+  "dhahran",
+  "jazan",
+  "abqaiq",
+  "neom",
+  "dubai",
+  "abu-dhabi",
+  "fujairah",
+  "doha",
+  "kuwait",
+  "manama",
+  "muscat",
+  "hormuz",
+  "bab-el-mandeb"
+]);
+
+const GULF_WIDER_REGION_IDS = new Set([
+  ...GULF_TERRITORY_LOCATION_IDS,
+  "tehran",
+  "isfahan",
+  "bandar-abbas",
+  "suez",
+  "red-sea",
+  "aden",
+  "sanaa",
+  "hodeidah",
+  "taiz",
+  "baghdad",
+  "erbil",
+  "beirut",
+  "tel-aviv",
+  "jerusalem",
+  "gaza",
+  "damascus",
+  "amman",
+  "cairo"
+]);
+
+const DIRECT_KINETIC_SIGNAL_RE =
+  /\b(missile|ballistic|drone|airstrike|strike|struck|attack|attacked|intercept(?:ed|ion)?|bomb(?:ed|ing)?|shell(?:ed|ing)?|explosion|blast|mine|seized|hijacked|blockade|sunk|ablaze|warship|rocket)\b|صاروخ|باليستي|مسير[ةه]|مسيرات|غار[ةه]|ضرب[ةه]|قصف|استهداف|اعتراض|انفجار|لغم|ألغام|حصار|إغلاق مضيق|احتجاز ناقل|اشتعال ناقل/i;
+
+const GULF_INFRA_SIGNAL_RE =
+  /\b(aramco|abqaiq|ras tanura|fujairah|yanbu|shaybah|oil facility|refinery|oil terminal|pipeline|tanker|hormuz|bab[\s-]*el[\s-]*mandeb|bab[\s-]*al[\s-]*mandab|saudi|riyadh|jeddah|jazan|dammam|uae|abu dhabi|dubai|qatar|doha|kuwait|bahrain|oman)\b|أرامكو|ارامكو|بقيق|رأس تنورة|الفجيرة|ينبع|مصفاة|منشآت نفطية|منشأة نفطية|ناقل[ةه]|ناقلات|هرمز|باب المندب|السعودية|الرياض|جدة|جازان|الدمام|الإمارات|أبوظبي|دبي|قطر|الدوحة|الكويت|البحرين|عمان/i;
+
+/**
+ * Returns true ONLY if an event is a verified direct kinetic/security incident
+ * impacting Gulf territory (KSA/UAE/Qatar/Kuwait/Bahrain/Oman), critical energy
+ * infrastructure, or Strait of Hormuz / Bab el-Mandeb shipping.
+ */
+export function isVerifiedGulfKineticEvent(ev) {
+  if (!ev || ev.is_opinion) return false;
+  const sev = Number(ev.severity) || 1;
+  if (sev < 4) return false;
+  const corr = Math.max(1, Number(ev.corroborationCount ?? ev.source_count ?? 1));
+  const tier = normalizeSourceTier(ev.sourceTier || ev.source_tier, "T2");
+  const isVerifiedSource = corr >= 2 || tier === "T1" || sev >= 5;
+  if (!isVerifiedSource) return false;
+
+  const impactLocId = String(ev.impact_location?.id || ev.location_id || "").toLowerCase();
+  const hay = [
+    ev.title_ar,
+    ev.title_en,
+    ev.summary_ar,
+    ev.summary_en,
+    ev.location_ar,
+    ev.location_en
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const hasKinetic = Boolean(ev.is_kinetic) || DIRECT_KINETIC_SIGNAL_RE.test(hay);
+  if (!hasKinetic) return false;
+
+  const hitsGulfTerritory =
+    Boolean(ev.is_gulf_impact) ||
+    GULF_TERRITORY_LOCATION_IDS.has(impactLocId) ||
+    GULF_INFRA_SIGNAL_RE.test(`${ev.title_ar || ""} ${ev.title_en || ""}`);
+
+  return hitsGulfTerritory;
+}
+
+function classifyTensionLevel(score) {
+  if (score >= 85) return { level_ar: "حرج — استنفار قصوى", level_en: "Critical Escalation" };
+  if (score >= 75) return { level_ar: "مرتفع — استنفار نشط", level_en: "Elevated Alert" };
+  if (score >= 60) return { level_ar: "حذر متقدم — توتر مضبوط", level_en: "Guarded — Managed Tension" };
+  return { level_ar: "مستقر نسبياً", level_en: "Moderate / Stable" };
+}
+
+/**
+ * v4.0 Deterministic Single Source of Truth Metrics & Anti-Saturation Scoring:
+ * - Computed strictly in JS AFTER cross-lingual deduplication & GeoGuard verification.
+ * - Uses smooth logarithmic/diminishing-returns scaling so normal elevated weeks sit in
+ *   the 60–82 range and 90+ is strictly reserved for acute kinetic escalation.
+ * - Enforces strict emergency alert gating (`🚨 تنبيه طارئ` vs `⚠️ استنفار مرتفع` vs `📡 الرصد الاستراتيجي الدوري`).
+ */
+export function computeCanonicalMetrics({
+  events = [],
+  chokepoints = [],
+  runsHistory = [],
+  runMode = EXECUTION_MODES.SCHEDULED_BRIEF,
+  previousRun = null
+} = {}) {
+  const activeEvents = (Array.isArray(events) ? events : []).filter((e) => e && e.drop !== true);
+  const verified_count = activeEvents.length;
+  const critical_count = activeEvents.filter((e) => Number(e.severity) >= 5).length;
+  const high_count = activeEvents.filter((e) => Number(e.severity) === 4).length;
+
+  const gulfKineticEvents = activeEvents.filter(isVerifiedGulfKineticEvent);
+  const gulf_kinetic_verified = gulfKineticEvents.length > 0;
+
+  // --- Anti-Saturation Global Intensity ---
+  let globalIntensity = 0;
+  for (const ev of activeEvents) {
+    const sev = Number(ev.severity) || 2;
+    const corr = Math.max(1, Number(ev.corroborationCount ?? ev.source_count ?? 1));
+    const tier = normalizeSourceTier(ev.sourceTier || ev.source_tier, "T2");
+    const weight = corr >= 2 || tier === "T1" ? 1.25 : 0.9;
+    if (sev >= 5) globalIntensity += 3.2 * weight;
+    else if (sev === 4) globalIntensity += 0.72 * weight;
+    else if (sev === 3) globalIntensity += 0.18;
+  }
+  const elevatedChokepoints = (chokepoints || []).filter((cp) => cp?.alert_level === "elevated").length;
+  globalIntensity += Math.min(3, elevatedChokepoints) * 2.2;
+  if (gulf_kinetic_verified) {
+    globalIntensity += Math.min(20, gulfKineticEvents.length * 6.5);
+  }
+
+  // Smooth diminishing-returns log scale:
+  // quiet -> ~45-58 | normal elevated week -> 60-82 | acute kinetic escalation -> 90+
+  let rawGlobalScore = activeEvents.length === 0
+    ? 32
+    : Math.round(36 + 16.2 * Math.log(1 + globalIntensity / 2.2));
+  // Hard anti-saturation guard: cannot reach >= 90 without genuine acute kinetic triggers
+  const hasAcuteGlobalKinetic =
+    critical_count >= 4 || (critical_count >= 2 && gulf_kinetic_verified) || runMode === EXECUTION_MODES.FLASH_CRISIS;
+  if (!hasAcuteGlobalKinetic) {
+    rawGlobalScore = Math.min(rawGlobalScore, 84);
+  }
+  const global_score = Math.max(15, Math.min(98, rawGlobalScore));
+
+  // --- Anti-Saturation Gulf Intensity ---
+  const gulfRelevantEvents = activeEvents.filter((e) => {
+    const locId = String(e.impact_location?.id || e.location_id || "").toLowerCase();
+    return (
+      e.is_gulf_impact ||
+      e.region === "mena" ||
+      GULF_WIDER_REGION_IDS.has(locId) ||
+      (e.category === "energy" && Number(e.severity) >= 4)
+    );
+  });
+
+  let gulfIntensity = 0;
+  for (const ev of gulfRelevantEvents) {
+    const sev = Number(ev.severity) || 2;
+    const isDirectGulf = isVerifiedGulfKineticEvent(ev);
+    if (isDirectGulf) {
+      gulfIntensity += 7.5;
+    } else if (sev >= 5) {
+      gulfIntensity += 2.8;
+    } else if (sev === 4) {
+      gulfIntensity += 0.8;
+    } else if (sev === 3) {
+      gulfIntensity += 0.22;
+    }
+  }
+  const elevatedGulfCp = (chokepoints || []).filter(
+    (cp) =>
+      ["hormuz", "bab-el-mandeb", "suez"].includes(String(cp?.id || "").toLowerCase()) &&
+      cp?.alert_level === "elevated"
+  ).length;
+  gulfIntensity += Math.min(3, elevatedGulfCp) * 2.4;
+
+  let rawGulfScore = gulfRelevantEvents.length === 0
+    ? 30
+    : Math.round(33 + 16.4 * Math.log(1 + gulfIntensity / 2.0));
+  const hasAcuteGulfKinetic =
+    gulfKineticEvents.length >= 2 ||
+    (gulf_kinetic_verified && elevatedGulfCp >= 1) ||
+    runMode === EXECUTION_MODES.FLASH_CRISIS;
+  if (!hasAcuteGulfKinetic) {
+    rawGulfScore = Math.min(rawGulfScore, 84);
+  }
+  const gulf_score = Math.max(15, Math.min(98, rawGulfScore));
+
+  // --- 7-Day Moving Averages (excluding corrupted/carried_forward rows) ---
+  const cleanRuns = (Array.isArray(runsHistory) ? runsHistory : []).filter((r) => {
+    if (!r) return false;
+    const st = String(r.scoreStatus || r.score_status || "").toLowerCase();
+    const tier = String(r.apiTierMode || r.api_tier_mode || "").toLowerCase();
+    return st !== "corrupted" && st !== "carried_forward" && st !== "ai_failed" && tier !== "heuristic_fallback" && tier !== "carried_forward";
+  });
+  const cutoffMs = Date.now() - 7 * 24 * 3600 * 1000;
+  const recent7d = cleanRuns.filter((r) => {
+    const ms = new Date(r.timestampUtc || r.timestamp_utc || 0).getTime();
+    return Number.isFinite(ms) && ms >= cutoffMs;
+  });
+  const avgPool = recent7d.length > 0 ? recent7d : cleanRuns.slice(-7);
+
+  const global_7d_avg = avgPool.length > 0
+    ? Math.round(avgPool.reduce((acc, r) => acc + (Number(r.globalTension ?? r.global_tension) || global_score), 0) / avgPool.length)
+    : global_score;
+  const gulf_7d_avg = avgPool.length > 0
+    ? Math.round(avgPool.reduce((acc, r) => acc + (Number(r.gulfTension ?? r.gulf_tension) || gulf_score), 0) / avgPool.length)
+    : gulf_score;
+
+  const global_delta_7d = global_score - global_7d_avg;
+  const gulf_delta_7d = gulf_score - gulf_7d_avg;
+
+  const prevRun = previousRun || (cleanRuns.length > 0 ? cleanRuns[cleanRuns.length - 1] : null);
+  const tension_delta = prevRun
+    ? global_score - Math.round(Number(prevRun.globalTension ?? prevRun.global_tension) || global_score)
+    : 0;
+  const gulf_tension_delta = prevRun
+    ? gulf_score - Math.round(Number(prevRun.gulfTension ?? prevRun.gulf_tension) || gulf_score)
+    : 0;
+
+  // --- Strict Emergency Alert Gating ---
+  const isEmergency =
+    runMode === EXECUTION_MODES.FLASH_CRISIS ||
+    gulf_delta_7d >= 6 ||
+    global_delta_7d >= 6 ||
+    gulf_kinetic_verified;
+
+  let alert_level = "periodic";
+  let alert_header_ar = "📡 الرصد الاستراتيجي الدوري";
+  let alert_header_en = "Periodic Strategic Monitor";
+  if (isEmergency) {
+    alert_level = "emergency";
+    alert_header_ar = "🚨 تنبيه طارئ";
+    alert_header_en = "Emergency Escalation Alert";
+  } else if (gulf_score >= 75 || global_score >= 75) {
+    alert_level = "elevated";
+    alert_header_ar = "⚠️ استنفار مرتفع";
+    alert_header_en = "Elevated Readiness";
+  }
+
+  const globalLvl = classifyTensionLevel(global_score);
+  const gulfLvl = classifyTensionLevel(gulf_score);
+
+  return {
+    verified_count,
+    critical_count,
+    high_count,
+    gulf_score,
+    global_score,
+    gulf_7d_avg,
+    global_7d_avg,
+    gulf_delta_7d,
+    global_delta_7d,
+    tension_delta,
+    gulf_tension_delta,
+    gulf_kinetic_verified,
+    gulf_kinetic_count: gulfKineticEvents.length,
+    alert_level,
+    alert_header_ar,
+    alert_header_en,
+    tension_level_ar: globalLvl.level_ar,
+    tension_level_en: globalLvl.level_en,
+    gulf_tension_level_ar: gulfLvl.level_ar,
+    gulf_tension_level_en: gulfLvl.level_en
+  };
+}
+

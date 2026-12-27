@@ -97,26 +97,24 @@ import {
   buildEmailSubject
 } from "../scripts/notify-report.mjs";
 
-describe("v3.0 Strict Gemini 4-Family Allowlist & Schema Contract", () => {
-  it("enforces exact 4-model allowlist and rejects legacy/retired model IDs", () => {
+describe("v3.0/v4.0 Model Allowlist & Schema Contract", () => {
+  it("enforces model-agnostic v4.0 allowlist (primary gemini-4-hydrogen, fallback gemini-3.8-flash) and rejects retired gemini-4-argon", () => {
     assert.deepEqual(
       [...GEMINI_4_ALLOWLIST],
-      ["gemini-4-carbon", "gemini-4-neon", "gemini-helium", "gemini-4-hydrogen"]
+      ["gemini-4-carbon", "gemini-4-neon", "gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash"]
     );
     for (const m of GEMINI_4_ALLOWLIST) {
       assert.equal(isAllowedGemini4Model(m), true);
       assert.equal(assertAllowedGemini4Model(m), m);
     }
     const disallowed = [
-      ["gemini", "1.5", "pro"].join("-"),
-      ["gemini", "2.5", "flash"].join("-"),
-      ["gemini", "3.5", "flash", "lite"].join("-"),
       ["gemini", "4", "argon"].join("-"),
-      "gpt-4o"
+      "gpt-4o",
+      ""
     ];
     for (const bad of disallowed) {
       assert.equal(isAllowedGemini4Model(bad), false);
-      assert.throws(() => assertAllowedGemini4Model(bad), /Disallowed Gemini model/);
+      assert.throws(() => assertAllowedGemini4Model(bad), /Disallowed|Retired/);
     }
   });
 
@@ -213,10 +211,13 @@ describe("v3.0 Provenance, Freshness Cutoffs, Noise & Anti-Misclustering", () =>
     assert.equal(geocodeText("Houthis strike Riyadh's iconic Kingdom Tower").location_id, "riyadh");
     assert.ok(estimateSeverity("Harvard says manager accused of propaganda no longer at university") <= 2);
 
-    const clusters = deduplicateAndCluster([
-      { source_id: "gdelt", source_ar: "GDELT", source_en: "GDELT", sourceTier: "T3", region_bias: "asian_global", lang: "en", location_id: "riyadh", title: "Houthis launch missile toward Riyadh Kingdom Tower", snippet: "", url: "https://ex.com/1", published_at: now },
-      { source_id: "bbc", source_ar: "بي بي سي", source_en: "BBC World", sourceTier: "T1", region_bias: "western", lang: "en", location_id: "riyadh", title: "Houthis launch missile toward Riyadh Kingdom Tower facility", snippet: "", url: "https://ex.com/2", published_at: now }
-    ]);
+    const clusters = deduplicateAndCluster(
+      [
+        { source_id: "gdelt", source_ar: "GDELT", source_en: "GDELT", sourceTier: "T3", region_bias: "asian_global", lang: "en", location_id: "riyadh", title: "Houthis launch missile toward Riyadh Kingdom Tower", snippet: "", url: "https://ex.com/1", published_at: now },
+        { source_id: "bbc", source_ar: "بي بي سي", source_en: "BBC World", sourceTier: "T1", region_bias: "western", lang: "en", location_id: "riyadh", title: "Houthis launch missile toward Riyadh Kingdom Tower facility", snippet: "", url: "https://ex.com/2", published_at: now }
+      ],
+      { nowMs: new Date(now).getTime() + 60_000 }
+    );
     assert.equal(clusters.length, 1);
     assert.equal(clusters[0].corroborationCount, 2);
     assert.equal(clusters[0].sourceTier, "T1");
@@ -434,14 +435,16 @@ describe("v3.0 3-Pass Gen-4 Pipeline, Auto Free-Tier Downgrade & URL Gatekeeper"
     });
 
     assert.equal(res.aiMode, "gemini_live");
-    assert.equal(res.apiTierMode, "free_gen4", "Must cleanly downgrade to free_gen4 after paid model 429");
-    assert.ok(called.every((c) => isAllowedGemini4Model(c.model)), "Every single called model must be in Gen-4 allowlist");
-    assert.equal(res.passModels.pass1, "gemini-helium");
-    assert.equal(res.passModels.pass2, "gemini-helium");
-    assert.equal(res.passModels.pass3, "gemini-helium");
-    // v3.5 anchored tension clamps scheduled delta strictly to [-6, +6] from prior 74/76 -> 80/82
-    assert.equal(res.global_tension, 80);
-    assert.equal(res.gulf_tension, 82);
+    assert.equal(res.apiTierMode, "free_v4", "Must cleanly downgrade to free_v4 after paid model 429");
+    assert.ok(called.every((c) => isAllowedGemini4Model(c.model)), "Every single called model must be valid");
+    assert.equal(res.passModels.pass1, "gemini-4-hydrogen");
+    assert.equal(res.passModels.pass2, "gemini-4-hydrogen");
+    assert.equal(res.passModels.pass3, "gemini-4-hydrogen");
+    // v4.0 Zero AI Math: scores are locked to deterministic canonical metrics, ignoring LLM numbers
+    assert.ok(res.metrics && Number.isFinite(res.metrics.global_score));
+    assert.equal(res.global_tension, res.metrics.global_score);
+    assert.equal(res.gulf_tension, res.metrics.gulf_score);
+    assert.ok(res.global_tension !== 82, "Must ignore LLM-proposed score 82");
     assert.equal(res.urlAudit.rejectedUrlsCount >= 1, true, "Hallucinated forecast URL must be caught and stripped");
     assert.equal(res.forecast_grades[0].evidenceUrl, "", "Hallucinated URL must be wiped");
 
@@ -636,8 +639,8 @@ describe("v3.0 Append-Only Cumulative Archive, CSV Safety & Telegram Image-First
       assert.ok(msgs[0].includes("1️⃣"));
       assert.ok(msgs[0].includes("الواقع:"));
       assert.ok(msgs[0].includes("أثر الخليج:"));
-      assert.ok(msgs[0].includes("بي بي سي (T1)"));
-      assert.ok(msgs[0].includes("مؤكد (3 مصادر)"));
+      assert.ok(msgs[0].includes("بي بي سي") && msgs[0].includes("(T1)"));
+      assert.ok(msgs[0].includes("مؤكد") && msgs[0].includes("(3 مصادر)"));
       assert.ok(msgs[0].includes("04:00 ص"));
       assert.ok(msgs[0].includes("🎯 تراقبه خلال 72 ساعة:"));
       assert.ok(msgs[0].includes("📊 المعايرة:"));
@@ -873,9 +876,10 @@ describe("v3.5 Anchored Anti-Whipsaw Scoring, Carry-Forward Anti-Fallback, Self-
         fetchImpl: async () => ({ ok: false, status: 500, text: async () => "server error" })
       }
     );
-    assert.equal(cfRes.scoreStatus, "carried_forward");
-    assert.equal(cfRes.global_tension, 85, "Must carry forward prior 85 instead of dropping to 70");
-    assert.equal(cfRes.gulf_tension, 91);
+    assert.equal(cfRes.aiFailed, true, "v4.0 Kill-Switch must trip on total Pass 2 AI failure");
+    assert.equal(cfRes.scoreStatus, "ai_failed");
+    assert.equal(cfRes.aiMode, "ai_failed");
+    assert.ok(!cfRes.bluf?.ar, "Must emit zero boilerplate slop when Kill-Switch triggers");
 
     // Overdue forecast detection & vague forecast rejection
     assert.equal(
@@ -1215,8 +1219,8 @@ describe("v3.5.1 Surgical Polish — Source Canonicalization, NYT->Belgrade GeoG
 
     const caption = buildTelegramPhotoCaption(baseScheduled);
     assert.ok(caption.length <= 450, `Caption must be <= 450 chars, got ${caption.length}`);
-    assert.ok(caption.includes("🧭 قراءة الصباح"));
-    assert.ok(caption.includes("الخليج: <b>89</b> (متوسط 7أ: 91)"));
+    assert.ok(caption.includes("⚠️ استنفار مرتفع"), "Elevated score >= 75 without acute emergency uses ⚠️ استنفار مرتفع");
+    assert.ok(caption.includes("الخليج: <b>89</b>") && caption.includes("(متوسط 7أ: 91)"));
     assert.ok(caption.includes("الخلاصة الحاكمة"));
 
     const schedMsgs = buildTelegramBriefMessages(baseScheduled);

@@ -2,9 +2,11 @@ name: Update Marsad Intel Feed & Reports
 
 on:
   schedule:
-    # Runs hourly at :00 UTC — aligns cleanly with 10:00 ص (07:00 UTC), 03:00 م (12:00 UTC), and 08:00 م (17:00 UTC) KSA.
-    # Non-scheduled hours run the zero-AI Flash Crisis Watchdog and exit early when quiet.
-    - cron: "0 * * * *"
+    # Off-peak crons avoid GitHub Actions :00 UTC thundering-herd delays & missed slots:
+    # - 05 past 07, 12, 17 UTC => 10:05 ص, 03:05 م, 08:05 م KSA (scheduled briefings)
+    # - 35 past every hour => 24/7 zero-AI Flash Crisis Watchdog + catch-up safety net
+    - cron: "5 7,12,17 * * *"
+    - cron: "35 * * * *"
   workflow_dispatch:
     inputs:
       run_mode:
@@ -17,6 +19,11 @@ on:
           - scheduled
           - watchdog
           - flash
+      dry_run:
+        description: "Dry run (runs full pipeline & logs/uploads preview WITHOUT mutating repo or posting to production Telegram)"
+        required: false
+        type: boolean
+        default: false
       force_reports:
         description: "Force 6-Tab Cumulative Excel & Tactical Map PNG generation"
         required: false
@@ -32,7 +39,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: marsad-intel-update
+  group: marsad-intel-update-${{ github.event.inputs.dry_run == 'true' && 'dryrun' || 'prod' }}
   cancel-in-progress: false
 
 jobs:
@@ -50,18 +57,27 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run Marsad Intel v3.5 hybrid scheduler / watchdog / Gen-4 pipeline
+      - name: Run Marsad Intel v4.0 scheduler / watchdog / model-agnostic AI pipeline
         id: ingest
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MARSAD_API_TIER: ${{ vars.MARSAD_API_TIER || secrets.MARSAD_API_TIER || 'free' }}
+          GEMINI_PRIMARY_MODEL: ${{ vars.GEMINI_PRIMARY_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.8-flash' }}
+          MARSAD_API_TIER: ${{ vars.MARSAD_API_TIER || 'free' }}
           RUN_MODE_INPUT: ${{ github.event.inputs.run_mode || 'auto' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          DRY_RUN_OUTPUT_PATH: /tmp/marsad-dry-run/latest.json
           FORCE_REPORTS: ${{ github.event.inputs.force_reports || 'false' }}
         run: |
-          node scripts/ingest.mjs --mode="${RUN_MODE_INPUT}"
+          if [ "$DRY_RUN" = "true" ]; then
+            mkdir -p /tmp/marsad-dry-run
+            node scripts/ingest.mjs --mode="${RUN_MODE_INPUT}" --dry-run
+          else
+            node scripts/ingest.mjs --mode="${RUN_MODE_INPUT}"
+          fi
 
       - name: Install temporary report dependencies outside repo
-        if: steps.ingest.outputs.skip_full_pipeline != 'true'
+        if: steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         run: |
           mkdir -p /tmp/marsad-report-deps
           npm --prefix /tmp/marsad-report-deps install --no-audit --no-fund exceljs playwright nodemailer
@@ -70,14 +86,35 @@ jobs:
           fi
 
       - name: Generate 6-Tab Cumulative Excel Workbook & Tactical Map PNG
-        if: steps.ingest.outputs.skip_full_pipeline != 'true'
+        if: steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         env:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
           SKIP_PDF: ${{ github.event.inputs.skip_pdf || 'true' }}
-        run: node scripts/generate-reports.mjs
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            node -e 'import("./scripts/generate-reports.mjs").then(m => m.generateReports({ latestJsonPath: "/tmp/marsad-dry-run/latest.json", reportsDir: "/tmp/marsad-dry-run/reports", skipPdf: true }))'
+          else
+            node scripts/generate-reports.mjs
+          fi
+
+      - name: Preview Telegram Output & Upload Dry-Run Artifacts (when dry_run=true)
+        if: github.event.inputs.dry_run == 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
+        env:
+          DRY_RUN: "true"
+        run: |
+          node -e 'import("./scripts/notify-report.mjs").then(m => m.dispatchReports({ latestJsonPath: "/tmp/marsad-dry-run/latest.json", reportsDir: "/tmp/marsad-dry-run/reports", dryRun: true }))'
+
+      - name: Upload Dry-Run Artifacts
+        if: github.event.inputs.dry_run == 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: marsad-v4-dry-run
+          path: /tmp/marsad-dry-run/
+          retention-days: 7
 
       - name: Sync Cumulative Intel, Calibration Memory & Archive to Google Drive
-        if: steps.ingest.outputs.skip_full_pipeline != 'true'
+        if: github.event.inputs.dry_run != 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         env:
           GAS_DRIVE_WEBHOOK_URL: ${{ secrets.GAS_DRIVE_WEBHOOK_URL }}
           GAS_DRIVE_SECRET: ${{ secrets.GAS_DRIVE_SECRET }}
@@ -89,7 +126,7 @@ jobs:
           fi
 
       - name: Commit updated intelligence data, calibration memory & reports
-        if: steps.ingest.outputs.skip_full_pipeline != 'true'
+        if: github.event.inputs.dry_run != 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         run: |
           git config user.name "marsad-intel-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -97,13 +134,13 @@ jobs:
           if git diff --cached --quiet; then
             echo "No data or report changes to commit."
           else
-            git commit -m "chore(intel): update v3.5 realist desk (${{ steps.ingest.outputs.run_mode }}) [skip ci]"
+            git commit -m "chore(intel): update v4.0 realist desk (${{ steps.ingest.outputs.run_mode }})"
             git pull --rebase origin main
             git push origin main
           fi
 
       - name: Deploy site to Cloudflare Pages (when credentials are configured)
-        if: steps.ingest.outputs.skip_full_pipeline != 'true'
+        if: github.event.inputs.dry_run != 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -118,7 +155,7 @@ jobs:
           fi
 
       - name: Dispatch Personal Realist Telegram Memo (Map Photo + HTML Briefing, Zero PDF)
-        if: steps.ingest.outputs.skip_full_pipeline != 'true'
+        if: github.event.inputs.dry_run != 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         env:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps
           SKIP_AI_AND_TELEGRAM: ${{ steps.ingest.outputs.SKIP_AI_AND_TELEGRAM || 'false' }}

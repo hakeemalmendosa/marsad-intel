@@ -201,20 +201,34 @@ function parseRunsHistoryCsv(csvText) {
 }
 
 function getGlobalTensionValue(data) {
-  return Math.max(0, Math.min(100, Math.round(Number(data?.tension_index ?? data?.run_snapshot?.globalTension) || 50)));
+  return Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(Number(data?.metrics?.global_score ?? data?.global_tension ?? data?.tension_index ?? data?.run_snapshot?.globalTension) || 50)
+    )
+  );
 }
 
 function getGulfTensionValue(data) {
-  const raw = data?.gulf_tension ?? data?.run_snapshot?.gulfTension ?? data?.tension_index ?? 50;
+  const raw =
+    data?.metrics?.gulf_score ??
+    data?.gulf_tension ??
+    data?.run_snapshot?.gulfTension ??
+    data?.tension_index ??
+    50;
   return Math.max(0, Math.min(100, Math.round(Number(raw) || 50)));
 }
 
 function getForecastAccuracyValue(data) {
+  const stats = data?.cumulative_summary?.forecastStats;
   const raw =
-    data?.cumulative_summary?.forecastAccuracyPct ??
-    data?.cumulative?.forecastAccuracyPct ??
-    data?.calibration_review?.forecastAccuracyPct ??
-    data?.meta?.forecast_accuracy_pct;
+    stats?.v4Graded > 0
+      ? stats.v4AccuracyPct
+      : data?.cumulative_summary?.forecastAccuracyPct ??
+        data?.cumulative?.forecastAccuracyPct ??
+        data?.calibration_review?.forecastAccuracyPct ??
+        data?.meta?.forecast_accuracy_pct;
   if (raw !== null && raw !== undefined && Number.isFinite(Number(raw))) {
     return `${Math.round(Number(raw))}%`;
   }
