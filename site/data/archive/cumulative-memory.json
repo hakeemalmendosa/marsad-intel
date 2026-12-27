@@ -1,50 +1,9 @@
 {
-  "schema_version": "3.5.0",
-  "updated_at": "2026-12-27T07:04:41.525Z",
-  "updated_at_ksa": "2026-12-27 10:04 ص بتوقيت الرياض",
-  "totalRuns": 31,
+  "schema_version": "4.0.0",
+  "updated_at": "2026-12-27T20:32:03.746Z",
+  "updated_at_ksa": "2026-12-27 11:32 م بتوقيت الرياض",
+  "totalRuns": 32,
   "runs": [
-    {
-      "runId": "run-202612212139",
-      "timestampUtc": "2026-12-21T21:39:20.120Z",
-      "timestampKsa": "2026-12-22 12:39 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-22 00:39 KSA",
-      "runMode": "FLASH_CRISIS",
-      "slotKey": null,
-      "scoreStatus": "live_anchored",
-      "globalTension": 83,
-      "gulfTension": 91,
-      "ma7Global": 82,
-      "ma7Gulf": 90,
-      "tensionDelta": 0,
-      "modelsUsed": [
-        "gemini-4-hydrogen"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "free_gen4",
-      "verifiedCount": 42,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 138,
-      "newEventsCount": 32,
-      "topHotspots": [
-        "مضيق هرمز (S5)",
-        "بغداد (S5)",
-        "بيروت (S4)",
-        "غزة (S4)",
-        "تل أبيب (S4)"
-      ],
-      "executiveSummaryAr": "إصابة سفينتين بمقذوفات في هرمز وتصريحات روبيو باستبعاد تسوية قريبة يرفعان علاوة المخاطر النفطية. ضرب سيارة في ذي قار واحتدام بيروت يوسعان التوتر الإقليمي، ما يفرض على الرياض تحوطاً بحرياً وأمنياً ذاتياً.",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612221119",
       "timestampUtc": "2026-12-22T11:19:39.745Z",
@@ -397,9 +356,9 @@
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 360027,
-        "pass2Ms": 110005,
-        "pass3Ms": 1
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "carried_forward",
       "verifiedCount": 37,
@@ -414,51 +373,51 @@
         "هافانا (S4)"
       ],
       "executiveSummaryAr": "يرصد مرصد حالياً 60 تطوراً استراتيجياً موثقاً (5 بؤر حرجة و34 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 91/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 89/100. يتصدر المشهد تطور بيروت (اغتيال أبو عيسى.. تقديرات إسرائيلية تكشف ما ينتظر حزب الله) بالتوازي مع تفاعل أسواق الطاقة حول صنعاء والأسواق العالمية في بكين، وبإ",
-      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +6 نقطة إلى 91/100 وتوتر الخليج إلى 89/100 مع رصد 21 تطوراً جديداً."
-    }
-  ],
-  "lastFiveRuns": [
+      "deltaSummaryAr": ""
+    },
     {
-      "runId": "run-202612252244",
-      "timestampUtc": "2026-12-25T22:44:13.876Z",
-      "timestampKsa": "2026-12-26 01:44 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-26 01:44 KSA",
+      "runId": "run-202612272032",
+      "timestampUtc": "2026-12-27T20:32:03.746Z",
+      "timestampKsa": "2026-12-27 11:32 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-27 23:32 KSA",
       "runMode": "FLASH_CRISIS",
       "slotKey": null,
-      "scoreStatus": "carried_forward",
-      "globalTension": 83,
-      "gulfTension": 93,
-      "ma7Global": 83,
-      "ma7Gulf": 89,
+      "scoreStatus": "deterministic_v5",
+      "globalTension": 84,
+      "gulfTension": 77,
+      "ma7Global": 84,
+      "ma7Gulf": 93,
       "tensionDelta": 0,
       "modelsUsed": [
-        "gemini-helium"
+        "gemini-3.8-flash"
       ],
       "passModels": {
-        "pass1": null,
-        "pass2": null,
+        "pass1": "gemini-3.8-flash",
+        "pass2": "gemini-3.8-flash",
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 0,
+        "pass1Ms": 94320,
         "pass2Ms": 0,
         "pass3Ms": 0
       },
-      "apiTierMode": "free_gen4",
-      "verifiedCount": 43,
+      "apiTierMode": "free_v5_gemini",
+      "verifiedCount": 22,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 172,
-      "newEventsCount": 21,
+      "droppedStaleCount": 164,
+      "newEventsCount": 18,
       "topHotspots": [
+        "الرياض (إطلاق من صنعاء) (S5)",
         "بيروت (S5)",
-        "صنعاء (S5)",
-        "مضيق هرمز (S5)",
-        "طهران (S5)",
-        "موسكو (S4)"
+        "موسكو (S5)",
+        "مضيق هرمز (S4)",
+        "كييف (S4)"
       ],
-      "executiveSummaryAr": "يرصد مرصد حالياً 57 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و20 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 97/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور الكويت (كتائب حزب الله العراقية تتبنى هجوماً بمسيّرات استهدف الكويت) بالتوازي مع تفاعل أسواق الطاقة حول صنعاء والأسواق العالمية في بكين، و",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "يعكس اعتراض مقذوف صنعاء وسقوط شظاياه بالرياض بالتزامن مع شلل هرمز (عبور AIS عند 3.5%) انتقال التصعيد لرفع كلفة الجمهور دون تعطيل أرامكو. يسعّر خام برنت عند 87.94$ دولاراً مخاطر منضبطة دون إغلاق مالي للممرات.",
+      "deltaSummaryAr": "سجلت العمليات مقتل امرأتين بشظايا اعتراض صاروخي فوق الرياض لأول مرة منذ أكتوبر، وتوسعت ضربات إسرائيل بالبقاع إثر تصفية رئيس أركان حزب الله."
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612261616",
       "timestampUtc": "2026-12-26T16:16:47.781Z",
@@ -606,9 +565,9 @@
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 360027,
-        "pass2Ms": 110005,
-        "pass3Ms": 1
+        "pass1Ms": 0,
+        "pass2Ms": 0,
+        "pass3Ms": 0
       },
       "apiTierMode": "carried_forward",
       "verifiedCount": 37,
@@ -623,25 +582,51 @@
         "هافانا (S4)"
       ],
       "executiveSummaryAr": "يرصد مرصد حالياً 60 تطوراً استراتيجياً موثقاً (5 بؤر حرجة و34 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 91/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 89/100. يتصدر المشهد تطور بيروت (اغتيال أبو عيسى.. تقديرات إسرائيلية تكشف ما ينتظر حزب الله) بالتوازي مع تفاعل أسواق الطاقة حول صنعاء والأسواق العالمية في بكين، وبإ",
-      "deltaSummaryAr": "تحرك مؤشر التوتر العالمي بمقدار +6 نقطة إلى 91/100 وتوتر الخليج إلى 89/100 مع رصد 21 تطوراً جديداً."
+      "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612272032",
+      "timestampUtc": "2026-12-27T20:32:03.746Z",
+      "timestampKsa": "2026-12-27 11:32 م بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-27 23:32 KSA",
+      "runMode": "FLASH_CRISIS",
+      "slotKey": null,
+      "scoreStatus": "deterministic_v5",
+      "globalTension": 84,
+      "gulfTension": 77,
+      "ma7Global": 84,
+      "ma7Gulf": 93,
+      "tensionDelta": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "passModels": {
+        "pass1": "gemini-3.8-flash",
+        "pass2": "gemini-3.8-flash",
+        "pass3": null
+      },
+      "passLatencies": {
+        "pass1Ms": 94320,
+        "pass2Ms": 0,
+        "pass3Ms": 0
+      },
+      "apiTierMode": "free_v5_gemini",
+      "verifiedCount": 22,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 164,
+      "newEventsCount": 18,
+      "topHotspots": [
+        "الرياض (إطلاق من صنعاء) (S5)",
+        "بيروت (S5)",
+        "موسكو (S5)",
+        "مضيق هرمز (S4)",
+        "كييف (S4)"
+      ],
+      "executiveSummaryAr": "يعكس اعتراض مقذوف صنعاء وسقوط شظاياه بالرياض بالتزامن مع شلل هرمز (عبور AIS عند 3.5%) انتقال التصعيد لرفع كلفة الجمهور دون تعطيل أرامكو. يسعّر خام برنت عند 87.94$ دولاراً مخاطر منضبطة دون إغلاق مالي للممرات.",
+      "deltaSummaryAr": "سجلت العمليات مقتل امرأتين بشظايا اعتراض صاروخي فوق الرياض لأول مرة منذ أكتوبر، وتوسعت ضربات إسرائيل بالبقاع إثر تصفية رئيس أركان حزب الله."
     }
   ],
   "openForecasts": [
-    {
-      "forecastId": "fc-20261226-d508445a",
-      "createdAtUtc": "2026-12-26T16:07:30.782Z",
-      "createdAtKsa": "2026-12-26 19:07 KSA",
-      "horizonHours": 48,
-      "actor": "التحالف بقيادة المملكة العربية السعودية",
-      "claim": "تنفذ القوات الجوية السعودية خلال ثمانٍ وأربعين ساعة ضربة جوية انتقامية واحدة على الأقل ضد منصات إطلاق صواريخ أو منشآت وقود وموانئ خاضعة للحوثيين رداً على قتلى شظايا الرياض.",
-      "claim_en": "Within 48 hours, Saudi-led air forces conduct at least one retaliatory airstrike against Houthi missile launch sites or fuel/port facilities in response to the Riyadh casualties.",
-      "falsificationCondition": "عدم صدور أي بيان رسمي أو تقارير ميدانية متطابقة تؤكد وقوع ضربة جوية سعودية أو للتحالف داخل مناطق سيطرة الحوثيين خلال ثمانٍ وأربعين ساعة.",
-      "region": "mena",
-      "confidence": 76,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
     {
       "forecastId": "fc-20261226-9dac736d",
       "createdAtUtc": "2026-12-26T16:07:30.782Z",
@@ -731,39 +716,39 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261227-f0f2e974",
+      "createdAtUtc": "2026-12-27T20:28:21.218Z",
+      "createdAtKsa": "2026-12-27 23:28 KSA",
+      "horizonHours": 48,
+      "actor": "التحالف العسكري بقيادة السعودية",
+      "claim": "لن تعلن القوات المشتركة إطلاق عملية عسكرية جوية واسعة ضد صنعاء خلال 48 ساعة والاكتفاء برد موضعي.",
+      "claim_en": "Saudi-led coalition will not announce a wide-scale aerial campaign against Sanaa within 48h, limiting actions to point strikes.",
+      "falsificationCondition": "إعلان رسمي عن بدء حملة عمليات عسكرية جوية واسعة وشاملة ضد أهداف متعددة في صنعاء خلال 48 ساعة.",
+      "region": "mena",
+      "confidence": 65,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261227-89ed8917",
+      "createdAtUtc": "2026-12-27T20:28:21.218Z",
+      "createdAtKsa": "2026-12-27 23:28 KSA",
+      "horizonHours": 48,
+      "actor": "أسواق الطاقة العالمية",
+      "claim": "سيبقى سعر خام برنت دون حاجز 92.50 دولاراً للبرميل عند تسوية أول جلسة تداول بعد افتتاح الأسواق.",
+      "claim_en": "Brent crude price will remain below $92.50 per barrel at the close of the next market trading session.",
+      "falsificationCondition": "تسجيل سعر تسوية رسمي لخام برنت عند 92.50 دولاراً للبرميل أو أعلى في الجلسة المقبلة.",
+      "region": "mena",
+      "confidence": 60,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
   "allForecasts": [
-    {
-      "forecastId": "fc-20261215-cd619579",
-      "createdAtUtc": "2026-12-15T12:48:02.839Z",
-      "createdAtKsa": "2026-12-15 15:48 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "احتمال قيام واشنطن بفرض حماية عسكرية مباشرة لمرافقة ناقلات النفط والغاز عبر مضيق هرمز.",
-      "claim_en": "High probability of US-led armed maritime escorts for energy tankers in Hormuz.",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 78,
-      "status": "EXPIRED_UNGRADED",
-      "evidenceUrl": "",
-      "gradedAtKsa": "2026-12-20 10:59 KSA"
-    },
-    {
-      "forecastId": "fc-20261217-f8520f3f",
-      "createdAtUtc": "2026-12-17T23:41:22.252Z",
-      "createdAtKsa": "2026-12-18 02:41 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "لجوء واشنطن وحلفائها لفرض حظر بحري واعتراض شحنات مشبوهة في بحر العرب وخليج عمان",
-      "claim_en": "US and allied deployment of interdiction zones targeting suspicious logistics in the Arabian Sea",
-      "falsificationCondition": "",
-      "region": "mena",
-      "confidence": 80,
-      "status": "PARTIAL",
-      "evidenceUrl": "https://gcaptain.com/eu-naval-forces-board-second-sanctioned-tanker-in-gulf-of-aden/",
-      "gradedAtKsa": "2026-12-20 09:39 KSA"
-    },
     {
       "forecastId": "fc-20261217-b48a2e02",
       "createdAtUtc": "2026-12-17T23:41:22.252Z",
@@ -1540,9 +1525,9 @@
       "falsificationCondition": "عدم صدور أي بيان رسمي أو تقارير ميدانية متطابقة تؤكد وقوع ضربة جوية سعودية أو للتحالف داخل مناطق سيطرة الحوثيين خلال ثمانٍ وأربعين ساعة.",
       "region": "mena",
       "confidence": 76,
-      "status": "PENDING",
+      "status": "EXPIRED_UNGRADED",
       "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "gradedAtKsa": "2026-12-27 23:32 KSA"
     },
     {
       "forecastId": "fc-20261226-9dac736d",
@@ -1633,36 +1618,51 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261227-f0f2e974",
+      "createdAtUtc": "2026-12-27T20:28:21.218Z",
+      "createdAtKsa": "2026-12-27 23:28 KSA",
+      "horizonHours": 48,
+      "actor": "التحالف العسكري بقيادة السعودية",
+      "claim": "لن تعلن القوات المشتركة إطلاق عملية عسكرية جوية واسعة ضد صنعاء خلال 48 ساعة والاكتفاء برد موضعي.",
+      "claim_en": "Saudi-led coalition will not announce a wide-scale aerial campaign against Sanaa within 48h, limiting actions to point strikes.",
+      "falsificationCondition": "إعلان رسمي عن بدء حملة عمليات عسكرية جوية واسعة وشاملة ضد أهداف متعددة في صنعاء خلال 48 ساعة.",
+      "region": "mena",
+      "confidence": 65,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261227-89ed8917",
+      "createdAtUtc": "2026-12-27T20:28:21.218Z",
+      "createdAtKsa": "2026-12-27 23:28 KSA",
+      "horizonHours": 48,
+      "actor": "أسواق الطاقة العالمية",
+      "claim": "سيبقى سعر خام برنت دون حاجز 92.50 دولاراً للبرميل عند تسوية أول جلسة تداول بعد افتتاح الأسواق.",
+      "claim_en": "Brent crude price will remain below $92.50 per barrel at the close of the next market trading session.",
+      "falsificationCondition": "تسجيل سعر تسوية رسمي لخام برنت عند 92.50 دولاراً للبرميل أو أعلى في الجلسة المقبلة.",
+      "region": "mena",
+      "confidence": 60,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
   "gradedForecastsCount": 31,
   "forecastAccuracyPct": 56,
-  "baseline7dGlobal": 83,
-  "baseline7dGulf": 92,
-  "ma7Global": 83,
-  "ma7Gulf": 92,
+  "brierScore": 0.134,
+  "v4GradedCount": 13,
+  "v4AccuracyPct": 38,
+  "v4BrierScore": 0.201,
+  "legacyGradedCount": 18,
+  "legacyAccuracyPct": 69,
+  "baseline7dGlobal": 84,
+  "baseline7dGulf": 90,
+  "ma7Global": 84,
+  "ma7Gulf": 90,
   "seenFingerprints": [
-    "43cddad2517796e3",
-    "2c3519dfc5ef4598",
-    "6608330a9be42f42",
-    "3f80c3da9c9bf6a3",
-    "3525436b8fd23525",
-    "6644b2bebd3dbfb1",
-    "8d3fb1dd08f0bb0c",
-    "906252ec3957505a",
-    "56b0e46f7a85aa46",
-    "c7c7693a33339370",
-    "0ffa874760c24c13",
-    "20a099da7dfe98e4",
-    "135793501475b593",
-    "701346beea237f1f",
-    "9598173e9f5050f9",
-    "863e62953b426453",
-    "c924ab95ec4e5fdd",
-    "d21175c8e893e0bb",
-    "ac4aa940ecf465b6",
-    "c138c074c3dbc827",
-    "0d15a0e89bc0d2de",
     "41b6f19af3de208f",
     "f01c34a34775bbb8",
     "26e68f1a8b78a695",
@@ -2241,27 +2241,53 @@
     "01300dd3d1f25435",
     "05ac547ff1374602",
     "bf3263fd901b0355",
-    "33a3e78dd418cc26"
+    "33a3e78dd418cc26",
+    "302e83464fb9718c",
+    "b2a53ce099eae19a",
+    "fbc4b998ddf0bca5",
+    "5af56a4c1c7237c2",
+    "bdbdaea55672b618",
+    "9e4279b75b116a29",
+    "06288366c08d202e",
+    "56b3f58f437ecaef",
+    "916a0ed0b71c9b0b",
+    "644e3c61af754946",
+    "1dd03f6490f289b0",
+    "74660a86b866f813",
+    "e4ae43e791410507",
+    "3f519c1c4c8aa462",
+    "8857eb12392e63c2",
+    "d8279371292eda98",
+    "8a23aad322f23305",
+    "fb61be830e0f33fb",
+    "dacf1bf5db79a0bb",
+    "dfd4be57e9136f04",
+    "675103d9ea2604cd"
   ],
   "activeDossiers": [
     "بيروت",
-    "كييف",
-    "طهران",
-    "غزة",
     "تل أبيب",
-    "الخرطوم",
+    "كييف",
     "موسكو",
-    "صنعاء"
+    "هافانا",
+    "طهران",
+    "الخرطوم",
+    "غزة"
   ],
   "stats": {
-    "runsCount": 31,
-    "eventsLedgerCount": 962,
-    "forecastsCount": 69,
+    "runsCount": 32,
+    "eventsLedgerCount": 983,
+    "forecastsCount": 71,
     "gradedForecastsCount": 31,
     "verifiedForecasts": 9,
     "partialForecasts": 17,
     "refutedForecasts": 5,
-    "expiredForecasts": 31,
-    "pendingForecasts": 7
+    "open_active": 8,
+    "expired_ungraded": 32,
+    "expiredForecasts": 32,
+    "pendingForecasts": 8,
+    "brierScore": 0.134,
+    "v4AccuracyPct": 38,
+    "v4BrierScore": 0.201
   }
 }

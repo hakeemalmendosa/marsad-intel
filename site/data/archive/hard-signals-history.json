@@ -1,0 +1,23 @@
+{
+  "schema_version": "5.0.0",
+  "updatedAtUtc": "2026-12-27T20:28:21.218Z",
+  "snapshots": [
+    {
+      "fetchedAtUtc": "2026-12-27T20:28:21.218Z",
+      "health": "ok",
+      "brent": 87.94,
+      "wti": 80.63,
+      "change24hPct": -0.58,
+      "hormuzStatus": "restricted",
+      "hormuzThroughputPct": 20,
+      "hormuzDailyAis": 3,
+      "babElMandebDaily": 34,
+      "suezDaily": 52,
+      "insuranceMultiple": 32,
+      "crisisPressure": 88,
+      "escalationProbability": 73,
+      "oilShockFlag": false,
+      "hormuzSevereRestriction": true
+    }
+  ]
+}
