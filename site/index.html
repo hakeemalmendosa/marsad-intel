@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مرصد | Marsad Intel v4.0 — المكتب الاستراتيجي الواقعي وغرفة العمليات</title>
-  <meta name="description" content="Marsad Intel (مرصد) v4.0 — مكتب استراتيجي واقعي بالتحليل التراكمي، متوسط 7 أيام، المعايرة الذاتية، وتوثيق المصادر بتوقيت الرياض.">
+  <title>مرصد | Marsad Intel v5.0 — مكتب الواقعية الاستراتيجية والإشارات الصلبة</title>
+  <meta name="description" content="Marsad Intel (مرصد) v5.0 — مكتب الواقعية الاستراتيجية بالتحليل التراكمي، مؤشرات السوق والملاحة الصلبة، الملفات الإقليمية الحية، والمعايرة الذاتية بتوقيت الرياض.">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,7 @@
           <span class="brand-text">
             <strong class="brand-title" data-i18n="brandTitle">مرصد</strong>
             <span class="brand-sep">|</span>
-            <span class="brand-sub">MARSAD v4.0</span>
+            <span class="brand-sub">MARSAD v5.0</span>
           </span>
         </a>
 
@@ -44,7 +44,7 @@
             <span id="liveAgeText">--</span>
           </span>
 
-          <span class="status-pill model-pill" id="modelBadge" title="Active Gen-4 AI Engine">
+          <span class="status-pill model-pill" id="modelBadge" title="Active AI Engine">
             <span class="pill-icon" aria-hidden="true">◈</span>
             <span id="modelBadgeText">--</span>
           </span>
@@ -105,6 +105,12 @@
         </button>
       </div>
     </header>
+
+    <!-- v5.0 HARD SIGNALS TELEMETRY STRIP (OIL / HORMUZ / INSURANCE / PREDICTION MARKETS) -->
+    <section class="hard-signals-bar" id="hardSignalsBar" aria-label="Hard Market and Maritime Signals" hidden>
+      <span class="hs-bar-label" data-i18n="hardSignalsTitle">مؤشرات السوق والملاحة الصلبة</span>
+      <div class="hs-bar-chips" id="hardSignalsChips"></div>
+    </section>
 
     <!-- COLLAPSIBLE MACRO & BRIEF TICKER -->
     <section class="macro-ticker" id="macroTicker" aria-label="Macro and Gulf Impact Matrix">
@@ -167,21 +173,25 @@
         </aside>
       </section>
 
-      <!-- INTELLIGENCE SIDEBAR: LIVE EVENTS + THINK TANKS + CUMULATIVE TREND -->
-      <aside class="stream-panel" aria-label="Intelligence Stream and Think Tanks">
+      <!-- INTELLIGENCE SIDEBAR: LIVE EVENTS + STRATEGIC DOSSIERS + THINK TANKS -->
+      <aside class="stream-panel" aria-label="Intelligence Stream, Strategic Dossiers, and Think Tanks">
         <!-- Sidebar Primary Mode Switcher -->
-        <div class="sidebar-mode-tabs" role="tablist" aria-label="Sidebar mode">
-          <button type="button" class="mode-tab active" data-sidebar-tab="events" id="sidebarTabEvents" role="tab" aria-selected="true">
+        <div class="sidebar-mode-tabs" id="sidebarTablist" role="tablist" aria-label="Sidebar mode">
+          <button type="button" class="mode-tab active" data-sidebar-tab="events" id="sidebarTabEvents" role="tab" aria-selected="true" aria-controls="eventsPane">
             <span data-i18n="tabLiveEvents">الأحداث الحية</span>
             <span class="tab-count" id="eventsTabCount">0</span>
           </button>
-          <button type="button" class="mode-tab" data-sidebar-tab="thinktanks" id="sidebarTabThinkTanks" role="tab" aria-selected="false">
+          <button type="button" class="mode-tab" data-sidebar-tab="dossiers" id="sidebarTabDossiers" role="tab" aria-selected="false" aria-controls="dossiersPane">
+            <span data-i18n="tabDossiers">الملفات الاستراتيجية</span>
+            <span class="tab-count" id="dossiersTabCount">4</span>
+          </button>
+          <button type="button" class="mode-tab" data-sidebar-tab="thinktanks" id="sidebarTabThinkTanks" role="tab" aria-selected="false" aria-controls="thinkTanksPane">
             <span data-i18n="tabThinkTanks">مراكز الأبحاث</span>
             <span class="tab-count" id="thinkTanksTabCount">0</span>
           </button>
         </div>
 
-        <!-- COMPACT CUMULATIVE TREND MINI-PANEL (v3.0) -->
+        <!-- COMPACT CUMULATIVE TREND MINI-PANEL (v3.0/v5.0) -->
         <section class="cumulative-trend-panel" id="cumulativeTrendPanel" aria-label="Cumulative Tension Trend">
           <div class="trend-head">
             <div class="trend-title-group">
@@ -211,7 +221,7 @@
         </section>
 
         <!-- LIVE EVENTS VIEW -->
-        <div class="sidebar-pane active" id="eventsPane">
+        <div class="sidebar-pane active" id="eventsPane" role="tabpanel" aria-labelledby="sidebarTabEvents">
           <div class="stream-controls">
             <div class="search-row">
               <input
@@ -254,8 +264,13 @@
           </div>
         </div>
 
+        <!-- LIVING STRATEGIC DOSSIERS VIEW (v5.0) -->
+        <div class="sidebar-pane" id="dossiersPane" role="tabpanel" aria-labelledby="sidebarTabDossiers" hidden>
+          <div class="stream-list" id="dossiersList" role="list"></div>
+        </div>
+
         <!-- THINK TANKS VIEW -->
-        <div class="sidebar-pane" id="thinkTanksPane">
+        <div class="sidebar-pane" id="thinkTanksPane" role="tabpanel" aria-labelledby="sidebarTabThinkTanks" hidden>
           <div class="stream-controls">
             <div class="tt-filter-bar" id="thinkTankFilters" role="group" aria-label="Think tank perspective filter">
               <button type="button" class="tt-filter-btn active" data-tt-bias="all" data-i18n="ttFilterAll">الكل</button>
@@ -278,6 +293,10 @@
         <span class="mob-nav-icon">⚡</span>
         <span data-i18n="mobEvents">الأحداث</span>
       </button>
+      <button type="button" class="mob-nav-btn" data-mob-nav="dossiers" id="mobNavDossiers">
+        <span class="mob-nav-icon">📁</span>
+        <span data-i18n="mobDossiers">الملفات</span>
+      </button>
       <button type="button" class="mob-nav-btn" data-mob-nav="thinktanks" id="mobNavThinkTanks">
         <span class="mob-nav-icon">◈</span>
         <span data-i18n="mobThinkTanks">المراكز</span>
@@ -291,7 +310,7 @@
     <!-- LEGAL & ATTRIBUTION FOOTER -->
     <footer class="cmd-footer" role="contentinfo">
       <div class="footer-copy">
-        <span data-i18n="footerAttribution">مرصد (Marsad Intel v4.0) — مكتب استراتيجي واقعي يعرض التحليل التراكمي مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.</span>
+        <span data-i18n="footerAttribution">مرصد (Marsad Intel v5.0) — مكتب الواقعية الاستراتيجية يعرض التحليل التراكمي والإشارات الصلبة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.</span>
         <span class="footer-sep">•</span>
         <span data-i18n="footerDisclaimer">لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.</span>
       </div>
@@ -301,12 +320,12 @@
     </footer>
   </div>
 
-  <!-- UPGRADED v4.0 CUMULATIVE, REALIST & SELF-CALIBRATING EXECUTIVE BRIEF MODAL -->
+  <!-- UPGRADED v5.0 STRATEGIC REALISM, HARD SIGNALS & SELF-CALIBRATING EXECUTIVE BRIEF MODAL -->
   <div class="modal-backdrop" id="briefModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="briefModalTitle">
     <div class="modal-dialog modal-xl">
       <div class="modal-header">
         <div>
-          <h2 id="briefModalTitle" data-i18n="briefModalTitle">تقرير المكتب الاستراتيجي v4.0 — التحليل الواقعي والزوايا الأربع</h2>
+          <h2 id="briefModalTitle" data-i18n="briefModalTitle">تقرير المكتب الاستراتيجي v5.0 — الواقعية الاستراتيجية والزوايا الأربع</h2>
           <p class="modal-subtitle" id="briefModalMeta">--</p>
         </div>
         <div class="modal-header-right">

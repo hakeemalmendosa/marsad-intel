@@ -34,6 +34,7 @@ import {
   updateCumulativeArchive
 } from "./lib/archive.mjs";
 import { selectDistinctTopHotspots } from "./lib/dedupe.mjs";
+import { formatHardSignalsStripAr } from "./lib/hardSignals.mjs";
 
 const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
 const NUMERIC_LITERAL_RE = /^-?\d+(\.\d+)?$/;
@@ -497,6 +498,8 @@ export function buildMapHtml(data, { memory = null } = {}) {
     zero: "0 أحداث موثقة"
   });
 
+  const hardSignalsStrip = formatHardSignalsStripAr(data?.hard_signals, { includeMarket: true });
+
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -542,9 +545,14 @@ export function buildMapHtml(data, { memory = null } = {}) {
     .map-focus-tag {
       position: absolute; bottom: 86px; left: 36px; z-index: 4;
       padding: 8px 16px; border-radius: 10px;
-      background: rgba(7, 13, 25, 0.86);
-      border: 1px solid rgba(245, 158, 11, 0.42);
+      background: rgba(7, 13, 25, 0.90);
+      border: 1px solid rgba(245, 158, 11, 0.45);
       color: #fde68a; font-size: 15px; font-weight: 700;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .map-hard-signals {
+      font-size: 14.5px; font-weight: 700; color: #67e8f9;
+      padding-top: 4px; border-top: 1px solid rgba(148, 163, 184, 0.22);
     }
 
     /* Right Command Column: Top-Right Legend Box + 5 Large Arabic Hotspot Cards */
@@ -644,13 +652,14 @@ export function buildMapHtml(data, { memory = null } = {}) {
   <div class="map-brand">
     <span class="brand-dot"></span>
     <span class="brand-title mono">MARSAD INTEL</span>
-    <span class="brand-ver mono">v4.0</span>
+    <span class="brand-ver mono">v5.0</span>
   </div>
 
   <div class="map-mode-pill" style="${modeBadgeStyle}">${escapeHtml(modeBadgeLabel)}</div>
 
   <div class="map-focus-tag">
-    مكتب الواقعية الاستراتيجية: الخليج • هرمز • البحر الأحمر • ${escapeHtml(verifiedCountLabel)}
+    <div>مكتب الواقعية الاستراتيجية: الخليج • هرمز • البحر الأحمر • ${escapeHtml(verifiedCountLabel)}</div>
+    ${hardSignalsStrip ? `<div class="map-hard-signals">${escapeHtml(hardSignalsStrip)}</div>` : ""}
   </div>
 
   <svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">

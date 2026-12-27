@@ -18,6 +18,7 @@ const state = {
   lang: "ar",
   theme: "dark",
   data: null,
+  dossiers: [],
   runsHistory: [],
   calibrationMemory: null,
   filteredEvents: [],
@@ -60,6 +61,8 @@ const el = {
   langToggleBtn: document.getElementById("langToggleBtn"),
   themeToggleBtn: document.getElementById("themeToggleBtn"),
   themeIcon: document.getElementById("themeIcon"),
+  hardSignalsBar: document.getElementById("hardSignalsBar"),
+  hardSignalsChips: document.getElementById("hardSignalsChips"),
   macroTicker: document.getElementById("macroTicker"),
   tickerSectors: document.getElementById("tickerSectors"),
   tickerBriefPreview: document.getElementById("tickerBriefPreview"),
@@ -67,9 +70,12 @@ const el = {
   tickerToggleBtn: document.getElementById("tickerToggleBtn"),
   tickerToggleIcon: document.getElementById("tickerToggleIcon"),
   workspace: document.getElementById("workspace"),
+  sidebarTablist: document.getElementById("sidebarTablist"),
   sidebarTabEvents: document.getElementById("sidebarTabEvents"),
+  sidebarTabDossiers: document.getElementById("sidebarTabDossiers"),
   sidebarTabThinkTanks: document.getElementById("sidebarTabThinkTanks"),
   eventsTabCount: document.getElementById("eventsTabCount"),
+  dossiersTabCount: document.getElementById("dossiersTabCount"),
   thinkTanksTabCount: document.getElementById("thinkTanksTabCount"),
   cumulativeTrendPanel: document.getElementById("cumulativeTrendPanel"),
   trendRunsCount: document.getElementById("trendRunsCount"),
@@ -78,6 +84,8 @@ const el = {
   trendAvg7dGulf: document.getElementById("trendAvg7dGulf"),
   trendForecastAcc: document.getElementById("trendForecastAcc"),
   eventsPane: document.getElementById("eventsPane"),
+  dossiersPane: document.getElementById("dossiersPane"),
+  dossiersList: document.getElementById("dossiersList"),
   thinkTanksPane: document.getElementById("thinkTanksPane"),
   thinkTankFilters: document.getElementById("thinkTankFilters"),
   thinkTankList: document.getElementById("thinkTankList"),
@@ -222,14 +230,21 @@ function getGulfTensionValue(data) {
 
 function getForecastAccuracyValue(data) {
   const stats = data?.cumulative_summary?.forecastStats;
+  if (stats && typeof stats === "object") {
+    const graded = Math.max(0, Number(stats.v4Graded ?? stats.v4GradedCount ?? 0));
+    if (graded < 5) {
+      return state.lang === "ar" ? `${graded}/5 (بناء)` : `${graded}/5`;
+    }
+    if (Number.isFinite(Number(stats.v4AccuracyPct))) {
+      return `${Math.round(Number(stats.v4AccuracyPct))}%`;
+    }
+  }
   const raw =
-    stats?.v4Graded > 0
-      ? stats.v4AccuracyPct
-      : data?.cumulative_summary?.forecastAccuracyPct ??
-        data?.cumulative?.forecastAccuracyPct ??
-        data?.calibration_review?.forecastAccuracyPct ??
-        data?.meta?.forecast_accuracy_pct;
-  if (raw !== null && raw !== undefined && Number.isFinite(Number(raw))) {
+    data?.cumulative_summary?.forecastAccuracyPct ??
+    data?.cumulative?.forecastAccuracyPct ??
+    data?.calibration_review?.forecastAccuracyPct ??
+    data?.meta?.forecast_accuracy_pct;
+  if (raw !== null && raw !== undefined && Number.isFinite(Number(raw)) && Number(raw) > 0) {
     return `${Math.round(Number(raw))}%`;
   }
   return "--";
@@ -949,13 +964,110 @@ function renderHealthModal() {
     .join("");
 }
 
+function renderHardSignalsBar() {
+  if (!el.hardSignalsBar || !el.hardSignalsChips) return;
+  const hs = state.data?.hard_signals;
+  if (!hs || hs.health === "degraded") {
+    el.hardSignalsBar.hidden = true;
+    return;
+  }
+
+  const isAr = state.lang === "ar";
+  const chips = [];
+  const oil = hs.oil || {};
+  const hormuz = hs.hormuz || {};
+  const ins = hs.insurance || {};
+  const flags = hs.divergence_flags || {};
+
+  if (Number.isFinite(Number(oil.brent))) {
+    const chg = Number(oil.change24hPct);
+    const chgTxt = Number.isFinite(chg) && chg !== 0 ? ` (${chg > 0 ? "+" : ""}${chg.toFixed(1)}%)` : "";
+    const cls = flags.oil_shock_flag ? "hs-chip hs-chip-alert" : "hs-chip";
+    chips.push(`<span class="${cls}">🛢️ ${isAr ? "برنت" : "Brent"}: <strong>$${Number(oil.brent).toFixed(2)}</strong>${escapeHtml(chgTxt)}</span>`);
+  }
+  if (Number.isFinite(Number(oil.wti))) {
+    chips.push(`<span class="hs-chip">⛽ WTI: <strong>$${Number(oil.wti).toFixed(2)}</strong></span>`);
+  }
+  const ais = Number(hormuz.dailyAisCount);
+  const pct = Number(hormuz.throughputPct ?? hormuz.dailyAisPctOfPeacetime);
+  if (Number.isFinite(ais) || Number.isFinite(pct)) {
+    const cls = flags.hormuz_severe_restriction ? "hs-chip hs-chip-alert" : "hs-chip hs-chip-warn";
+    const detail = Number.isFinite(ais)
+      ? `${ais} ${isAr ? "عبور/يوم" : "/day"}${Number.isFinite(pct) ? ` (${Math.round(pct)}%)` : ""}`
+      : `${Math.round(pct)}%`;
+    chips.push(`<span class="${cls}">🚢 ${isAr ? "هرمز" : "Hormuz"}: <strong>${escapeHtml(detail)}</strong></span>`);
+  }
+  if (Number.isFinite(Number(ins.multiple))) {
+    const cls = flags.insurance_extreme_flag ? "hs-chip hs-chip-alert" : "hs-chip hs-chip-warn";
+    chips.push(`<span class="${cls}">🛡️ ${isAr ? "التأمين الحربي" : "War-Risk"}: <strong>${Number(ins.multiple)}x</strong></span>`);
+  }
+  if (Number.isFinite(Number(hormuz.escalationProbability))) {
+    chips.push(`<span class="hs-chip">📈 ${isAr ? "احتمال التصعيد" : "Escalation"}: <strong>${Math.round(Number(hormuz.escalationProbability))}%</strong></span>`);
+  }
+  const topMarket = (hs.predictionMarkets || [])[0];
+  if (topMarket && Number.isFinite(Number(topMarket.probabilityPct))) {
+    const shortTitle = String(topMarket.title || "").slice(0, 44);
+    chips.push(
+      `<span class="hs-chip" title="${escapeHtml(topMarket.title || "")}">🎲 ${escapeHtml(shortTitle)}: <strong>${Math.round(Number(topMarket.probabilityPct))}%</strong></span>`
+    );
+  }
+
+  if (!chips.length) {
+    el.hardSignalsBar.hidden = true;
+    return;
+  }
+  el.hardSignalsChips.innerHTML = chips.join("");
+  el.hardSignalsBar.hidden = false;
+}
+
+function renderDossiers() {
+  if (!el.dossiersList) return;
+  const t = DICT[state.lang];
+  const isAr = state.lang === "ar";
+  const dossiers = state.dossiers.length ? state.dossiers : Array.isArray(state.data?.dossiers) ? state.data.dossiers : [];
+  if (el.dossiersTabCount) el.dossiersTabCount.textContent = String(dossiers.length);
+
+  if (!dossiers.length) {
+    el.dossiersList.innerHTML = `<div class="empty-state">${escapeHtml(t.emptyDossiers || t.loading)}</div>`;
+    return;
+  }
+
+  el.dossiersList.innerHTML = dossiers
+    .map((d) => {
+      const redLines = (d.red_lines || []).slice(0, 3).map((r) => `<li>${escapeHtml(r)}</li>`).join("");
+      const trajectories = (d.active_trajectories || []).slice(0, 3).map((tr) => `<li>${escapeHtml(tr)}</li>`).join("");
+      const logs = (d.verified_log || []).slice(-3).reverse()
+        .map(
+          (entry) =>
+            `<div class="dossier-log-item"><span class="dossier-log-date">${escapeHtml(entry.date || "")}</span>${escapeHtml(entry.shift_ar || entry.shift || "")}</div>`
+        )
+        .join("");
+
+      return `
+        <article class="dossier-card" role="listitem">
+          <div class="dossier-head">
+            <h3 class="dossier-title">${escapeHtml(d.title_ar || d.id)}</h3>
+            <span class="dossier-updated">${escapeHtml(d.last_updated || "")}</span>
+          </div>
+          <p class="dossier-baseline">${escapeHtml(d.structural_baseline || "")}</p>
+          ${redLines ? `<div><div class="dossier-subhead">${isAr ? "الخطوط الحمراء" : "Red Lines"}</div><ul class="dossier-list">${redLines}</ul></div>` : ""}
+          ${trajectories ? `<div><div class="dossier-subhead">${isAr ? "المسارات النشطة" : "Active Trajectories"}</div><ul class="dossier-list">${trajectories}</ul></div>` : ""}
+          ${logs ? `<div class="dossier-log"><div class="dossier-subhead">${isAr ? "أحدث التحولات الموثقة" : "Verified Structural Log"}</div>${logs}</div>` : ""}
+        </article>
+      `;
+    })
+    .join("");
+}
+
 function renderAll() {
   if (!state.data) return;
   applyFilters();
   renderHeaderTelemetry();
+  renderHardSignalsBar();
   renderCumulativeTrend();
   renderTicker();
   renderStream();
+  renderDossiers();
   renderThinkTanks();
   renderMap();
   renderEventDrawer();
@@ -965,13 +1077,23 @@ function renderAll() {
 
 function setSidebarTab(tab) {
   state.sidebarTab = tab;
-  const isEvents = tab === "events";
-  el.sidebarTabEvents.classList.toggle("active", isEvents);
-  el.sidebarTabEvents.setAttribute("aria-selected", String(isEvents));
-  el.sidebarTabThinkTanks.classList.toggle("active", !isEvents);
-  el.sidebarTabThinkTanks.setAttribute("aria-selected", String(!isEvents));
-  el.eventsPane.classList.toggle("active", isEvents);
-  el.thinkTanksPane.classList.toggle("active", !isEvents);
+  const tabMap = [
+    { id: "events", btn: el.sidebarTabEvents, pane: el.eventsPane },
+    { id: "dossiers", btn: el.sidebarTabDossiers, pane: el.dossiersPane },
+    { id: "thinktanks", btn: el.sidebarTabThinkTanks, pane: el.thinkTanksPane }
+  ];
+  for (const item of tabMap) {
+    const active = item.id === tab;
+    if (item.btn) {
+      item.btn.classList.toggle("active", active);
+      item.btn.setAttribute("aria-selected", String(active));
+      item.btn.tabIndex = active ? 0 : -1;
+    }
+    if (item.pane) {
+      item.pane.classList.toggle("active", active);
+      item.pane.hidden = !active;
+    }
+  }
 }
 
 function setMobileView(view) {
@@ -980,6 +1102,7 @@ function setMobileView(view) {
   el.workspace.setAttribute("data-mobile-view", workspaceView);
 
   if (view === "events") setSidebarTab("events");
+  if (view === "dossiers") setSidebarTab("dossiers");
   if (view === "thinktanks") setSidebarTab("thinktanks");
 
   document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
@@ -1086,9 +1209,34 @@ function bindEvents() {
     }
   });
 
-  // Sidebar tabs
+  // Sidebar tabs (click + RTL-aware ArrowLeft/ArrowRight keyboard nav)
   el.sidebarTabEvents.addEventListener("click", () => setSidebarTab("events"));
+  if (el.sidebarTabDossiers) {
+    el.sidebarTabDossiers.addEventListener("click", () => setSidebarTab("dossiers"));
+  }
   el.sidebarTabThinkTanks.addEventListener("click", () => setSidebarTab("thinktanks"));
+  if (el.sidebarTablist) {
+    const tabOrder = ["events", "dossiers", "thinktanks"];
+    el.sidebarTablist.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
+      e.preventDefault();
+      const idx = Math.max(0, tabOrder.indexOf(state.sidebarTab));
+      const isRtl = el.html.dir === "rtl";
+      let nextIdx = idx;
+      if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tabOrder.length - 1;
+      else if ((e.key === "ArrowRight" && !isRtl) || (e.key === "ArrowLeft" && isRtl)) {
+        nextIdx = (idx + 1) % tabOrder.length;
+      } else {
+        nextIdx = (idx - 1 + tabOrder.length) % tabOrder.length;
+      }
+      const nextTab = tabOrder[nextIdx];
+      setSidebarTab(nextTab);
+      const nextBtn =
+        nextTab === "events" ? el.sidebarTabEvents : nextTab === "dossiers" ? el.sidebarTabDossiers : el.sidebarTabThinkTanks;
+      if (nextBtn) nextBtn.focus();
+    });
+  }
 
   // Think-tank bias filters
   el.thinkTankFilters.querySelectorAll(".tt-filter-btn").forEach((btn) => {
@@ -1216,6 +1364,23 @@ async function init() {
       throw new Error(`HTTP ${status}`);
     }
     state.data = await latestRes.value.json();
+
+    if (Array.isArray(state.data?.dossiers) && state.data.dossiers.length) {
+      state.dossiers = state.data.dossiers;
+    } else {
+      const dossierFiles = ["iran-hormuz", "yemen-redsea", "levant-axis", "gcc-power-balance"];
+      const dossierResults = await Promise.allSettled(
+        dossierFiles.map((id) => fetch(`./data/dossiers/${id}.json`, { cache: "no-cache" }))
+      );
+      const loaded = [];
+      for (const dr of dossierResults) {
+        if (dr.status === "fulfilled" && dr.value.ok) {
+          const parsed = await dr.value.json().catch(() => null);
+          if (parsed?.id) loaded.push(parsed);
+        }
+      }
+      state.dossiers = loaded;
+    }
 
     if (historyRes.status === "fulfilled" && historyRes.value.ok) {
       const csvText = await historyRes.value.text();

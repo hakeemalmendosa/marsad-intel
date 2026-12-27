@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +24,8 @@ import {
 } from "./schema.mjs";
 import { loadCalibrationMemory } from "./lib/archive.mjs";
 import { selectDistinctTopHotspots } from "./lib/dedupe.mjs";
+import { containsBannedSlop } from "./lib/doctrine.mjs";
+import { formatHardSignalsStripAr } from "./lib/hardSignals.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = join(__dirname, "..");
@@ -36,7 +38,9 @@ const MODEL_LABELS = Object.freeze({
   "gemini-4-neon": "Gemini 4 Neon",
   "gemini-helium": "Gemini Helium",
   "gemini-4-hydrogen": "Gemini 4 Hydrogen",
-  "gemini-3.8-flash": "Gemini 3.8 Flash"
+  "gemini-3.8-flash": "Gemini 3.8 Flash",
+  "z-ai/glm-5.3:free": "GLM-5.3 Free (OpenRouter)",
+  "qwen/qwen3.8-27b": "Qwen 3.8 27B (Groq)"
 });
 
 export function escapeHtml(str) {
@@ -201,6 +205,7 @@ function formatEngineLabel(telemetry) {
   }
   const passModels = telemetry.passModels || {};
   const candidates = [
+    passModels.unified,
     passModels.pass3,
     passModels.pass2,
     passModels.pass1,
@@ -208,11 +213,13 @@ function formatEngineLabel(telemetry) {
     telemetry.activeDeepModel,
     telemetry.activeFastModel
   ];
-  const validModel = candidates.find((m) => isValidGeminiModel(String(m || "").trim()));
-  if (validModel) {
-    return MODEL_LABELS[validModel] || validModel;
+  for (const m of candidates) {
+    const clean = String(m || "").trim();
+    if (!clean) continue;
+    if (MODEL_LABELS[clean]) return MODEL_LABELS[clean];
+    if (isValidGeminiModel(clean)) return clean;
   }
-  return "Gemini v4.0";
+  return "Marsad v5.0";
 }
 
 /**
@@ -223,7 +230,7 @@ export function selectTopHotspots(events, limit = 5) {
 }
 
 /**
- * Strict v4.0 Emergency Alert Gate:
+ * Strict v4.0/v5.0 Emergency Alert Gate:
  * Returns true ONLY when canonical metrics set alert_level === "emergency", OR
  * gulf_delta_7d >= 6 / global_delta_7d >= 6, OR run_mode === FLASH_CRISIS, OR
  * a verified direct kinetic/security incident hits Gulf territory or Hormuz/Bab el-Mandeb.
@@ -253,8 +260,8 @@ export function isHighPriorityEscalation(data) {
 }
 
 /**
- * v4.0 Total-Failure Kill-Switch check:
- * Blocks publishing whenever AI failed or legacy carried_forward/heuristic slop is detected.
+ * v4.0/v5.0 Total-Failure Kill-Switch check:
+ * Blocks publishing whenever AI failed or legacy carried_forward/heuristic/banned slop is detected.
  */
 export function shouldKillSwitchAbort(data) {
   if (!data || typeof data !== "object") return { abort: true, reason: "missing_payload" };
@@ -274,7 +281,8 @@ export function shouldKillSwitchAbort(data) {
   }
   const blufAr = String(data.bluf?.ar || data.overall_synthesis?.ar || "");
   if (
-    /يرصد\s+مرصد\s+حالياً|دوافع\s+الأطراف\s+تتقاطع\s+عند\s+أمن\s+الطاقة\s+والملاحة/i.test(blufAr)
+    /يرصد\s+مرصد\s+حالياً|دوافع\s+الأطراف\s+تتقاطع\s+عند\s+أمن\s+الطاقة\s+والملاحة/i.test(blufAr) ||
+    containsBannedSlop(blufAr).hasSlop
   ) {
     return { abort: true, reason: "legacy_boilerplate_detected" };
   }
@@ -302,9 +310,9 @@ export function formatKsaTimestamp(isoString) {
 }
 
 /**
- * Message 1 (v4.0 Ultra-Clean Mobile Photo Caption):
- * Strictly <= 450 characters, Single-Source-of-Truth metrics, RTL bidi-isolated
- * metric parentheses, proper Arabic pluralization, and zero mid-word truncation.
+ * Message 1 (v5.0 Ultra-Clean Mobile Photo Caption):
+ * Strictly <= 450 characters, Single-Source-of-Truth metrics, compact Hard Signals Strip
+ * (Brent / Hormuz transits / War-Risk Insurance), RTL bidi isolation, and zero mid-word cuts.
  */
 export function buildTelegramPhotoCaption(data) {
   const MAX_CAPTION_LEN = 450;
@@ -325,26 +333,36 @@ export function buildTelegramPhotoCaption(data) {
     many: "حدثاً موثقاً",
     zero: "0 أحداث موثقة"
   });
+  const hardStrip = formatHardSignalsStripAr(data?.hard_signals);
 
-  const buildCandidate = (blufMaxLen) => {
+  const buildCandidate = (blufMaxLen, includeStrip = true) => {
     const blufText = clipCompleteSentences(rawBluf, blufMaxLen, 2);
-    return [
+    const lines = [
       `<b>${escapeHtml(headerTitle)}</b> • ${escapeHtml(ksaStamp)}`,
       "",
-      `الخليج: <b>${m.gulfTension}</b> ${escapeHtml(gulfAvgParen)} | العالمي: <b>${m.globalTension}</b> ${escapeHtml(globalAvgParen)} • ${escapeHtml(verifiedLabel)}`,
-      "",
-      `▪️ <b>الخلاصة الحاكمة:</b> ${escapeHtml(blufText)}`
-    ].join("\n");
+      `الخليج: <b>${m.gulfTension}</b> ${escapeHtml(gulfAvgParen)} | العالمي: <b>${m.globalTension}</b> ${escapeHtml(globalAvgParen)} • ${escapeHtml(verifiedLabel)}`
+    ];
+    if (includeStrip && hardStrip) {
+      lines.push(escapeHtml(hardStrip));
+    }
+    lines.push("", `▪️ <b>الخلاصة الحاكمة:</b> ${escapeHtml(blufText)}`);
+    return lines.join("\n");
   };
 
-  for (const blufLen of [220, 200, 180, 160, 140, 115, 90, 70]) {
-    const candidate = buildCandidate(blufLen);
+  for (const blufLen of [210, 185, 160, 135, 115, 95, 75]) {
+    const candidate = buildCandidate(blufLen, true);
+    if (candidate.length <= MAX_CAPTION_LEN) {
+      return candidate;
+    }
+  }
+  for (const blufLen of [140, 100, 70]) {
+    const candidate = buildCandidate(blufLen, false);
     if (candidate.length <= MAX_CAPTION_LEN) {
       return candidate;
     }
   }
 
-  return buildCandidate(60);
+  return buildCandidate(55, false);
 }
 
 function extractWhatChangedBullets(data) {
@@ -389,7 +407,35 @@ function extractForecastAccuracy(data) {
     }, 0);
     return `${Math.round((score / graded.length) * 100)}%`;
   }
-  return "0%";
+  return null;
+}
+
+/**
+ * v5.0 Calibration Footer Formatter — permanently kills the misleading `دقة التوقعات 0%` bug:
+ * - When `forecastStats` is present and `v4Graded < 5`, displays `بناء سجل v5 (X/5 مقيّم)`.
+ * - When `v4Graded >= 5`, displays `دقة التوقعات (v5): XX%` + optional Brier score.
+ * - NEVER renders `0%` when no meaningful v4/v5 graded sample exists.
+ */
+export function formatCalibrationFooterLine(data, { archiveDir = ARCHIVE_DIR, ruleMax = 120 } = {}) {
+  const activeRuleTxt = smartSentenceTrim(extractActiveCalibrationRule(data, archiveDir), ruleMax);
+  const stats = data?.cumulative_summary?.forecastStats;
+
+  if (stats && typeof stats === "object") {
+    const v4Graded = Math.max(0, Number(stats.v4Graded ?? stats.v4GradedCount ?? 0));
+    const v4Acc = Number(stats.v4AccuracyPct);
+    const brier = Number(stats.brierScore);
+    const brierPart = Number.isFinite(brier) ? ` ${wrapRtlBidi(`(Brier: ${brier.toFixed(2)})`)}` : "";
+    if (v4Graded >= 5 && Number.isFinite(v4Acc)) {
+      return `<b>📊 المعايرة:</b> دقة التوقعات (v5): <b>${Math.round(v4Acc)}%</b>${escapeHtml(brierPart)} • ${escapeHtml(activeRuleTxt)}`;
+    }
+    return `<b>📊 المعايرة:</b> بناء سجل v5 ${escapeHtml(wrapRtlBidi(`(${v4Graded}/5 مقيّم)`))} • ${escapeHtml(activeRuleTxt)}`;
+  }
+
+  const acc = extractForecastAccuracy(data);
+  if (!acc || acc === "0%") {
+    return `<b>📊 المعايرة:</b> بناء سجل v5 ${escapeHtml(wrapRtlBidi("(0/5 مقيّم)"))} • ${escapeHtml(activeRuleTxt)}`;
+  }
+  return `<b>📊 المعايرة:</b> دقة التوقعات <b>${escapeHtml(acc)}</b> • ${escapeHtml(activeRuleTxt)}`;
 }
 
 function extractActiveCalibrationRule(data, archiveDir = ARCHIVE_DIR) {
@@ -405,7 +451,7 @@ function extractActiveCalibrationRule(data, archiveDir = ARCHIVE_DIR) {
     const last = calMem.lessons?.[calMem.lessons.length - 1];
     if (last?.ruleForFutureRuns) return smartSentenceTrim(last.ruleForFutureRuns, 120);
   } catch {}
-  return "تقييد المؤشرات بوقائع ميدانية مزدوجة المصدر بعيداً عن الضجيج.";
+  return "تقييد المؤشرات بوقائع ميدانية مزدوجة المصدر وإشارات السوق الصلبة.";
 }
 
 /**
@@ -505,9 +551,6 @@ export function buildTelegramBriefMessages(data, { archiveDir = ARCHIVE_DIR } = 
       ? data.signposts_72h.slice(0, 3)
       : (data?.calibration_review?.watchpoints || []).slice(0, 3);
 
-  const forecastAcc = extractForecastAccuracy(data);
-  const activeRuleTxt = extractActiveCalibrationRule(data, archiveDir);
-
   const renderMessage = (realityMax, impactMax, signpostMax, ruleMax) => {
     const blocks = [];
 
@@ -587,9 +630,7 @@ export function buildTelegramBriefMessages(data, { archiveDir = ARCHIVE_DIR } = 
     }
     blocks.push(spLines.join("\n"));
 
-    blocks.push(
-      `<b>📊 المعايرة:</b> دقة التوقعات <b>${escapeHtml(forecastAcc)}</b> • ${escapeHtml(smartSentenceTrim(activeRuleTxt, ruleMax))}`
-    );
+    blocks.push(formatCalibrationFooterLine(data, { archiveDir, ruleMax }));
 
     return blocks.join("\n\n");
   };
@@ -632,7 +673,7 @@ export function buildEmailSubject(data) {
   const escalated = isHighPriorityEscalation(data);
   const date = (data?.meta?.updated_at || new Date().toISOString()).slice(0, 10);
   const prefix = escalated ? "🚨 تصعيد حرج | " : "";
-  return `${prefix}مرصد v4.0 | الخليج ${m.gulfTension}/100 • العالمي ${m.globalTension}/100 (${date})`;
+  return `${prefix}مرصد v5.0 | الخليج ${m.gulfTension}/100 • العالمي ${m.globalTension}/100 (${date})`;
 }
 
 export function buildArabicEmailHtml(data) {
@@ -642,7 +683,7 @@ export function buildArabicEmailHtml(data) {
   const ksaStamp =
     data?.run_snapshot?.timestampKsa || formatKsaDateTime(data?.meta?.updated_at);
   const escalated = isHighPriorityEscalation(data);
-  const forecastAcc = extractForecastAccuracy(data);
+  const forecastAcc = extractForecastAccuracy(data) || "بناء سجل v5";
 
   const changedHtml = extractWhatChangedBullets(data)
     .map((b) => `<li style="margin-bottom:5px;">${escapeHtml(b)}</li>`)
@@ -796,33 +837,53 @@ export async function dispatchReports({
 
   const data = JSON.parse(readFileSync(latestJsonPath, "utf8"));
 
-  // v4.0 Kill-Switch: NEVER publish broken AI / carried_forward / boilerplate slop to Telegram or Gmail
+  const writeStepSummary = (res) => {
+    const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+    if (!summaryFile) return;
+    try {
+      const tg = res.telegram || {};
+      const statusTxt = res.killed
+        ? `🛑 Kill-Switch Aborted (${res.killReason})`
+        : res.dryRun
+          ? "🧪 Dry-Run Preview Only (Zero Telegram Sends)"
+          : tg.skipped
+            ? `⏭️ Telegram Skipped (${tg.reason || "unconfigured"})`
+            : tg.ok
+              ? `✅ Telegram Sent (photo=${tg.photoSent ? "ok" : "none"}, msgs=${tg.chunksCount || 1})`
+              : `❌ Telegram Failed (${tg.error || "unknown"})`;
+      appendFileSync(summaryFile, `\n### 📨 Dispatch Status\n- ${statusTxt}\n`, "utf8");
+    } catch {}
+  };
+
+  // v4.0/v5.0 Kill-Switch: NEVER publish broken AI / carried_forward / boilerplate slop to Telegram or Gmail
   const ks = shouldKillSwitchAbort(data);
   if (ks.abort) {
     console.error(
       `[Marsad Notify KILL-SWITCH] Aborted dispatch cleanly (${ks.reason}). Zero slop sent to Telegram/Email.`
     );
-    return {
+    const killRes = {
       email: { skipped: true, ok: true, reason: `kill_switch:${ks.reason}` },
       telegram: { skipped: true, ok: true, reason: `kill_switch:${ks.reason}` },
       killed: true,
       killReason: ks.reason,
       dryRun: Boolean(dryRun)
     };
+    writeStepSummary(killRes);
+    return killRes;
   }
 
-  // v4.0 Dry-Run Preview Mode: render full Telegram payload & log preview WITHOUT sending
+  // v5.0 Dry-Run Preview Mode: render full Telegram payload & log preview WITHOUT sending
   if (dryRun) {
     const caption = buildTelegramPhotoCaption(data);
     const messages = buildTelegramBriefMessages(data);
     const inlineKeyboard = buildTelegramInlineKeyboard();
-    console.log("================ [Marsad v4.0 DRY-RUN TELEGRAM PREVIEW] ================");
+    console.log("================ [Marsad v5.0 DRY-RUN TELEGRAM PREVIEW] ================");
     console.log(`[Photo Caption (${caption.length} chars)]\n${caption}\n`);
     messages.forEach((msg, idx) => {
       console.log(`[HTML Brief Message ${idx + 1} (${msg.length} chars)]\n${msg}\n`);
     });
     console.log("========================================================================");
-    return {
+    const dryRes = {
       email: { skipped: true, ok: true, reason: "dry_run" },
       telegram: { skipped: true, ok: true, reason: "dry_run" },
       killed: false,
@@ -831,6 +892,8 @@ export async function dispatchReports({
       messages,
       inlineKeyboard
     };
+    writeStepSummary(dryRes);
+    return dryRes;
   }
 
   const resolvedMapPath = mapPngPath || (reportsDir ? join(reportsDir, "marsad-map.png") : MAP_PNG_PATH);
@@ -985,6 +1048,7 @@ export async function dispatchReports({
     console.log("[Marsad Notify] Telegram skipped (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not configured).");
   }
 
+  writeStepSummary(results);
   return results;
 }
 

@@ -60,6 +60,36 @@ export function buildDriveSyncManifest({
       archive: false
     },
     {
+      name: "hard-signals-history.json",
+      path: join(archiveDir, "hard-signals-history.json"),
+      mimeType: "application/json; charset=utf-8",
+      archive: false
+    },
+    {
+      name: "dossier-iran-hormuz.json",
+      path: join(ROOT_DIR, "site/data/dossiers/iran-hormuz.json"),
+      mimeType: "application/json; charset=utf-8",
+      archive: false
+    },
+    {
+      name: "dossier-yemen-redsea.json",
+      path: join(ROOT_DIR, "site/data/dossiers/yemen-redsea.json"),
+      mimeType: "application/json; charset=utf-8",
+      archive: false
+    },
+    {
+      name: "dossier-levant-axis.json",
+      path: join(ROOT_DIR, "site/data/dossiers/levant-axis.json"),
+      mimeType: "application/json; charset=utf-8",
+      archive: false
+    },
+    {
+      name: "dossier-gcc-power-balance.json",
+      path: join(ROOT_DIR, "site/data/dossiers/gcc-power-balance.json"),
+      mimeType: "application/json; charset=utf-8",
+      archive: false
+    },
+    {
       name: "MEMORY.md",
       path: join(docsDir, "MEMORY.md"),
       mimeType: "text/markdown; charset=utf-8",

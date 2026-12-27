@@ -2,15 +2,14 @@ name: Update Marsad Intel Feed & Reports
 
 on:
   schedule:
-    # Off-peak crons avoid GitHub Actions :00 UTC thundering-herd delays & missed slots:
-    # - 05 past 07, 12, 17 UTC => 10:05 ص, 03:05 م, 08:05 م KSA (scheduled briefings)
-    # - 35 past every hour => 24/7 zero-AI Flash Crisis Watchdog + catch-up safety net
+    # Strict 3x/day KSA scheduled briefings (10:05 ص, 03:05 م, 08:05 م KSA)
     - cron: "5 7,12,17 * * *"
-    - cron: "35 * * * *"
+    # Missed-slot catch-up safety net ONLY (+90m after each slot; exits <10s with 0 LLM calls if slot already ran)
+    - cron: "35 8,13,18 * * *"
   workflow_dispatch:
     inputs:
       run_mode:
-        description: "Execution mode (auto = 3x daily KSA schedule + silent flash watchdog)"
+        description: "Execution mode (auto = 3x daily KSA schedule + catch-up guard)"
         required: false
         type: choice
         default: "auto"
@@ -20,7 +19,7 @@ on:
           - watchdog
           - flash
       dry_run:
-        description: "Dry run (runs full pipeline & logs/uploads preview WITHOUT mutating repo or posting to production Telegram)"
+        description: "Dry run (runs full v5.0 pipeline & logs/uploads preview WITHOUT mutating repo or posting to production Telegram)"
         required: false
         type: boolean
         default: false
@@ -45,26 +44,31 @@ concurrency:
 jobs:
   ingest-report-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: "24"
 
-      - name: Run Marsad Intel v4.0 scheduler / watchdog / model-agnostic AI pipeline
+      - name: Run Marsad Intel v5.0 Hard Signals + Living Dossiers + Lean 1-Pass AI Pipeline
         id: ingest
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_PRIMARY_MODEL: ${{ vars.GEMINI_PRIMARY_MODEL || 'gemini-4-hydrogen' }}
           GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.8-flash' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'z-ai/glm-5.3:free' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL || 'qwen/qwen3.8-27b' }}
           MARSAD_API_TIER: ${{ vars.MARSAD_API_TIER || 'free' }}
           RUN_MODE_INPUT: ${{ github.event.inputs.run_mode || 'auto' }}
+          CATCHUP_ONLY: ${{ github.event.schedule == '35 8,13,18 * * *' && 'true' || 'false' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
           DRY_RUN_OUTPUT_PATH: /tmp/marsad-dry-run/latest.json
           FORCE_REPORTS: ${{ github.event.inputs.force_reports || 'false' }}
@@ -85,7 +89,7 @@ jobs:
             /tmp/marsad-report-deps/node_modules/.bin/playwright install chromium
           fi
 
-      - name: Generate 6-Tab Cumulative Excel Workbook & Tactical Map PNG
+      - name: Generate 6-Tab Cumulative Excel Workbook & Tactical Map PNG (with Hard Signals Strip)
         if: steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         env:
           REPORT_DEPS_DIR: /tmp/marsad-report-deps
@@ -93,12 +97,12 @@ jobs:
           SKIP_PDF: ${{ github.event.inputs.skip_pdf || 'true' }}
         run: |
           if [ "$DRY_RUN" = "true" ]; then
-            node -e 'import("./scripts/generate-reports.mjs").then(m => m.generateReports({ latestJsonPath: "/tmp/marsad-dry-run/latest.json", reportsDir: "/tmp/marsad-dry-run/reports", skipPdf: true }))'
+            node -e 'import("./scripts/generate-reports.mjs").then(m => m.generateReports({ latestJsonPath: "/tmp/marsad-dry-run/latest.json", reportsDir: "/tmp/marsad-dry-run/reports", dryRun: true, skipPdf: true }))'
           else
             node scripts/generate-reports.mjs
           fi
 
-      - name: Preview Telegram Output & Upload Dry-Run Artifacts (when dry_run=true)
+      - name: Preview Telegram Output (when dry_run=true)
         if: github.event.inputs.dry_run == 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         env:
           DRY_RUN: "true"
@@ -109,11 +113,11 @@ jobs:
         if: github.event.inputs.dry_run == 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: marsad-v4-dry-run
+          name: marsad-v5-dry-run
           path: /tmp/marsad-dry-run/
           retention-days: 7
 
-      - name: Sync Cumulative Intel, Calibration Memory & Archive to Google Drive
+      - name: Sync Cumulative Intel, Hard Signals, Dossiers & Archive to Google Drive
         if: github.event.inputs.dry_run != 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         env:
           GAS_DRIVE_WEBHOOK_URL: ${{ secrets.GAS_DRIVE_WEBHOOK_URL }}
@@ -125,7 +129,7 @@ jobs:
             echo "Optional Drive webhook secrets not set; skipping webhook sync cleanly."
           fi
 
-      - name: Commit updated intelligence data, calibration memory & reports
+      - name: Commit updated intelligence data, living dossiers, calibration memory & reports
         if: github.event.inputs.dry_run != 'true' && steps.ingest.outputs.skip_full_pipeline != 'true' && steps.ingest.outputs.ai_failed != 'true'
         run: |
           git config user.name "marsad-intel-bot[bot]"
@@ -134,7 +138,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No data or report changes to commit."
           else
-            git commit -m "chore(intel): update v4.0 realist desk (${{ steps.ingest.outputs.run_mode }})"
+            git commit -m "chore(intel): update v5.0 strategic desk (${{ steps.ingest.outputs.run_mode }})"
             git pull --rebase origin main
             git push origin main
           fi

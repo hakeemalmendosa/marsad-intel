@@ -51,6 +51,17 @@ import {
   updateMemory
 } from "./lib/gemini.mjs";
 import {
+  fetchHardSignals,
+  persistHardSignalsHistory
+} from "./lib/hardSignals.mjs";
+import { loadAllDossiers } from "./lib/dossiers.mjs";
+import {
+  DEFAULT_GROQ_MODEL,
+  DEFAULT_OPENROUTER_MODEL,
+  MAX_V5_INPUT_EVENTS,
+  runUnifiedV5Pipeline
+} from "./lib/v5Engine.mjs";
+import {
   loadCalibrationMemory,
   loadCumulativeMemory,
   loadKnownCanonicalUrlHashes,
@@ -88,16 +99,73 @@ function writeGithubOutput(pairs = {}, { dryRun = false } = {}) {
   const outPath = process.env.GITHUB_OUTPUT;
   if (!outPath) return;
   try {
-    const safePairs = dryRun
-      ? { ...pairs, dry_run: "true" }
-      : pairs;
+    const safePairs = dryRun ? { ...pairs, dry_run: "true" } : pairs;
     const lines =
       Object.entries(safePairs)
         .map(([k, v]) => `${k}=${String(v ?? "").replace(/\r?\n/g, " ")}`)
         .join("\n") + "\n";
     appendFileSync(outPath, lines, "utf8");
   } catch (err) {
-    console.warn(`[Marsad v4.0] Failed to write GITHUB_OUTPUT: ${err.message}`);
+    console.warn(`[Marsad v5.0] Failed to write GITHUB_OUTPUT: ${err.message}`);
+  }
+}
+
+export function formatStepSummaryMarkdown({
+  status = "success",
+  runMode = "",
+  dryRun = false,
+  modelUsed = "none",
+  provider = "none",
+  elapsedSec = 0,
+  hardSignals = null,
+  canonicalMetrics = null,
+  dossiersUpdated = [],
+  estimatedInputTokens = 0,
+  telegramSent = "pending",
+  modelErrors = []
+} = {}) {
+  const brent = hardSignals?.oil?.brent !== null && hardSignals?.oil?.brent !== undefined
+    ? `$${Number(hardSignals.oil.brent).toFixed(2)}`
+    : "N/A";
+  const hormuz = hardSignals?.hormuz?.dailyAisCount !== null && hardSignals?.hormuz?.dailyAisCount !== undefined
+    ? `${hardSignals.hormuz.dailyAisCount}/day AIS (${hardSignals.hormuz.throughputPct ?? "N/A"}% UKMTO)`
+    : "N/A";
+  const ins = hardSignals?.insurance?.multiple ? `${hardSignals.insurance.multiple}x` : "N/A";
+  const icon = status === "kill_switch" ? "🛑" : status === "watchdog_silent" ? "💤" : "✅";
+
+  const lines = [
+    `## ${icon} Marsad Intel v5.0 — Run Summary`,
+    "",
+    "| Field | Value |",
+    "|---|---|",
+    `| **Status** | \`${status}\` ${dryRun ? "(dry_run)" : ""} |`,
+    `| **Run Mode** | \`${runMode}\` |`,
+    `| **Model Used** | \`${provider}/${modelUsed}\` |`,
+    `| **Duration** | \`${elapsedSec}s\` |`,
+    `| **Prompt Budget** | \`${estimatedInputTokens} tokens\` (< 12,000 limit) |`,
+    `| **Hard Signals Health** | \`${hardSignals?.health || "N/A"}\` (Brent: ${brent} • Hormuz: ${hormuz} • Insurance: ${ins}) |`,
+    `| **Canonical Tension** | Gulf \`${canonicalMetrics?.gulf_score ?? "—"}\` (7d avg \`${canonicalMetrics?.gulf_7d_avg ?? "—"}\`) • Global \`${canonicalMetrics?.global_score ?? "—"}\` • Verified \`${canonicalMetrics?.verified_count ?? 0}\` |`,
+    `| **Dossiers Updated** | ${dossiersUpdated.length ? dossiersUpdated.map((d) => `\`${d}\``).join(", ") : "None (no corroborated structural shift)"} |`,
+    `| **Telegram Dispatch** | \`${telegramSent}\` |`
+  ];
+
+  if (Array.isArray(modelErrors) && modelErrors.length > 0) {
+    lines.push("", "### Model Errors / Failover Trace");
+    for (const e of modelErrors.slice(0, 10)) {
+      lines.push(`- \`${e.tier || "v5"}\` → \`${e.model}\` (HTTP ${e.status ?? 0}): ${e.reason}`);
+    }
+  }
+  lines.push("");
+  return lines.join("\n");
+}
+
+function appendStepSummary(markdown) {
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryPath || !markdown) return;
+  try {
+    appendFileSync(summaryPath, markdown + "\n", "utf8");
+  } catch (err) {
+    console.warn(`[Marsad v5.0] Failed to write GITHUB_STEP_SUMMARY: ${err.message}`);
   }
 }
 
@@ -184,6 +252,55 @@ function buildChokepointsState(gazetteer, events = []) {
       alert_level: maxSev >= 4 ? "elevated" : related.length > 0 ? "watch" : "normal"
     };
   });
+}
+
+function clusterToDeterministicEvent(cluster, nowIso, nowMs) {
+  const lead = cluster.lead || {};
+  return createVerifiedEvent(
+    {
+      id: cluster.cluster_id,
+      eventId: cluster.cluster_id,
+      fingerprint: cluster.fingerprint,
+      title: lead.title || "",
+      title_ar: lead.lang === "ar" ? lead.title : lead.title || "",
+      title_en: lead.title || "",
+      summary_ar: lead.lang === "ar" ? lead.snippet || lead.title : lead.snippet || lead.title,
+      summary_en: lead.snippet || lead.title || "",
+      snippet: lead.snippet || "",
+      category: lead.category || "geopolitics",
+      severity: Number(lead.severity) || 3,
+      region: lead.region || "global",
+      location_id: lead.location_id || "global",
+      location_ar: lead.location_ar || "دولي",
+      location_en: lead.location_en || "Global",
+      location_display_ar: lead.location_display_ar || lead.location_ar || "دولي",
+      location_display_en: lead.location_display_en || lead.location_en || "Global",
+      origin_location: lead.origin_location || null,
+      impact_location: lead.impact_location || null,
+      is_gulf_impact: Boolean(lead.is_gulf_impact),
+      is_kinetic: Boolean(lead.is_kinetic),
+      is_opinion: Boolean(lead.is_opinion),
+      is_chokepoint: Boolean(lead.is_chokepoint),
+      chokepoint_id: lead.chokepoint_id || null,
+      lat: lead.lat,
+      lng: lead.lng,
+      sourceName: lead.source_ar || lead.source_en || "Source",
+      sourceTier: cluster.sourceTier || lead.sourceTier || "T2",
+      sourceUrl: lead.url || cluster.sources?.[0]?.url || "",
+      corroborationCount: cluster.corroborationCount || cluster.source_count || 1,
+      corroboratedSources: cluster.corroboratedSources || [],
+      sources: cluster.sources || [],
+      publishedAtUtc: cluster.publishedAtUtc || cluster.published_at || nowIso,
+      ingestedAtUtc: nowIso,
+      isNewSinceLastRun: cluster.isNewSinceLastRun,
+      deltaStatus: cluster.deltaStatus,
+      geoValidated: lead.geoValidated,
+      geoCorrected: lead.geoCorrected,
+      excludeFromMap: Boolean(lead.excludeFromMap),
+      ai_enriched: false
+    },
+    nowMs
+  );
 }
 
 export function curateThinkTankInsights(
@@ -280,6 +397,10 @@ export async function runIngestion({
   apiTier = process.env.MARSAD_API_TIER || "free",
   primaryModel = process.env.GEMINI_PRIMARY_MODEL || DEFAULT_PRIMARY_MODEL,
   fallbackModel = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL,
+  openRouterApiKey = process.env.OPENROUTER_API_KEY || "",
+  openRouterModel = process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
+  groqApiKey = process.env.GROQ_API_KEY || "",
+  groqModel = process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL,
   archiveDir = ARCHIVE_DIR,
   latestJsonPath = LATEST_JSON_PATH,
   legacyMemoryPath = LEGACY_MEMORY_JSON_PATH,
@@ -301,16 +422,51 @@ export async function runIngestion({
   let effectiveRunMode = decision.mode;
   const activeSlot = decision.slot || null;
 
+  // Fast catch-up exit (< 10s, ZERO LLM calls) if triggered by catch-up cron outside an unexecuted slot
+  if (
+    effectiveRunMode === EXECUTION_MODES.WATCHDOG_SILENT &&
+    decision.reason === "slot_already_executed" &&
+    process.env.CATCHUP_ONLY === "true"
+  ) {
+    console.log(
+      `[Marsad v5.0] Catch-up slot ${activeSlot?.slotKey || "current"} already completed today — exiting in <1s with 0 LLM calls.`
+    );
+    writeGithubOutput(
+      {
+        run_mode: EXECUTION_MODES.WATCHDOG_SILENT,
+        skip_full_pipeline: "true",
+        SKIP_AI_AND_TELEGRAM: "true",
+        ai_failed: "false",
+        slot_key: activeSlot?.slotKey || ""
+      },
+      { dryRun }
+    );
+    appendStepSummary(
+      formatStepSummaryMarkdown({
+        status: "watchdog_silent",
+        runMode: EXECUTION_MODES.WATCHDOG_SILENT,
+        dryRun,
+        elapsedSec: Math.round((Date.now() - nowMs) / 1000),
+        telegramSent: "skipped (slot already completed)"
+      })
+    );
+    return {
+      skipped: true,
+      runMode: EXECUTION_MODES.WATCHDOG_SILENT,
+      skipFullPipeline: true,
+      SKIP_AI_AND_TELEGRAM: true
+    };
+  }
+
   const modelChain = getConfiguredModelChain({ primaryModel, fallbackModel });
   const configuredPassModels = {
     pass1: modelChain[0],
-    pass2: modelChain[0],
-    pass3: modelChain[0],
-    fallback: modelChain[1] || fallbackModel
+    pass2: modelChain[1] || fallbackModel,
+    pass3: openRouterApiKey ? openRouterModel : groqApiKey ? groqModel : null
   };
 
   console.log(
-    `[Marsad v4.0] Mode decision: cliMode=${cliMode} -> initialMode=${effectiveRunMode} (reason=${decision.reason}, ksaHour=${activeSlot?.ksaHour ?? "?"}, slot=${activeSlot?.slotKey || "none"}, dryRun=${dryRun}, models=${modelChain.join(" -> ")})`
+    `[Marsad v5.0] Mode decision: cliMode=${cliMode} -> initialMode=${effectiveRunMode} (reason=${decision.reason}, ksaHour=${activeSlot?.ksaHour ?? "?"}, slot=${activeSlot?.slotKey || "none"}, dryRun=${dryRun}, chain=${modelChain.join(" -> ")})`
   );
 
   const fetchOpts = {
@@ -323,14 +479,19 @@ export async function runIngestion({
   const thinkTankFeeds = sourcesConfig.think_tanks || [];
 
   console.log(
-    `[Marsad v4.0] Fetching ${newsFeeds.length} news RSS + GDELT 2.0 + ${thinkTankFeeds.length} think-tank RSS feeds...`
+    `[Marsad v5.0] Fetching ${newsFeeds.length} news RSS + GDELT 2.0 + ${thinkTankFeeds.length} think tanks + Hard Signals telemetry...`
   );
 
-  const [newsSettled, gdeltSettled, ttSettled] = await Promise.all([
+  const [newsSettled, gdeltSettled, ttSettled, hardSignals] = await Promise.all([
     Promise.allSettled(newsFeeds.map((f) => fetchRssFeed(f, fetchOpts))),
     Promise.allSettled([fetchGdeltArticles(sourcesConfig.gdelt, fetchOpts)]),
-    Promise.allSettled(thinkTankFeeds.map((f) => fetchRssFeed(f, fetchOpts)))
+    Promise.allSettled(thinkTankFeeds.map((f) => fetchRssFeed(f, fetchOpts))),
+    fetchHardSignals({ timeoutMs: 8000, fetchImpl, nowIso: startedAt.toISOString() })
   ]);
+
+  console.log(
+    `[Marsad v5.0 Hard Signals] health=${hardSignals.health} (${hardSignals.endpointsOk}/${hardSignals.endpointsTotal}) | Brent=$${hardSignals.oil?.brent ?? "N/A"} | Hormuz=${hardSignals.hormuz?.dailyAisCount ?? "N/A"}/d (${hardSignals.hormuz?.throughputPct ?? "N/A"}% UKMTO) | Insurance=${hardSignals.insurance?.multiple ?? "N/A"}x`
+  );
 
   const rawNewsItems = [];
   const rawThinkTankItems = [];
@@ -356,12 +517,12 @@ export async function runIngestion({
   const totalHealthyCount = feedHealth.filter((h) => h.status === "ok").length;
 
   console.log(
-    `[Marsad v4.0] Health: ${rssHealthyCount}/${newsHealth.length} news RSS | ${ttHealthyCount}/${ttHealth.length} think tanks | raw news: ${rawNewsItems.length} | raw think tanks: ${rawThinkTankItems.length}`
+    `[Marsad v5.0] Health: ${rssHealthyCount}/${newsHealth.length} news RSS | ${ttHealthyCount}/${ttHealth.length} think tanks | raw news: ${rawNewsItems.length} | raw think tanks: ${rawThinkTankItems.length}`
   );
 
   if (rawNewsItems.length === 0) {
     if (existingLatest?.events?.length) {
-      console.warn("[Marsad v4.0] WARNING: 0 news items fetched. Preserving existing valid latest.json.");
+      console.warn("[Marsad v5.0] WARNING: 0 news items fetched. Preserving existing valid latest.json.");
       writeGithubOutput(
         {
           run_mode: effectiveRunMode,
@@ -393,14 +554,12 @@ export async function runIngestion({
     relevanceResult.kept.length >= 5 ? relevanceResult.kept : datedNewsItems.slice(0, 15);
 
   console.log(
-    `[Marsad v4.0] Pre-filter: kept ${cleanNewsItems.length}/${rawNewsItems.length} (noise=${noiseDroppedCount}, stale=${droppedStaleCount}, undated=${droppedUndatedCount}, nonStrategic=${relevanceDroppedCount})`
+    `[Marsad v5.0] Pre-filter: kept ${cleanNewsItems.length}/${rawNewsItems.length} (noise=${noiseDroppedCount}, stale=${droppedStaleCount}, undated=${droppedUndatedCount}, nonStrategic=${relevanceDroppedCount})`
   );
 
   if (cleanNewsItems.length === 0) {
     if (existingLatest?.events?.length) {
-      console.warn(
-        "[Marsad v4.0] WARNING: 0 fresh strategic news items remained. Preserving existing latest.json."
-      );
+      console.warn("[Marsad v5.0] WARNING: 0 fresh strategic news items remained. Preserving existing latest.json.");
       writeGithubOutput(
         {
           run_mode: effectiveRunMode,
@@ -432,7 +591,7 @@ export async function runIngestion({
   const preGeoGuard = applyGeoGuard(geocodedRaw);
   const enrichedRaw = preGeoGuard.events;
 
-  // Step 3: Canonical-URL + cross-lingual 12h clustering, corroboration, tier promotion & sha256 fingerprinting
+  // Step 3: Canonical-URL + cross-lingual 12h clustering BEFORE AI (top 35 highest-signal events)
   const clusters = deduplicateAndCluster(enrichedRaw, {
     similarityThreshold: 0.46,
     maxAgeHours: MAX_BREAKING_AGE_HOURS
@@ -473,10 +632,10 @@ export async function runIngestion({
       };
     })
     .sort((a, b) => b.priorityScore - a.priorityScore)
-    .slice(0, MAX_ACTIVE_EVENTS)
+    .slice(0, MAX_V5_INPUT_EVENTS)
     .map((c, i) => ({ ...c, cluster_id: `evt-${i + 1}` }));
 
-  // Tag delta against canonical URL hashes from events_ledger.csv BEFORE flash check
+  // Tag delta against canonical URL hashes BEFORE flash check
   const deltaTaggedClusters = tagDeltaAgainstArchive(scoredClusters, knownCanonicalHashes);
 
   // =========================================================================
@@ -487,7 +646,7 @@ export async function runIngestion({
     if (!flashCheck.triggered) {
       const newCount = deltaTaggedClusters.filter((c) => c.isNewSinceLastRun).length;
       console.log(
-        `[Marsad v4.0 WATCHDOG_SILENT] Heartbeat OK at ${formatKsaDateTime(startedAt)} — scanned ${deltaTaggedClusters.length} strategic clusters (${newCount} new), 0 flash crisis triggers. Exiting cleanly with 0 Gemini calls.`
+        `[Marsad v5.0 WATCHDOG_SILENT] Heartbeat OK at ${formatKsaDateTime(startedAt)} — scanned ${deltaTaggedClusters.length} clusters (${newCount} new), 0 flash triggers. Exiting cleanly with 0 LLM calls.`
       );
       writeGithubOutput(
         {
@@ -495,15 +654,27 @@ export async function runIngestion({
           skip_full_pipeline: "true",
           SKIP_AI_AND_TELEGRAM: "true",
           ai_failed: "false",
+          hard_signals_health: hardSignals.health,
           slot_key: ""
         },
         { dryRun }
+      );
+      appendStepSummary(
+        formatStepSummaryMarkdown({
+          status: "watchdog_silent",
+          runMode: EXECUTION_MODES.WATCHDOG_SILENT,
+          dryRun,
+          elapsedSec: Math.round((Date.now() - nowMs) / 1000),
+          hardSignals,
+          telegramSent: "skipped (watchdog quiet)"
+        })
       );
       return {
         skipped: true,
         runMode: EXECUTION_MODES.WATCHDOG_SILENT,
         skipFullPipeline: true,
         SKIP_AI_AND_TELEGRAM: true,
+        hardSignals,
         scannedClusters: deltaTaggedClusters.length,
         newClusters: newCount,
         flashTriggers: 0
@@ -515,7 +686,7 @@ export async function runIngestion({
       recordAlertedFlashes(flashCheck.triggeredClusters, { nowMs, archiveDir });
     }
     console.log(
-      `[Marsad v4.0 FLASH_CRISIS] CRITICAL FLASH DETECTED (${flashCheck.triggeredClusters.length} corroborated trigger(s): ${flashCheck.reasons.join("; ")}). Promoting immediately to full v4.0 pipeline!`
+      `[Marsad v5.0 FLASH_CRISIS] CRITICAL FLASH DETECTED (${flashCheck.triggeredClusters.length} corroborated trigger(s): ${flashCheck.reasons.join("; ")}). Promoting immediately to v5.0 pipeline!`
     );
   }
 
@@ -524,85 +695,107 @@ export async function runIngestion({
     rawThinkTankItems,
     { nowMs, maxAgeDays: MAX_THINK_TANK_AGE_DAYS }
   );
+
+  // Step 5: Deterministic Single Source of Truth BEFORE AI call
+  const deterministicRawEvents = deltaTaggedClusters.map((c) =>
+    clusterToDeterministicEvent(c, startedAt.toISOString(), nowMs)
+  );
+  const preAiSemanticDeduped = postAiSemanticDedupe(deterministicRawEvents);
+  const postGeoGuard = applyGeoGuard(preAiSemanticDeduped);
+  const postGeoGuardMeta = {
+    correctedCount: postGeoGuard.correctedCount || 0,
+    excludedCount: postGeoGuard.excludedCount || 0
+  };
+  const preAiReadyEvents = tagDeltaAgainstArchive(postGeoGuard.events, knownCanonicalHashes);
+  const chokepoints = buildChokepointsState(gazetteer, preAiReadyEvents);
+  const canonicalMetrics = computeCanonicalMetrics({
+    events: preAiReadyEvents,
+    chokepoints,
+    runsHistory,
+    runMode: effectiveRunMode,
+    nowIso: startedAt.toISOString()
+  });
+
   console.log(
-    `[Marsad v4.0] Think Tanks: kept ${curatedThinkTanks.length} fresh pieces (dropped ${staleThinkTanksDropped} items > ${MAX_THINK_TANK_AGE_DAYS}d old or undated).`
+    `[Marsad v5.0 SSOT] Deterministic metrics locked BEFORE AI: verified=${canonicalMetrics.verified_count}, critical=${canonicalMetrics.critical_count}, high=${canonicalMetrics.high_count}, gulf=${canonicalMetrics.gulf_score} (7d=${canonicalMetrics.gulf_7d_avg}, Δ7d=${canonicalMetrics.gulf_delta_7d}), global=${canonicalMetrics.global_score} (7d=${canonicalMetrics.global_7d_avg}, Δ7d=${canonicalMetrics.global_delta_7d}), alert=${canonicalMetrics.alert_level}`
   );
 
-  // Step 5: Build exact raw URL whitelist BEFORE any AI pass runs
+  // Build exact raw URL whitelist BEFORE AI runs
   const urlWhitelist = new Set(
     [...cleanNewsItems, ...curatedThinkTanks].map((i) => i?.url).filter(Boolean)
   );
 
-  // Step 6: Run v4.0 3-Pass AI Pipeline with deterministic onAfterPass1 Single-Source-of-Truth hook
-  let postGeoGuardMeta = { correctedCount: 0, excludedCount: 0 };
-  let computedChokepoints = [];
-  let canonicalMetrics = null;
-
-  const pipelineResult = await runThreePassGen4Pipeline({
-    clusters: deltaTaggedClusters,
+  // Step 6: Run v5.0 Lean 1-Pass Strategic Realism Pipeline with 3-Tier Free Failover
+  const pipelineResult = await runUnifiedV5Pipeline({
+    events: preAiReadyEvents,
     thinkTankInsights: curatedThinkTanks,
+    canonicalMetrics,
+    hardSignals,
     cumulativeMemory,
-    previousMemory,
     calibrationLessons: calibrationMemory.lessons || [],
     runMode: effectiveRunMode,
     urlWhitelist,
     apiKey,
-    apiTier,
     primaryModel,
     fallbackModel,
-    forceDeep,
-    forceReports,
-    previousLatest: existingLatest,
+    openRouterApiKey,
+    openRouterModel,
+    groqApiKey,
+    groqModel,
+    dryRun,
     nowMs,
-    fetchImpl,
-    onAfterPass1: async (pass1Events) => {
-      const dedupedP1 = postAiSemanticDedupe(pass1Events || []);
-      const guardedP1 = applyGeoGuard(dedupedP1);
-      postGeoGuardMeta = {
-        correctedCount: guardedP1.correctedCount || 0,
-        excludedCount: guardedP1.excludedCount || 0
-      };
-      const taggedP1 = tagDeltaAgainstArchive(guardedP1.events, knownCanonicalHashes);
-      computedChokepoints = buildChokepointsState(gazetteer, taggedP1);
-      canonicalMetrics = computeCanonicalMetrics({
-        events: taggedP1,
-        chokepoints: computedChokepoints,
-        runsHistory,
-        runMode: effectiveRunMode,
-        nowIso: startedAt.toISOString()
-      });
-      console.log(
-        `[Marsad v4.0 SSOT] Deterministic metrics locked BEFORE Pass 2: verified=${canonicalMetrics.verified_count}, critical=${canonicalMetrics.critical_count}, high=${canonicalMetrics.high_count}, gulf=${canonicalMetrics.gulf_score} (7d avg=${canonicalMetrics.gulf_7d_avg}, Δ7d=${canonicalMetrics.gulf_delta_7d}), global=${canonicalMetrics.global_score} (7d avg=${canonicalMetrics.global_7d_avg}, Δ7d=${canonicalMetrics.global_delta_7d}), alert=${canonicalMetrics.alert_level}`
-      );
-      return { events: taggedP1, canonicalMetrics };
-    }
+    fetchImpl
   });
 
   // =========================================================================
-  // v4.0 TOTAL-FAILURE KILL-SWITCH (Zero Slop Publishing)
+  // v5.0 TOTAL-FAILURE KILL-SWITCH (Zero Fake Green Slop)
   // =========================================================================
   if (pipelineResult?.aiFailed) {
+    const elapsedSec = Math.round((Date.now() - nowMs) / 1000);
     const diagnostics = {
       timestampUtc: new Date().toISOString(),
       timestampKsa: formatKsaDateTime(new Date()),
       runMode: effectiveRunMode,
       primaryModel,
       fallbackModel,
-      aiFailureReason: pipelineResult.aiFailureReason || "all_models_failed",
+      hasOpenRouterKey: Boolean(openRouterApiKey),
+      hasGroqKey: Boolean(groqApiKey),
+      aiFailureReason: pipelineResult.aiFailureReason || "all_3_tiers_failed",
       modelErrors: (pipelineResult.modelErrors || []).slice(0, 15),
       liveDataPreserved: true,
       telegramBlocked: true
     };
-    console.error(`[Marsad v4.0 KILL-SWITCH] Total AI failure — aborting publish cleanly to protect live dashboard & Telegram from slop:\n${JSON.stringify(diagnostics, null, 2)}`);
+    console.error(
+      `[Marsad v5.0 KILL-SWITCH] Total AI failure (${elapsedSec}s) — aborting publish cleanly to protect live dashboard & Telegram:\n${JSON.stringify(diagnostics, null, 2)}`
+    );
     writeGithubOutput(
       {
         run_mode: effectiveRunMode,
         skip_full_pipeline: "true",
         SKIP_AI_AND_TELEGRAM: "true",
         ai_failed: "true",
+        model_used: "none",
+        hard_signals_health: hardSignals.health,
+        dossiers_updated: "none",
         slot_key: ""
       },
       { dryRun }
+    );
+    appendStepSummary(
+      formatStepSummaryMarkdown({
+        status: "kill_switch",
+        runMode: effectiveRunMode,
+        dryRun,
+        modelUsed: "none (Kill-Switch)",
+        provider: "failed",
+        elapsedSec,
+        hardSignals,
+        canonicalMetrics,
+        dossiersUpdated: [],
+        estimatedInputTokens: pipelineResult.estimatedInputTokens || 0,
+        telegramSent: "blocked (Kill-Switch)",
+        modelErrors: pipelineResult.modelErrors || []
+      })
     );
     return {
       aiFailed: true,
@@ -610,6 +803,7 @@ export async function runIngestion({
       preserved: true,
       skipFullPipeline: true,
       SKIP_AI_AND_TELEGRAM: true,
+      hardSignals,
       diagnostics,
       canonicalMetrics
     };
@@ -617,17 +811,14 @@ export async function runIngestion({
 
   const finalThinkTanks = Array.isArray(pipelineResult.thinkTankInsights)
     ? pipelineResult.thinkTankInsights
-    : Array.isArray(pipelineResult.researchBriefs)
-      ? pipelineResult.researchBriefs
-      : curatedThinkTanks;
+    : curatedThinkTanks;
 
-  // Step 7: Final coordinate deconfliction & connection attachment (keeping canonical event set stable)
-  const rawAiEvents = Array.isArray(pipelineResult.events) ? pipelineResult.events : [];
+  // Step 7: Final coordinate deconfliction & connection attachment
+  const rawAiEvents = Array.isArray(pipelineResult.events) ? pipelineResult.events : preAiReadyEvents;
   const positionedEvents = deconflictCoordinates(rawAiEvents);
   const deltaTaggedEvents = tagDeltaAgainstArchive(positionedEvents, knownCanonicalHashes);
   const connectedEvents = attachConnectedIds(deltaTaggedEvents, pipelineResult.connections || []);
 
-  // Normalize every event through the canonical v4.0 VerifiedEvent contract
   const normalizedEvents = connectedEvents.map((ev) => {
     const verified = createVerifiedEvent(
       {
@@ -643,26 +834,10 @@ export async function runIngestion({
     };
   });
 
-  // Re-anchor canonicalMetrics if somehow null
-  const chokepoints = computedChokepoints.length
-    ? computedChokepoints
-    : buildChokepointsState(gazetteer, normalizedEvents);
-  if (!canonicalMetrics) {
-    canonicalMetrics = computeCanonicalMetrics({
-      events: normalizedEvents,
-      chokepoints,
-      runsHistory,
-      runMode: effectiveRunMode,
-      nowIso: startedAt.toISOString()
-    });
-  }
-
-  // Step 8: Deterministic Post-AI URL & Fact Gatekeeper (0 unverified URLs allowed)
+  // Step 8: Final URL Gatekeeper verification
   const rawForecastGrades = Array.isArray(pipelineResult.forecast_grades)
     ? pipelineResult.forecast_grades
-    : Array.isArray(pipelineResult.forecastGrades)
-      ? pipelineResult.forecastGrades
-      : [];
+    : [];
   const rawCoreDossiers = Array.isArray(pipelineResult.core_dossiers)
     ? pipelineResult.core_dossiers
     : [];
@@ -696,11 +871,10 @@ export async function runIngestion({
   const verifiedUrlsCount = Number(gatekeeper?.verifiedUrlsCount ?? 0);
   const rejectedUrlsCount = Number(gatekeeper?.rejectedUrlsCount ?? 0);
 
-  // Step 9: Normalize open forecasts via canonical ForecastRecord contract
+  // Step 9: Normalize open forecasts
   const rawOpenForecasts = Array.isArray(pipelineResult.open_forecasts)
     ? pipelineResult.open_forecasts
     : [];
-
   const normalizedOpenForecasts = rawOpenForecasts
     .map((fc) =>
       createForecastRecord({
@@ -712,50 +886,36 @@ export async function runIngestion({
     )
     .filter((fc) => Boolean(fc.claim && fc.actor && fc.falsificationCondition));
 
-  // Step 10: Build RunSnapshot & telemetry strictly from canonicalMetrics (Single Source of Truth)
+  // Step 10: Build RunSnapshot & telemetry strictly from canonicalMetrics
   const globalTension = canonicalMetrics.global_score;
   const gulfTension = canonicalMetrics.gulf_score;
   const ma7Global = canonicalMetrics.global_7d_avg;
   const ma7Gulf = canonicalMetrics.gulf_7d_avg;
   const tensionDelta = canonicalMetrics.global_delta_prev;
   const gulfTensionDelta = canonicalMetrics.gulf_delta_prev;
-  const scoreStatus = "deterministic_v4";
+  const scoreStatus = "deterministic_v5";
 
+  const modelsUsed = [pipelineResult.modelUsed].filter(Boolean);
   const passModels = {
-    pass1: isValidGeminiModel(pipelineResult.passModels?.pass1)
-      ? pipelineResult.passModels.pass1
-      : null,
-    pass2: isValidGeminiModel(pipelineResult.passModels?.pass2)
-      ? pipelineResult.passModels.pass2
-      : null,
-    pass3: isValidGeminiModel(pipelineResult.passModels?.pass3)
-      ? pipelineResult.passModels.pass3
-      : null
+    pass1: pipelineResult.modelUsed || null,
+    pass2: pipelineResult.modelUsed || null,
+    pass3: null
   };
-  const passLatencies = {
-    pass1Ms: Number(pipelineResult.passLatencies?.pass1Ms) || 0,
-    pass2Ms: Number(pipelineResult.passLatencies?.pass2Ms) || 0,
-    pass3Ms: Number(pipelineResult.passLatencies?.pass3Ms) || 0
-  };
-  const rawModelsUsed = Array.isArray(pipelineResult.modelsUsed)
-    ? pipelineResult.modelsUsed
-    : [passModels.pass1, passModels.pass2, passModels.pass3];
-  const modelsUsed = [...new Set(rawModelsUsed.filter((m) => isValidGeminiModel(m)))];
-
-  const apiTierMode = pipelineResult.apiTierMode || "free_v4";
+  const passLatencies = pipelineResult.passLatencies || { pass1Ms: 0, pass2Ms: 0, pass3Ms: 0 };
+  const apiTierMode = pipelineResult.apiTierMode || "free_v5_gemini";
   const aiMode = pipelineResult.aiMode || "gemini_live";
-  const activeFastModel = passModels.pass1 || modelsUsed[0] || primaryModel;
-  const activeDeepModel = passModels.pass3 || passModels.pass2 || modelsUsed[0] || primaryModel;
+  const activeFastModel = pipelineResult.modelUsed || primaryModel;
+  const activeDeepModel = pipelineResult.modelUsed || primaryModel;
   const newEventsCount = finalEvents.filter((e) => e.isNewSinceLastRun).length;
-
   const whatChangedSinceLastRun = pipelineResult.what_changed_since_last_run || {
-    ar: pipelineResult.calibration_review?.summary_ar || "",
-    en: pipelineResult.calibration_review?.summary_en || "",
+    ar: "",
+    en: "",
     bullets_ar: [],
     bullets_en: []
   };
 
   const completedAt = new Date();
+  const elapsedSec = Math.round((completedAt.getTime() - nowMs) / 1000);
   const runSnapshot = createRunSnapshot({
     timestampUtc: completedAt.toISOString(),
     timestampKsa: formatKsaDateTime(completedAt),
@@ -778,11 +938,9 @@ export async function runIngestion({
     newEventsCount,
     topHotspots: selectTopHotspotLabels(finalEvents.filter((e) => !e.excludeFromMap), 5),
     executiveSummaryAr: pipelineResult.bluf?.ar || pipelineResult.overall_synthesis?.ar || "",
-    deltaSummaryAr:
-      whatChangedSinceLastRun.ar || pipelineResult.calibration_review?.summary_ar || ""
+    deltaSummaryAr: whatChangedSinceLastRun.ar || ""
   });
 
-  // Maintain backward-compatible memory.json
   const nextMemory = updateMemory(
     previousMemory,
     {
@@ -797,14 +955,13 @@ export async function runIngestion({
     completedAt.toISOString()
   );
 
-  const modelErrors = (Array.isArray(pipelineResult.modelErrors) ? pipelineResult.modelErrors : []).slice(
-    0,
-    25
-  );
+  const modelErrors = (Array.isArray(pipelineResult.modelErrors) ? pipelineResult.modelErrors : []).slice(0, 25);
+  const livingDossiers = loadAllDossiers();
+  const updatedDossierIds = pipelineResult.dossierUpdates?.updatedDossierIds || [];
 
   const payload = {
     meta: {
-      schema_version: "4.0.0",
+      schema_version: "5.0.0",
       project: "Marsad Intel (مرصد)",
       run_id: runSnapshot.runId,
       run_mode: effectiveRunMode,
@@ -816,6 +973,7 @@ export async function runIngestion({
       updated_at_ksa: runSnapshot.timestampKsa,
       updated_time_ksa_short: formatKsaShortTime(completedAt),
       updated_at_ksa_sortable: runSnapshot.timestampKsaSortable,
+      elapsed_sec: elapsedSec,
       window_hours: MAX_BREAKING_AGE_HOURS,
       think_tank_window_days: MAX_THINK_TANK_AGE_DAYS,
       events_count: canonicalMetrics.verified_count,
@@ -842,16 +1000,17 @@ export async function runIngestion({
       stale_think_tanks_dropped: staleThinkTanksDropped
     },
     metrics: canonicalMetrics,
+    hard_signals: hardSignals,
+    dossiers: livingDossiers,
+    dossier_updates: pipelineResult.dossierUpdates || { accepted: [], rejected: [], updatedDossierIds: [] },
     telemetry: {
       apiTierRequested: apiTier,
       apiTierMode,
+      provider: pipelineResult.provider || "gemini",
       primaryModel,
       fallbackModel,
       activeFastModel,
       activeDeepModel,
-      configuredFastModel: configuredPassModels.pass1,
-      configuredDeepModel: configuredPassModels.pass2,
-      configuredAuditModel: configuredPassModels.pass3,
       configuredPassModels,
       passModels,
       passLatencies,
@@ -859,14 +1018,12 @@ export async function runIngestion({
       aiMode,
       scoreStatus,
       aiFailed: false,
+      estimatedInputTokens: pipelineResult.estimatedInputTokens || 0,
+      selectedDossierIds: pipelineResult.selectedDossierIds || [],
       aiEnrichedCount: finalEvents.filter((e) => e.ai_enriched).length,
-      aiThinkTanksEnriched:
-        pipelineResult.aiThinkTanksEnriched ??
-        finalThinkTanks.filter((t) => t.ai_enriched).length,
       aiDroppedCount: Number(pipelineResult.aiDroppedCount) || 0,
-      chunksProcessed: Number(pipelineResult.chunksProcessed) || 0,
-      geminiOperations:
-        Number(pipelineResult.operationsCount ?? pipelineResult.geminiOperations) || 0,
+      chunksProcessed: 1,
+      geminiOperations: 1,
       deepTriggerReason: effectiveRunMode,
       ranDeepThisCycle: true,
       deepUpdatedAt: startedAt.toISOString(),
@@ -888,13 +1045,10 @@ export async function runIngestion({
     gulf_tension_delta: gulfTensionDelta,
     global_delta_7d: canonicalMetrics.global_delta_7d,
     gulf_delta_7d: canonicalMetrics.gulf_delta_7d,
-    delta_justification_ar: pipelineResult.delta_justification_ar || "",
     tension_level_ar: canonicalMetrics.tension_level_ar,
     tension_level_en: canonicalMetrics.tension_level_en,
-    bluf: pipelineResult.bluf || {
-      ar: pipelineResult.overall_synthesis?.ar || "",
-      en: pipelineResult.overall_synthesis?.en || ""
-    },
+    bluf: pipelineResult.bluf || { ar: "", en: "" },
+    structural_caveat_ar: pipelineResult.structural_caveat_ar || "",
     core_dossiers: finalCoreDossiers,
     signposts_72h: pipelineResult.signposts_72h || [],
     what_changed_since_last_run: whatChangedSinceLastRun,
@@ -926,19 +1080,39 @@ export async function runIngestion({
         SKIP_AI_AND_TELEGRAM: "true",
         ai_failed: "false",
         dry_run: "true",
+        model_used: activeDeepModel,
+        hard_signals_health: hardSignals.health,
+        dossiers_updated: updatedDossierIds.join(",") || "none",
         slot_key: activeSlot?.slotKey || ""
       },
       { dryRun: true }
     );
+    appendStepSummary(
+      formatStepSummaryMarkdown({
+        status: "dry_run_ok",
+        runMode: effectiveRunMode,
+        dryRun: true,
+        modelUsed: activeDeepModel,
+        provider: pipelineResult.provider || "gemini",
+        elapsedSec,
+        hardSignals,
+        canonicalMetrics,
+        dossiersUpdated: updatedDossierIds,
+        estimatedInputTokens: pipelineResult.estimatedInputTokens || 0,
+        telegramSent: "skipped (dry_run preview only)",
+        modelErrors
+      })
+    );
     console.log(
-      `[Marsad v4.0 DRY-RUN] Completed without mutating production site/data/ or sending Telegram. verified=${canonicalMetrics.verified_count}, gulf=${gulfTension} (7d=${ma7Gulf}, Δ7d=${canonicalMetrics.gulf_delta_7d}), global=${globalTension} (7d=${ma7Global}, Δ7d=${canonicalMetrics.global_delta_7d}), alert=${canonicalMetrics.alert_header_ar}`
+      `[Marsad v5.0 DRY-RUN] Completed in ${elapsedSec}s without mutating prod or sending Telegram. model=${activeDeepModel}, tokens=${pipelineResult.estimatedInputTokens}, verified=${canonicalMetrics.verified_count}, gulf=${gulfTension}, global=${globalTension}, hardSignals=${hardSignals.health}`
     );
     return payload;
   }
 
   mkdirSync(archiveDir, { recursive: true });
 
-  // Step 11: Update cumulative append-only ledgers & self-calibration memory (strictly synced to forecasts_ledger)
+  // Step 11: Update cumulative ledgers, hard signals history & self-calibration memory
+  persistHardSignalsHistory(hardSignals, { archiveDir, dryRun: false });
   const archiveUpdate = updateCumulativeArchive(payload, { archiveDir });
   const latestForecastsLedger = readForecastsLedger(archiveDir);
   const updatedCalMem = updateCalibrationMemory(pipelineResult.calibration_lessons || [], {
@@ -984,11 +1158,31 @@ export async function runIngestion({
     SKIP_AI_AND_TELEGRAM: "false",
     ai_failed: "false",
     dry_run: "false",
+    model_used: activeDeepModel,
+    hard_signals_health: hardSignals.health,
+    dossiers_updated: updatedDossierIds.join(",") || "none",
     slot_key: activeSlot?.slotKey || ""
   });
 
+  appendStepSummary(
+    formatStepSummaryMarkdown({
+      status: "success",
+      runMode: effectiveRunMode,
+      dryRun: false,
+      modelUsed: activeDeepModel,
+      provider: pipelineResult.provider || "gemini",
+      elapsedSec,
+      hardSignals,
+      canonicalMetrics,
+      dossiersUpdated: updatedDossierIds,
+      estimatedInputTokens: pipelineResult.estimatedInputTokens || 0,
+      telegramSent: "dispatched_next_step",
+      modelErrors
+    })
+  );
+
   console.log(
-    `[Marsad v4.0] Wrote ${finalEvents.length} events (mode=${effectiveRunMode}, new=${newEventsCount}, nonStrategic=${relevanceDroppedCount}, geoFixed=${payload.meta.geo_corrected_count}, rejectedUrls=${rejectedUrlsCount}), gulf=${gulfTension}/100 (7d=${ma7Gulf}, Δ7d=${canonicalMetrics.gulf_delta_7d}), global=${globalTension}/100 (7d=${ma7Global}, Δ7d=${canonicalMetrics.global_delta_7d}), alert=${canonicalMetrics.alert_level}, runs=${archiveUpdate.runsCount}, ledger=${archiveUpdate.eventsLedgerCount}, lessons=${updatedCalMem.lessons.length}`
+    `[Marsad v5.0] Wrote ${finalEvents.length} events in ${elapsedSec}s (model=${activeDeepModel}, mode=${effectiveRunMode}, hardSignals=${hardSignals.health}, dossiersUpdated=${updatedDossierIds.length}), gulf=${gulfTension}/100 (7d=${ma7Gulf}), global=${globalTension}/100 (7d=${ma7Global})`
   );
   return payload;
 }
@@ -996,7 +1190,7 @@ export async function runIngestion({
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   runIngestion().catch((err) => {
-    console.error("[Marsad v4.0] Ingestion failed:", err);
+    console.error("[Marsad v5.0] Ingestion failed:", err);
     process.exitCode = 1;
   });
 }

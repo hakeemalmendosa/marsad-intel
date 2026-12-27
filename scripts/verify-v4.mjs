@@ -770,57 +770,8 @@ await runSuite("6. Local End-to-End Dry Run (Real Live Feeds, Zero Prod Mutation
             return fetch(url, init);
           }
           const bodyStr = String(init?.body || "");
-          // Extract event IDs from Pass 1 prompt if present
-          if (bodyStr.includes("EVENTS TO ANALYZE") || bodyStr.includes("Triage these")) {
-            const idMatches = [...bodyStr.matchAll(/"id"\s*:\s*"(evt-\d+)"/g)].map((m) => m[1]);
-            const uniqueIds = [...new Set(idMatches)];
-            return {
-              ok: true,
-              status: 200,
-              json: async () => ({
-                candidates: [{
-                  content: {
-                    parts: [{
-                      text: JSON.stringify({
-                        events: uniqueIds.map((id) => ({
-                          id,
-                          drop: false,
-                          title_ar: `رصد استراتيجي موثق (${id}) في مسرح التوترات الإقليمية`,
-                          title_en: `Verified strategic development (${id})`,
-                          summary_ar: "متابعة ميدانية موثقة لتطورات الأمن الإقليمي وأسواق الطاقة.",
-                          summary_en: "Verified field tracking of regional security and energy markets."
-                        }))
-                      })
-                    }]
-                  }
-                }]
-              })
-            };
-          }
-          if (bodyStr.includes("THINK-TANK") || bodyStr.includes("مراكز الأبحاث") && bodyStr.includes("tt-")) {
-            const ttIds = [...new Set([...bodyStr.matchAll(/"id"\s*:\s*"(tt-\d+)"/g)].map((m) => m[1]))];
-            return {
-              ok: true,
-              status: 200,
-              json: async () => ({
-                candidates: [{
-                  content: {
-                    parts: [{
-                      text: JSON.stringify({
-                        insights: ttIds.map((id) => ({
-                          id,
-                          title_ar: `تحليل بحثي دولي (${id}) حول توازنات الطاقة والردع`,
-                          takeaway_ar: "تقدير بحثي يسلط الضوء على توازنات الأمن الإقليمي وممرات الطاقة.",
-                          takeaway_en: "Policy assessment highlighting regional security and energy corridors."
-                        }))
-                      })
-                    }]
-                  }
-                }]
-              })
-            };
-          }
-          // Pass 2 or Pass 3
+          const uniqueEventIds = [...new Set([...bodyStr.matchAll(/"id"\s*:\s*"(evt-\d+)"/g)].map((m) => m[1]))];
+          const ttIds = [...new Set([...bodyStr.matchAll(/"id"\s*:\s*"(tt-\d+)"/g)].map((m) => m[1]))];
           const topUrl = bodyStr.match(/https?:\/\/[^\s"\\]+/)?.[0] || "";
           return {
             ok: true,
@@ -830,21 +781,36 @@ await runSuite("6. Local End-to-End Dry Run (Real Live Feeds, Zero Prod Mutation
                 content: {
                   parts: [{
                     text: JSON.stringify({
+                      event_translations: uniqueEventIds.map((id) => ({
+                        id,
+                        drop: false,
+                        title_ar: `رصد استراتيجي موثق (${id}) في مسرح التوترات الإقليمية`,
+                        title_en: `Verified strategic development (${id})`,
+                        summary_ar: "متابعة ميدانية موثقة لتطورات الأمن الإقليمي وأسواق الطاقة.",
+                        summary_en: "Verified field tracking of regional security and energy markets."
+                      })),
+                      think_tank_translations: ttIds.map((id) => ({
+                        id,
+                        title_ar: `تحليل بحثي دولي (${id}) حول توازنات الطاقة والردع`,
+                        takeaway_ar: "تقدير بحثي يسلط الضوء على توازنات الأمن الإقليمي وممرات الطاقة.",
+                        takeaway_en: "Policy assessment highlighting regional security and energy corridors."
+                      })),
                       bluf: {
-                        ar: "تظل معادلة الردع في الإقليم محكومة بحسابات ضبط التصعيد واستمرارية تدفق الطاقة. الأولوية للمراقبة الميدانية المباشرة لممرات الخليج والبحر الأحمر بعيداً عن الضجيج الإعلامي.",
-                        en: "Regional deterrence remains bounded by escalation management and energy flow continuity."
+                        ar: "تظل معادلة الردع في الإقليم محكومة بحسابات ضبط التصعيد واستمرارية تدفق الطاقة. الأولوية للمراقبة الميدانية المباشرة لممرات الخليج والبحر الأحمر مقابل مؤشرات العبور والتأمين الحربي.",
+                        en: "Regional deterrence remains bounded by escalation management and maritime hard signals."
                       },
                       overall_synthesis: {
-                        ar: "يعكس المسح الحي للمصادر استمرار التوترات المضبوطة في مسارح الشرق الأوسط مع بقاء إمدادات الطاقة الخليجية مستقرة تحت مراقبة بحرية مشددة.",
-                        en: "Live source sweep shows contained Middle East tensions with Gulf energy exports remaining steady."
+                        ar: "يعكس المسح الحي للمصادر ومؤشرات الملاحة استمرار التضييق في مضيق هرمز مع تحوط مالي وأمني خليجي مزدوج المسار.",
+                        en: "Live feeds and maritime hard signals reflect sustained Hormuz restriction alongside dual-track Gulf hedging."
                       },
+                      structural_caveat_ar: "تبقى هذه القراءة محكومة باستمرار التوازن الحالي في التأمين البحري ما لم تقع ضربة مباشرة لمنشأة تصدير خليجية.",
                       core_dossiers: [
                         {
                           title_ar: "توازن الردع وأمن الملاحة في الخليج والبحر الأحمر",
-                          reality_vs_noise_short: "الإجراءات البحرية الراهنة وقائية ولا تشير إلى إغلاق فوري للممرات.",
+                          reality_vs_noise_short: "بيانات العبور والتأمين تؤكد تقييداً فعلياً للمضيق يتجاوز الخطاب الإعلامي.",
                           gulf_impact_level: "high",
-                          gulf_impact_short: "يؤثر مباشرة على علاوة التأمين الحربي ومسار إمدادات الطاقة الخليجية.",
-                          event_id: "evt-1",
+                          gulf_impact_short: "يرفع علاوة التأمين الحربي ويضغط على هوامش تصدير الخام الخليجي.",
+                          event_id: uniqueEventIds[0] || "evt-1",
                           source_url: topUrl
                         },
                         {
@@ -852,7 +818,7 @@ await runSuite("6. Local End-to-End Dry Run (Real Live Feeds, Zero Prod Mutation
                           reality_vs_noise_short: "التحركات الدبلوماسية تسبق أي تغيير عملياتي واسع في سلاسل الإمداد.",
                           gulf_impact_level: "medium",
                           gulf_impact_short: "ينعكس على تذبذب خام برنت وتوقعات أوبك+ للفصل القادم.",
-                          event_id: "evt-2",
+                          event_id: uniqueEventIds[1] || "evt-2",
                           source_url: topUrl
                         }
                       ],
@@ -868,25 +834,26 @@ await runSuite("6. Local End-to-End Dry Run (Real Live Feeds, Zero Prod Mutation
                         diplomatic_political: { risk_level: "elevated", headline_ar: "قنوات احتواء نشطة", analysis_ar: "اتصالات إقليمية ودولية لمنع انزلاق الممرات البحرية." }
                       },
                       macro_matrix: [
-                        { sector_id: "oil_energy", direction: "volatile", rationale_ar: "علاوة مخاطر محدودة.", rationale_en: "Bounded risk premium." },
-                        { sector_id: "shipping", direction: "volatile", rationale_ar: "حذر في البحر الأحمر.", rationale_en: "Red Sea caution." },
-                        { sector_id: "gold", direction: "up", rationale_ar: "تحوط دفاعي.", rationale_en: "Defensive hedging." },
-                        { sector_id: "markets", direction: "neutral", rationale_ar: "تسعير حذر.", rationale_en: "Cautious pricing." },
-                        { sector_id: "gulf", direction: "neutral", rationale_ar: "مرونة مالية وأمنية.", rationale_en: "Fiscal and security resilience." }
+                        { sector_id: "oil_energy", direction: "volatile", rationale_ar: "علاوة مخاطر مرتبطة بمعدلات عبور هرمز.", rationale_en: "Risk premium tied to Hormuz transit counts." },
+                        { sector_id: "shipping", direction: "volatile", rationale_ar: "تضاعف كلفة التأمين الحربي للناقلات.", rationale_en: "Elevated VLCC war-risk premiums." },
+                        { sector_id: "gold", direction: "up", rationale_ar: "تحوط دفاعي مؤسسي.", rationale_en: "Institutional defensive hedging." },
+                        { sector_id: "markets", direction: "neutral", rationale_ar: "تسعير حذر للتضخم.", rationale_en: "Cautious inflation pricing." },
+                        { sector_id: "gulf", direction: "neutral", rationale_ar: "مرونة مالية ومسار ردع مزدوج.", rationale_en: "Fiscal resilience and dual-track deterrence." }
                       ],
                       open_forecasts: [
                         {
                           actor: "سوق الشحن البحري في مضيق هرمز",
-                          claim: "استمرار عبور الناقلات التجارية دون انقطاع كامل خلال 48 ساعة",
-                          claim_en: "Commercial tankers continue Hormuz transit without full disruption for 48h",
+                          claim: "بقاء عبور الناقلات عبر مضيق هرمز دون 25% من المتوسط الطبيعي خلال 48 ساعة",
+                          claim_en: "Hormuz tanker throughput remains below 25% of baseline for 48h",
                           region: "mena",
                           horizonHours: 48,
                           confidence: 65,
-                          falsificationCondition: "تعليق حركة الناقلات لأكثر من 6 ساعات متواصلة"
+                          falsificationCondition: "ارتفاع العبور الموثق عبر UKMTO/AIS فوق 35% من المتوسط"
                         }
                       ],
+                      dossier_updates: [],
                       connections: [],
-                      audit_summary: { ar: "تم تدقيق المخرجات وفق معايير v4.0.", en: "Audited to v4.0 standards." }
+                      audit_summary: { ar: "تم تدقيق المخرجات وفق عقيدة مرصد v5.0.", en: "Audited to Marsad v5.0 doctrine." }
                     })
                   }]
                 }
@@ -904,7 +871,7 @@ await runSuite("6. Local End-to-End Dry Run (Real Live Feeds, Zero Prod Mutation
     });
 
     assert.equal(payload.aiFailed, undefined);
-    assert.equal(payload.meta.schema_version, "4.0.0");
+    assert.match(String(payload.meta.schema_version), /^[45]\./, "Schema version must be 4.x or 5.x");
     assert.ok(payload.meta.raw_items_count > 10, `Expected real live feeds to return >10 items, got ${payload.meta.raw_items_count}`);
     assert.ok(payload.metrics && Number.isFinite(payload.metrics.gulf_score), "Canonical metrics object must be present");
     assert.equal(payload.gulf_tension, payload.metrics.gulf_score, "Single Source of Truth: gulf_tension === metrics.gulf_score");

@@ -1,11 +1,13 @@
-export const APP_VERSION = "v4.0";
+export const APP_VERSION = "v5.0";
 
 export const GEN4_MODEL_LABELS = Object.freeze({
   "gemini-4-carbon": "Gemini 4 Carbon",
   "gemini-4-neon": "Gemini 4 Neon",
   "gemini-helium": "Gemini Helium",
   "gemini-4-hydrogen": "Gemini 4 Hydrogen",
-  "gemini-3.8-flash": "Gemini 3.8 Flash"
+  "gemini-3.8-flash": "Gemini 3.8 Flash",
+  "z-ai/glm-5.3:free": "GLM-5.3 Free",
+  "qwen/qwen3.8-27b": "Qwen 3.8 27B"
 });
 
 export const SOURCE_TIER_LABELS = Object.freeze({
@@ -17,9 +19,10 @@ export const SOURCE_TIER_LABELS = Object.freeze({
 export const DICT = {
   ar: {
     brandTitle: "مرصد",
-    brandVersion: "MARSAD v4.0",
-    pageTitle: "مرصد | Marsad Intel v4.0 — المكتب الاستراتيجي الواقعي وغرفة العمليات",
+    brandVersion: "MARSAD v5.0",
+    pageTitle: "مرصد | Marsad Intel v5.0 — مكتب الواقعية الاستراتيجية والإشارات الصلبة",
     calibrationLessonsTitle: "دروس المعايرة الذاتية النشطة",
+    hardSignalsTitle: "مؤشرات السوق والملاحة الصلبة",
     btnBrief: "تقرير الزوايا الأربع",
     btnReports: "التقارير والتصدير",
     menuAutoReports: "تقارير التحليل التراكمي",
@@ -32,12 +35,14 @@ export const DICT = {
     btnExportJson: "تصدير JSON",
     briefFlash: "موجز",
     tabLiveEvents: "الأحداث الحية",
+    tabDossiers: "الملفات الاستراتيجية",
     tabThinkTanks: "مراكز الأبحاث",
     ttFilterAll: "الكل",
     ttFilterWestern: "غربي ودولي",
     ttFilterArab: "عربي وإقليمي",
     mobMap: "الخريطة",
     mobEvents: "الأحداث",
+    mobDossiers: "الملفات",
     mobThinkTanks: "المراكز",
     mobBrief: "التقرير",
     regWorld: "العالم",
@@ -63,10 +68,11 @@ export const DICT = {
     sevFilterAll: "الكل",
     loading: "جاري تحميل بيانات غرفة العمليات...",
     emptyStream: "لا توجد أحداث مطابقة لمعايير التصفية الحالية.",
+    emptyDossiers: "جاري تحميل الملفات الاستراتيجية الحية...",
     emptyThinkTanks: "لا توجد قراءات بحثية مطابقة حالياً.",
-    footerAttribution: "مرصد (Marsad Intel v3.0) — يعرض العناوين والمقتطفات الموجزة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.",
+    footerAttribution: "مرصد (Marsad Intel v5.0) — مكتب الواقعية الاستراتيجية يعرض التحليل التراكمي والإشارات الصلبة مع روابط مباشرة للناشرين الأصليين ومراكز الأبحاث.",
     footerDisclaimer: "لأغراض المتابعة المعلوماتية فقط وليس نصيحة مالية أو استثمارية.",
-    briefModalTitle: "تقرير غرفة العمليات v3.0 — التحليل التراكمي والزوايا الأربع",
+    briefModalTitle: "تقرير المكتب الاستراتيجي v5.0 — الواقعية الاستراتيجية والزوايا الأربع",
     overallSynthesisTitle: "التحليل العام لغرفة العمليات",
     whatChangedTitle: "ما تغيّر عن القراءة السابقة",
     fourLensesTitle: "تحليل الزوايا الأربع (اقتصادي • عسكري • اجتماعي • دبلوماسي)",
@@ -119,8 +125,9 @@ export const DICT = {
   },
   en: {
     brandTitle: "Marsad",
-    brandVersion: "MARSAD v3.0",
-    pageTitle: "Marsad Intel v3.0 (مرصد) — Global Intelligence & Markets Situation Room",
+    brandVersion: "MARSAD v5.0",
+    pageTitle: "Marsad Intel v5.0 (مرصد) — Strategic Realism & Hard Signals Desk",
+    hardSignalsTitle: "Hard Market & Maritime Signals",
     btnBrief: "4-Lens Brief",
     btnReports: "Reports & Export",
     menuAutoReports: "Cumulative Intel Reports",
@@ -133,12 +140,14 @@ export const DICT = {
     btnExportJson: "Export JSON",
     briefFlash: "BRIEF",
     tabLiveEvents: "Live Stream",
+    tabDossiers: "Strategic Dossiers",
     tabThinkTanks: "Think Tanks",
     ttFilterAll: "All",
     ttFilterWestern: "Western / Global",
     ttFilterArab: "Arab / Regional",
     mobMap: "Map",
     mobEvents: "Events",
+    mobDossiers: "Dossiers",
     mobThinkTanks: "Centers",
     mobBrief: "Brief",
     regWorld: "Global",
@@ -164,10 +173,11 @@ export const DICT = {
     sevFilterAll: "All",
     loading: "Loading situation room intelligence...",
     emptyStream: "No events match your current filters.",
+    emptyDossiers: "Loading living strategic dossiers...",
     emptyThinkTanks: "No think-tank analyses match this filter.",
-    footerAttribution: "Marsad Intel v3.0 — Displays headlines and brief snippets with direct attribution links to original publishers & think tanks.",
+    footerAttribution: "Marsad Intel v5.0 — Strategic Realism Desk with Hard Signals, Living Dossiers, and direct attribution links to original publishers & think tanks.",
     footerDisclaimer: "For informational monitoring only; not financial or investment advice.",
-    briefModalTitle: "Situation Room Brief v3.0 — Cumulative & 4-Lens Analysis",
+    briefModalTitle: "Situation Room Brief v5.0 — Strategic Realism & 4-Lens Analysis",
     overallSynthesisTitle: "Overall Executive Synthesis",
     whatChangedTitle: "What Changed Since Last Run",
     fourLensesTitle: "4-Lens Strategic Matrix (Economic • Military • Social • Diplomatic)",
