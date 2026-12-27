@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-26T20:51:47.396Z",
+  "updated_at": "2026-12-27T00:32:59.764Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-20T06:39:08.657Z",
-      "tension_index": 84,
-      "gulf_tension": 89,
-      "tension_delta": 14,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Tanker war insurance costs surge in Hormuz amid widening Iran attacks",
-          "title_ar": "ارتفاع تكاليف تأمين ناقلات النفط في مضيق هرمز مع اتساع الهجمات الإيرانية",
-          "severity": 5
-        },
-        {
-          "location_en": "Sanaa",
-          "location_ar": "صنعاء",
-          "title_en": "Yemen Escalation as Coalition Intercepts Missile and Drone Toward Riyadh",
-          "title_ar": "تصعيد عسكري في اليمن والتحالف يعترض صاروخا ومسيّرة نحو الرياض",
-          "severity": 5
-        },
-        {
-          "location_en": "Belgrade",
-          "location_ar": "بلغراد",
-          "title_en": "US intelligence suspects Russia behind deadly Serbia factory explosion",
-          "title_ar": "تقديرات استخباراتية أمريكية تتهم روسيا بالوقوف وراء انفجار مصنع في صربيا",
-          "severity": 4
-        },
-        {
-          "location_en": "Sydney",
-          "location_ar": "سيدني",
-          "title_en": "Australia's Home Affairs Department Hit in Wave of Cyber-Attacks",
-          "title_ar": "وزارة الداخلية الأسترالية تتعرض لحادث سيبراني ضمن موجة هجمات",
-          "severity": 4
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "Hamas accuses Israeli PM Eisenkot of disregarding Gaza ceasefire",
-          "title_ar": "حماس تتهم رئيس الوزراء الإسرائيلي بتجاهل اتفاق وقف إطلاق النار في غزة",
-          "severity": 4
-        },
-        {
-          "location_en": "Havana",
-          "location_ar": "هافانا",
-          "title_en": "Cuba accelerates solar power transition amid US oil blockade",
-          "title_ar": "كوبا تسرّع التحول نحو الطاقة الشمسية لمواجهة الحصار النفطي الأمريكي",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "رد الفعل الإقليمي والدولي على تهديد الحوثيين للموانئ السعودية واستهداف محطات الكهرباء في جازان.",
-          "en": "Coalition and international response to Houthi threats against Saudi Red Sea ports and power infrastructure strikes."
-        },
-        {
-          "ar": "احتمال تفعيل حلف شمال الأطلسي أو الاتحاد الأوروبي رداً جماعياً عقب اتهامات رومانيا ونتائج التحقيق الصربي.",
-          "en": "Potential NATO or EU coordinated measures following Romania's Black Sea accusations and Serbia's blast investigation."
-        },
-        {
-          "ar": "تماسك هدنة غزة وقدرة حكومة آيزنكوت على احتواء الضغوط الداخلية والتصعيد الحدودي مع لبنان وسوريا.",
-          "en": "Durability of the Gaza ceasefire and the Eisenkot government's ability to navigate domestic protests alongside Lebanon and Syria friction."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "قد يفضي تلاقي هجمات هرمز وخليج عدن والبحر الأسود إلى إعلان آلية دولية موسّعة لمرافقة السفن التجارية وتأمين الطاقة الشتوية.",
-          "en": "Converging attacks across Hormuz, the Gulf of Aden, and the Black Sea may accelerate an expanded multilateral commercial escort framework.",
-          "confidence": 76
-        },
-        {
-          "ar": "تسارع مسار الممر الالتفافي عبر تركيا وآسيا الوسطى قد يدفع موسكو وطهران لتكثيف الضغط غير المتكافئ على سلاسل الإمداد الأوروبية والبحرية.",
-          "en": "Momentum behind the U.S.-backed Turkiye–Central Asia corridor may incentivize Moscow and Tehran to intensify asymmetric pressure on maritime and supply routes.",
-          "confidence": 68
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-20T08:11:47.605Z",
       "tension_index": 83,
@@ -1026,6 +950,78 @@
           "ar": "تتجه طهران لإبقاء استنزاف هرمز تحت عتبة الإغلاق الصريح لتفادي تدخل بحري دولي كاسح.",
           "en": "Tehran aims to keep Hormuz attrition below the threshold of formal closure to avoid overwhelming naval intervention.",
           "confidence": 76
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-27T00:32:59.764Z",
+      "tension_index": 85,
+      "gulf_tension": 93,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Russian Missile Strikes Hit Kyiv After Christmas Ceasefire Ends",
+          "title_ar": "ضربات صاروخية روسية على كييف بعد انتهاء هدنة عيد الميلاد",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Beirut Airport Suspends Flights as Hezbollah Supporters Block Access Roads",
+          "title_ar": "مطار بيروت يعلق رحلاته مع إغلاق أنصار حزب الله للطرق المؤدية إليه",
+          "severity": 4
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Arab States Condemn Houthi Cruise Missile Attack on Riyadh That Killed Two",
+          "title_ar": "إدانات عربية لهجوم حوثي بصاروخ كروز على الرياض أوقع قتيلتين",
+          "severity": 4
+        },
+        {
+          "location_en": "Khartoum",
+          "location_ar": "الخرطوم",
+          "title_en": "US Urges Ceasefire in Sudan as Ethiopia Denies Border Attack Allegations",
+          "title_ar": "واشنطن تدعو لوقف النار بالسودان وإثيوبيا تنفي التورط بهجمات شرق البلاد",
+          "severity": 4
+        },
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "US Warship Spotted Off Cuba Coast Amid Mounting Intervention Fears",
+          "title_ar": "رصد سفينة حربية أمريكية قبالة سواحل كوبا وسط مخاوف من تدخل عسكري",
+          "severity": 4
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "Houthi Drone Strike Kills Seven at Displaced Persons School in Taiz",
+          "title_ar": "قتلى وجرحى بغارة مسيرة حوثية على مدرسة للنازحين في تعز اليمنية",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        {
+          "ar": "رصد أي بيان ملاحي أو تأميني دولي يحسم حقيقة حادثتي ناقلتي هرمز.",
+          "en": "Monitor international maritime or insurance bulletins verifying or refuting the Hormuz tanker claims."
+        },
+        {
+          "ar": "متابعة ما إذا كانت الرياض سترد جوياً على مواقع إطلاق الصواريخ الحوثية بعد قتلى الشظايا.",
+          "en": "Track potential Saudi retaliatory airstrikes on Houthi launch infrastructure following Riyadh casualties."
+        }
+      ],
+      "open_hypotheses": [
+        {
+          "ar": "ستعتمد إيران ووكلاؤها استنزافاً متدرجاً دون إغلاق كامل لمضيق هرمز تفادياً لتحالف بحري دولي مباشر.",
+          "en": "Iran and its proxies favor incremental attrition without fully closing Hormuz to avoid a direct maritime coalition.",
+          "confidence": 78
+        },
+        {
+          "ar": "يدفع تصاعد الخرق الإسرائيلي في لبنان والاحتجاجات الداخلية بتل أبيب لتصعيد موضعي لإعادة ضبط الجبهة.",
+          "en": "Escalating strikes in Lebanon combined with domestic unrest push Tel Aviv toward localized military escalation.",
+          "confidence": 72
         }
       ]
     }
