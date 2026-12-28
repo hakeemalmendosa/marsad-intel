@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-27T20:32:03.746Z",
+  "updated_at": "2026-12-28T17:35:36.428Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-20T19:59:13.679Z",
-      "tension_index": 83,
-      "gulf_tension": 90,
-      "tension_delta": 0,
-      "active_storylines": [
-        {
-          "location_en": "Bosporus Strait",
-          "location_ar": "مضيق البوسفور",
-          "title_en": "Romania blames Russia for drone attacks on three Black Sea merchant ships",
-          "title_ar": "رومانيا تتهم روسيا بمهاجمة ثلاث سفن تجارية بالبحر الأسود",
-          "severity": 5
-        },
-        {
-          "location_en": "Basra",
-          "location_ar": "البصرة",
-          "title_en": "Oil tanker struck by unidentified drone in Iraqi territorial waters",
-          "title_ar": "استهداف ناقلة نفط بمسيّرة في المياه الإقليمية العراقية",
-          "severity": 5
-        },
-        {
-          "location_en": "Jeddah",
-          "location_ar": "جدة",
-          "title_en": "Gas station hit in Jeddah; Saudi-led coalition vows firm response",
-          "title_ar": "استهداف محطة غاز في جدة والتحالف يتوعد برد حازم",
-          "severity": 5
-        },
-        {
-          "location_en": "Beirut",
-          "location_ar": "بيروت",
-          "title_en": "Fatal shooting during Hezbollah protest in Beirut amid heightened tensions",
-          "title_ar": "مقتل شخصين وإطلاق نار خلال تظاهرة لحزب الله في بيروت",
-          "severity": 4
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Israeli airstrikes kill Palestinians in central and southern Gaza",
-          "title_ar": "مقتل فلسطينيين بغارات إسرائيلية في وسط وجنوب قطاع غزة",
-          "severity": 4
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Prominent expert and driver killed in car explosion near Tehran",
-          "title_ar": "مقتل خبير بارز وسائقه بانفجار سيارة غرب طهران",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات مضيق البوسفور (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Bosporus Strait (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات جدة (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Jeddah (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات البصرة (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Basra (geopolitics) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-20T23:17:40.417Z",
       "tension_index": 83,
@@ -1009,6 +933,61 @@
       "watchpoints": [
         "صدور إشعار ملاحي جديد من UKMTO أو انخفاض إضافي في عبور ناقلات النفط عبر هرمز دون 3%.",
         "إعلان رسمي سعودي عن تفعيل تدابير دفاعية مضادة أو ضربات ردعية محددة نحو مصادر الإطلاق بصنعاء."
+      ],
+      "open_hypotheses": []
+    },
+    {
+      "timestamp": "2026-12-28T17:35:36.428Z",
+      "tension_index": 85,
+      "gulf_tension": 73,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "Trump claims Cuba posed ‘direct threat’ to US as he defends airstrikes",
+          "title_ar": "ترامب يدافع عن الضربات الجوية ضد كوبا ويصفها بالتهديد المباشر",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "ترامب عن اغتيال قيادي حزب الله: أعجبتني الضربة ووافقت عليها",
+          "title_ar": "ترامب يعلن موافقته على اغتيال قيادي حزب الله في بيروت",
+          "severity": 5
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "Trump Attacks Cuba After Nearly a Year of Oil Blockade",
+          "title_ar": "واشنطن تهاجم كوبا بعد نحو عام من الحصار النفطي",
+          "severity": 5
+        },
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "Why Cuba's economy is collapsing",
+          "title_ar": "تداعيات الضربات الأمريكية على انهيار الاقتصاد الكوبي",
+          "severity": 5
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "Iran Says No Talks With Washington Until Naval Blockade Ends",
+          "title_ar": "إيران تربط الحوار مع واشنطن بإنهاء الحصار البحري المفروض عليها",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Iran says no talks with US unless sanctions lifted, naval blockade ended",
+          "title_ar": "طهران ترفض التفاوض مع واشنطن قبل رفع العقوبات وإنهاء الحصار البحري",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        "صدور إشعار ملاحي رسمي جديد من UKMTO بشأن زرع ألغام بحرية أو استهداف سفن قرب موانئ التصدير الخليجية.",
+        "ارتفاع عبور مضيق هرمز عبر نظام AIS فوق 10% أو تراجع علاوة التأمين الحربي دون 25x."
       ],
       "open_hypotheses": []
     }
