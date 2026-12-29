@@ -7,3 +7,4 @@ Chronological ledger of automated CI runs and Antigravity engineering sessions (
 | 2026-12-27 23:16 KSA | Antigravity v5.0.1 + Live Dry Run 52164791761 | PASS (21/21 + 6/6 + 6/6 + Live CI OK) | gemini/gemini-3.6-flash (5480 tok) | Prompt compression -50.8%, High-IQ 5-model OpenRouter ladder, Fail-Fast 429, Quality Gate, Hormuz AIS/UKMTO fix, Drive Oversight 00-05 | 161s ingest / 3m06s CI | bd884bb |
 | 2026-12-27 23:32 KSA | CI #77 (FLASH_CRISIS) | OK | gemini/gemini-3.8-flash (5491 tok) | Gulf 77/100, Global 84/100, 21 events, 3 dossier updates | 223s | 621971b |
 | 2026-12-28 20:35 KSA | CI #79 (SCHEDULED_BRIEF) | OK | gemini/gemini-4-hydrogen (5157 tok) | Gulf 73/100, Global 85/100, 18 events, 2 dossier updates | 126s | 0ff7ee2 |
+| 2026-12-30 01:38 KSA | CI #83 (FLASH_CRISIS) | OK | gemini/gemini-4-hydrogen (5297 tok) | Gulf 82/100, Global 92/100, 16 events, 2 dossier updates | 88s | 6b92d24 |

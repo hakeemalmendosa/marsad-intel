@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-28T17:35:36.428Z",
+  "updated_at": "2026-12-29T22:38:06.903Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-20T23:17:40.417Z",
-      "tension_index": 83,
-      "gulf_tension": 90,
-      "tension_delta": 0,
-      "active_storylines": [
-        {
-          "location_en": "Taiz",
-          "location_ar": "تعز",
-          "title_en": "Houthis strike Saudi gas company in Jeddah as coalition vows firm response",
-          "title_ar": "الحوثيون يهاجمون شركة غاز سعودية في جدة والتحالف يتوعد برد حازم",
-          "severity": 5
-        },
-        {
-          "location_en": "Basra",
-          "location_ar": "البصرة",
-          "title_en": "Oil tanker targeted by drone in Iraqi territorial waters without damage",
-          "title_ar": "استهداف ناقلة نفط بطائرة مسيرة في المياه الإقليمية العراقية دون خسائر",
-          "severity": 5
-        },
-        {
-          "location_en": "Beirut",
-          "location_ar": "بيروت",
-          "title_en": "Lebanese army arrests shooter in Cola district after Hezbollah protest",
-          "title_ar": "الجيش اللبناني يوقف مطلق النار بمنطقة الكولا عقب احتجاجات حزب الله",
-          "severity": 4
-        },
-        {
-          "location_en": "Tehran",
-          "location_ar": "طهران",
-          "title_en": "Two killed in car blast near Tehran amid Iranian media assassination claims",
-          "title_ar": "مقتل شخصين في انفجار سيارة قرب طهران ووسائل إعلام تتحدث عن اغتيال",
-          "severity": 4
-        },
-        {
-          "location_en": "New Delhi",
-          "location_ar": "نيودلهي",
-          "title_en": "Strait of Hormuz crisis reshapes India's energy import strategy",
-          "title_ar": "أزمة مضيق هرمز تعيد رسم خريطة واردات الطاقة في الهند",
-          "severity": 4
-        },
-        {
-          "location_en": "Beirut",
-          "location_ar": "بيروت",
-          "title_en": "Lebanon PM Orders Beirut Waste Relocation After Landfill Protests",
-          "title_ar": "سلام يأمر بنقل نفايات بيروت بعد احتجاجات الكوستا برافا",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات جدة (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Jeddah (geopolitics) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات البصرة (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Basra (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات جدة (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Jeddah (energy) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-21T12:54:02.486Z",
       "tension_index": 83,
@@ -988,6 +912,61 @@
       "watchpoints": [
         "صدور إشعار ملاحي رسمي جديد من UKMTO بشأن زرع ألغام بحرية أو استهداف سفن قرب موانئ التصدير الخليجية.",
         "ارتفاع عبور مضيق هرمز عبر نظام AIS فوق 10% أو تراجع علاوة التأمين الحربي دون 25x."
+      ],
+      "open_hypotheses": []
+    },
+    {
+      "timestamp": "2026-12-29T22:38:06.903Z",
+      "tension_index": 92,
+      "gulf_tension": 82,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "US and Cuba trade verbal blows in tense UN security council meeting amid widespread condemnation of strikes on Havana – live",
+          "title_ar": "تراشق أمريكي كوبي في مجلس الأمن وسط إدانات للضربات على هافانا",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Tanker hit by projectile during Strait of Hormuz transit, UKMTO says",
+          "title_ar": "إصابة ناقلة بمقذوف أثناء عبورها مضيق هرمز وفق هيئة التجارة البحرية",
+          "severity": 5
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "Top conservative personalities criticize ‘lack of clarity’ in Trump’s Cuba strikes",
+          "title_ar": "انتقادات في الأوساط المحافظة الأمريكية لغياب الوضوح في ضربات كوبا",
+          "severity": 5
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Number of Palestinians killed in Gaza passes 75,000 as girl, 10, is latest victim",
+          "title_ar": "ارتفاع حصيلة الضحايا في قطاع غزة إلى أكثر من 75 ألف قتيل",
+          "severity": 5
+        },
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Russia and Ukraine to swap POWs as Kyiv warns of major missile strike before ceasefire",
+          "title_ar": "تبادل أسرى مرتقب بين موسكو وكييف وسط تحذيرات من ضربة صاروخية",
+          "severity": 5
+        },
+        {
+          "location_en": "Beirut",
+          "location_ar": "بيروت",
+          "title_en": "Hezbollah supporters block Beirut roads as protests over seized explosives case continue",
+          "title_ar": "أنصار حزب الله يقطعون طرقاً في بيروت احتجاجاً على قضية متفجرات",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        "صدور تحديث رسمي من UKMTO أو هيئات التأمين البحري حول تعديل علاوات المخاطر (32x) عقب إصابة ناقلة هرمز.",
+        "تسجيل أي تحرك حوثي عسكري موثق في باب المندب رداً على مزاعم غارة المخا."
       ],
       "open_hypotheses": []
     }

@@ -1,6 +1,6 @@
 {
   "schema_version": "5.0.0",
-  "updatedAtUtc": "2026-12-28T17:33:30.530Z",
+  "updatedAtUtc": "2026-12-29T22:36:38.936Z",
   "snapshots": [
     {
       "fetchedAtUtc": "2026-12-27T20:28:21.218Z",
@@ -33,6 +33,23 @@
       "insuranceMultiple": 32,
       "crisisPressure": 88,
       "escalationProbability": 75,
+      "oilShockFlag": false,
+      "hormuzSevereRestriction": true
+    },
+    {
+      "fetchedAtUtc": "2026-12-29T22:36:38.936Z",
+      "health": "ok",
+      "brent": 88.98,
+      "wti": 78.75,
+      "change24hPct": -1.37,
+      "hormuzStatus": "restricted",
+      "hormuzThroughputPct": 20,
+      "hormuzDailyAis": 3,
+      "babElMandebDaily": 26,
+      "suezDaily": 32,
+      "insuranceMultiple": 32,
+      "crisisPressure": 88,
+      "escalationProbability": 77,
       "oilShockFlag": false,
       "hormuzSevereRestriction": true
     }
