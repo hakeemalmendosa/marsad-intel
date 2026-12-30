@@ -1,50 +1,9 @@
 {
   "schema_version": "4.0.0",
-  "updated_at": "2026-12-29T22:38:06.903Z",
-  "updated_at_ksa": "2026-12-30 01:38 ص بتوقيت الرياض",
-  "totalRuns": 34,
+  "updated_at": "2026-12-30T23:59:03.242Z",
+  "updated_at_ksa": "2026-12-31 02:59 ص بتوقيت الرياض",
+  "totalRuns": 35,
   "runs": [
-    {
-      "runId": "run-202612240721",
-      "timestampUtc": "2026-12-24T07:21:20.725Z",
-      "timestampKsa": "2026-12-24 10:21 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-24 10:21 KSA",
-      "runMode": "SCHEDULED_BRIEF",
-      "slotKey": null,
-      "scoreStatus": "carried_forward",
-      "globalTension": 83,
-      "gulfTension": 93,
-      "ma7Global": 83,
-      "ma7Gulf": 90,
-      "tensionDelta": 0,
-      "modelsUsed": [
-        "gemini-4-hydrogen"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "free_gen4",
-      "verifiedCount": 44,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 118,
-      "newEventsCount": 13,
-      "topHotspots": [
-        "كييف (S5)",
-        "مضيق هرمز (S5)",
-        "أربيل (S5)",
-        "كييف (S4)",
-        "كييف (S4)"
-      ],
-      "executiveSummaryAr": "يرصد مرصد حالياً 59 تطوراً استراتيجياً موثقاً (3 بؤر حرجة و30 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 90/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 90/100. يتصدر المشهد تطور كييف (ضربات روسية تصيب مقر الصليب الأحمر ومبانٍ سكنية ومدرسة في كييف) بالتوازي مع تفاعل أسواق الطاقة حول مضيق هرمز والأسواق العالمية في بك",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612251738",
       "timestampUtc": "2026-12-25T17:38:52.735Z",
@@ -392,12 +351,12 @@
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": "gemini-4-hydrogen",
-        "pass2": "gemini-4-hydrogen",
+        "pass1": null,
+        "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 75839,
+        "pass1Ms": 0,
         "pass2Ms": 0,
         "pass3Ms": 0
       },
@@ -414,51 +373,51 @@
         "غزة (S5)"
       ],
       "executiveSummaryAr": "إصابة ناقلة بمقذوف في مضيق هرمز (UKMTO) تبقي العبور عند 3.5% والتأمين الحربي عند 32 ضعفاً، لكن خام برنت عند 88.98 دولاراً (-1.37%) يعكس استيعاباً مرحلياً للصدمة. المسار التفاوضي مع طهران مجمد بشرط رفع الحصار البحري.",
-      "deltaSummaryAr": "تراجع خام برنت إلى 88.98 دولاراً للبرميل (-1.37%) رغم تسجيل إصابة جديدة لناقلة في مضيق هرمز، بالتوازي مع تصاعد الجدل حول مزاعم غارة المخا وفتح جبهة كوبا دبلوماسياً."
-    }
-  ],
-  "lastFiveRuns": [
+      "deltaSummaryAr": ""
+    },
     {
-      "runId": "run-202612270032",
-      "timestampUtc": "2026-12-27T00:32:59.764Z",
-      "timestampKsa": "2026-12-27 03:32 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-27 03:32 KSA",
+      "runId": "run-202612302359",
+      "timestampUtc": "2026-12-30T23:59:03.242Z",
+      "timestampKsa": "2026-12-31 02:59 ص بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-31 02:59 KSA",
       "runMode": "FLASH_CRISIS",
       "slotKey": null,
-      "scoreStatus": "live_anchored",
-      "globalTension": 85,
-      "gulfTension": 93,
-      "ma7Global": 83,
-      "ma7Gulf": 91,
+      "scoreStatus": "deterministic_v5",
+      "globalTension": 89,
+      "gulfTension": 85,
+      "ma7Global": 85,
+      "ma7Gulf": 86,
       "tensionDelta": 0,
       "modelsUsed": [
-        "gemini-helium"
+        "gemini-3.8-flash"
       ],
       "passModels": {
-        "pass1": null,
-        "pass2": null,
+        "pass1": "gemini-3.8-flash",
+        "pass2": "gemini-3.8-flash",
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 0,
+        "pass1Ms": 90630,
         "pass2Ms": 0,
         "pass3Ms": 0
       },
-      "apiTierMode": "free_gen4",
-      "verifiedCount": 33,
+      "apiTierMode": "free_v5_gemini",
+      "verifiedCount": 19,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 176,
-      "newEventsCount": 7,
+      "droppedStaleCount": 141,
+      "newEventsCount": 18,
       "topHotspots": [
+        "الرياض (S5)",
+        "مضيق هرمز (S5)",
         "كييف (S5)",
-        "بيروت (S4)",
-        "الرياض (S4)",
-        "الخرطوم (S4)",
-        "هافانا (S4)"
+        "طرابلس (S5)",
+        "غزة (S5)"
       ],
-      "executiveSummaryAr": "تتصاعد جبهات الاستنزاف من الرياض وبيروت إلى بغداد وكييف ووارسو مع بقاء الفاعلين دون عتبة الحرب الشاملة. تتركز المخاطر الفعلية على كلفة الدفاع الجوي وأمن الإمدادات، بينما تبقى مزاعم هرمز بلا تأكيد مستقل.",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "تؤكد تيليمترية الملاحة خنق مضيق هرمز عند 3.5% من طاقته الاعتيادية مع قفزة التأمين الحربي إلى 32 ضعفاً، بينما تبتلع الأسواق صدمة الاستهداف دون قفزة سعرية لبرنت (86.98$). تواصل الرياض امتصاص التهديد الصاروخي بكفاءة دفاعية مع استمرار الضغط العملياتي بالممرات المائية.",
+      "deltaSummaryAr": "تسجيل اشتعال ناقلة بضائع قبالة سواحل الإمارات وتصاعد ادعاءات الاستهداف الحوثي لمنشآت داخل المملكة بالتزامن مع دخول هدنة أوكرانيا المؤقتة حيز التنفيذ."
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612270704",
       "timestampUtc": "2026-12-27T07:04:41.525Z",
@@ -599,12 +558,12 @@
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": "gemini-4-hydrogen",
-        "pass2": "gemini-4-hydrogen",
+        "pass1": null,
+        "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 75839,
+        "pass1Ms": 0,
         "pass2Ms": 0,
         "pass3Ms": 0
       },
@@ -621,55 +580,51 @@
         "غزة (S5)"
       ],
       "executiveSummaryAr": "إصابة ناقلة بمقذوف في مضيق هرمز (UKMTO) تبقي العبور عند 3.5% والتأمين الحربي عند 32 ضعفاً، لكن خام برنت عند 88.98 دولاراً (-1.37%) يعكس استيعاباً مرحلياً للصدمة. المسار التفاوضي مع طهران مجمد بشرط رفع الحصار البحري.",
-      "deltaSummaryAr": "تراجع خام برنت إلى 88.98 دولاراً للبرميل (-1.37%) رغم تسجيل إصابة جديدة لناقلة في مضيق هرمز، بالتوازي مع تصاعد الجدل حول مزاعم غارة المخا وفتح جبهة كوبا دبلوماسياً."
+      "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202612302359",
+      "timestampUtc": "2026-12-30T23:59:03.242Z",
+      "timestampKsa": "2026-12-31 02:59 ص بتوقيت الرياض",
+      "timestampKsaSortable": "2026-12-31 02:59 KSA",
+      "runMode": "FLASH_CRISIS",
+      "slotKey": null,
+      "scoreStatus": "deterministic_v5",
+      "globalTension": 89,
+      "gulfTension": 85,
+      "ma7Global": 85,
+      "ma7Gulf": 86,
+      "tensionDelta": 0,
+      "modelsUsed": [
+        "gemini-3.8-flash"
+      ],
+      "passModels": {
+        "pass1": "gemini-3.8-flash",
+        "pass2": "gemini-3.8-flash",
+        "pass3": null
+      },
+      "passLatencies": {
+        "pass1Ms": 90630,
+        "pass2Ms": 0,
+        "pass3Ms": 0
+      },
+      "apiTierMode": "free_v5_gemini",
+      "verifiedCount": 19,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 141,
+      "newEventsCount": 18,
+      "topHotspots": [
+        "الرياض (S5)",
+        "مضيق هرمز (S5)",
+        "كييف (S5)",
+        "طرابلس (S5)",
+        "غزة (S5)"
+      ],
+      "executiveSummaryAr": "تؤكد تيليمترية الملاحة خنق مضيق هرمز عند 3.5% من طاقته الاعتيادية مع قفزة التأمين الحربي إلى 32 ضعفاً، بينما تبتلع الأسواق صدمة الاستهداف دون قفزة سعرية لبرنت (86.98$). تواصل الرياض امتصاص التهديد الصاروخي بكفاءة دفاعية مع استمرار الضغط العملياتي بالممرات المائية.",
+      "deltaSummaryAr": "تسجيل اشتعال ناقلة بضائع قبالة سواحل الإمارات وتصاعد ادعاءات الاستهداف الحوثي لمنشآت داخل المملكة بالتزامن مع دخول هدنة أوكرانيا المؤقتة حيز التنفيذ."
     }
   ],
   "openForecasts": [
-    {
-      "forecastId": "fc-20261227-df257d36",
-      "createdAtUtc": "2026-12-27T00:28:22.872Z",
-      "createdAtKsa": "2026-12-27 03:28 KSA",
-      "horizonHours": 72,
-      "actor": "وزارة الخارجية البولندية",
-      "claim": "تصدر وزارة الخارجية البولندية خلال اثنتين وسبعين ساعة مذكرة احتجاج رسمية أو تستدعي السفير الروسي في وارسو على خلفية اختراق المسيرة الروسية للأجواء البولندية.",
-      "claim_en": "Within 72 hours, Poland's foreign ministry issues a formal protest note or summons the Russian ambassador in Warsaw over the drone airspace breach.",
-      "falsificationCondition": "عدم صدور أي إعلان رسمي من وارسو بشأن استدعاء السفير الروسي أو تسليم مذكرة احتجاج خلال اثنتين وسبعين ساعة.",
-      "region": "europe",
-      "confidence": 75,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
-    {
-      "forecastId": "fc-20261228-b97f412b",
-      "createdAtUtc": "2026-12-28T17:33:30.530Z",
-      "createdAtKsa": "2026-12-28 20:33 KSA",
-      "horizonHours": 48,
-      "actor": "القوات المسلحة الإيرانية أو الفصائل البحرية المرتبطة بها",
-      "claim": "خلال 48 ساعة، يسجل مركز UKMTO حادثة استهداف بمقذوف أو تحذير ألغام بحرية ضد سفينة تجارية واحدة على الأقل في مضيق هرمز أو خليج عُمان.",
-      "claim_en": "Within 48h, UKMTO reports at least one projectile attack or naval mine warning targeting a commercial vessel in Hormuz or the Gulf of Oman.",
-      "falsificationCondition": "عدم تسجيل أي بلاغ رسمي من UKMTO عن هجوم بمقذوف أو تهديد ألغام بحرية خلال 48 ساعة.",
-      "region": "mena",
-      "confidence": 65,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
-    {
-      "forecastId": "fc-20261228-adce705a",
-      "createdAtUtc": "2026-12-28T17:33:30.530Z",
-      "createdAtKsa": "2026-12-28 20:33 KSA",
-      "horizonHours": 48,
-      "actor": "الدفاعات الجوية السعودية",
-      "claim": "خلال 48 ساعة، لا تتجاوز الخسائر البشرية الناتجة عن أي اعتراض صاروخي حوثي جديد داخل الأراضي السعودية نطاق الشظايا المحدودة دون تعطيل منشآت الطاقة.",
-      "claim_en": "Within 48h, any new Houthi missile interception over Saudi territory results in no disruption to energy facilities.",
-      "falsificationCondition": "إصابة مباشرة لمنشأة نفطية أو بنية تحتية حيوية سعودية بصاروخ أو مسيرة حوثية خلال 48 ساعة.",
-      "region": "mena",
-      "confidence": 68,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
-    },
     {
       "forecastId": "fc-20261229-1feec3d8",
       "createdAtUtc": "2026-12-29T22:36:38.936Z",
@@ -699,39 +654,39 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261230-cf65f902",
+      "createdAtUtc": "2026-12-30T23:55:25.732Z",
+      "createdAtKsa": "2026-12-31 02:55 KSA",
+      "horizonHours": 48,
+      "actor": "Yemeni Houthis",
+      "claim": "خلال 48 ساعة، لن يُسفر أي إطلاق صاروخي حوثي باتجاه مدن المنطقة الشرقية أو الرياض عن أضرار مادية في منشآت الطاقة التشغيلية.",
+      "claim_en": "Within 48 hours, no Houthi missile launch toward Eastern Province or Riyadh will cause structural damage to operating energy facilities.",
+      "falsificationCondition": "إعلان رسمي سعودي أو تأكيد فضائي مستقل بتعطل وحدة تكرير أو محطة كهرباء إثر إصابة مباشرة لمقذوف.",
+      "region": "mena",
+      "confidence": 65,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261230-f4906ae6",
+      "createdAtUtc": "2026-12-30T23:55:25.732Z",
+      "createdAtKsa": "2026-12-31 02:55 KSA",
+      "horizonHours": 48,
+      "actor": "IRGC Navy",
+      "claim": "خلال 48 ساعة، سيبقى معدل عبور السفن التجارية الموثق عبر نظام AIS في مضيق هرمز دون عتبة 10% من المتوسط التاريخي.",
+      "claim_en": "Within 48 hours, verified AIS commercial ship transit through the Strait of Hormuz will remain below 10% of historical volume.",
+      "falsificationCondition": "تسجيل مؤشرات AIS اليومية عبور أكثر من 9 سفن تجارية كبرى خلال 24 ساعة متعاقبة دون حراسة عسكرية.",
+      "region": "mena",
+      "confidence": 70,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
   "allForecasts": [
-    {
-      "forecastId": "fc-20261219-85b459c2",
-      "createdAtUtc": "2026-12-19T01:36:12.047Z",
-      "createdAtKsa": "2026-12-19 04:36 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "استمرار تسعير الأسواق في هونغ كونغ لعلاوة المخاطر الجيوسياسية والتضخم خلال الـ48 ساعة القادمة.",
-      "claim_en": "Markets in Hong Kong continue pricing geopolitical risk premiums over the next 48 hours.",
-      "falsificationCondition": "",
-      "region": "asia",
-      "confidence": 68,
-      "status": "EXPIRED_UNGRADED",
-      "evidenceUrl": "",
-      "gradedAtKsa": "2026-12-20 10:59 KSA"
-    },
-    {
-      "forecastId": "fc-20261219-773f100d",
-      "createdAtUtc": "2026-12-19T01:41:53.300Z",
-      "createdAtKsa": "2026-12-19 04:41 KSA",
-      "horizonHours": 48,
-      "actor": "",
-      "claim": "استمرار تسعير الأسواق في فرانكفورت لعلاوة المخاطر الجيوسياسية والتضخم خلال الـ48 ساعة القادمة.",
-      "claim_en": "Markets in Frankfurt continue pricing geopolitical risk premiums over the next 48 hours.",
-      "falsificationCondition": "",
-      "region": "europe",
-      "confidence": 68,
-      "status": "VERIFIED",
-      "evidenceUrl": "https://www.dw.com/en/ecb-raises-interest-rates-again-amid-iran-war-energy-inflation/a-80254905?maca=en-rss-en-world-4025-rdf",
-      "gradedAtKsa": "2026-12-19 14:59 KSA"
-    },
     {
       "forecastId": "fc-20261219-be2e5ef5",
       "createdAtUtc": "2026-12-19T01:57:11.065Z",
@@ -1493,9 +1448,9 @@
       "falsificationCondition": "عدم صدور أي إعلان رسمي من وارسو بشأن استدعاء السفير الروسي أو تسليم مذكرة احتجاج خلال اثنتين وسبعين ساعة.",
       "region": "europe",
       "confidence": 75,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "status": "REFUTED",
+      "evidenceUrl": "https://www.theguardian.com/world/2026/dec/30/ukraine-hit-by-huge-missile-and-drone-attack-on-eve-of-new-year-ceasefire",
+      "gradedAtKsa": "2026-12-31 02:59 KSA"
     },
     {
       "forecastId": "fc-20261227-b6be6464",
@@ -1553,9 +1508,9 @@
       "falsificationCondition": "عدم تسجيل أي بلاغ رسمي من UKMTO عن هجوم بمقذوف أو تهديد ألغام بحرية خلال 48 ساعة.",
       "region": "mena",
       "confidence": 65,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "status": "VERIFIED",
+      "evidenceUrl": "https://gcaptain.com/vehicle-carrier-ablaze-after-attack-off-uae-coast/",
+      "gradedAtKsa": "2026-12-31 02:59 KSA"
     },
     {
       "forecastId": "fc-20261228-adce705a",
@@ -1568,9 +1523,9 @@
       "falsificationCondition": "إصابة مباشرة لمنشأة نفطية أو بنية تحتية حيوية سعودية بصاروخ أو مسيرة حوثية خلال 48 ساعة.",
       "region": "mena",
       "confidence": 68,
-      "status": "PENDING",
-      "evidenceUrl": "",
-      "gradedAtKsa": ""
+      "status": "VERIFIED",
+      "evidenceUrl": "https://www.theguardian.com/world/2026/dec/30/yemens-houthis-attack-saudi-ports-airport-and-power-station",
+      "gradedAtKsa": "2026-12-31 02:59 KSA"
     },
     {
       "forecastId": "fc-20261229-1feec3d8",
@@ -1601,39 +1556,51 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261230-cf65f902",
+      "createdAtUtc": "2026-12-30T23:55:25.732Z",
+      "createdAtKsa": "2026-12-31 02:55 KSA",
+      "horizonHours": 48,
+      "actor": "Yemeni Houthis",
+      "claim": "خلال 48 ساعة، لن يُسفر أي إطلاق صاروخي حوثي باتجاه مدن المنطقة الشرقية أو الرياض عن أضرار مادية في منشآت الطاقة التشغيلية.",
+      "claim_en": "Within 48 hours, no Houthi missile launch toward Eastern Province or Riyadh will cause structural damage to operating energy facilities.",
+      "falsificationCondition": "إعلان رسمي سعودي أو تأكيد فضائي مستقل بتعطل وحدة تكرير أو محطة كهرباء إثر إصابة مباشرة لمقذوف.",
+      "region": "mena",
+      "confidence": 65,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20261230-f4906ae6",
+      "createdAtUtc": "2026-12-30T23:55:25.732Z",
+      "createdAtKsa": "2026-12-31 02:55 KSA",
+      "horizonHours": 48,
+      "actor": "IRGC Navy",
+      "claim": "خلال 48 ساعة، سيبقى معدل عبور السفن التجارية الموثق عبر نظام AIS في مضيق هرمز دون عتبة 10% من المتوسط التاريخي.",
+      "claim_en": "Within 48 hours, verified AIS commercial ship transit through the Strait of Hormuz will remain below 10% of historical volume.",
+      "falsificationCondition": "تسجيل مؤشرات AIS اليومية عبور أكثر من 9 سفن تجارية كبرى خلال 24 ساعة متعاقبة دون حراسة عسكرية.",
+      "region": "mena",
+      "confidence": 70,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
-  "gradedForecastsCount": 37,
-  "forecastAccuracyPct": 54,
-  "brierScore": 0.168,
-  "v4GradedCount": 19,
-  "v4AccuracyPct": 39,
-  "v4BrierScore": 0.246,
+  "gradedForecastsCount": 40,
+  "forecastAccuracyPct": 55,
+  "brierScore": 0.175,
+  "v4GradedCount": 22,
+  "v4AccuracyPct": 43,
+  "v4BrierScore": 0.248,
   "legacyGradedCount": 18,
   "legacyAccuracyPct": 69,
-  "baseline7dGlobal": 85,
+  "baseline7dGlobal": 86,
   "baseline7dGulf": 86,
-  "ma7Global": 85,
+  "ma7Global": 86,
   "ma7Gulf": 86,
   "seenFingerprints": [
-    "8d5107593e859de9",
-    "47808886be8b39da",
-    "64a57866b2a8baa2",
-    "6762445635d47170",
-    "6df7faa6690fdd97",
-    "aba4c08528f29ad4",
-    "fa24cf5b9be652d2",
-    "2ee149e8489ee55e",
-    "439c817a20b92a3f",
-    "6a59d97262c85498",
-    "c940a02fc480b375",
-    "bc8303dafe6af761",
-    "f7f0d4837921ceea",
-    "2229e8bea7c57f79",
-    "9d15c923bd8c8644",
-    "6d20f91aec769dfe",
-    "21fcff46ebf44722",
-    "8b4878e6b6ec9c72",
     "091776403de745b8",
     "8c1e0920da1fb0ff",
     "ab5b44cb616eb1c2",
@@ -2215,32 +2182,50 @@
     "3124251adfdf5b0d",
     "1043ad1e64f32897",
     "b5d74d611cc1e507",
-    "2686673881da5bc1"
+    "2686673881da5bc1",
+    "1b35716a3059ea88",
+    "1fcc302be0b1eea3",
+    "a17c7422c6bd127c",
+    "9f4f93bc211b2d6a",
+    "c4bc342ed1185833",
+    "cc5a20a875f7c139",
+    "5dd7d856ecab6727",
+    "d22e3050b410e35d",
+    "c277f9624b398e15",
+    "75fea11d9c810b90",
+    "e8011e00e5ff34f9",
+    "3eeb7ac8908aaba7",
+    "80694ec362ccff69",
+    "d2082e5314c4adf4",
+    "10ebc5040442ab05",
+    "28bf8e4647a5c845",
+    "c99b79beccf37260",
+    "0596da0574961fd6"
   ],
   "activeDossiers": [
-    "بيروت",
     "هافانا",
+    "بيروت",
     "واشنطن",
+    "مضيق هرمز",
     "تل أبيب",
-    "طهران",
-    "موسكو",
+    "الرياض",
     "كييف",
-    "الخرطوم"
+    "طهران"
   ],
   "stats": {
-    "runsCount": 34,
-    "eventsLedgerCount": 1014,
-    "forecastsCount": 75,
-    "gradedForecastsCount": 37,
-    "verifiedForecasts": 11,
+    "runsCount": 35,
+    "eventsLedgerCount": 1032,
+    "forecastsCount": 77,
+    "gradedForecastsCount": 40,
+    "verifiedForecasts": 13,
     "partialForecasts": 18,
-    "refutedForecasts": 8,
-    "open_active": 5,
+    "refutedForecasts": 9,
+    "open_active": 4,
     "expired_ungraded": 33,
     "expiredForecasts": 33,
-    "pendingForecasts": 5,
-    "brierScore": 0.168,
-    "v4AccuracyPct": 39,
-    "v4BrierScore": 0.246
+    "pendingForecasts": 4,
+    "brierScore": 0.175,
+    "v4AccuracyPct": 43,
+    "v4BrierScore": 0.248
   }
 }

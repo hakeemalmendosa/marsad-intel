@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-29T22:38:06.903Z",
+  "updated_at": "2026-12-30T23:59:03.242Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-21T12:54:02.486Z",
-      "tension_index": 83,
-      "gulf_tension": 90,
-      "tension_delta": 0,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Tanker and Bulk Carrier Struck in Strait of Hormuz, Lifting Oil Prices",
-          "title_ar": "استهداف ناقلة نفط وسفينة بضائع في مضيق هرمز وارتفاع أسعار النفط",
-          "severity": 5
-        },
-        {
-          "location_en": "Baghdad",
-          "location_ar": "بغداد",
-          "title_en": "Saudi Arabia Vows Firm Response to Houthis as Tanker Hit Off Iraq",
-          "title_ar": "السعودية تتوعد الحوثيين برد حازم واستهداف ناقلة نفط قبالة العراق",
-          "severity": 5
-        },
-        {
-          "location_en": "Crimea / Kerch",
-          "location_ar": "القرم / كيرتش",
-          "title_en": "Ukraine Launches Fresh Attack on Kerch Bridge",
-          "title_ar": "أوكرانيا تشن هجوما جديدا على جسر كيرتش الرابط بالقرم",
-          "severity": 5
-        },
-        {
-          "location_en": "Beirut",
-          "location_ar": "بيروت",
-          "title_en": "Arrest Warrants Issued for Former Officials in Beirut Port Blast Probe",
-          "title_ar": "مذكرات توقيف بحق مسؤولين عسكريين وأمنيين ووزراء سابقين في قضية مرفأ بيروت",
-          "severity": 4
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "French Foreign Minister Enters Gaza in First Such Visit Since War Began",
-          "title_ar": "وزير الخارجية الفرنسي يدخل قطاع غزة في أول زيارة منذ اندلاع الحرب",
-          "severity": 4
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "Paris Highlights Significance of Barrot's Brief Aid Visit to Gaza",
-          "title_ar": "باريس تؤكد دلالة زيارة بارو القصيرة إلى قطاع غزة لإيصال المساعدات",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مراقبة تطورات مضيق هرمز (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Strait of Hormuz (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات الرياض (طاقة وشحن) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Riyadh (energy) trajectory over the next 24 hours."
-        },
-        {
-          "ar": "مراقبة تطورات موسكو (أمن وجيوسياسة) خلال الـ24 ساعة القادمة.",
-          "en": "Monitor Moscow (geopolitics) trajectory over the next 24 hours."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "بقاء علاوة المخاطر في أسواق الطاقة والشحن البحري مرتفعة ما لم تتراجع وتيرة الهجمات الإقليمية.",
-          "en": "Energy and maritime risk premiums remain elevated unless regional strike cadence subsides.",
-          "confidence": 76
-        },
-        {
-          "ar": "تكثيف المسارات الدبلوماسية الخليجية والدولية لاحتواء توسع رقعة التصعيد.",
-          "en": "Gulf and international diplomatic channels intensify to prevent horizontal escalation.",
-          "confidence": 71
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-21T21:39:20.120Z",
       "tension_index": 83,
@@ -967,6 +891,61 @@
       "watchpoints": [
         "صدور تحديث رسمي من UKMTO أو هيئات التأمين البحري حول تعديل علاوات المخاطر (32x) عقب إصابة ناقلة هرمز.",
         "تسجيل أي تحرك حوثي عسكري موثق في باب المندب رداً على مزاعم غارة المخا."
+      ],
+      "open_hypotheses": []
+    },
+    {
+      "timestamp": "2026-12-30T23:59:03.242Z",
+      "tension_index": 89,
+      "gulf_tension": 85,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Kyiv",
+          "location_ar": "كييف",
+          "title_en": "Ukraine hit by huge missile and drone attack shortly before start of ceasefire",
+          "title_ar": "ضربات صاروخية روسية على أوكرانيا قبيل بدء الهدنة",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "Yemen’s Houthis claim attacks on Saudi ports, airport and power station",
+          "title_ar": "ادعاءات حوثية باستهداف موانئ ومحطة كهرباء في السعودية",
+          "severity": 5
+        },
+        {
+          "location_en": "Tripoli",
+          "location_ar": "طرابلس",
+          "title_en": "الجيش اللبناني: الكشف الأولي لم يظهر أسلحة في \"حافلة طرابلس\"",
+          "title_ar": "الجيش اللبناني ينفي وجود أسلحة في حافلة طرابلس المستهدفة",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Trump says U.S. has 'total control' of Hormuz as Iran questions Washington's commitment to talks",
+          "title_ar": "تصريحات أمريكية حول السيطرة على هرمز وشروط تفاوض إيرانية",
+          "severity": 5
+        },
+        {
+          "location_en": "Gaza",
+          "location_ar": "غزة",
+          "title_en": "Number of Palestinians killed in Gaza passes 75,000 as girl, 10, is latest victim",
+          "title_ar": "ارتفاع حصيلة الضحايا في غزة مع استمرار العمليات الإسرائيلية",
+          "severity": 5
+        },
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "Watch: On the ground in Cuba after US strikes",
+          "title_ar": "تقييم ميداني للأضرار في ميناء هافانا عقب الضربات الأمريكية",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        "صدور إشعار رسمي من UKMTO أو هيئات الموانئ يؤكد استخدام ألغام لاصقة متطورة جنوب مضيق هرمز.",
+        "رصد تحويل ناقلات نفط سعودية كبرى حمولاتها حصرياً عبر خط أنابيب شرق-غرب نحو ميناء ينبع."
       ],
       "open_hypotheses": []
     }
