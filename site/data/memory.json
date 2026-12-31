@@ -1,72 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2026-12-30T23:59:03.242Z",
+  "updated_at": "2026-12-31T23:51:29.646Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-21T21:39:20.120Z",
-      "tension_index": 83,
-      "gulf_tension": 91,
-      "tension_delta": 0,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Two Vessels Struck by Projectiles in Strait of Hormuz Amid Regional Escalation",
-          "title_ar": "استهداف سفينتين بمقذوفات في مضيق هرمز وإدانات عراقية لهجوم ذي قار",
-          "severity": 5
-        },
-        {
-          "location_en": "Baghdad",
-          "location_ar": "بغداد",
-          "title_en": "Iraq Probes Car Fire Killing Four in Dhi Qar Amid Drone Strike Reports",
-          "title_ar": "العراق يحقق في مقتل 4 أشخاص إثر استهداف سيارة بمسيرة في ذي قار",
-          "severity": 5
-        },
-        {
-          "location_en": "Beirut",
-          "location_ar": "بيروت",
-          "title_en": "Judge Bitar Issues Indictment and Arrest Warrants in Beirut Port Blast Case",
-          "title_ar": "القاضي البيطار يصدر القرار الاتهامي ومذكرات توقيف في قضية مرفأ بيروت",
-          "severity": 4
-        },
-        {
-          "location_en": "Gaza",
-          "location_ar": "غزة",
-          "title_en": "French Foreign Minister Enters Gaza in First Such Visit Since War Began",
-          "title_ar": "وزير الخارجية الفرنسي يدخل غزة في أول زيارة من نوعها منذ اندلاع الحرب",
-          "severity": 4
-        },
-        {
-          "location_en": "Tel Aviv",
-          "location_ar": "تل أبيب",
-          "title_en": "France Criticises Israeli Aid Controls as Barrot Visits Gaza After Infant Death",
-          "title_ar": "باريس تنتقد القيود الإسرائيلية على المساعدات بعد زيارة بارو لغزة ووفاة رضيعة",
-          "severity": 4
-        },
-        {
-          "location_en": "Tripoli",
-          "location_ar": "طرابلس",
-          "title_en": "Saddam Haftar named commander of Libyan National Army succeeding his father",
-          "title_ar": "تعيين صدام حفتر قائداً عاماً للجيش الوطني الليبي خلفاً لوالده",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "مدى قدرة الفصائل العراقية على الرد ضد القواعد الأميركية دون استدعاء ضربات انتقامية واسعة.",
-          "en": "Capacity of Iraqi factions to retaliate against US bases without triggering sweeping counterstrikes."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "استمرار استنزاف الناقلات سيجبر الرياض على تسريع مشاريع التحويل البرية لخفض الانكشاف على هرمز.",
-          "en": "Sustained tanker attrition will force Riyadh to accelerate overland pipeline bypass capacity.",
-          "confidence": 82
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-22T11:19:39.745Z",
       "tension_index": 83,
@@ -946,6 +883,61 @@
       "watchpoints": [
         "صدور إشعار رسمي من UKMTO أو هيئات الموانئ يؤكد استخدام ألغام لاصقة متطورة جنوب مضيق هرمز.",
         "رصد تحويل ناقلات نفط سعودية كبرى حمولاتها حصرياً عبر خط أنابيب شرق-غرب نحو ميناء ينبع."
+      ],
+      "open_hypotheses": []
+    },
+    {
+      "timestamp": "2026-12-31T23:51:29.646Z",
+      "tension_index": 88,
+      "gulf_tension": 81,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Middle East oil pipeline expansions will reduce dependence on Strait of Hormuz in 2027",
+          "title_ar": "توسيع خطوط أنابيب النفط في الشرق الأوسط لتقليص الاعتماد على هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "After US airstrikes, an uneasy calm in Havana",
+          "title_ar": "هدوء حذر في هافانا بعد الضربات الجوية الأمريكية",
+          "severity": 5
+        },
+        {
+          "location_en": "Riyadh",
+          "location_ar": "الرياض",
+          "title_en": "اتصال بين طهران والحوثيين في اليمن، وتدمير صاروخ باليستي أُطلق باتجاه الرياض",
+          "title_ar": "تدمير صاروخ باليستي أُطلق نحو الرياض وسط تحذيرات جوية",
+          "severity": 5
+        },
+        {
+          "location_en": "Sanaa",
+          "location_ar": "صنعاء",
+          "title_en": "اليمن مباشر.. دويّ انفجارين بصنعاء واحتدام المعارك في تعز",
+          "title_ar": "انفجاران في صنعاء واحتدام المعارك في تعز",
+          "severity": 5
+        },
+        {
+          "location_en": "Havana",
+          "location_ar": "هافانا",
+          "title_en": "بجيش متهالك.. كيف تستعد كوبا لمواجهة أميركا؟",
+          "title_ar": "استعدادات عسكرية كوبية محدودة في مواجهة واشنطن",
+          "severity": 5
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "Trump raises tariffs on Canadian cars and auto parts to 35%, reigniting trade war",
+          "title_ar": "ترامب يرفع الرسوم الجمركية على السيارات الكندية إلى 35%",
+          "severity": 4
+        }
+      ],
+      "watchpoints": [
+        "صدور إشعار رسمي من UKMTO يؤكد أو ينفي مزاعم إيران حول اشتعال 13 ناقلة في هرمز خلال 72 ساعة.",
+        "تجاوز خام برنت حاجز 95 دولاراً للبرميل في حال تسجيل ضربة جديدة لناقلة في خليج عُمان أو البحر الأحمر."
       ],
       "open_hypotheses": []
     }

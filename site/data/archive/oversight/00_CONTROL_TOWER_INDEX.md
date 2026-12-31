@@ -9,3 +9,4 @@ Chronological ledger of automated CI runs and Antigravity engineering sessions (
 | 2026-12-28 20:35 KSA | CI #79 (SCHEDULED_BRIEF) | OK | gemini/gemini-4-hydrogen (5157 tok) | Gulf 73/100, Global 85/100, 18 events, 2 dossier updates | 126s | 0ff7ee2 |
 | 2026-12-30 01:38 KSA | CI #83 (FLASH_CRISIS) | OK | gemini/gemini-4-hydrogen (5297 tok) | Gulf 82/100, Global 92/100, 16 events, 2 dossier updates | 88s | 6b92d24 |
 | 2026-12-31 02:59 KSA | CI #88 (FLASH_CRISIS) | OK | gemini/gemini-3.8-flash (5538 tok) | Gulf 85/100, Global 89/100, 19 events, 2 dossier updates | 218s | 869eeaa |
+| 2027-01-01 02:51 KSA | CI #92 (FLASH_CRISIS) | OK | gemini/gemini-4-hydrogen (5363 tok) | Gulf 81/100, Global 88/100, 19 events, 1 dossier updates | 41s | bbfa0e4 |

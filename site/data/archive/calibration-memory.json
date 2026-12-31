@@ -1,11 +1,11 @@
 {
   "schema_version": "4.0.0",
-  "updated_at": "2026-12-30T23:59:03.242Z",
-  "updated_at_ksa": "2026-12-31 02:59 ص بتوقيت الرياض",
-  "forecastAccuracyPct": 55,
-  "brierScore": 0.175,
-  "v4AccuracyPct": 43,
-  "v4BrierScore": 0.248,
+  "updated_at": "2026-12-31T23:51:29.646Z",
+  "updated_at_ksa": "2027-01-01 02:51 ص بتوقيت الرياض",
+  "forecastAccuracyPct": 57,
+  "brierScore": 0.173,
+  "v4AccuracyPct": 48,
+  "v4BrierScore": 0.239,
   "lessons": [
     {
       "lessonId": "lsn-20261220-dd7049ed",
@@ -177,6 +177,24 @@
       "outcome": "VERIFIED",
       "biasPattern": "تقدير دقيق لاستمرار الاستهداف البحري في المياه المقترنة بالمضيق بالاعتماد على تيليمترية UKMTO.",
       "ruleForFutureRuns": "الاعتماد الحصري على إشعارات الهيئات البحرية الرسمية لتثبيت حوادث الشحن بدلاً من البلاغات الإخبارية الفضفاضة."
+    },
+    {
+      "lessonId": "lsn-20261231-460e72cf",
+      "createdAtUtc": "2026-12-31T23:51:29.643Z",
+      "createdAtKsa": "2027-01-01 02:50 ص بتوقيت الرياض",
+      "forecastId": "fc-20261229-1feec3d8",
+      "outcome": "VERIFIED",
+      "biasPattern": "اعتماد البيانات الصلبة (AIS 3.5%) أثبت دقة عالية مقارنة بالتصريحات الإعلامية.",
+      "ruleForFutureRuns": "الاستمرار في ربط توقعات الملاحة بقراءات AIS الأسبوعية واليومية كمرجع أساسي."
+    },
+    {
+      "lessonId": "lsn-20261231-a6003b37",
+      "createdAtUtc": "2026-12-31T23:51:29.643Z",
+      "createdAtKsa": "2027-01-01 02:50 ص بتوقيت الرياض",
+      "forecastId": "fc-20261229-6251ee35",
+      "outcome": "VERIFIED",
+      "biasPattern": "إشعارات الهيئات البحرية الرسمية (UKMTO) وثقت الهجوم بدقة بينما بقيت مزاعم الموانئ غير مؤكدة.",
+      "ruleForFutureRuns": "قصر التحقق من هجمات السفن على إشعارات UKMTO الرسمية واستبعاد البلاغات الدعائية."
     }
   ]
 }
