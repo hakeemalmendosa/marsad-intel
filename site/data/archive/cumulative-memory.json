@@ -1,50 +1,9 @@
 {
   "schema_version": "4.0.0",
-  "updated_at": "2026-12-31T23:51:29.646Z",
-  "updated_at_ksa": "2027-01-01 02:51 ص بتوقيت الرياض",
-  "totalRuns": 36,
+  "updated_at": "2027-01-01T16:56:55.862Z",
+  "updated_at_ksa": "2027-01-01 07:56 م بتوقيت الرياض",
+  "totalRuns": 37,
   "runs": [
-    {
-      "runId": "run-202612252244",
-      "timestampUtc": "2026-12-25T22:44:13.876Z",
-      "timestampKsa": "2026-12-26 01:44 ص بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-26 01:44 KSA",
-      "runMode": "FLASH_CRISIS",
-      "slotKey": null,
-      "scoreStatus": "carried_forward",
-      "globalTension": 83,
-      "gulfTension": 93,
-      "ma7Global": 83,
-      "ma7Gulf": 89,
-      "tensionDelta": 0,
-      "modelsUsed": [
-        "gemini-helium"
-      ],
-      "passModels": {
-        "pass1": null,
-        "pass2": null,
-        "pass3": null
-      },
-      "passLatencies": {
-        "pass1Ms": 0,
-        "pass2Ms": 0,
-        "pass3Ms": 0
-      },
-      "apiTierMode": "free_gen4",
-      "verifiedCount": 43,
-      "rejectedUrlsCount": 0,
-      "droppedStaleCount": 172,
-      "newEventsCount": 21,
-      "topHotspots": [
-        "بيروت (S5)",
-        "صنعاء (S5)",
-        "مضيق هرمز (S5)",
-        "طهران (S5)",
-        "موسكو (S4)"
-      ],
-      "executiveSummaryAr": "يرصد مرصد حالياً 57 تطوراً استراتيجياً موثقاً (4 بؤر حرجة و20 أحداث عالية الخطورة) مع تسجيل التوتر العالمي عند 97/100 (حرج — استنفار عالٍ) وتوتر الخليج عند 98/100. يتصدر المشهد تطور الكويت (كتائب حزب الله العراقية تتبنى هجوماً بمسيّرات استهدف الكويت) بالتوازي مع تفاعل أسواق الطاقة حول صنعاء والأسواق العالمية في بكين، و",
-      "deltaSummaryAr": ""
-    },
     {
       "runId": "run-202612261616",
       "timestampUtc": "2026-12-26T16:16:47.781Z",
@@ -392,12 +351,12 @@
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": "gemini-4-hydrogen",
-        "pass2": "gemini-4-hydrogen",
+        "pass1": null,
+        "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 29104,
+        "pass1Ms": 0,
         "pass2Ms": 0,
         "pass3Ms": 0
       },
@@ -414,51 +373,51 @@
         "هافانا (S5)"
       ],
       "executiveSummaryAr": "تتزايد الضغوط على مسارات الطاقة الخليجية مع اعتراض صاروخ باليستي فوق الرياض (evt-2) وإصابة ناقلة قبالة الإمارات (evt-15)، بالتوازي مع تراجع عبور هرمز إلى 3.5% وبلوغ برنت 90.26 دولاراً. حدّ التقييم: غياب تأكيدات مستقلة لمزاعم إيران حول اشتعال 13 ناقلة يبقي التصعيد ضمن حرب الاستنزاف.",
-      "deltaSummaryAr": "توسع نطاق الاستهداف البحري ليشمل ناقلة سيارات في خليج عُمان (evt-15) وناقلة قرب مصفاة بالبحر الأحمر (evt-14)، مع اعتراض صاروخ باليستي فوق الرياض (evt-2)."
-    }
-  ],
-  "lastFiveRuns": [
+      "deltaSummaryAr": ""
+    },
     {
-      "runId": "run-202612272032",
-      "timestampUtc": "2026-12-27T20:32:03.746Z",
-      "timestampKsa": "2026-12-27 11:32 م بتوقيت الرياض",
-      "timestampKsaSortable": "2026-12-27 23:32 KSA",
-      "runMode": "FLASH_CRISIS",
-      "slotKey": null,
+      "runId": "run-202701011656",
+      "timestampUtc": "2027-01-01T16:56:55.862Z",
+      "timestampKsa": "2027-01-01 07:56 م بتوقيت الرياض",
+      "timestampKsaSortable": "2027-01-01 19:56 KSA",
+      "runMode": "SCHEDULED_BRIEF",
+      "slotKey": "2027-01-01_H20",
       "scoreStatus": "deterministic_v5",
       "globalTension": 84,
       "gulfTension": 77,
-      "ma7Global": 84,
-      "ma7Gulf": 93,
+      "ma7Global": 87,
+      "ma7Gulf": 85,
       "tensionDelta": 0,
       "modelsUsed": [
-        "gemini-3.8-flash"
+        "gemini-3.6-flash"
       ],
       "passModels": {
-        "pass1": null,
-        "pass2": null,
+        "pass1": "gemini-3.6-flash",
+        "pass2": "gemini-3.6-flash",
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 0,
+        "pass1Ms": 43526,
         "pass2Ms": 0,
         "pass3Ms": 0
       },
       "apiTierMode": "free_v5_gemini",
-      "verifiedCount": 22,
+      "verifiedCount": 19,
       "rejectedUrlsCount": 0,
-      "droppedStaleCount": 164,
-      "newEventsCount": 18,
+      "droppedStaleCount": 147,
+      "newEventsCount": 11,
       "topHotspots": [
-        "الرياض (إطلاق من صنعاء) (S5)",
-        "بيروت (S5)",
-        "موسكو (S5)",
-        "مضيق هرمز (S4)",
-        "كييف (S4)"
+        "مضيق هرمز (S5)",
+        "غزة (S5)",
+        "هافانا (S5)",
+        "طهران (S5)",
+        "مسقط (S4)"
       ],
-      "executiveSummaryAr": "يعكس اعتراض مقذوف صنعاء وسقوط شظاياه بالرياض بالتزامن مع شلل هرمز (عبور AIS عند 3.5%) انتقال التصعيد لرفع كلفة الجمهور دون تعطيل أرامكو. يسعّر خام برنت عند 87.94$ دولاراً مخاطر منضبطة دون إغلاق مالي للممرات.",
-      "deltaSummaryAr": ""
-    },
+      "executiveSummaryAr": "تسجل البيانات الميدانية قفزة في أسعار برنت إلى 90.26 دولاراً مع انخفاض الحركة الملاحية عبر هرمز إلى 3.5% وارتفاع علاوة مخاطر الحرب إلى 32 ضعفا. يعكس هذا المسار تزايد استهداف الناقلات قبالة صحار والجبيل دون التأثير الشامل على الطاقة الاستيعابية للتصدير.",
+      "deltaSummaryAr": "اتسعت دائرة الاستهداف البحري لتشمل خليج عمان قبالة صحار، بالتوازي مع تكثيف زرع الألغام البحرية قرب باب المندب قبالة الملاحة الدولية."
+    }
+  ],
+  "lastFiveRuns": [
     {
       "runId": "run-202612281735",
       "timestampUtc": "2026-12-28T17:35:36.428Z",
@@ -599,12 +558,12 @@
         "gemini-4-hydrogen"
       ],
       "passModels": {
-        "pass1": "gemini-4-hydrogen",
-        "pass2": "gemini-4-hydrogen",
+        "pass1": null,
+        "pass2": null,
         "pass3": null
       },
       "passLatencies": {
-        "pass1Ms": 29104,
+        "pass1Ms": 0,
         "pass2Ms": 0,
         "pass3Ms": 0
       },
@@ -621,7 +580,48 @@
         "هافانا (S5)"
       ],
       "executiveSummaryAr": "تتزايد الضغوط على مسارات الطاقة الخليجية مع اعتراض صاروخ باليستي فوق الرياض (evt-2) وإصابة ناقلة قبالة الإمارات (evt-15)، بالتوازي مع تراجع عبور هرمز إلى 3.5% وبلوغ برنت 90.26 دولاراً. حدّ التقييم: غياب تأكيدات مستقلة لمزاعم إيران حول اشتعال 13 ناقلة يبقي التصعيد ضمن حرب الاستنزاف.",
-      "deltaSummaryAr": "توسع نطاق الاستهداف البحري ليشمل ناقلة سيارات في خليج عُمان (evt-15) وناقلة قرب مصفاة بالبحر الأحمر (evt-14)، مع اعتراض صاروخ باليستي فوق الرياض (evt-2)."
+      "deltaSummaryAr": ""
+    },
+    {
+      "runId": "run-202701011656",
+      "timestampUtc": "2027-01-01T16:56:55.862Z",
+      "timestampKsa": "2027-01-01 07:56 م بتوقيت الرياض",
+      "timestampKsaSortable": "2027-01-01 19:56 KSA",
+      "runMode": "SCHEDULED_BRIEF",
+      "slotKey": "2027-01-01_H20",
+      "scoreStatus": "deterministic_v5",
+      "globalTension": 84,
+      "gulfTension": 77,
+      "ma7Global": 87,
+      "ma7Gulf": 85,
+      "tensionDelta": 0,
+      "modelsUsed": [
+        "gemini-3.6-flash"
+      ],
+      "passModels": {
+        "pass1": "gemini-3.6-flash",
+        "pass2": "gemini-3.6-flash",
+        "pass3": null
+      },
+      "passLatencies": {
+        "pass1Ms": 43526,
+        "pass2Ms": 0,
+        "pass3Ms": 0
+      },
+      "apiTierMode": "free_v5_gemini",
+      "verifiedCount": 19,
+      "rejectedUrlsCount": 0,
+      "droppedStaleCount": 147,
+      "newEventsCount": 11,
+      "topHotspots": [
+        "مضيق هرمز (S5)",
+        "غزة (S5)",
+        "هافانا (S5)",
+        "طهران (S5)",
+        "مسقط (S4)"
+      ],
+      "executiveSummaryAr": "تسجل البيانات الميدانية قفزة في أسعار برنت إلى 90.26 دولاراً مع انخفاض الحركة الملاحية عبر هرمز إلى 3.5% وارتفاع علاوة مخاطر الحرب إلى 32 ضعفا. يعكس هذا المسار تزايد استهداف الناقلات قبالة صحار والجبيل دون التأثير الشامل على الطاقة الاستيعابية للتصدير.",
+      "deltaSummaryAr": "اتسعت دائرة الاستهداف البحري لتشمل خليج عمان قبالة صحار، بالتوازي مع تكثيف زرع الألغام البحرية قرب باب المندب قبالة الملاحة الدولية."
     }
   ],
   "openForecasts": [
@@ -684,24 +684,24 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20270101-4a477279",
+      "createdAtUtc": "2027-01-01T16:53:40.385Z",
+      "createdAtKsa": "2027-01-01 19:53 KSA",
+      "horizonHours": 48,
+      "actor": "إيران والفواعل الهجينة",
+      "claim": "استهداف ناقلة نفط جديدة قبالة سواحل الفجيرة أو صحار خلال 48 ساعة القادمة.",
+      "claim_en": "Targeting of a new oil tanker off Fujairah or Sohar within the next 48 hours.",
+      "falsificationCondition": "عدم صدور أي إشعار رسمي من UKMTO أو التجارة البحرية يؤكد وقوع إصابة بحرية حتى 3 يناير 2027.",
+      "region": "mena",
+      "confidence": 60,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
   "allForecasts": [
-    {
-      "forecastId": "fc-20261219-015490de",
-      "createdAtUtc": "2026-12-19T01:57:11.065Z",
-      "createdAtKsa": "2026-12-19 04:57 KSA",
-      "horizonHours": 72,
-      "actor": "",
-      "claim": "إعلان الدول المستوردة الكبرى في أوروبا وآسيا مشاورات طارئة لتنسيق الاحتياطيات الاستراتيجية أو خطط بديلة للإمدادات خلال اثنين وسبعين ساعة رداً على قفزة النفط ورفع الفائدة الأوروبية.",
-      "claim_en": "Major European and Asian importers will announce emergency consultations on strategic petroleum reserves or supply contingencies within 72 hours in response to the >5% oil spike and ECB hike.",
-      "falsificationCondition": "",
-      "region": "global",
-      "confidence": 68,
-      "status": "PARTIAL",
-      "evidenceUrl": "https://oilprice.com/Latest-Energy-News/World-News/China-and-India-Want-Escape-Clauses-in-2027-Gulf-Oil-Contracts.html",
-      "gradedAtKsa": "2026-12-19 17:22 KSA"
-    },
     {
       "forecastId": "fc-20261219-06161248",
       "createdAtUtc": "2026-12-19T01:57:11.065Z",
@@ -1586,6 +1586,21 @@
       "status": "PENDING",
       "evidenceUrl": "",
       "gradedAtKsa": ""
+    },
+    {
+      "forecastId": "fc-20270101-4a477279",
+      "createdAtUtc": "2027-01-01T16:53:40.385Z",
+      "createdAtKsa": "2027-01-01 19:53 KSA",
+      "horizonHours": 48,
+      "actor": "إيران والفواعل الهجينة",
+      "claim": "استهداف ناقلة نفط جديدة قبالة سواحل الفجيرة أو صحار خلال 48 ساعة القادمة.",
+      "claim_en": "Targeting of a new oil tanker off Fujairah or Sohar within the next 48 hours.",
+      "falsificationCondition": "عدم صدور أي إشعار رسمي من UKMTO أو التجارة البحرية يؤكد وقوع إصابة بحرية حتى 3 يناير 2027.",
+      "region": "mena",
+      "confidence": 60,
+      "status": "PENDING",
+      "evidenceUrl": "",
+      "gradedAtKsa": ""
     }
   ],
   "gradedForecastsCount": 42,
@@ -1596,24 +1611,11 @@
   "v4BrierScore": 0.239,
   "legacyGradedCount": 18,
   "legacyAccuracyPct": 69,
-  "baseline7dGlobal": 87,
-  "baseline7dGulf": 85,
-  "ma7Global": 87,
-  "ma7Gulf": 85,
+  "baseline7dGlobal": 86,
+  "baseline7dGulf": 84,
+  "ma7Global": 86,
+  "ma7Gulf": 84,
   "seenFingerprints": [
-    "4c3241ecd3de51fd",
-    "9e459c93b7831233",
-    "b82c5b6ae0f134e6",
-    "d42b999ad8757cc1",
-    "996e15fec08b3d0f",
-    "eb8dd3b0df2994f7",
-    "390c200e5d8c38a4",
-    "bcabc344e33f39e7",
-    "f9d7d9d31a30da53",
-    "6c7161db24429eb7",
-    "c442d95129ce2d1c",
-    "2894a5d7a02ebeca",
-    "a8d0b59ac917ac3b",
     "dd2395e502825c99",
     "7632249b9eac5e22",
     "ee866e5cf06da477",
@@ -2200,7 +2202,20 @@
     "5b77d0d93c195f09",
     "e43197f9ac58036c",
     "c992ace4ee9ce7ec",
-    "5fc62e2eecbfea9b"
+    "5fc62e2eecbfea9b",
+    "d0766a59fd5ec1f8",
+    "8f7795eaedba8c6e",
+    "4e167e96738831b0",
+    "e0d7d63a227ecba6",
+    "82f16d3d641993d1",
+    "7f2747844169f4f0",
+    "ef884365d1b955e4",
+    "1c8367a78d0e23a0",
+    "ff54270e28ef89e1",
+    "b4740b765f592f8d",
+    "c0aa1318c78a71c8",
+    "94755f9762ec9252",
+    "860e7a4ea25a0acb"
   ],
   "activeDossiers": [
     "هافانا",
@@ -2209,21 +2224,21 @@
     "بيروت",
     "كييف",
     "الرياض",
-    "تل أبيب",
-    "موسكو"
+    "طهران",
+    "غزة"
   ],
   "stats": {
-    "runsCount": 36,
-    "eventsLedgerCount": 1048,
-    "forecastsCount": 79,
+    "runsCount": 37,
+    "eventsLedgerCount": 1061,
+    "forecastsCount": 80,
     "gradedForecastsCount": 42,
     "verifiedForecasts": 15,
     "partialForecasts": 18,
     "refutedForecasts": 9,
-    "open_active": 4,
+    "open_active": 5,
     "expired_ungraded": 33,
     "expiredForecasts": 33,
-    "pendingForecasts": 4,
+    "pendingForecasts": 5,
     "brierScore": 0.173,
     "v4AccuracyPct": 48,
     "v4BrierScore": 0.239
