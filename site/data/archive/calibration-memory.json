@@ -1,11 +1,11 @@
 {
   "schema_version": "4.0.0",
-  "updated_at": "2027-01-01T16:56:55.862Z",
-  "updated_at_ksa": "2027-01-01 07:56 م بتوقيت الرياض",
-  "forecastAccuracyPct": 57,
-  "brierScore": 0.173,
-  "v4AccuracyPct": 48,
-  "v4BrierScore": 0.239,
+  "updated_at": "2027-01-02T14:21:59.520Z",
+  "updated_at_ksa": "2027-01-02 05:21 م بتوقيت الرياض",
+  "forecastAccuracyPct": 59,
+  "brierScore": 0.17,
+  "v4AccuracyPct": 52,
+  "v4BrierScore": 0.229,
   "lessons": [
     {
       "lessonId": "lsn-20261220-dd7049ed",
@@ -195,6 +195,24 @@
       "outcome": "VERIFIED",
       "biasPattern": "إشعارات الهيئات البحرية الرسمية (UKMTO) وثقت الهجوم بدقة بينما بقيت مزاعم الموانئ غير مؤكدة.",
       "ruleForFutureRuns": "قصر التحقق من هجمات السفن على إشعارات UKMTO الرسمية واستبعاد البلاغات الدعائية."
+    },
+    {
+      "lessonId": "lsn-20270102-71b4d2a4",
+      "createdAtUtc": "2027-01-02T14:21:59.517Z",
+      "createdAtKsa": "2027-01-02 05:18 م بتوقيت الرياض",
+      "forecastId": "fc-20261230-cf65f902",
+      "outcome": "VERIFIED",
+      "biasPattern": "نجاح فرضية مناعة البنية التحتية النفطية أمام المقذوفات غير الدقيقة بفعل كفاءة المظلة الدفاعية.",
+      "ruleForFutureRuns": "الاستمرار في افتراض متانة أنظمة الاعتراض الصاروخي للمرافق الطاقية ما لم تُستخدم رشقات تشبعية غير مسبوقة."
+    },
+    {
+      "lessonId": "lsn-20270102-75b09dd7",
+      "createdAtUtc": "2027-01-02T14:21:59.517Z",
+      "createdAtKsa": "2027-01-02 05:18 م بتوقيت الرياض",
+      "forecastId": "fc-20261230-f4906ae6",
+      "outcome": "VERIFIED",
+      "biasPattern": "صحة تقييم الشلل المستمر لعبور هرمز عبر بيانات AIS دون الالتفات للشائعات الإعلامية عن عودة النشاط.",
+      "ruleForFutureRuns": "اعتماد بيانات AIS المباشرة وقراءات UKMTO حصراً كمعيار رقمي لتقييم حركة المضائق الاستراتيجية."
     }
   ]
 }

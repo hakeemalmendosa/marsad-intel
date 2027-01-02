@@ -1,85 +1,9 @@
 {
   "schema_version": "3.0.0",
-  "updated_at": "2027-01-01T16:56:55.862Z",
+  "updated_at": "2027-01-02T14:21:59.520Z",
   "max_cycles": 14,
   "cycles_count": 14,
   "cycles": [
-    {
-      "timestamp": "2026-12-24T00:13:33.863Z",
-      "tension_index": 83,
-      "gulf_tension": 93,
-      "tension_delta": 0,
-      "active_storylines": [
-        {
-          "location_en": "Strait of Hormuz",
-          "location_ar": "مضيق هرمز",
-          "title_en": "Tanker Attacks and Fires Near Strait of Hormuz Jolt European Gas Prices",
-          "title_ar": "حرائق وهجمات تستهدف ناقلات نفط وغاز قرب مضيق هرمز ترفع أسعار الغاز الأوروبية",
-          "severity": 5
-        },
-        {
-          "location_en": "Belgrade",
-          "location_ar": "بلغراد",
-          "title_en": "Suspected Russian Drone Strike on Serbian Factory Strains Moscow Ties",
-          "title_ar": "هجوم مسيرة يشتبه أنه روسي على مصنع ذخيرة صربي يهدد علاقات بلغراد بموسكو",
-          "severity": 5
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "SpaceX Says It Restricted Starlink Speeds in Ukraine Over Drone Use",
-          "title_ar": "سبيس إكس تقر بتقييد سرعة ستارلينك في أوكرانيا بسبب استخدام المسيرات",
-          "severity": 4
-        },
-        {
-          "location_en": "Kyiv",
-          "location_ar": "كييف",
-          "title_en": "Fragile Christmas Truce Begins in Ukraine After Deadly Russian Strikes",
-          "title_ar": "بدء هدنة عيد الميلاد الهشة في أوكرانيا عقب ضربات روسية دامية",
-          "severity": 4
-        },
-        {
-          "location_en": "Washington, D.C.",
-          "location_ar": "واشنطن",
-          "title_en": "US and China Agree to Extend Trade Truce for Another Six Months",
-          "title_ar": "الولايات المتحدة والصين تمددان الهدنة التجارية ستة أشهر إضافية",
-          "severity": 4
-        },
-        {
-          "location_en": "Beirut",
-          "location_ar": "بيروت",
-          "title_en": "Israeli Airstrikes Target Hezbollah Sites in Bekaa and Southern Lebanon",
-          "title_ar": "غارات إسرائيلية تستهدف مواقع لحزب الله في البقاع وجنوب لبنان",
-          "severity": 4
-        }
-      ],
-      "watchpoints": [
-        {
-          "ar": "الرد الإيراني المحتمل على الضربة الأمريكية الثامنة في خليج عُمان.",
-          "en": "Potential Iranian retaliation following the eighth US blockade strike in the Gulf of Oman."
-        },
-        {
-          "ar": "قدرة الدفاعات السعودية على استيعاب موجات مسيرة إضافية مع احتدام جبهة صنعاء.",
-          "en": "Saudi air-defense tempo against additional drone waves tied to escalating Yemen strikes."
-        },
-        {
-          "ar": "التزام موسكو وكييف بهدنة عيد الميلاد بعد الضربات الباليستية على منشآت الطاقة.",
-          "en": "Moscow and Kyiv compliance with the Christmas truce following ballistic energy strikes."
-        }
-      ],
-      "open_hypotheses": [
-        {
-          "ar": "استهداف الغاز القطري يهدف لإجبار الدوحة على تكثيف الضغط الدبلوماسي على واشنطن لتخفيف الحصار البحري.",
-          "en": "Pressuring Qatari LNG aims to push Doha to intensify mediation urging Washington to ease the blockade.",
-          "confidence": 74
-        },
-        {
-          "ar": "ستبقي واشنطن على توازن بين الحصار البحري التدريجي ورفض الانجرار لضربة واسعة حفاظاً على استقرار التضخم.",
-          "en": "Washington will favor gradual blockade enforcement over major strikes to keep inflation contained.",
-          "confidence": 78
-        }
-      ]
-    },
     {
       "timestamp": "2026-12-24T07:21:20.725Z",
       "tension_index": 83,
@@ -916,6 +840,61 @@
       ],
       "watchpoints": [
         "صدور إشعار رسمي من UKMTO يؤكد وقوع حادث ثالث قبالة الفجيرة أو الجبيل خلال 72 ساعة."
+      ],
+      "open_hypotheses": []
+    },
+    {
+      "timestamp": "2027-01-02T14:21:59.520Z",
+      "tension_index": 88,
+      "gulf_tension": 79,
+      "tension_delta": 0,
+      "active_storylines": [
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Middle East ports order vessels to leave after Iran threats",
+          "title_ar": "موانئ إقليمية توجه السفن بالمغادرة إثر تهديدات إيرانية",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "Oil price seen surging towards US$100 after US attacks on Iran",
+          "title_ar": "توقعات بارتفاع خام برنت نحو عتبة 100 دولار",
+          "severity": 5
+        },
+        {
+          "location_en": "Tehran",
+          "location_ar": "طهران",
+          "title_en": "What is the 'Mother of All Bombs' and how powerful is this US weapon?",
+          "title_ar": "واشنطن تستخدم قنبلة جي بي يو-43 ضد جزيرة فارسي",
+          "severity": 5
+        },
+        {
+          "location_en": "Washington, D.C.",
+          "location_ar": "واشنطن",
+          "title_en": "Trump restarts Iran war with massive strikes, says leader may have been killed",
+          "title_ar": "ترمب يعلن استئناف الضربات ويزعم إصابة هرم القيادة الإيرانية",
+          "severity": 5
+        },
+        {
+          "location_en": "Strait of Hormuz",
+          "location_ar": "مضيق هرمز",
+          "title_en": "Middle East oil pipeline expansions will reduce dependence on Strait of Hormuz in 2027",
+          "title_ar": "مشاريع خطوط الأنابيب البديلة لمضيق هرمز",
+          "severity": 5
+        },
+        {
+          "location_en": "Tel Aviv",
+          "location_ar": "تل أبيب",
+          "title_en": "Fate of Iran’s supreme leader remains unclear as Tehran retaliates for US-Israeli attacks – live",
+          "title_ar": "غموض مصير خامنئي وطهران تطلق رشقات رد انتقامية",
+          "severity": 5
+        }
+      ],
+      "watchpoints": [
+        "صدور بلاغ رسمي من UKMTO أو تصريح وزاري إيراني يؤكد زرع ألغام جديدة في المجرى الملاحي لمضيق هرمز.",
+        "استقرار سعر تسوية خام برنت فوق مستوى 95 دولاراً للبرميل عند افتتاح التداولات الأسبوعية للأسواق العالمية."
       ],
       "open_hypotheses": []
     }
